@@ -1,0 +1,131 @@
+// Definisi menu bar ala IBM SPSS Statistics. Setiap item memiliki aksi nyata.
+import { useStore } from '../store';
+import * as A from './actions';
+
+export interface MenuItem {
+  label: string;
+  dialog?: string;
+  props?: Record<string, unknown>;
+  action?: () => void;
+  shortcut?: string;
+  sub?: MenuItem[];
+  sep?: boolean;
+  checked?: () => boolean;
+  disabled?: () => boolean;
+  hint?: string;
+}
+const st = () => useStore.getState();
+const sep: MenuItem = { label: '', sep: true };
+const dlg = (label: string, dialog: string, props?: Record<string, unknown>, hint?: string): MenuItem => ({ label, dialog, props, hint });
+const noData = () => st().dataset.variables.length === 0;
+
+export const MENUS: { label: string; items: MenuItem[] }[] = [
+  {
+    label: 'File',
+    items: [
+      { label: 'New', sub: [{ label: 'Data', action: A.newData }, { label: 'Syntax', action: () => st().setUI({ win: 'syntax' }) }, { label: 'Output', action: () => { st().clearOutput(); st().setUI({ win: 'output' }); } }] },
+      { label: 'Open', sub: [{ label: 'Data... (.csv, .xlsx, .jidni.json)', action: A.openFile, shortcut: 'Ctrl+O' }, { label: 'Sample Dataset (Case Library)...', dialog: 'openCase' }] },
+      { label: 'Import Data', sub: [{ label: 'Excel...', action: A.openFile }, { label: 'CSV Data...', action: A.openFile }] },
+      sep,
+      { label: 'Save', action: A.saveProject, shortcut: 'Ctrl+S' },
+      { label: 'Save As...', action: A.saveProject },
+      { label: 'Export', sub: [{ label: 'Excel (.xlsx)...', action: A.exportXLSX }, { label: 'CSV...', action: A.exportCSV }, { label: 'Output sebagai HTML...', action: () => A.exportOutputHTML() }] },
+      sep,
+      { label: 'Print Output...', action: () => { st().setUI({ win: 'output' }); setTimeout(() => window.print(), 300); } },
+      sep,
+      { label: 'Exit (ke Home)', action: () => st().go('home') },
+    ],
+  },
+  {
+    label: 'Edit',
+    items: [
+      { label: 'Undo', action: () => st().undo(), shortcut: 'Ctrl+Z', disabled: () => !st().past.length },
+      { label: 'Redo', action: () => st().redo(), shortcut: 'Ctrl+Y', disabled: () => !st().future.length },
+      sep,
+      { label: 'Copy', action: () => { const s = st().ui.selected; A.copySelection(s.row, s.col, s.row, s.col); }, shortcut: 'Ctrl+C' },
+      { label: 'Paste', action: () => { const s = st().ui.selected; A.pasteAt(s.row, s.col); }, shortcut: 'Ctrl+V' },
+      { label: 'Clear', action: () => { const { dataset, ui, commit } = st(); const v = dataset.variables[ui.selected.col]; if (v && dataset.rows[ui.selected.row]) commit({ ...dataset, rows: dataset.rows.map((r, i) => (i === ui.selected.row ? { ...r, [v.id]: null } : r)) }); }, shortcut: 'Del' },
+      sep,
+      { label: 'Insert Variable', action: A.insertVariableAtSelection },
+      { label: 'Insert Cases', action: A.insertCaseAtSelection },
+      { label: 'Delete Variable', action: A.deleteSelectedVariable, disabled: noData },
+      { label: 'Delete Case', action: A.deleteSelectedCase },
+      sep,
+      { label: 'Find...', dialog: 'find', shortcut: 'Ctrl+F', disabled: noData },
+      { label: 'Replace...', dialog: 'find', props: { replace: true }, shortcut: 'Ctrl+H', disabled: noData },
+      { label: 'Go to Case...', dialog: 'gotoCase' },
+      { label: 'Go to Variable...', dialog: 'gotoVar', disabled: noData },
+      sep,
+      { label: 'Options...', action: () => st().go('settings') },
+    ],
+  },
+  {
+    label: 'View',
+    items: [
+      { label: 'Value Labels', action: () => st().setUI({ valueLabels: !st().ui.valueLabels }), checked: () => st().ui.valueLabels },
+      { label: 'Data View', action: () => st().setUI({ win: 'data', editorTab: 'data' }), checked: () => st().ui.win === 'data' && st().ui.editorTab === 'data' },
+      { label: 'Variable View', action: () => st().setUI({ win: 'data', editorTab: 'variable' }), checked: () => st().ui.win === 'data' && st().ui.editorTab === 'variable' },
+      sep,
+      { label: 'Output Viewer', action: () => st().setUI({ win: 'output' }) },
+      { label: 'Syntax Editor', action: () => st().setUI({ win: 'syntax' }) },
+      { label: 'Interpretation Assistant', action: () => st().setSettings({ showInterp: !st().settings.showInterp }), checked: () => st().settings.showInterp },
+      { label: 'Sidebar Navigasi', action: () => st().setUI({ sidebarOpen: !st().ui.sidebarOpen }), checked: () => st().ui.sidebarOpen },
+    ],
+  },
+  {
+    label: 'Data',
+    items: [
+      { label: 'Define Variable Properties...', action: () => st().setUI({ win: 'data', editorTab: 'variable' }), hint: 'Membuka Variable View' },
+      dlg('Sort Cases...', 'sortCases'),
+      dlg('Select Cases...', 'selectCases'),
+      dlg('Split File...', 'splitFile'),
+      dlg('Weight Cases...', 'weightCases'),
+      sep,
+      { label: 'Merge Files', sub: [dlg('Add Cases...', 'merge', { mode: 'cases' }), dlg('Add Variables...', 'merge', { mode: 'vars' })] },
+      dlg('Identify Duplicate Cases...', 'duplicates'),
+    ].map((i) => ({ ...i, disabled: i.sep ? undefined : noData })),
+  },
+  {
+    label: 'Transform',
+    items: [
+      dlg('Compute Variable...', 'compute'),
+      sep,
+      dlg('Recode into Same Variables...', 'recodeSame'),
+      dlg('Recode into Different Variables...', 'recodeDiff'),
+      dlg('Automatic Recode...', 'autoRecode'),
+    ].map((i) => ({ ...i, disabled: i.sep ? undefined : noData })),
+  },
+  {
+    label: 'Analyze',
+    items: [
+      { label: 'Descriptive Statistics', sub: [dlg('Frequencies...', 'frequencies'), dlg('Descriptives...', 'descriptives'), dlg('Explore...', 'explore'), dlg('Crosstabs...', 'crosstabs'), sep, dlg('Q-Q Plots...', 'qq')] },
+      { label: 'Compare Means', sub: [dlg('Means...', 'means'), dlg('One-Sample T Test...', 'ttest1'), dlg('Independent-Samples T Test...', 'ttestInd'), dlg('Paired-Samples T Test...', 'ttestPaired'), dlg('One-Way ANOVA...', 'oneway')] },
+      { label: 'Correlate', sub: [dlg('Bivariate...', 'corr'), dlg('Partial...', 'partial')] },
+      { label: 'Regression', sub: [dlg('Linear...', 'linreg'), dlg('Binary Logistic...', 'logistic')] },
+      { label: 'Scale', sub: [dlg('Reliability Analysis...', 'reliability')] },
+      { label: 'Nonparametric Tests', sub: [{ label: 'Legacy Dialogs', sub: [dlg('Chi-square...', 'npChisq'), dlg('1-Sample K-S...', 'npKS'), dlg('2 Independent Samples...', 'np2ind'), dlg('K Independent Samples...', 'npKind'), dlg('2 Related Samples...', 'np2rel'), dlg('K Related Samples...', 'npKrel')] }] },
+      sep,
+      dlg('Power Analysis / Sample Size...', 'samplesize'),
+    ],
+  },
+  {
+    label: 'Graphs',
+    items: [{ label: 'Legacy Dialogs', sub: [dlg('Bar...', 'graph', { type: 'bar' }), dlg('Pie...', 'graph', { type: 'pie' }), dlg('Boxplot...', 'graph', { type: 'boxplot' }), dlg('Histogram...', 'graph', { type: 'histogram' }), dlg('Scatter/Dot...', 'graph', { type: 'scatter' })] }],
+  },
+  {
+    label: 'Utilities',
+    items: [dlg('Variables...', 'variablesInfo'), dlg('Statistics Coach (Pilih Uji)...', 'testChooser'), sep, { label: 'Clear Output', action: () => st().clearOutput() }, { label: 'Reset Weight/Filter/Split', action: () => { const d = st().dataset; st().commit({ ...d, weightVar: null, filterVar: null, splitVars: [], splitMode: null }); st().toast('Weight, filter, dan split dimatikan.', 'success'); } }],
+  },
+  {
+    label: 'Extensions',
+    items: [dlg('Kalkulator Besar Sampel (Bab 13)...', 'samplesize'), dlg('Pemilih Uji Statistik (Bab 14)...', 'testChooser'), { label: 'Case Library...', dialog: 'openCase' }],
+  },
+  {
+    label: 'Window',
+    items: [{ label: 'Data Editor', action: () => st().setUI({ win: 'data' }) }, { label: 'Output Viewer', action: () => st().setUI({ win: 'output' }) }, { label: 'Syntax Editor', action: () => st().setUI({ win: 'syntax' }) }],
+  },
+  {
+    label: 'Help',
+    items: [{ label: 'Topics (Learning Materials)', action: () => st().go('learn') }, { label: 'Tutorial Center', action: () => st().go('tutorials') }, dlg('Statistics Coach...', 'testChooser'), sep, dlg('About METLIT JIDNI...', 'about')],
+  },
+];
