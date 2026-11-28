@@ -99,7 +99,7 @@ export const useStore = create<State>((set, get) => ({
   output: persisted.output ?? [],
   syntax: persisted.syntax ?? [],
   drafts: {},
-  ui: { view: 'home', win: 'data', editorTab: 'data', valueLabels: false, openMenu: null, dialog: null, selected: { row: 0, col: 0 }, sidebarOpen: true, selectedOutput: null, learnChapter: 1 },
+  ui: { view: 'home', win: 'data', editorTab: 'data', valueLabels: false, openMenu: null, dialog: null, selected: { row: 0, col: 0 }, sidebarOpen: typeof window === 'undefined' || window.innerWidth >= 1360, selectedOutput: null, learnChapter: 1 },
   settings: { ...DEFAULT_SETTINGS, ...(persisted.settings ?? {}) },
   progress: { ...EMPTY_PROGRESS, ...(persisted.progress ?? {}) },
   tutorial: null,

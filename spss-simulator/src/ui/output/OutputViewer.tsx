@@ -112,7 +112,7 @@ export function OutputViewer() {
         <button type="button" className={`btn btn-sm ${showInterp ? 'primary' : ''}`} onClick={() => setSettings({ showInterp: !showInterp })} data-tut="btn:interp">💡 Interpretation Assistant</button>
       </div>
       <div className="flex flex-1 min-h-0">
-        <div className="out-tree w-[230px] shrink-0 print:hidden hidden md:block" aria-label="Outline output">
+        <div className="out-tree w-[210px] shrink-0 print:hidden hidden lg:block" aria-label="Outline output">
           <div className="node font-semibold">📄 Output</div>
           {output.map((og) => (
             <div key={og.id}>
@@ -134,14 +134,14 @@ export function OutputViewer() {
           ))}
         </div>
         {showInterp && g && (
-          <div className="w-[360px] shrink-0 border-l border-[#c7ced6] bg-[#fafbfc] overflow-auto print:hidden hidden lg:block" aria-label="Interpretation Assistant">
+          <div className="w-[340px] shrink-0 border-l border-[#c7ced6] bg-[#fafbfc] overflow-auto print:hidden hidden xl:block" aria-label="Interpretation Assistant">
             <div className="px-3 py-2 border-b bg-white font-semibold text-[#163f6b] text-[13px]">💡 Interpretation Assistant <div className="text-[11px] font-normal text-gray-500">{g.title} — disusun dari output aktual</div></div>
             <InterpPanel interp={g.interp} />
           </div>
         )}
       </div>
       {showInterp && g && (
-        <div className="lg:hidden border-t max-h-[40%] overflow-auto bg-[#fafbfc] print:hidden"><InterpPanel interp={g.interp} /></div>
+        <div className="xl:hidden border-t max-h-[38%] overflow-auto bg-[#fafbfc] print:hidden"><InterpPanel interp={g.interp} /></div>
       )}
     </div>
   );

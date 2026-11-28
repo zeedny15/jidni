@@ -15,7 +15,9 @@ function niceTicks(lo: number, hi: number, n = 6): number[] {
   const mag = Math.pow(10, Math.floor(Math.log10(step0)));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0) ?? step0;
   const out: number[] = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Number(v.toFixed(10)));
+  // mulai dari kelipatan step ≤ lo dan berakhir pada kelipatan step ≥ hi → rentang data selalu tercakup
+  for (let v = Math.floor(lo / step + 1e-9) * step; v < hi + step - 1e-9; v += step) out.push(Number(v.toFixed(10)));
+  if (out[out.length - 1] < hi - 1e-9) out.push(Number((out[out.length - 1] + step).toFixed(10)));
   return out;
 }
 function useFmt() {
@@ -25,6 +27,8 @@ function useFmt() {
 
 function Axes({ xs, ys, sx, sy, xLabel, yLabel, catLabels }: { xs: number[]; ys: number[]; sx: (v: number) => number; sy: (v: number) => number; xLabel?: string; yLabel?: string; catLabels?: { x: number; label: string }[] }) {
   const f = useFmt();
+  ys = ys.filter((y) => sy(y) >= M.t - 0.5 && sy(y) <= M.t + PH + 0.5);
+  xs = xs.filter((x) => sx(x) >= M.l - 0.5 && sx(x) <= M.l + PW + 0.5);
   return (
     <g fontSize="11" fontFamily="Arial" fill="#333">
       <rect x={M.l} y={M.t} width={PW} height={PH} fill="#fff" stroke="#999" />

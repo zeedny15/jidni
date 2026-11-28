@@ -42,3 +42,10 @@ assets/js/modules/*.js       Isi & visual tiap topik
 ## Menambah / mengubah modul
 Isi topik ada di `assets/js/modules/<id>.js` dan memanggil `registerModule({ id, sections: [...] })`.
 Jenis kartu yang tersedia: HTML bebas, `explorer` (langkah + visual), `chain`, `clinic`, `order`, `match`, dan bagian `quiz`.
+
+## METLIT JIDNI — SPSS Simulator (baru)
+Simulator IBM SPSS Statistics interaktif untuk belajar biostatistik (15 bab e-book METLIT JIDNI):
+Data/Variable View, menu Analyze lengkap, Output Viewer, Interpretation Assistant, 22 tutorial klik-demi-klik,
+Practice Lab bernilai otomatis, Case Library (DATA SIMULASI), dan CBT/OSPE.
+- Buka langsung: `spss/index.html` (satu berkas, bisa offline).
+- Kode sumber, cara instalasi, dan pengujian: lihat `spss-simulator/README.md`.

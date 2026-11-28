@@ -75,6 +75,8 @@ export function TutorialOverlay() {
     else top = Math.max(10, Math.min(window.innerHeight - 290, rect.top - 10));
     if (top + 260 > window.innerHeight) top = Math.max(10, rect.top - 270);
   } else { left = window.innerWidth - W - 24; top = 70; }
+  // Target besar (mis. seluruh grid): taruh kartu di pojok kanan bawah agar sel tetap bisa diklik
+  if (rect && (rect.width > window.innerWidth * 0.45 || rect.height > window.innerHeight * 0.45)) { left = window.innerWidth - W - 24; top = window.innerHeight - 330; }
   // Bila dialog terbuka, letakkan kartu di luar dialog agar tidak menutupi kotak isian
   const dlgs = document.querySelectorAll('.dlg');
   const dr = dlgs.length ? dlgs[dlgs.length - 1].getBoundingClientRect() : null;
