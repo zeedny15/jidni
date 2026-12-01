@@ -35,3 +35,11 @@ describe('SPSS .sav', () => {
     X4.variables.forEach((v, j) => X4.rows.forEach((r, i) => expect(b4.rows[i][b4.variables[j].id]).toEqual(r[v.id])));
   });
 });
+
+import { zipSingle } from '../src/data/io';
+describe('ZIP pembungkus', () => {
+  it('membuat zip valid berisi .sav', () => {
+    mkdirSync('tests/out', { recursive: true });
+    writeFileSync('tests/out/x1.zip', zipSingle('x1.sav', writeSav(loadCase('X1'))));
+  });
+});

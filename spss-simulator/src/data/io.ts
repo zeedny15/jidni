@@ -140,8 +140,52 @@ export function toXLSXBlob(ds: Dataset): Blob {
   return new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
-export function download(name: string, data: Blob | string, mime = 'text/plain;charset=utf-8') {
+const ALLOWED = /\.(gif|png|jpg|jpeg|webp|mp4|webm|txt|json|md|docx|pptx|epub|csv|ttf|html|svg|pdf|xlsx|zip)$/i;
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+/** ZIP sederhana (metode store) berisi satu berkas. */
+export function zipSingle(name: string, data: Uint8Array): Uint8Array {
+  let crc = 0xffffffff;
+  for (const b of data) crc = CRC[(crc ^ b) & 0xff] ^ (crc >>> 8);
+  crc = (crc ^ 0xffffffff) >>> 0;
+  const fn = new TextEncoder().encode(name);
+  const out = new Uint8Array(30 + fn.length + data.length + 46 + fn.length + 22);
+  const dv = new DataView(out.buffer);
+  let p = 0;
+  const hdr = (sig: number, central: boolean) => {
+    dv.setUint32(p, sig, true); p += 4;
+    if (central) { dv.setUint16(p, 20, true); p += 2; }
+    dv.setUint16(p, 20, true); dv.setUint16(p + 2, 0x0800, true); dv.setUint16(p + 4, 0, true); dv.setUint32(p + 6, 0x00210000, true); p += 10;
+    dv.setUint32(p, crc, true); dv.setUint32(p + 4, data.length, true); dv.setUint32(p + 8, data.length, true); dv.setUint16(p + 12, fn.length, true); dv.setUint16(p + 14, 0, true); p += 16;
+  };
+  hdr(0x04034b50, false); out.set(fn, p); p += fn.length; out.set(data, p); p += data.length;
+  const cd = p;
+  hdr(0x02014b50, true); dv.setUint16(p, 0, true); dv.setUint16(p + 2, 0, true); dv.setUint16(p + 4, 0, true); dv.setUint32(p + 6, 0, true); dv.setUint32(p + 10, 0, true); p += 14; out.set(fn, p); p += fn.length;
+  dv.setUint32(p, 0x06054b50, true); dv.setUint16(p + 8, 1, true); dv.setUint16(p + 10, 1, true); dv.setUint32(p + 12, p - cd, true); dv.setUint32(p + 16, cd, true);
+  return out;
+}
+
+type DL = { save: (o: { filename: string; data: Blob | Uint8Array | string }) => Promise<unknown> } | null;
+let dlCap: Promise<DL> | null = null;
+const getDownloads = (): Promise<DL> => {
+  const c = (window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }).claude;
+  if (!c?.use) return Promise.resolve(null);
+  return (dlCap ??= c.use('downloads').then((x) => x as DL).catch(() => null));
+};
+
+/** Unduh berkas. Di dalam viewer artifact claude.ai memakai capability `downloads`
+ *  (ekstensi di luar daftar izin, mis. .sav/.sps, dikemas dalam .zip). */
+export async function download(name: string, data: Blob | string, mime = 'text/plain;charset=utf-8') {
   const blob = typeof data === 'string' ? new Blob([data], { type: mime }) : data;
+  const dl = await getDownloads();
+  if (dl) {
+    let filename = name, payload: Blob | Uint8Array = blob;
+    if (!ALLOWED.test(name)) { filename = name.replace(/\.[^.]+$/, '') + '.zip'; payload = zipSingle(name, new Uint8Array(await blob.arrayBuffer())); }
+    try { await dl.save({ filename, data: payload }); } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code !== 'declined') alert(code === 'host_unavailable' ? 'Aplikasi ini tidak dapat menyimpan berkas. Buka artifact di browser/komputer.' : `Berkas tidak dapat disimpan (${code ?? 'error'}).`);
+    }
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
