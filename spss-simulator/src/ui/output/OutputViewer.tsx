@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
+import { RunLog } from '../../analysis/syntaxRun';
 import { OutputGroup, OutputItem, PivotTable, cellText, tableToHTML, tableToTSV, Interp } from '../../analysis/output';
 import { Chart } from './Charts';
 import { copyText, exportOutputHTML } from '../actions';
@@ -148,29 +149,54 @@ export function OutputViewer() {
 }
 
 export function SyntaxEditor() {
-  const syntax = useStore((s) => s.syntax);
-  const run = useStore((s) => s.run);
-  const [extra, setExtra] = useState('');
+  const text = useStore((s) => s.syntaxText);
+  const runText = useStore((s) => s.runSyntaxText);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const gutter = useRef<HTMLDivElement>(null);
+  const [log, setLog] = useState<RunLog[]>([]);
+  const lines = text.split('\n').length;
+  const setText = (t: string) => useStore.setState({ syntaxText: t });
+  const selection = () => {
+    const el = ref.current;
+    if (!el) return text;
+    const { selectionStart: a, selectionEnd: b } = el;
+    if (a !== b) return text.slice(a, b);
+    // tanpa seleksi: perintah tempat kursor berada (Run Current)
+    const before = text.slice(0, a), after = text.slice(a);
+    const s0 = Math.max(before.lastIndexOf('.\n') + 2, before.lastIndexOf('\n\n') + 2, 0);
+    const e1 = after.search(/\.\s*(\n|$)/);
+    return text.slice(s0 === 1 ? 0 : s0, e1 >= 0 ? a + e1 + 1 : text.length);
+  };
+  const go = (src: string) => setLog(runText(src));
+  const errLines = new Set(log.filter((l) => l.status === 'error').map((l) => l.line));
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-white">
-      <div className="flex items-center gap-2 px-2 h-8 bg-[#f4f6f8] border-b text-[12px]">
-        <b className="text-[#163f6b]">Syntax Editor</b>
-        <span className="text-gray-500">Tombol Paste pada dialog menulis sintaks di sini. Klik ▶ Run untuk menjalankan.</span>
-        <span className="flex-1" />
-        <button type="button" className="btn btn-sm" disabled={!syntax.length} onClick={() => syntax.forEach((s) => run(s.spec))}>▶ Run All</button>
-        <button type="button" className="btn btn-sm" disabled={!syntax.length} onClick={() => useStore.setState({ syntax: [] })}>Clear</button>
+      <div className="flex items-center gap-1 px-2 h-8 bg-[#f4f6f8] border-b text-[12px] flex-wrap">
+        <b className="text-[#163f6b] mr-2">Syntax Editor</b>
+        <button type="button" className="btn btn-sm" onClick={() => go(text)} disabled={!text.trim()} data-tut="syn:runAll" title="Run → All (Ctrl+Shift+Enter)">▶▶ Run All</button>
+        <button type="button" className="btn btn-sm" onClick={() => go(selection())} disabled={!text.trim()} data-tut="syn:runSel" title="Run → Selection / Current (Ctrl+R)">▶ Run Selection</button>
+        <button type="button" className="btn btn-sm" onClick={() => { setText(''); setLog([]); }} disabled={!text}>Clear</button>
+        <span className="text-gray-500 ml-2 hidden md:inline">Ketik sintaks SPSS (diakhiri titik) atau klik Paste di dialog. Sorot sebagian lalu Run Selection.</span>
       </div>
-      <div className="flex-1 overflow-auto p-3 font-mono text-[12.5px]">
-        {!syntax.length && <div className="text-gray-500 font-sans">Belum ada sintaks. Buka dialog analisis lalu klik <b>Paste</b>.</div>}
-        {syntax.map((s, i) => (
-          <div key={s.id} className="flex gap-2 group mb-2">
-            <div className="text-gray-400 w-6 text-right select-none">{i + 1}</div>
-            <pre className="flex-1 text-[#1d3b6b] whitespace-pre-wrap">{s.text}</pre>
-            <div className="opacity-60 group-hover:opacity-100 flex flex-col gap-1"><button type="button" className="btn btn-sm" onClick={() => run(s.spec)}>▶ Run</button><button type="button" className="btn btn-sm" onClick={() => useStore.setState({ syntax: syntax.filter((x) => x.id !== s.id) })}>✕</button></div>
-          </div>
-        ))}
-        <textarea className="w-full border mt-3 p-2 h-24 text-[12px]" placeholder="Catatan sintaks / komentar (tidak dieksekusi)…" value={extra} onChange={(e) => setExtra(e.target.value)} />
+      <div className="flex flex-1 min-h-0">
+        <div ref={gutter} className="w-10 shrink-0 bg-[#f7f8fa] border-r text-right pr-1 pt-2 font-mono text-[12.5px] leading-[18px] text-gray-400 overflow-hidden select-none">
+          {Array.from({ length: lines }, (_, i) => <div key={i} className={errLines.has(i + 1) ? 'text-red-600 font-bold' : ''}>{i + 1}</div>)}
+        </div>
+        <textarea ref={ref} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} data-tut="syn:editor"
+          onScroll={(e) => { if (gutter.current) gutter.current.scrollTop = (e.target as HTMLTextAreaElement).scrollTop; }}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') { e.preventDefault(); go(selection()); }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'Enter') { e.preventDefault(); go(text); }
+            if (e.key === 'Tab') { e.preventDefault(); const el = e.currentTarget; const a = el.selectionStart; setText(text.slice(0, a) + '  ' + text.slice(el.selectionEnd)); requestAnimationFrame(() => el.setSelectionRange(a + 2, a + 2)); }
+          }}
+          placeholder={"* Contoh:\nCOMPUTE imt2 = imt ** 2.\nRECODE imt (LOWEST THRU 18.4=1) (18.5 THRU 24.9=2) (25 THRU HIGHEST=3) INTO imt_kat.\nVALUE LABELS imt_kat 1 'Kurus' 2 'Normal' 3 'Gemuk'.\nFREQUENCIES VARIABLES=imt_kat.\nT-TEST GROUPS=jk(1 2) /VARIABLES=imt."}
+          className="flex-1 resize-none outline-none p-2 font-mono text-[12.5px] leading-[18px] text-[#1d3b6b] whitespace-pre overflow-auto" />
       </div>
+      {log.length > 0 && (
+        <div className="max-h-40 overflow-auto border-t bg-[#fbfbfb] text-[11.5px] font-mono p-2" data-tut="syn:log">
+          {log.map((l, i) => <div key={i} className={l.status === 'error' ? 'text-red-700' : l.status === 'ok' ? 'text-green-800' : 'text-gray-500'}>baris {l.line}: {l.status === 'ok' ? '✔' : l.status === 'error' ? '✖' : '·'} {l.text.split('\n')[0].slice(0, 60)} — {l.message}</div>)}
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useStore } from '../../store';
 import * as AD from './AnalysisDialogs';
 import * as DD from './DataDialogs';
 import * as XD from './AdvancedDialogs';
+import * as TD from './TransformDialogs';
 
 const MAP: Record<string, () => JSX.Element | null> = {
   frequencies: AD.FrequenciesDialog, descriptives: AD.DescriptivesDialog, explore: AD.ExploreDialog, crosstabs: AD.CrosstabsDialog, qq: AD.QQDialog,
@@ -16,6 +17,7 @@ const MAP: Record<string, () => JSX.Element | null> = {
   testChooser: DD.TestChooserDialog,
   glmUni: XD.GlmUniDialog, glmRM: XD.GlmRMDialog, km: XD.KMDialog, cox: XD.CoxDialog, roc: XD.ROCDialog, factor: XD.FactorDialog, kmeans: XD.KMeansDialog,
   curvefit: XD.CurveFitDialog, npBinom: XD.NpBinomDialog, npRuns: XD.NpRunsDialog, caseSummaries: XD.CaseSummariesDialog, codebook: XD.CodebookDialog,
+  countValues: TD.CountDialog, rankCases: TD.RankDialog, visualBin: TD.VisualBinDialog, replaceMissing: TD.ReplaceMissingDialog, transpose: TD.TransposeDialog, aggregate: TD.AggregateDialog, defineProps: TD.DefineVarPropsDialog,
 };
 
 export function DialogHost() {

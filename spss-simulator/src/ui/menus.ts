@@ -24,12 +24,13 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
     label: 'File',
     items: [
       { label: 'New', sub: [{ label: 'Data', action: A.newData }, { label: 'Syntax', action: () => st().setUI({ win: 'syntax' }) }, { label: 'Output', action: () => { st().clearOutput(); st().setUI({ win: 'output' }); } }] },
-      { label: 'Open', sub: [{ label: 'Data... (.sav, .csv, .xlsx, .jidni.json)', action: A.openFile, shortcut: 'Ctrl+O' }, { label: 'Sample Dataset (Case Library)...', dialog: 'openCase' }] },
+      { label: 'Open', sub: [{ label: 'Data... (.sav, .csv, .xlsx, .jidni.json)', action: A.openFile, shortcut: 'Ctrl+O' }, { label: 'Sample Dataset (Case Library)...', dialog: 'openCase' }, { label: 'Syntax (.sps)...', action: A.openSyntax }] },
       { label: 'Import Data', sub: [{ label: 'SPSS Statistics (.sav)...', action: A.openFile }, { label: 'Excel...', action: A.openFile }, { label: 'CSV Data...', action: A.openFile }] },
       sep,
       { label: 'Save', action: A.saveProject, shortcut: 'Ctrl+S' },
       { label: 'Save As... (.sav SPSS)', action: A.exportSAV, shortcut: 'Ctrl+Shift+S' },
       { label: 'Save Project (.jidni.json, data + output + syntax)', action: A.saveProject },
+      { label: 'Save Syntax (.sps)', action: A.saveSyntax },
       { label: 'Export', sub: [{ label: 'SPSS Statistics (.sav)...', action: A.exportSAV }, { label: 'Excel (.xlsx)...', action: A.exportXLSX }, { label: 'CSV...', action: A.exportCSV }, { label: 'Output sebagai HTML...', action: () => A.exportOutputHTML() }] },
       sep,
       { label: 'Print Output...', action: () => { st().setUI({ win: 'output' }); setTimeout(() => window.print(), 300); } },
@@ -76,7 +77,7 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
   {
     label: 'Data',
     items: [
-      { label: 'Define Variable Properties...', action: () => st().setUI({ win: 'data', editorTab: 'variable' }), hint: 'Membuka Variable View' },
+      dlg('Define Variable Properties...', 'defineProps'),
       dlg('Sort Cases...', 'sortCases'),
       dlg('Select Cases...', 'selectCases'),
       dlg('Split File...', 'splitFile'),
@@ -84,16 +85,24 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
       sep,
       { label: 'Merge Files', sub: [dlg('Add Cases...', 'merge', { mode: 'cases' }), dlg('Add Variables...', 'merge', { mode: 'vars' })] },
       dlg('Identify Duplicate Cases...', 'duplicates'),
+      sep,
+      dlg('Transpose...', 'transpose'),
+      dlg('Aggregate...', 'aggregate'),
     ].map((i) => ({ ...i, disabled: i.sep ? undefined : noData })),
   },
   {
     label: 'Transform',
     items: [
       dlg('Compute Variable...', 'compute'),
+      dlg('Count Values within Cases...', 'countValues'),
       sep,
       dlg('Recode into Same Variables...', 'recodeSame'),
       dlg('Recode into Different Variables...', 'recodeDiff'),
       dlg('Automatic Recode...', 'autoRecode'),
+      dlg('Visual Binning...', 'visualBin'),
+      sep,
+      dlg('Rank Cases...', 'rankCases'),
+      dlg('Replace Missing Values...', 'replaceMissing'),
     ].map((i) => ({ ...i, disabled: i.sep ? undefined : noData })),
   },
   {

@@ -5,6 +5,7 @@ import { loadCase } from './data/datasets';
 import { AnalysisSpec } from './analysis/specs';
 import { DEFAULT_FORMAT, FormatSettings, OutputGroup } from './analysis/output';
 import { runAnalysis } from './analysis/run';
+import { runSyntax, RunLog } from './analysis/syntaxRun';
 
 export type View = 'home' | 'simulator' | 'tutorials' | 'learn' | 'practice' | 'cases' | 'cbt' | 'progress' | 'settings';
 export type SimWindow = 'data' | 'output' | 'syntax';
@@ -47,6 +48,8 @@ interface State {
   dirty: boolean;
   output: OutputGroup[];
   syntax: SyntaxEntry[];
+  /** isi Syntax Editor (teks bebas, dapat diedit & dijalankan) */
+  syntaxText: string;
   drafts: Record<string, Record<string, unknown>>;
   ui: UI;
   settings: Settings;
@@ -67,6 +70,8 @@ interface State {
   setDraft: (id: string, draft: Record<string, unknown>) => void;
   run: (spec: AnalysisSpec) => OutputGroup | null;
   addSyntax: (spec: AnalysisSpec, text: string) => void;
+  appendSyntax: (text: string) => void;
+  runSyntaxText: (text: string) => RunLog[];
   removeOutput: (groupId: string, itemId?: string) => void;
   clearOutput: () => void;
   toast: (text: string, kind?: Toast['kind']) => void;
@@ -80,7 +85,7 @@ interface State {
 }
 
 const LS = 'metlit-jidni-spss-v1';
-interface Persisted { settings: Settings; progress: Progress; dataset?: Dataset; output?: OutputGroup[]; syntax?: SyntaxEntry[] }
+interface Persisted { settings: Settings; progress: Progress; dataset?: Dataset; output?: OutputGroup[]; syntax?: SyntaxEntry[]; syntaxText?: string }
 function loadPersisted(): Partial<Persisted> {
   try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch { return {}; }
 }
@@ -98,6 +103,7 @@ export const useStore = create<State>((set, get) => ({
   dirty: false,
   output: persisted.output ?? [],
   syntax: persisted.syntax ?? [],
+  syntaxText: persisted.syntaxText ?? (persisted.syntax ?? []).map((x) => x.text).join('\n\n'),
   drafts: {},
   ui: { view: 'home', win: 'data', editorTab: 'data', valueLabels: false, openMenu: null, dialog: null, selected: { row: 0, col: 0 }, sidebarOpen: typeof window === 'undefined' || window.innerWidth >= 1360, selectedOutput: null, learnChapter: 1 },
   settings: { ...DEFAULT_SETTINGS, ...(persisted.settings ?? {}) },
@@ -128,7 +134,24 @@ export const useStore = create<State>((set, get) => ({
       return null;
     }
   },
-  addSyntax: (spec, text) => { set((s) => ({ syntax: [...s.syntax, { id: `s${Date.now()}`, text, spec }], ui: { ...s.ui, win: 'syntax', dialog: null } })); get().log('syntax.paste', spec.proc); },
+  addSyntax: (spec, text) => { set((s) => ({ syntax: [...s.syntax, { id: `s${Date.now()}`, text, spec }], syntaxText: (s.syntaxText.trimEnd() ? s.syntaxText.trimEnd() + '\n\n' : '') + text + '\n', ui: { ...s.ui, win: 'syntax', dialog: null } })); get().log('syntax.paste', spec.proc); },
+  appendSyntax: (text) => set((s) => ({ syntaxText: (s.syntaxText.trimEnd() ? s.syntaxText.trimEnd() + '\n\n' : '') + text + '\n', ui: { ...s.ui, win: 'syntax', dialog: null } })),
+  runSyntaxText: (text) => {
+    const st = get();
+    const groups: OutputGroup[] = [];
+    const { ds, log } = runSyntax(text, st.dataset, (spec, d) => {
+      const { group, mutate } = runAnalysis(spec, d, st.settings);
+      groups.push(group);
+      get().log('analysis.run', { proc: spec.proc, spec, groupId: group.id, via: 'syntax' });
+      return mutate ? mutate(d) : undefined;
+    });
+    if (ds !== st.dataset) st.commit(ds);
+    const errs = log.filter((l) => l.status === 'error');
+    const logGroup: OutputGroup = { id: `g${Date.now()}`, procedure: 'Log', title: 'Log — Syntax Run', time: Date.now(), datasetName: ds.name, items: [{ kind: 'text', id: `x${Date.now()}`, title: 'Log', text: log.map((l) => `[baris ${l.line}] ${l.status === 'ok' ? '✔' : l.status === 'error' ? '✖' : '·'} ${l.text.split('\n')[0].slice(0, 70)}${l.text.length > 70 ? '…' : ''}\n      ${l.message}`).join('\n'), level: errs.length ? 'warning' : 'notes' }], interp: [] };
+    set((s) => ({ output: [...s.output, logGroup, ...groups], ui: { ...s.ui, win: groups.length ? 'output' : s.ui.win, selectedOutput: groups[0]?.id ?? logGroup.id } }));
+    get().toast(errs.length ? `${errs.length} perintah gagal — lihat Log di Output Viewer.` : `${log.filter((l) => l.status === 'ok').length} perintah dijalankan.`, errs.length ? 'error' : 'success');
+    return log;
+  },
   removeOutput: (gid, iid) => set((s) => ({ output: iid ? s.output.map((g) => (g.id === gid ? { ...g, items: g.items.filter((i) => i.id !== iid) } : g)) : s.output.filter((g) => g.id !== gid) })),
   clearOutput: () => set({ output: [] }),
   toast: (text, kind = 'info') => {
@@ -151,7 +174,7 @@ useStore.subscribe((s) => {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
-      const data: Persisted = { settings: s.settings, progress: s.progress, dataset: s.dataset, output: s.output.slice(-40), syntax: s.syntax.slice(-40) };
+      const data: Persisted = { settings: s.settings, progress: s.progress, dataset: s.dataset, output: s.output.slice(-40), syntax: s.syntax.slice(-40), syntaxText: s.syntaxText.slice(-50000) };
       localStorage.setItem(LS, JSON.stringify(data));
     } catch { /* penyimpanan penuh atau diblokir — abaikan */ }
   }, 600);

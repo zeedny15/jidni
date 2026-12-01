@@ -108,7 +108,7 @@ export function moveVariable(ds: Dataset, from: number, to: number): Dataset {
 }
 
 /** Lookup baris → fungsi pencarian nilai berdasarkan nama variabel. */
-function rowLookup(ds: Dataset, r: Row) {
+export function rowLookup(ds: Dataset, r: Row) {
   const map = new Map(ds.variables.map((v) => [v.name.toLowerCase(), v]));
   return (name: string): Val | undefined => {
     if (name === '$casenum') return null;
@@ -195,7 +195,7 @@ export function describeNew(n: NewValue): string {
   return n.kind === 'value' ? String(n.value) : n.kind === 'sysmis' ? 'SYSMIS' : 'Copy';
 }
 
-function applyRules(v: Variable, c: Cell, rules: RecodeRule[]): { hit: boolean; val: Cell } {
+export function applyRules(v: Variable, c: Cell, rules: RecodeRule[]): { hit: boolean; val: Cell } {
   const miss = isMissing(v, c);
   for (const r of rules) {
     const o = r.old;

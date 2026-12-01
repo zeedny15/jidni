@@ -59,6 +59,16 @@ export function exportCSV() {
   const { dataset, settings } = st();
   download(`${safeName(dataset.name)}.csv`, toCSV(dataset, settings.decimal === ',' ? ';' : ',', settings.decimal === ','), 'text/csv;charset=utf-8');
 }
+export async function openSyntax() {
+  const f = await pickFile('.sps,.txt');
+  if (!f) return;
+  useStore.setState({ syntaxText: await f.text() });
+  st().setUI({ view: 'simulator', win: 'syntax' });
+  st().toast(`Sintaks ${f.name} dibuka. Klik Run All untuk menjalankan.`, 'success');
+}
+export function saveSyntax() {
+  download('Syntax1.sps', st().syntaxText || '* (kosong).\n', 'text/plain;charset=utf-8');
+}
 export function exportSAV() {
   const { dataset } = st();
   download(`${safeName(dataset.name)}.sav`, new Blob([writeSav(dataset)], { type: 'application/x-spss-sav' }));

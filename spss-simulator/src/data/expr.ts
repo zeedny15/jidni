@@ -2,6 +2,8 @@
 // Mendukung: + - * / ** ( ), perbandingan (= ~= <> < > <= >= EQ NE LT GT LE GE),
 // logika (AND OR NOT & | ~), string "..." / '...', dan fungsi SPSS umum.
 
+import { pnorm, qnorm, pt, qt, pchisq, pchisqUpper, pf, pfUpper } from '../engine/distributions';
+
 export type Val = number | string | null;
 type Node =
   | { t: 'num'; v: number }
@@ -99,7 +101,7 @@ export function parse(src: string): Node {
   return node;
 }
 
-export const FUNCTIONS = ['ABS', 'SQRT', 'LN', 'LG10', 'EXP', 'RND', 'TRUNC', 'MOD', 'MIN', 'MAX', 'MEAN', 'SUM', 'SD', 'VARIANCE', 'NVALID', 'MISSING', 'SYSMIS', 'ANY', 'RANGE', 'VALUE'];
+export const FUNCTIONS = ['ABS', 'SQRT', 'LN', 'LG10', 'EXP', 'RND', 'TRUNC', 'MOD', 'MIN', 'MAX', 'MEAN', 'MEDIAN', 'SUM', 'SD', 'VARIANCE', 'CFVAR', 'NVALID', 'NMISS', 'MISSING', 'SYSMIS', 'ANY', 'RANGE', 'VALUE', 'SIN', 'COS', 'ARTAN', 'ARSIN', 'CDF.NORMAL', 'IDF.NORMAL', 'PDF.NORMAL', 'CDFNORM', 'PROBIT', 'CDF.T', 'IDF.T', 'CDF.CHISQ', 'CDF.F', 'SIG.CHISQ', 'SIG.F', 'RV.NORMAL', 'RV.UNIFORM', 'UPCASE', 'LOWER', 'LENGTH', 'CONCAT', 'SUBSTR', 'LTRIM', 'RTRIM', 'CHAR.INDEX', 'NUMBER', 'STRING'];
 
 export function collectVars(node: Node, out = new Set<string>()): Set<string> {
   if (node.t === 'var') out.add(node.name.toLowerCase());
@@ -186,6 +188,36 @@ export function evaluate(node: Node, lookup: (name: string) => Val | undefined):
         case 'ANY': return args.slice(1).some((x) => x !== null && x === args[0]) ? 1 : 0;
         case 'RANGE': { const [x, lo, hi] = nums; return x === null || lo === null || hi === null ? null : x >= lo && x <= hi ? 1 : 0; }
         case 'VALUE': return args[0];
+        case 'MEDIAN': { if (!validNums.length) return null; const s = [...validNums].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+        case 'CFVAR': { if (validNums.length < 2) return null; const m = validNums.reduce((a, b) => a + b, 0) / validNums.length; return Math.sqrt(validNums.reduce((s, x) => s + (x - m) ** 2, 0) / (validNums.length - 1)) / m; }
+        case 'NMISS': return args.filter((a) => a === null || a === '').length;
+        case 'SIN': { const x = one(); return x === null ? null : Math.sin(x); }
+        case 'COS': { const x = one(); return x === null ? null : Math.cos(x); }
+        case 'ARTAN': { const x = one(); return x === null ? null : Math.atan(x); }
+        case 'ARSIN': { const x = one(); return x === null || Math.abs(x) > 1 ? null : Math.asin(x); }
+        case 'CDF.NORMAL': { const [x, m, s] = nums; return x === null || m === null || s === null || s <= 0 ? null : pnorm((x - m) / s); }
+        case 'PDF.NORMAL': { const [x, m, s] = nums; return x === null || m === null || s === null || s <= 0 ? null : Math.exp(-0.5 * ((x - m) / s) ** 2) / (s * Math.sqrt(2 * Math.PI)); }
+        case 'IDF.NORMAL': { const [p, m, s] = nums; return p === null || m === null || s === null || p <= 0 || p >= 1 ? null : m + s * qnorm(p); }
+        case 'CDFNORM': { const x = one(); return x === null ? null : pnorm(x); }
+        case 'PROBIT': { const x = one(); return x === null || x <= 0 || x >= 1 ? null : qnorm(x); }
+        case 'CDF.T': { const [x, df] = nums; return x === null || df === null || df <= 0 ? null : pt(x, df); }
+        case 'IDF.T': { const [p, df] = nums; return p === null || df === null || p <= 0 || p >= 1 ? null : qt(p, df); }
+        case 'CDF.CHISQ': { const [x, df] = nums; return x === null || df === null || df <= 0 ? null : x <= 0 ? 0 : pchisq(x, df); }
+        case 'SIG.CHISQ': { const [x, df] = nums; return x === null || df === null || df <= 0 ? null : x <= 0 ? 1 : pchisqUpper(x, df); }
+        case 'CDF.F': { const [x, a, b] = nums; return x === null || a === null || b === null ? null : x <= 0 ? 0 : pf(x, a, b); }
+        case 'SIG.F': { const [x, a, b] = nums; return x === null || a === null || b === null ? null : x <= 0 ? 1 : pfUpper(x, a, b); }
+        case 'RV.NORMAL': { const [m, s] = nums; if (m === null || s === null) return null; const u = 1 - Math.random(), v = Math.random(); return m + s * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+        case 'RV.UNIFORM': { const [a, b] = nums; return a === null || b === null ? null : a + (b - a) * Math.random(); }
+        case 'UPCASE': return args[0] === null ? null : String(args[0]).toUpperCase();
+        case 'LOWER': return args[0] === null ? null : String(args[0]).toLowerCase();
+        case 'LENGTH': return args[0] === null ? null : String(args[0]).trimEnd().length;
+        case 'CONCAT': return args.map((a) => (a === null ? '' : String(a))).join('');
+        case 'LTRIM': return args[0] === null ? null : String(args[0]).trimStart();
+        case 'RTRIM': return args[0] === null ? null : String(args[0]).trimEnd();
+        case 'SUBSTR': { if (args[0] === null || nums[1] === null) return null; const s = String(args[0]); const st = nums[1] - 1; return nums[2] !== null && nums[2] !== undefined ? s.substr(st, nums[2]) : s.slice(st); }
+        case 'CHAR.INDEX': return args[0] === null || args[1] === null ? null : String(args[0]).indexOf(String(args[1])) + 1;
+        case 'NUMBER': { if (args[0] === null) return null; const n = Number(String(args[0]).trim().replace(',', '.')); return Number.isFinite(n) ? n : null; }
+        case 'STRING': return args[0] === null ? null : String(args[0]);
       }
       throw new Error(`Fungsi ${node.fn} belum didukung. Fungsi tersedia: ${FUNCTIONS.join(', ')}.`);
     }
