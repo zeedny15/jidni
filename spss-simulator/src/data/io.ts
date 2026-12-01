@@ -2,6 +2,7 @@
 import * as XLSX from 'xlsx';
 import { Cell, Dataset, Row, emptyDataset, makeVariable, Variable } from './types';
 import { validateVarName } from './transform';
+import { readSav } from './sav';
 
 export function parseCSV(text: string, delimiter?: string): string[][] {
   const firstLine = text.split(/\r?\n/)[0] ?? '';
@@ -103,7 +104,7 @@ export async function importFile(file: File): Promise<Dataset> {
     const m = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }) as (string | number | null)[][];
     return datasetFromMatrix(m, name);
   }
-  if (/\.sav$/i.test(file.name)) throw new Error('Format .sav biner SPSS belum dapat dibaca di browser. Dari SPSS, simpan sebagai Excel/CSV (File → Export), lalu impor di sini.');
+  if (/\.sav$/i.test(file.name)) return readSav(new Uint8Array(await file.arrayBuffer()), file.name);
   throw new Error('Format berkas tidak dikenal. Gunakan .csv, .xlsx, .xls, atau proyek .jidni.json.');
 }
 

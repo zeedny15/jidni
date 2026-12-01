@@ -4,6 +4,7 @@ import { emptyDataset, valueLabel, Cell } from '../data/types';
 import { download, importFile, pickFile, toCSV, toXLSXBlob, parseClipboardTable } from '../data/io';
 import { deleteCases, deleteVariables, insertCases, insertVariable, setCell, parseCellInput, ensureRows } from '../data/transform';
 import { loadCase } from '../data/datasets';
+import { writeSav } from '../data/sav';
 import { tableToHTML, cellText, OutputGroup } from '../analysis/output';
 
 const st = () => useStore.getState();
@@ -57,6 +58,12 @@ export function saveProject() {
 export function exportCSV() {
   const { dataset, settings } = st();
   download(`${safeName(dataset.name)}.csv`, toCSV(dataset, settings.decimal === ',' ? ';' : ',', settings.decimal === ','), 'text/csv;charset=utf-8');
+}
+export function exportSAV() {
+  const { dataset } = st();
+  download(`${safeName(dataset.name)}.sav`, new Blob([writeSav(dataset)], { type: 'application/x-spss-sav' }));
+  useStore.setState({ dirty: false });
+  st().toast('Data disimpan sebagai .sav (dapat dibuka di IBM SPSS Statistics).', 'success');
 }
 export function exportXLSX() {
   const { dataset } = st();
