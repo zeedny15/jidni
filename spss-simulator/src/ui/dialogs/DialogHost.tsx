@@ -16,8 +16,8 @@ const MAP: Record<string, () => JSX.Element | null> = {
   variablesInfo: DD.VariablesInfoDialog, openCase: DD.OpenCaseDialog, about: DD.AboutDialog, graph: DD.GraphDialog, samplesize: DD.SampleSizeDialog,
   testChooser: DD.TestChooserDialog,
   glmUni: XD.GlmUniDialog, glmRM: XD.GlmRMDialog, km: XD.KMDialog, cox: XD.CoxDialog, roc: XD.ROCDialog, factor: XD.FactorDialog, kmeans: XD.KMeansDialog,
-  curvefit: XD.CurveFitDialog, npBinom: XD.NpBinomDialog, npRuns: XD.NpRunsDialog, caseSummaries: XD.CaseSummariesDialog, codebook: XD.CodebookDialog,
-  countValues: TD.CountDialog, rankCases: TD.RankDialog, visualBin: TD.VisualBinDialog, replaceMissing: TD.ReplaceMissingDialog, transpose: TD.TransposeDialog, aggregate: TD.AggregateDialog, defineProps: TD.DefineVarPropsDialog,
+  curvefit: XD.CurveFitDialog, npBinom: XD.NpBinomDialog, npRuns: XD.NpRunsDialog, caseSummaries: XD.CaseSummariesDialog, codebook: XD.CodebookDialog, chartBuilder: XD.ChartBuilderDialog, syntaxRef: XD.SyntaxRefDialog,
+  countValues: TD.CountDialog, rankCases: TD.RankDialog, visualBin: TD.VisualBinDialog, replaceMissing: TD.ReplaceMissingDialog, transpose: TD.TransposeDialog, aggregate: TD.AggregateDialog, defineProps: TD.DefineVarPropsDialog, datasets: TD.DatasetsDialog, fileComments: TD.FileCommentsDialog,
 };
 
 export function DialogHost() {

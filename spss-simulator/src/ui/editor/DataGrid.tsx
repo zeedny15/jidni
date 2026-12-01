@@ -12,6 +12,7 @@ const colW = (chars: number) => Math.max(56, Math.round(chars * 8.6 + 14));
 export function DataGrid() {
   const ds = useStore((s) => s.dataset);
   const labels = useStore((s) => s.ui.valueLabels);
+  const gridLines = useStore((s) => s.ui.gridLines);
   const sel = useStore((s) => s.ui.selected);
   const decimal = useStore((s) => s.settings.decimal);
   const { setUI, commit, toast } = useStore.getState();
@@ -181,7 +182,7 @@ export function DataGrid() {
 
   return (
     <div ref={wrap} className="grid-wrap flex-1" tabIndex={0} onKeyDown={onKey} onPaste={onPaste} onScroll={(e) => setScrollTop((e.target as HTMLDivElement).scrollTop)} data-tut="grid:data" aria-label="Data View">
-      <table className="grid-table" style={{ width: 50 + widths.reduce((a, b) => a + b, 0) }}>
+      <table className={`grid-table ${gridLines === false ? 'nolines' : ''}`} style={{ width: 50 + widths.reduce((a, b) => a + b, 0) }}>
         <colgroup><col style={{ width: 50 }} />{widths.map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
         <thead>
           <tr>

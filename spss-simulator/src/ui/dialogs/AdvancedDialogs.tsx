@@ -383,3 +383,86 @@ export function CodebookDialog() {
 
 // Untuk menghindari peringatan "unused" bila tidak dipakai.
 export const _keep = { isNum, useState };
+
+// ======================= Graphs → Chart Builder (disederhanakan) =======================
+const GALLERY = [
+  { type: 'bar', label: 'Simple Bar', icon: '▮▮▯', x: true, y: 'opt', g: false },
+  { type: 'clusteredBar', label: 'Clustered Bar', icon: '▮▯▮▯', x: true, y: 'opt', g: true },
+  { type: 'line', label: 'Line', icon: '╱╲╱', x: true, y: 'opt', g: 'opt' },
+  { type: 'pie', label: 'Pie', icon: '◔', x: true, y: false, g: false },
+  { type: 'histogram', label: 'Histogram', icon: '▁▃▇▃▁', x: true, y: false, g: false },
+  { type: 'boxplot', label: 'Boxplot', icon: '┬▭┴', x: 'opt', y: true, g: false },
+  { type: 'errorbar', label: 'Error Bar', icon: '⟛', x: true, y: true, g: 'opt' },
+  { type: 'scatter', label: 'Scatter/Dot', icon: '∵', x: true, y: true, g: 'opt' },
+] as const;
+
+export function ChartBuilderDialog() {
+  const id = 'chartBuilder';
+  const [d, set, reset] = useDraft(id, () => ({ type: 'bar', x: '', y: '', group: '', summary: 'count', normal: true, fitLine: true }));
+  const r = useRunner(id);
+  const g = GALLERY.find((x) => x.type === d.type)!;
+  const yNeeded = g.y === true || (g.y === 'opt' && d.summary === 'mean');
+  const spec = (): AnalysisSpec | null => {
+    if (g.x === true && !d.x) return err('Seret/masukkan variabel ke X-Axis.');
+    if (yNeeded && !d.y) return err('Masukkan variabel ke Y-Axis.');
+    if (g.g === true && !d.group) return err('Masukkan variabel ke Cluster on X / Color.');
+    const x = d.type === 'histogram' ? d.x : d.x || undefined;
+    return { proc: 'graph', type: d.type as 'bar', x, y: yNeeded || d.type === 'scatter' ? d.y : undefined, group: g.g ? d.group || undefined : undefined, summary: d.summary as 'count', normal: d.normal, fitLine: d.fitLine };
+  };
+  const targets = [
+    ...(g.x ? [{ key: 'x', label: d.type === 'pie' ? 'Slice by:' : d.type === 'histogram' ? 'X-Axis (variabel numerik):' : 'X-Axis:', multi: false, accept: d.type === 'histogram' || d.type === 'scatter' ? numOnly : undefined }] : []),
+    ...(g.y && (g.y === true || d.summary === 'mean') ? [{ key: 'y', label: g.y === 'opt' ? 'Y-Axis (Mean of):' : 'Y-Axis:', multi: false, accept: numOnly }] : []),
+    ...(g.g ? [{ key: 'group', label: g.g === true ? 'Cluster on X: set color:' : 'Set color / lines by (opsional):', multi: false }] : []),
+  ];
+  return (
+    <Dlg id={id} title="Chart Builder" width={700} onOk={() => r.ok(spec())} onPaste={() => r.paste(spec())} onReset={reset}>
+      <div className="text-[12px] mb-1">Gallery — pilih jenis grafik:</div>
+      <div className="grid grid-cols-4 gap-1 mb-2">
+        {GALLERY.map((x) => (
+          <button key={x.type} type="button" className={`border rounded-sm p-1 text-center text-[11.5px] ${d.type === x.type ? 'bg-[#dbe8f6] border-[#1f5f9e]' : 'bg-white hover:bg-[#f2f6fa]'}`} onClick={() => set({ type: x.type })} data-tut={`gal:${id}:${x.type}`}>
+            <div className="text-[18px] leading-6 text-[#1f5f9e] font-mono">{x.icon}</div>{x.label}
+          </button>
+        ))}
+      </div>
+      {g.y === 'opt' && <Fieldset title="Element Properties — Statistic"><div className="flex gap-4"><Radio name="cbst" label="Count" checked={d.summary === 'count'} onChange={() => set({ summary: 'count' })} /><Radio name="cbst" label="Mean" checked={d.summary === 'mean'} onChange={() => set({ summary: 'mean' })} /></div></Fieldset>}
+      <VarSelector key={d.type + d.summary} id={id} value={d} onChange={(k, v) => set({ [k]: v })} sourceRows={7} targets={targets} />
+      <div className="flex gap-4 mt-1">
+        {d.type === 'histogram' && <Check label="Display normal curve" checked={d.normal} onChange={(v) => set({ normal: v })} />}
+        {d.type === 'scatter' && <Check label="Total fit line (linear)" checked={d.fitLine} onChange={(v) => set({ fitLine: v })} />}
+      </div>
+    </Dlg>
+  );
+}
+
+// ======================= Help → Command Syntax Reference =======================
+export function SyntaxRefDialog() {
+  const rows: [string, string][] = [
+    ['FREQUENCIES', 'FREQUENCIES VARIABLES=jk /STATISTICS=MEAN MEDIAN MODE STDDEV /BARCHART FREQ.'],
+    ['DESCRIPTIVES', 'DESCRIPTIVES VARIABLES=usia imt /SAVE /STATISTICS=MEAN STDDEV MIN MAX.'],
+    ['EXAMINE', 'EXAMINE VARIABLES=imt BY jk /PLOT BOXPLOT HISTOGRAM NPPLOT.'],
+    ['CROSSTABS', 'CROSSTABS /TABLES=terpapar BY sakit BY strata /STATISTICS=CHISQ PHI RISK CMH(1) /CELLS=COUNT ROW.'],
+    ['T-TEST', 'T-TEST GROUPS=jk(1 2) /VARIABLES=imt.  |  T-TEST PAIRS=pre WITH post (PAIRED).  |  T-TEST /TESTVAL=12 /VARIABLES=hb.'],
+    ['ONEWAY', 'ONEWAY skor BY kelompok /STATISTICS DESCRIPTIVES HOMOGENEITY WELCH /POSTHOC=TUKEY GH ALPHA(0.05).'],
+    ['UNIANOVA', 'UNIANOVA turun_bb BY diet jk /POSTHOC=diet(TUKEY) /PLOT=PROFILE(diet*jk) /PRINT=ETASQ HOMOGENEITY.'],
+    ['GLM (repeated)', 'GLM hb_m0 hb_m4 hb_m8 BY kelompok /WSFACTOR=waktu 3 Polynomial /EMMEANS=TABLES(waktu) COMPARE ADJ(BONFERRONI) /PRINT=DESCRIPTIVE ETASQ.'],
+    ['CORRELATIONS', 'CORRELATIONS /VARIABLES=usia imt sistolik /PRINT=TWOTAIL NOSIG.  |  NONPAR CORR /VARIABLES=a b /PRINT=SPEARMAN.'],
+    ['REGRESSION', 'REGRESSION /STATISTICS COEFF OUTS R ANOVA CHANGE COLLIN /DEPENDENT sistolik /METHOD=STEPWISE imt usia aktivitas.'],
+    ['LOGISTIC REGRESSION', 'LOGISTIC REGRESSION VARIABLES status /METHOD=FSTEP(LR) terapi usia /CONTRAST (terapi)=Indicator(1) /PRINT=GOODFIT CI(95).'],
+    ['NPAR TESTS', '/M-W= /K-W= /WILCOXON= /FRIEDMAN= /KENDALL= /COCHRAN= /CHISQUARE= /BINOMIAL(.5)= /RUNS(MEDIAN)= /K-S(NORMAL)='],
+    ['KM / COXREG', 'KM waktu BY terapi /STATUS=status(1) /PRINT TABLE MEAN /PLOT SURVIVAL /TEST LOGRANK.  |  COXREG waktu /STATUS=status(1) /METHOD=ENTER terapi usia /PRINT=CI(95).'],
+    ['ROC', 'ROC skor BY penyakit (1) /PLOT=CURVE(REFERENCE) /PRINT=SE COORDINATES.'],
+    ['FACTOR', 'FACTOR /VARIABLES P1 TO P8 /PRINT INITIAL KMO EXTRACTION ROTATION /PLOT EIGEN /CRITERIA MINEIGEN(1) /EXTRACTION PC /ROTATION VARIMAX.'],
+    ['QUICK CLUSTER', 'QUICK CLUSTER P1 P5 /CRITERIA=CLUSTER(3) MXITER(10) /SAVE CLUSTER /PRINT INITIAL ANOVA.'],
+    ['RELIABILITY', "RELIABILITY /VARIABLES=P1 P2 P3 P4 /SCALE('Pengetahuan') ALL /MODEL=ALPHA /STATISTICS=DESCRIPTIVE SCALE /SUMMARY=TOTAL."],
+    ['Transformasi', "COMPUTE  IF  RECODE … INTO  COUNT  RANK  AUTORECODE  RMV  AGGREGATE  SORT CASES  SELECT IF  FILTER BY  WEIGHT BY  SPLIT FILE  VARIABLE LABELS  VALUE LABELS  MISSING VALUES  VARIABLE LEVEL  FORMATS  RENAME VARIABLES  DELETE VARIABLES  EXECUTE"],
+    ['Grafik', 'GRAPH /HISTOGRAM(NORMAL)=imt.  /BAR(SIMPLE)=MEAN(imt) BY jk.  /BAR(GROUPED)=COUNT BY a BY b.  /LINE(MULTIPLE)=MEAN(y) BY x BY g.  /ERRORBAR(CI 95)=y BY x.  /SCATTERPLOT(BIVAR)=x WITH y.'],
+  ];
+  return (
+    <Dlg id="syntaxRef" title="Command Syntax Reference (yang didukung simulator)" width={760} okLabel="Close" onOk={() => useStore.getState().closeDialog()}>
+      <p className="text-[12px] mb-2">Setiap perintah diakhiri titik (.). Subperintah diawali garis miring (/). Nama variabel tidak peka huruf besar/kecil; gunakan <code>ALL</code> atau <code>a TO d</code> untuk rentang variabel. Komentar diawali <code>*</code>.</p>
+      <div className="max-h-[420px] overflow-auto border">
+        <table className="w-full text-[11.5px]"><tbody>{rows.map(([k, v]) => <tr key={k} className="border-b align-top"><td className="px-2 py-1 font-semibold whitespace-nowrap">{k}</td><td className="px-2 py-1 font-mono text-[#1d3b6b]">{v}</td></tr>)}</tbody></table>
+      </div>
+    </Dlg>
+  );
+}

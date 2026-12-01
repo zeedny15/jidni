@@ -30,6 +30,7 @@ export function SpssWindow() {
   const tab = useStore((s) => s.ui.editorTab);
   const dirty = useStore((s) => s.dirty);
   const setUI = useStore((s) => s.setUI);
+  const ui = useStore((s) => s.ui);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -51,7 +52,7 @@ export function SpssWindow() {
         {ds.simulated && <span className="chip sim-badge ml-1">DATA SIMULASI</span>}
       </div>
       <MenuBar />
-      <Toolbar />
+      {ui.toolbar !== false && <Toolbar />}
       {win === 'data' && (
         <>
           {tab === 'data' && <CellInfo />}
@@ -64,7 +65,7 @@ export function SpssWindow() {
       )}
       {win === 'output' && <OutputViewer />}
       {win === 'syntax' && <SyntaxEditor />}
-      <div className="statusbar">
+      {ui.statusBar !== false && <div className="statusbar">
         <div className="flex-1">IBM SPSS Statistics Processor (Simulator) is ready</div>
         <div>Unicode:ON</div>
         {ds.splitVars.length > 0 && <div className="text-[#163f6b] font-semibold">Split by {ds.splitVars.map((id) => ds.variables.find((v) => v.id === id)?.name).join(', ')}</div>}
@@ -73,7 +74,7 @@ export function SpssWindow() {
         <div className="flex gap-1">
           {(['data', 'output', 'syntax'] as const).map((w) => <button key={w} type="button" className={`px-2 ${win === w ? 'font-bold text-[#163f6b] underline' : ''}`} onClick={() => setUI({ win: w })} data-tut={`win:${w}`}>{w === 'data' ? 'Data Editor' : w === 'output' ? 'Output' : 'Syntax'}</button>)}
         </div>
-      </div>
+      </div>}
       <DialogHost />
     </div>
   );

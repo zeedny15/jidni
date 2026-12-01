@@ -21,7 +21,8 @@ const { chromium } = require('playwright');
     await wait(250);
   }
   // 2. Semua dialog dapat dibuka
-  const dialogs = ['frequencies', 'descriptives', 'explore', 'crosstabs', 'qq', 'means', 'ttest1', 'ttestInd', 'ttestPaired', 'oneway', 'corr', 'partial', 'linreg', 'logistic', 'reliability', 'np2ind', 'npKind', 'np2rel', 'npKrel', 'npChisq', 'npKS', 'sortCases', 'selectCases', 'splitFile', 'weightCases', 'duplicates', 'compute', 'recodeDiff', 'recodeSame', 'autoRecode', 'find', 'gotoCase', 'gotoVar', 'variablesInfo', 'openCase', 'about', 'samplesize', 'testChooser'];
+  const dialogs = ['frequencies', 'descriptives', 'explore', 'crosstabs', 'qq', 'means', 'ttest1', 'ttestInd', 'ttestPaired', 'oneway', 'corr', 'partial', 'linreg', 'logistic', 'reliability', 'np2ind', 'npKind', 'np2rel', 'npKrel', 'npChisq', 'npKS', 'sortCases', 'selectCases', 'splitFile', 'weightCases', 'duplicates', 'compute', 'recodeDiff', 'recodeSame', 'autoRecode', 'find', 'gotoCase', 'gotoVar', 'variablesInfo', 'openCase', 'about', 'samplesize', 'testChooser',
+    'glmUni', 'km', 'cox', 'roc', 'factor', 'kmeans', 'curvefit', 'npBinom', 'npRuns', 'caseSummaries', 'codebook', 'countValues', 'rankCases', 'visualBin', 'replaceMissing', 'transpose', 'aggregate', 'defineProps', 'datasets', 'fileComments', 'chartBuilder', 'syntaxRef'];
   for (const d of dialogs) {
     await page.evaluate((d) => window.__jidni.getState().openDialog(d), d);
     await wait(80);
@@ -42,7 +43,44 @@ const { chromium } = require('playwright');
   const v = await page.evaluate(() => window.__jidni.getState().output.at(-1).items.find((i) => i.key === 'ttest.independent').values);
   if (Math.abs(v.p - 0.013) > 0.0005) errors.push('p t-test tidak sesuai e-book: ' + v.p);
 
+  // 4. Kaplan-Meier lewat menu (dataset SIMULASI X2)
+  await page.evaluate(() => { const s = window.__jidni.getState(); s.go('simulator'); });
+  await page.evaluate(() => window.__jidni.getState().openDialog('openCase'));
+  await page.evaluate(() => window.__jidni.getState().closeDialog());
+  await page.evaluate(() => { const st = window.__jidni.getState(); st.replaceDataset(window.__jidniLoad('X2')); });
+  await wait();
+  await page.click(T('menu:Analyze')); await page.click(T('mi:Analyze>Survival')); await wait();
+  await page.click(T('mi:Analyze>Survival>Kaplan-Meier...')); await wait();
+  await page.click(T('src:km:waktu')); await page.click(T('mv:km:time'));
+  await page.click(T('src:km:status')); await page.click(T('mv:km:status'));
+  await page.click(T('btn:km:Define Event...')); await page.fill(T('inp:km:event'), '1');
+  await page.click(T('btn:km.event:Continue')); await wait();
+  await page.click(T('src:km:terapi')); await page.click(T('mv:km:factor'));
+  await page.click(T('btn:km:OK')); await wait(800);
+  const lr = await page.evaluate(() => window.__jidni.getState().output.at(-1).items.find((i) => i.key === 'km.logrank')?.values);
+  if (!lr || Math.abs(lr['Log Rank (Mantel-Cox)'] - 0.0435) > 0.0005) errors.push('Log rank KM tidak sesuai: ' + JSON.stringify(lr));
+  // 5. Repeated measures: Define → main dialog
+  await page.evaluate(() => window.__jidni.getState().openDialog('glmRM'));
+  await wait(100);
+  if (!(await page.$(T('dlg:glmRM.define')))) errors.push('Dialog Define Factor(s) RM tidak tampil');
+  await page.evaluate(() => window.__jidni.getState().closeDialog());
+  // 6. Syntax Editor: ketik & jalankan
+  await page.evaluate(() => window.__jidni.getState().setUI({ win: 'syntax' }));
+  await wait();
+  await page.fill(T('syn:editor'), "COMPUTE usia10 = usia / 10.\nVARIABLE LABELS usia10 'Usia per dekade'.\nDESCRIPTIVES VARIABLES=usia10\n  /STATISTICS=MEAN STDDEV.\nROC waktu BY status (1) /PRINT=SE.");
+  await page.click(T('syn:runAll')); await wait(800);
+  const st = await page.evaluate(() => { const s = window.__jidni.getState(); return { hasVar: s.dataset.variables.some((v) => v.name === 'usia10'), procs: s.output.slice(-3).map((g) => g.procedure) }; });
+  if (!st.hasVar || !st.procs.includes('Descriptives') || !st.procs.includes('ROC Curve')) errors.push('Syntax run gagal: ' + JSON.stringify(st));
+  // 7. Output: pivot & hide item
+  await page.evaluate(() => window.__jidni.getState().setUI({ win: 'output' }));
+  await wait();
+  const ok7 = await page.evaluate(() => { const s = window.__jidni.getState(); const g = s.output.at(-1); const t = g.items.find((i) => i.kind === 'table'); s.patchOutput(g.id, t.id, { hidden: true }); return window.__jidni.getState().output.at(-1).items.find((i) => i.id === t.id).hidden === true; });
+  if (!ok7) errors.push('Hide output item gagal');
+  // 8. Simpan .sav memicu unduhan
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.evaluate(() => window.__jidniActions.exportSAV())]);
+  if (!dl || !/\.sav$/.test(dl.suggestedFilename())) errors.push('Export .sav tidak menghasilkan unduhan');
+
   await browser.close();
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-  console.log('Smoke test OK — semua halaman, dialog, dan alur t-test berjalan (p = ' + v.p.toFixed(3) + ').');
+  console.log('Smoke test OK — halaman, ' + dialogs.length + ' dialog, alur t-test (p = ' + v.p.toFixed(3) + '), Kaplan-Meier, Syntax Editor, Output, dan .sav berjalan.');
 })();

@@ -39,10 +39,17 @@ interface UI {
   sidebarOpen: boolean;
   selectedOutput: string | null;
   learnChapter: number;
+  gridLines?: boolean;
+  statusBar?: boolean;
+  toolbar?: boolean;
 }
 
 interface State {
   dataset: Dataset;
+  /** dataset lain yang sedang terbuka (Window → DataSet) */
+  openDatasets: Dataset[];
+  activateDataset: (id: string) => void;
+  closeDataset: (id: string) => void;
   past: Dataset[];
   future: Dataset[];
   dirty: boolean;
@@ -73,6 +80,8 @@ interface State {
   appendSyntax: (text: string) => void;
   runSyntaxText: (text: string) => RunLog[];
   removeOutput: (groupId: string, itemId?: string) => void;
+  patchOutput: (groupId: string, itemId: string | null, patch: Record<string, unknown>) => void;
+  insertOutputText: (groupId: string, afterItemId: string | null, title: string, text: string) => void;
   clearOutput: () => void;
   toast: (text: string, kind?: Toast['kind']) => void;
   dismissToast: (id: number) => void;
@@ -98,6 +107,7 @@ let toastId = 1;
 
 export const useStore = create<State>((set, get) => ({
   dataset: persisted.dataset ?? loadCase('A'),
+  openDatasets: [],
   past: [],
   future: [],
   dirty: false,
@@ -113,7 +123,9 @@ export const useStore = create<State>((set, get) => ({
   events: [],
 
   commit: (ds) => set((s) => ({ dataset: ds, past: [...s.past.slice(-99), s.dataset], future: [], dirty: true })),
-  replaceDataset: (ds) => set({ dataset: ds, past: [], future: [], dirty: false, ui: { ...get().ui, selected: { row: 0, col: 0 } } }),
+  replaceDataset: (ds) => set((s) => ({ dataset: ds, openDatasets: s.dataset.id !== ds.id && (s.dataset.variables.length || s.dataset.rows.length) ? [s.dataset, ...s.openDatasets.filter((d) => d.id !== s.dataset.id && d.id !== ds.id)].slice(0, 8) : s.openDatasets.filter((d) => d.id !== ds.id), past: [], future: [], dirty: false, ui: { ...s.ui, selected: { row: 0, col: 0 } } })),
+  activateDataset: (id) => { const d = get().openDatasets.find((x) => x.id === id); if (d) get().replaceDataset(d); },
+  closeDataset: (id) => set((s) => ({ openDatasets: s.openDatasets.filter((d) => d.id !== id) })),
   undo: () => set((s) => (s.past.length ? { dataset: s.past[s.past.length - 1], past: s.past.slice(0, -1), future: [s.dataset, ...s.future] } : s)),
   redo: () => set((s) => (s.future.length ? { dataset: s.future[0], future: s.future.slice(1), past: [...s.past, s.dataset] } : s)),
   setUI: (patch) => set((s) => ({ ui: { ...s.ui, ...patch } })),
@@ -154,6 +166,8 @@ export const useStore = create<State>((set, get) => ({
   },
   removeOutput: (gid, iid) => set((s) => ({ output: iid ? s.output.map((g) => (g.id === gid ? { ...g, items: g.items.filter((i) => i.id !== iid) } : g)) : s.output.filter((g) => g.id !== gid) })),
   clearOutput: () => set({ output: [] }),
+  patchOutput: (gid, iid, patch) => set((s) => ({ output: s.output.map((g) => (g.id !== gid ? g : iid ? { ...g, items: g.items.map((i) => (i.id === iid ? ({ ...i, ...patch } as typeof i) : i)) } : { ...g, ...patch })) })),
+  insertOutputText: (gid, after, title, text) => set((s) => ({ output: s.output.map((g) => { if (g.id !== gid) return g; const items = [...g.items]; const at = after ? items.findIndex((i) => i.id === after) + 1 : items.length; items.splice(at, 0, { kind: 'text', id: `x${Date.now()}`, title, text, level: 'info' }); return { ...g, items }; }) })),
   toast: (text, kind = 'info') => {
     const id = toastId++;
     set((s) => ({ toasts: [...s.toasts, { id, kind, text }] }));

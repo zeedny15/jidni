@@ -211,3 +211,37 @@ export function DefineVarPropsDialog() {
     </Dlg>
   );
 }
+
+// ======================= Window → DataSet =======================
+export function DatasetsDialog() {
+  const cur = useStore((s) => s.dataset);
+  const others = useStore((s) => s.openDatasets);
+  return (
+    <Dlg id="datasets" title="DataSet — dataset yang terbuka" width={520} okLabel="Close" onOk={() => S().closeDialog()}>
+      <p className="text-[12px] mb-2">Seperti SPSS, beberapa dataset dapat terbuka bersamaan. Dataset aktif adalah yang dipakai analisis berikutnya.</p>
+      <div className="listbox" style={{ height: 220 }}>
+        <div className="li on">● {cur.name} <span className="text-gray-500">— aktif · {cur.variables.length} variabel, {cur.rows.length} kasus</span></div>
+        {others.map((d) => (
+          <div key={d.id} className="li flex items-center gap-2">
+            <span className="flex-1 truncate">{d.name} <span className="text-gray-500">· {d.variables.length} var, {d.rows.length} kasus</span></span>
+            <button type="button" className="btn btn-sm" onClick={() => { S().activateDataset(d.id); S().toast(`DataSet aktif: ${d.name}`, 'success'); }}>Activate</button>
+            <button type="button" className="btn btn-sm" onClick={() => S().closeDataset(d.id)}>Close</button>
+          </div>
+        ))}
+        {!others.length && <div className="text-[11.5px] text-gray-500 p-2">Belum ada dataset lain. Buka dataset lain (File → Open / Case Library); dataset sebelumnya tetap tersedia di sini.</div>}
+      </div>
+    </Dlg>
+  );
+}
+
+// ======================= Utilities → Data File Comments =======================
+export function FileCommentsDialog() {
+  const ds = useStore((s) => s.dataset);
+  const [txt, setTxt] = useState(ds.source ?? '');
+  return (
+    <Dlg id="fileComments" title="Data File Comments" width={520} onOk={() => { S().commit({ ...ds, source: txt }); S().closeDialog(); S().toast('Komentar dataset disimpan (ikut tersimpan sebagai dokumen di berkas .sav).', 'success'); }}>
+      <div className="text-[12px] mb-1">Comments:</div>
+      <textarea className="w-full border p-2 h-40 text-[12px] font-mono" value={txt} onChange={(e) => setTxt(e.target.value)} />
+    </Dlg>
+  );
+}

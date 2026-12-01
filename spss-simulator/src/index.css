@@ -51,6 +51,7 @@ body {
 .grid-wrap { position: relative; overflow: auto; background: #fff; outline: none; }
 .grid-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: calc(12.5px * var(--fs)); }
 .grid-table th, .grid-table td { border-right: 1px solid var(--spss-grid); border-bottom: 1px solid var(--spss-grid); height: 22px; padding: 0 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.grid-table.nolines tbody td { border-color: transparent; }
 .grid-table thead th { position: sticky; top: 0; z-index: 3; background: var(--spss-head); font-weight: 400; color: #1d2b3a; text-align: center; border-color: #c2c9d1; user-select: none; }
 .grid-table tbody th { position: sticky; left: 0; z-index: 2; background: var(--spss-head); font-weight: 400; text-align: center; color: #34495e; border-color: #c2c9d1; user-select: none; }
 .grid-table thead th.corner { left: 0; z-index: 4; }

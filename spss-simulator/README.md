@@ -25,11 +25,13 @@ Membutuhkan Node.js ≥ 18. Progres belajar, dataset, dan output tersimpan otoma
 - Toolbar (Open, Save, Print, Recall dialog, Undo/Redo, Go to Case/Variable, Find, Insert Cases/Variable, Split, Weight, Select, Value Labels).
 - **Data View**: grid virtual, edit sel langsung (Enter/Tab/panah, F2), copy–paste dari/ke Excel, klik kanan (Sort, Insert, Clear), label nilai, baris terfilter dicoret, kolom `var` kosong otomatis menjadi variabel baru.
 - **Variable View**: Name, Type, Width, Decimals, Label, Values, Missing, Columns, Align, Measure, Role — perubahan langsung tercermin di Data View; validasi nama variabel ala SPSS.
-- **Data**: Sort Cases, Select Cases (If/Random/Range, filter atau delete), Split File, Weight Cases, Merge Files (Add Cases/Variables), Identify Duplicate Cases.
-- **Transform**: Compute Variable (parser ekspresi + fungsi MEAN, SUM, SQRT, LN, RND, …; If…), Recode into Same/Different Variables (Old and New Values: value, range, LOWEST/HIGHEST, ELSE, SYSMIS), Automatic Recode.
-- **File**: New, Open/Import (CSV, Excel .xlsx/.xls, proyek `.jidni.json`), Save proyek, Export (Excel, CSV, output HTML), Print. Undo/Redo 100 langkah.
+- **Data**: Define Variable Properties (pindai nilai unik → label & measure), Sort Cases, Select Cases (If/Random/Range, filter atau delete), Split File, Weight Cases, Merge Files (Add Cases/Variables), Identify Duplicate Cases, Transpose, Aggregate (tambah variabel atau dataset baru).
+- **Transform**: Compute Variable (parser ekspresi + fungsi MEAN, MEDIAN, SUM, SD, SQRT, LN, RND, CDF.NORMAL, IDF.NORMAL, CDF.T, SIG.CHISQ, RV.NORMAL, UPCASE, SUBSTR, CONCAT, …; If…), Count Values within Cases, Recode into Same/Different Variables (Old and New Values: value, range, LOWEST/HIGHEST, ELSE, SYSMIS), Automatic Recode, Visual Binning (equal percentiles/width, mean±SD, histogram + garis potong), Rank Cases (Rank, Percent, Fractional, Ntiles, Normal Blom, Savage; ties Mean/Low/High/Sequential; By), Replace Missing Values (series mean, mean/median titik terdekat, linear interpolation, trend).
+- **File**: New, Open/Import (**SPSS `.sav`**, CSV, Excel .xlsx/.xls, proyek `.jidni.json`, sintaks `.sps`), **Save As `.sav`** (dapat dibuka di IBM SPSS Statistics: label variabel, value labels, missing values, measure, nama panjang, kompresi bytecode, UTF-8), Save Project, Save Syntax, Export (SPSS .sav, Excel, CSV, output HTML), Print. Undo/Redo 100 langkah.
+- **Syntax Editor yang benar-benar dijalankan**: ketik atau Paste sintaks SPSS lalu **Run All / Run Selection** (Ctrl+R). Interpreter mendukung ±50 perintah — seluruh prosedur Analyze/Graphs di bawah serta COMPUTE, IF, RECODE…INTO, COUNT, RANK, AUTORECODE, RMV, AGGREGATE, SORT CASES, SELECT IF, FILTER, WEIGHT, SPLIT FILE, VARIABLE LABELS, VALUE LABELS, MISSING VALUES, VARIABLE LEVEL, FORMATS, RENAME/DELETE VARIABLES, komentar `*`, `ALL` dan `a TO d`. Log per baris (✔/✖) tampil di editor dan Output Viewer. Help → Command Syntax Reference.
+- **Window**: beberapa dataset terbuka bersamaan (DataSet Switch/Close). **View**: Status Bar, Toolbars, Grid Lines, Value Labels, Variables in output (Labels/Names/Both).
 - **Dialog analisis** menyerupai SPSS: daftar variabel + tombol panah + kotak target, sub-dialog (Statistics…, Options…, Define Groups…, Post Hoc…, Categorical…, Plots…), tombol **OK · Paste · Reset · Cancel · Help**. *Paste* menulis sintaks SPSS ke Syntax Editor dan dapat dijalankan ulang (▶ Run).
-- **Output Viewer**: outline tree, pivot table bergaya SPSS (dapat dipilih, Copy ke Word/Excel, Export CSV/HTML, Delete), grafik SVG (histogram + kurva normal, Normal/Detrended Q-Q, P-P, boxplot dengan outlier, scatter + fit line, bar, pie, means plot), catatan Weight/Filter/Split.
+- **Output Viewer**: outline tree yang dapat dilipat (⊞/⊟) dengan ikon mata (Hide/Show item), pivot table bergaya SPSS (Copy ke Word/Excel, Export CSV/HTML, **Pivot → Transpose Rows and Columns**, edit judul, Insert New Text, Delete), grafik SVG (histogram + kurva normal, Normal/Detrended Q-Q, P-P, boxplot dengan outlier, scatter + fit line, bar/clustered bar, line multi-garis, error bar 95% CI, pie, means/profile plot, kurva survival dengan tanda sensor, kurva ROC + diagonal, scree plot, curve fit), catatan Weight/Filter/Split.
 - **Interpretation Assistant**: dari output aktual — angka yang dibaca, letaknya di tabel, maknanya, perbandingan dengan α, keputusan H0, kesimpulan, contoh kalimat laporan ilmiah, dan peringatan (mis. normalitas tidak cukup dari p saja).
 - Format angka: koma/titik desimal, nol di depan, p sangat kecil ditampilkan **<0,001** (bukan 0,000), α 0,05/0,01/0,10.
 
@@ -45,12 +47,20 @@ Membutuhkan Node.js ≥ 18. Progres belajar, dataset, dan output tersimpan otoma
 | Regression | Linear (Model Summary, ANOVA, Coefficients, Beta, CI, Tolerance/VIF, Durbin-Watson, residual plots, Save PRE/RES), Binary Logistic (Omnibus, −2LL, Cox & Snell, Nagelkerke, Hosmer-Lemeshow, Classification Table, Exp(B) + CI, Categorical First/Last) |
 | Scale | Reliability Analysis: Cronbach's Alpha (+ standardized), Item/Scale statistics, Inter-item correlations, Item-Total Statistics |
 | Power Analysis | Besar sampel Bab 13: Slovin, estimasi proporsi, estimasi rerata, beda dua rerata, beda dua proporsi, koreksi drop-out |
+| **Reports** *(tambahan di luar materi)* | Codebook, Case Summaries (daftar kasus + statistik per kelompok) |
+| **General Linear Model** *(tambahan)* | Univariate (two-/three-way ANOVA & ANCOVA, Type III SS, Levene, partial η², parameter estimates, EM means, post hoc Tukey/Bonferroni/LSD, profile plot); Repeated Measures (within + between, Multivariate Tests Pillai/Wilks/Hotelling/Roy, Mauchly, Greenhouse-Geisser/Huynh-Feldt/Lower-bound, within contrasts, pairwise Bonferroni) |
+| **Crosstabs lanjutan** *(tambahan)* | Gamma, Somers' d, Kendall tau-b/tau-c (+ ASE), Eta, Cohen's Kappa, Layer + Cochran-Mantel-Haenszel (Breslow-Day, Tarone, MH common OR + CI) |
+| **Regression lanjutan** *(tambahan)* | Linear Stepwise/Forward/Backward (R² change, Excluded Variables), Logistic Forward LR/Backward LR, Curve Estimation 10 model |
+| **Classify / Dimension Reduction** *(tambahan)* | K-Means Cluster (pusat awal/akhir, iteration history, ANOVA, simpan QCL_1), Factor (PCA/PAF, KMO & Bartlett, anti-image, communalities, total variance explained, scree plot, Varimax Kaiser normalization, sort & suppress) |
+| **Survival & ROC** *(tambahan)* | Kaplan-Meier (survival table, mean/median + CI, kuartil, Log Rank/Breslow/Tarone-Ware, plot), Cox Regression (Breslow ties, omnibus, HR + CI, survival at mean), ROC Curve (AUC nonparametrik + SE/CI, koordinat, Youden) |
+| **Nonparametric tambahan** | Binomial, Runs, Kendall's W, Cochran's Q |
+| **Graphs** | Chart Builder (galeri 8 jenis), Legacy: Bar, Clustered Bar, Line, Pie, Boxplot, Error Bar, Histogram, Scatter/Dot |
 
 **Belajar**
 - **Tutorial Center** — 22 tutorial klik-demi-klik yang terhubung ke simulator: tombol target disorot, penunjuk animasi, kartu penjelasan, tips & kesalahan umum, progress bar, Next/Previous, **auto-lanjut** saat langkah benar dilakukan (diperiksa dari state simulator).
 - **Learning Materials** — 15 bab mengikuti struktur e-book (tujuan, "penjelasan paling sederhana", teori, analogi, tabel, kasus kedokteran, Variable View, dataset latihan, langkah klik, **output yang dihitung langsung**, interpretasi, kalimat laporan, kesalahan umum, ringkasan, kuis + pembahasan, checklist).
 - **Practice Lab** — 15 praktikum Beginner/Intermediate/Advanced; sistem memeriksa variabel yang dibuat, data yang dimasukkan, uji yang dipilih (memberi feedback bila salah uji), pengaturan dialog (mis. Weight Cases, Collinearity), dan jawaban interpretasi yang kuncinya dihitung engine.
-- **Case Library** — dataset simulasi A–M, R, data mentah & bersih Bab 15 (+ satu dataset latihan Recode tambahan, diberi label).
+- **Case Library** — dataset simulasi A–M, R, data mentah & bersih Bab 15, plus dataset latihan tambahan berlabel SIMULASI: X1 (Recode), X2 (survival), X3 (uji diagnostik/ROC), X4 (kuesioner 8 butir untuk analisis faktor), X5 (Hb 3 kali pengukuran, repeated measures), X6 (faktorial diet × jenis kelamin).
 - **CBT & OSPE** — bank soal pilihan ganda (soal CBT Metpen 2025 dari e-book, kuis tiap bab, pemilihan uji, OR/RR, membaca output) dengan timer, navigasi, tanda ragu, pembahasan; 6 stasiun OSPE berisi tabel output aktual.
 - **Progress & Scores**, **Settings** (Edit → Options).
 
@@ -60,7 +70,7 @@ Prompt merekomendasikan backend Python (FastAPI + SciPy). Aplikasi ini memilih *
 1. dapat dibuka **offline** sebagai satu berkas HTML atau di-host statis (GitHub Pages) tanpa server;
 2. setiap klik OK langsung menghitung ulang dari data pengguna tanpa latensi jaringan.
 
-Ketepatan dijaga dengan **validasi dua lapis**: (a) terhadap seluruh angka output e-book, (b) terhadap SciPy/statsmodels pada data acak (`tests/ref/make_scipy_ref.py` menghasilkan fixture; Python hanya dipakai saat pengujian).
+Ketepatan dijaga dengan **validasi berlapis**: (a) terhadap seluruh angka output e-book, (b) terhadap SciPy/statsmodels pada data acak (`tests/ref/make_scipy_ref.py`), (c) prosedur lanjutan terhadap statsmodels/scikit-learn/factor_analyzer (`tests/ref/make_ref2.py`), (d) pembaca/penulis `.sav` terhadap pyreadstat (`tests/ref/make_sav.py`). Python hanya dipakai saat pengujian. Total 74 unit test + uji UI Playwright (60 dialog, alur menu Kaplan-Meier, Syntax Editor, unduhan .sav).
 
 ```
 spss-simulator/
@@ -95,8 +105,10 @@ Stack: React 18 + TypeScript, Vite, Tailwind CSS, Zustand (state + undo/redo), S
 
 ## Keterbatasan yang diketahui
 
-- Berkas `.sav` biner SPSS belum dapat dibaca di browser — ekspor dari SPSS ke Excel/CSV lalu impor.
-- Repeated-measures ANOVA, Two-way ANOVA, dan analisis faktor tidak termasuk (di luar cakupan latihan e-book; Statistics Coach mengarahkan ke Friedman).
+- `.sav` terkompresi ZSAV ($FL3) dan string > 255 karakter belum didukung; berkas .sav biasa (bytecode/tanpa kompresi) didukung baca & tulis.
+- Syntax Editor mendukung subset sintaks SPSS (lihat Help → Command Syntax Reference); macro, LOOP/DO IF, MATRIX, dan OMS tidak didukung.
+- GLM Univariate mendukung hingga 3 fixed factor (desain penuh); Repeated Measures satu faktor dalam-subjek + satu faktor antar-subjek. Rotasi faktor: Varimax (tanpa Promax/Oblimin). K-Means memakai pemilihan pusat awal ala SPSS; hasil dapat berbeda bila urutan kasus berbeda.
+- Statistik GLM/survival/ROC/faktor divalidasi terhadap statsmodels, scikit-learn, dan factor_analyzer (`tests/ref/make_ref2.py`); Hotelling's Trace memakai aproksimasi F SPSS (Pillai-Samson).
 - Exact test tersedia untuk Fisher 2×2 dan Mann-Whitney (tanpa koreksi ties, seperti SPSS); tabel lebih besar memakai uji asimptotik.
 - Weight Cases memakai frequency weights (bobot pecahan dibulatkan, diberi peringatan).
 - Signifikansi K-S memakai aproksimasi Dallal-Wilkinson (sama dengan SPSS); e-book menyebut nilai K-S-nya dari simulasi, hasilnya sama hingga 3 desimal.

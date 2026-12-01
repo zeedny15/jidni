@@ -1,5 +1,5 @@
 import { Dataset } from '../data/types';
-import { makeContexts, Ctx } from './context';
+import { makeContexts, Ctx, setVarDisplay } from './context';
 import { AnalysisSpec, PROC_TITLE } from './specs';
 import { FormatSettings, OutputGroup, text } from './output';
 import { RunResult, runDescriptives, runExplore, runFrequencies, runQQ } from './runDescriptive';
@@ -62,6 +62,7 @@ const SUBTITLE: Partial<Record<AnalysisSpec['proc'], string>> = {
 };
 
 export function runAnalysis(spec: AnalysisSpec, ds: Dataset, f: FormatSettings): RunOutcome {
+  setVarDisplay(f.varDisplay);
   const ctxs = spec.proc === 'samplesize' ? [{ ds, f, rows: [], weighted: false, warnings: [] } as Ctx] : makeContexts(ds, f);
   const group: OutputGroup = {
     id: uid('g'), procedure: PROC_TITLE[spec.proc], title: SUBTITLE[spec.proc] ?? PROC_TITLE[spec.proc], time: Date.now(), datasetName: ds.name,

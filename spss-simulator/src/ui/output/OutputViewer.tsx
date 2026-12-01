@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { RunLog } from '../../analysis/syntaxRun';
-import { OutputGroup, OutputItem, PivotTable, cellText, tableToHTML, tableToTSV, Interp } from '../../analysis/output';
+import { OutputGroup, OutputItem, PivotTable, cellText, tableToHTML, tableToTSV, Interp, transposeTable } from '../../analysis/output';
 import { Chart } from './Charts';
 import { copyText, exportOutputHTML } from '../actions';
 import { download } from '../../data/io';
@@ -29,13 +29,20 @@ export function PivotView({ t }: { t: PivotTable }) {
 function ItemView({ g, it, sel, onSel }: { g: OutputGroup; it: OutputItem; sel: boolean; onSel: () => void }) {
   const f = useStore((s) => s.settings);
   const remove = useStore((s) => s.removeOutput);
+  const patch = useStore((s) => s.patchOutput);
+  const insertText = useStore((s) => s.insertOutputText);
   const [menu, setMenu] = useState(false);
+  if (it.hidden) return null;
   return (
     <div className={`out-item ${sel ? 'on' : ''}`} onClick={onSel} id={`oi-${it.id}`}>
       {sel && (
         <div className="absolute right-2 top-1 flex gap-1 z-10 print:hidden">
           {it.kind === 'table' && <button type="button" className="btn btn-sm" onClick={(e) => { e.stopPropagation(); copyText(tableToTSV(it, f), tableToHTML(it, f)); }}>Copy</button>}
           {it.kind === 'table' && <button type="button" className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setMenu(!menu); }}>Export ▾</button>}
+          {it.kind === 'table' && <button type="button" className="btn btn-sm" title="Pivot → Transpose Rows and Columns" data-tut="out:pivot" onClick={(e) => { e.stopPropagation(); patch(g.id, it.id, transposeTable(it) as unknown as Record<string, unknown>); }}>⇄ Pivot</button>}
+          <button type="button" className="btn btn-sm" title="Edit judul" onClick={(e) => { e.stopPropagation(); const t = prompt('Judul item output:', it.title); if (t !== null && t.trim()) patch(g.id, it.id, { title: t.trim() }); }}>✎</button>
+          <button type="button" className="btn btn-sm" title="Sisipkan teks/catatan di bawah item ini" onClick={(e) => { e.stopPropagation(); const t = prompt('Isi teks (Insert → New Text):', ''); if (t) insertText(g.id, it.id, 'Text', t); }}>+ Text</button>
+          <button type="button" className="btn btn-sm" title="Hide (seperti ikon mata di outline)" onClick={(e) => { e.stopPropagation(); patch(g.id, it.id, { hidden: true }); }}>Hide</button>
           <button type="button" className="btn btn-sm" onClick={(e) => { e.stopPropagation(); remove(g.id, it.id); }}>Delete</button>
           {menu && it.kind === 'table' && (
             <div className="menu-pop" style={{ right: 0, top: 26 }} onClick={(e) => e.stopPropagation()}>
@@ -91,7 +98,7 @@ export function OutputViewer() {
   const output = useStore((s) => s.output);
   const sel = useStore((s) => s.ui.selectedOutput);
   const showInterp = useStore((s) => s.settings.showInterp);
-  const { setUI, setSettings, clearOutput, removeOutput } = useStore.getState();
+  const { setUI, setSettings, clearOutput, removeOutput, patchOutput, insertOutputText } = useStore.getState();
   const [selItem, setSelItem] = useState<string | null>(null);
   const doc = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -117,9 +124,17 @@ export function OutputViewer() {
           <div className="node font-semibold">📄 Output</div>
           {output.map((og) => (
             <div key={og.id}>
-              <div className={`node pl-4 ${sel === og.id && !selItem ? 'on' : ''}`} onClick={() => go(og.id)}>📁 {og.procedure}{og.title !== og.procedure ? ` — ${og.title}` : ''}</div>
-              <div className="node pl-8 text-gray-600" onClick={() => go(og.id)}>📝 Log</div>
-              {og.items.map((it) => <div key={it.id} className={`node pl-8 ${selItem === it.id ? 'on' : ''}`} onClick={() => go(og.id, it.id)}>{it.kind === 'table' ? '▦' : it.kind === 'chart' ? '📊' : '🗒'} {it.title.length > 28 ? it.title.slice(0, 27) + '…' : it.title}</div>)}
+              <div className={`node pl-1 flex items-center ${sel === og.id && !selItem ? 'on' : ''}`} onClick={() => go(og.id)} onDoubleClick={() => patchOutput(og.id, null, { collapsed: !og.collapsed })}>
+                <button type="button" className="w-4 text-[10px] text-gray-500" title={og.collapsed ? 'Expand' : 'Collapse'} onClick={(e) => { e.stopPropagation(); patchOutput(og.id, null, { collapsed: !og.collapsed }); }}>{og.collapsed ? '⊞' : '⊟'}</button>
+                <span className="truncate">📁 {og.procedure}{og.title !== og.procedure ? ` — ${og.title}` : ''}</span>
+              </div>
+              {!og.collapsed && <>
+                <div className="node pl-8 text-gray-600" onClick={() => go(og.id)}>📝 Log</div>
+                {og.items.map((it) => <div key={it.id} className={`node pl-8 flex items-center gap-1 ${selItem === it.id ? 'on' : ''} ${it.hidden ? 'opacity-50' : ''}`} onClick={() => go(og.id, it.id)}>
+                  <span className="truncate flex-1">{it.kind === 'table' ? '▦' : it.kind === 'chart' ? '📊' : '🗒'} {it.title.length > 26 ? it.title.slice(0, 25) + '…' : it.title}</span>
+                  <button type="button" className="text-[10px]" title={it.hidden ? 'Show' : 'Hide'} onClick={(e) => { e.stopPropagation(); patchOutput(og.id, it.id, { hidden: !it.hidden }); }}>{it.hidden ? '◌' : '👁'}</button>
+                </div>)}
+              </>}
             </div>
           ))}
         </div>
@@ -127,10 +142,12 @@ export function OutputViewer() {
           {!output.length && <div className="p-8 text-gray-500 text-[13px]">Belum ada output. Jalankan analisis lewat menu <b>Analyze</b> — hasilnya muncul di sini seperti IBM SPSS Statistics Viewer.</div>}
           {output.map((og) => (
             <div key={og.id} id={`og-${og.id}`} className="pb-4 border-b border-dashed border-[#e1e5ea]">
-              <div className="flex items-center"><div className="out-title flex-1">{og.title}</div><button type="button" className="btn btn-sm mr-3 print:hidden" title="Hapus prosedur ini" onClick={() => removeOutput(og.id)}>✕</button></div>
+              <div className="flex items-center gap-1"><button type="button" className="ml-1 text-gray-500 print:hidden" title={og.collapsed ? 'Expand' : 'Collapse'} onClick={() => patchOutput(og.id, null, { collapsed: !og.collapsed })}>{og.collapsed ? '⊞' : '⊟'}</button><div className="out-title flex-1" onDoubleClick={() => { const t = prompt('Judul prosedur:', og.title); if (t && t.trim()) patchOutput(og.id, null, { title: t.trim() }); }}>{og.title}</div><button type="button" className="btn btn-sm print:hidden" title="Insert → New Text" onClick={() => { const t = prompt('Isi teks (Insert → New Text):', ''); if (t) insertOutputText(og.id, null, 'Text', t); }}>+ Text</button>{og.items.some((i) => i.hidden) && <button type="button" className="btn btn-sm print:hidden" onClick={() => og.items.filter((i) => i.hidden).forEach((i) => patchOutput(og.id, i.id, { hidden: false }))}>Show hidden ({og.items.filter((i) => i.hidden).length})</button>}<button type="button" className="btn btn-sm mr-3 print:hidden" title="Hapus prosedur ini" onClick={() => removeOutput(og.id)}>✕</button></div>
+              {og.collapsed ? <div className="text-[11px] text-gray-500 pl-[22px]">({og.items.length} item dilipat — klik ⊞ untuk membuka)</div> : <>
               {og.syntax && <div className="out-log">{og.syntax}</div>}
               <div className="text-[11px] text-gray-500 pl-[22px] pb-1">[DataSet] {og.datasetName} — {new Date(og.time).toLocaleTimeString()}</div>
               {og.items.map((it) => <ItemView key={it.id} g={og} it={it} sel={selItem === it.id} onSel={() => { setSelItem(it.id); setUI({ selectedOutput: og.id }); }} />)}
+              </>}
             </div>
           ))}
         </div>

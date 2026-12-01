@@ -12,3 +12,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 // Hook untuk pengujian otomatis (Playwright) & debugging.
 import { useStore } from './store';
 (window as unknown as { __jidni: typeof useStore }).__jidni = useStore;
+import { loadCase } from './data/datasets';
+import * as actions from './ui/actions';
+Object.assign(window, { __jidniLoad: loadCase, __jidniActions: actions });

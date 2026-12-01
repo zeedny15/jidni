@@ -12,7 +12,9 @@ export interface Ctx {
   warnings: string[];
 }
 
-export const vlabel = (v: Variable) => v.label || v.name;
+let VAR_DISPLAY: 'labels' | 'names' | 'both' = 'labels';
+export const setVarDisplay = (m: 'labels' | 'names' | 'both' | undefined) => { VAR_DISPLAY = m ?? 'labels'; };
+export const vlabel = (v: Variable) => (VAR_DISPLAY === 'names' || !v.label ? v.name : VAR_DISPLAY === 'both' ? `${v.label} [${v.name}]` : v.label);
 export function catLabel(v: Variable, c: Cell, f: FormatSettings): string {
   const l = valueLabel(v, c);
   if (l) return l;

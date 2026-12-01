@@ -72,6 +72,11 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
       { label: 'Syntax Editor', action: () => st().setUI({ win: 'syntax' }) },
       { label: 'Interpretation Assistant', action: () => st().setSettings({ showInterp: !st().settings.showInterp }), checked: () => st().settings.showInterp },
       { label: 'Sidebar Navigasi', action: () => st().setUI({ sidebarOpen: !st().ui.sidebarOpen }), checked: () => st().ui.sidebarOpen },
+      sep,
+      { label: 'Status Bar', action: () => st().setUI({ statusBar: st().ui.statusBar === false }), checked: () => st().ui.statusBar !== false },
+      { label: 'Toolbars', action: () => st().setUI({ toolbar: st().ui.toolbar === false }), checked: () => st().ui.toolbar !== false },
+      { label: 'Grid Lines', action: () => st().setUI({ gridLines: st().ui.gridLines === false }), checked: () => st().ui.gridLines !== false },
+      { label: 'Variables in output', sub: (['labels', 'names', 'both'] as const).map((m) => ({ label: { labels: 'Labels', names: 'Names', both: 'Labels and Names' }[m], action: () => st().setSettings({ varDisplay: m }), checked: () => (st().settings.varDisplay ?? 'labels') === m })) },
     ],
   },
   {
@@ -126,11 +131,11 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
   },
   {
     label: 'Graphs',
-    items: [{ label: 'Legacy Dialogs', sub: [dlg('Bar...', 'graph', { type: 'bar' }), dlg('Clustered Bar...', 'graph', { type: 'clusteredBar' }), dlg('Line...', 'graph', { type: 'line' }), dlg('Pie...', 'graph', { type: 'pie' }), sep, dlg('Boxplot...', 'graph', { type: 'boxplot' }), dlg('Error Bar...', 'graph', { type: 'errorbar' }), dlg('Histogram...', 'graph', { type: 'histogram' }), dlg('Scatter/Dot...', 'graph', { type: 'scatter' })] }],
+    items: [dlg('Chart Builder...', 'chartBuilder'), sep, { label: 'Legacy Dialogs', sub: [dlg('Bar...', 'graph', { type: 'bar' }), dlg('Clustered Bar...', 'graph', { type: 'clusteredBar' }), dlg('Line...', 'graph', { type: 'line' }), dlg('Pie...', 'graph', { type: 'pie' }), sep, dlg('Boxplot...', 'graph', { type: 'boxplot' }), dlg('Error Bar...', 'graph', { type: 'errorbar' }), dlg('Histogram...', 'graph', { type: 'histogram' }), dlg('Scatter/Dot...', 'graph', { type: 'scatter' })] }],
   },
   {
     label: 'Utilities',
-    items: [dlg('Variables...', 'variablesInfo'), dlg('Statistics Coach (Pilih Uji)...', 'testChooser'), sep, { label: 'Clear Output', action: () => st().clearOutput() }, { label: 'Reset Weight/Filter/Split', action: () => { const d = st().dataset; st().commit({ ...d, weightVar: null, filterVar: null, splitVars: [], splitMode: null }); st().toast('Weight, filter, dan split dimatikan.', 'success'); } }],
+    items: [dlg('Variables...', 'variablesInfo'), dlg('Data File Comments...', 'fileComments'), dlg('Statistics Coach (Pilih Uji)...', 'testChooser'), sep, { label: 'Clear Output', action: () => st().clearOutput() }, { label: 'Reset Weight/Filter/Split', action: () => { const d = st().dataset; st().commit({ ...d, weightVar: null, filterVar: null, splitVars: [], splitMode: null }); st().toast('Weight, filter, dan split dimatikan.', 'success'); } }],
   },
   {
     label: 'Extensions',
@@ -138,10 +143,10 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
   },
   {
     label: 'Window',
-    items: [{ label: 'Data Editor', action: () => st().setUI({ win: 'data' }) }, { label: 'Output Viewer', action: () => st().setUI({ win: 'output' }) }, { label: 'Syntax Editor', action: () => st().setUI({ win: 'syntax' }) }],
+    items: [{ label: 'Data Editor', action: () => st().setUI({ win: 'data' }) }, { label: 'Output Viewer', action: () => st().setUI({ win: 'output' }) }, { label: 'Syntax Editor', action: () => st().setUI({ win: 'syntax' }) }, sep, dlg('DataSet (Switch / Close)...', 'datasets')],
   },
   {
     label: 'Help',
-    items: [{ label: 'Topics (Learning Materials)', action: () => st().go('learn') }, { label: 'Tutorial Center', action: () => st().go('tutorials') }, dlg('Statistics Coach...', 'testChooser'), sep, dlg('About METLIT JIDNI...', 'about')],
+    items: [{ label: 'Topics (Learning Materials)', action: () => st().go('learn') }, { label: 'Tutorial Center', action: () => st().go('tutorials') }, dlg('Statistics Coach...', 'testChooser'), dlg('Command Syntax Reference...', 'syntaxRef'), sep, dlg('About METLIT JIDNI...', 'about')],
   },
 ];

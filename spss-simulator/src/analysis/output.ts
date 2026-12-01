@@ -24,6 +24,8 @@ export interface PivotTable {
   footnotes: string[];
   key?: string; // kunci untuk tutorial/latihan (mis. 'ttest.independent')
   values?: Record<string, number>; // angka penting untuk pemeriksaan otomatis
+  hidden?: boolean;
+  orig?: { header: VCell[][]; body: VCell[][] }; // tersimpan saat tabel di-pivot (transpose)
 }
 export type ChartSpec =
   | { type: 'histogram'; values: number[]; xLabel: string; normal?: { mean: number; sd: number; n: number } }
@@ -37,8 +39,8 @@ export type ChartSpec =
   | { type: 'xy'; series: XYSeries[]; xLabel: string; yLabel: string; xRange?: [number, number]; yRange?: [number, number]; diagonal?: boolean; catX?: string[] }
   | { type: 'errorbar'; items: { label: string; mean: number; lo: number; hi: number; group?: string }[]; yLabel: string; xLabel: string };
 export interface XYSeries { name: string; points: { x: number; y: number }[]; step?: boolean; dashed?: boolean; dots?: boolean; noLine?: boolean; marks?: { x: number; y: number }[] }
-export interface ChartItem { kind: 'chart'; id: string; title: string; chart: ChartSpec }
-export interface TextItem { kind: 'text'; id: string; title: string; text: string; level?: 'info' | 'warning' | 'notes' }
+export interface ChartItem { kind: 'chart'; id: string; title: string; chart: ChartSpec; hidden?: boolean }
+export interface TextItem { kind: 'text'; id: string; title: string; text: string; level?: 'info' | 'warning' | 'notes'; hidden?: boolean }
 export type OutputItem = PivotTable | ChartItem | TextItem;
 
 export interface InterpStep { label: string; value: string; where: string; meaning: string }
@@ -60,6 +62,18 @@ export interface OutputGroup {
   interp: Interp[];
   spec?: unknown;
   syntax?: string;
+  collapsed?: boolean;
+}
+
+/** Pivot "Transpose Rows and Columns" seperti Pivoting Trays SPSS (rowSpan diabaikan). */
+export function transposeTable(t: PivotTable): PivotTable {
+  if (t.orig) return { ...t, header: t.orig.header, body: t.orig.body, orig: undefined };
+  const expand = (r: VCell[]) => r.flatMap((c) => [{ ...c, colSpan: undefined }, ...Array.from({ length: (c.colSpan ?? 1) - 1 }, () => ({ t: '' } as VCell))]);
+  const grid = [...t.header, ...t.body].map(expand);
+  const w = Math.max(...grid.map((r) => r.length));
+  const h = t.header.length;
+  const tr: VCell[][] = Array.from({ length: w }, (_, j) => grid.map((r, i) => { const c = r[j] ?? { t: '' }; return i < h ? { ...c, stub: true } : { ...c, stub: false }; }));
+  return { ...t, header: tr.slice(0, 1).map((r) => r.map((c) => ({ ...c, stub: false }))), body: tr.slice(1), orig: { header: t.header, body: t.body } };
 }
 
 export interface FormatSettings {
@@ -67,6 +81,8 @@ export interface FormatSettings {
   leadingZero: boolean;
   pStyle: 'lt' | 'spss';
   alpha: number;
+  /** Edit → Options → Output Labels: tampilkan variabel sebagai label, nama, atau keduanya */
+  varDisplay?: 'labels' | 'names' | 'both';
 }
 export const DEFAULT_FORMAT: FormatSettings = { decimal: ',', leadingZero: true, pStyle: 'lt', alpha: 0.05 };
 
