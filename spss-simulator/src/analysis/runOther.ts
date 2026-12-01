@@ -616,8 +616,37 @@ export function runGraph(s: GraphSpec, ctx: Ctx): RunResult {
     const gv = s.group ? getVar(ctx, s.group) : null;
     const pts = lw.rowIdx.map((ri, i) => ({ x: lw.cols[0][i], y: lw.cols[1][i], g: gv ? catLabel(gv, ctx.rows[ri][gv.id], f) : undefined }));
     items.push(chart(`Scatter — ${vlabel(yv)} vs ${vlabel(xv)}`, { type: 'scatter', points: pts, xLabel: vlabel(xv), yLabel: vlabel(yv), fit }));
+  } else if ((s.type === 'line' || s.type === 'clusteredBar') && s.x) {
+    const xv = getVar(ctx, s.x);
+    const gv = s.group ? getVar(ctx, s.group) : null;
+    const yv = s.summary === 'mean' && s.y ? getVar(ctx, s.y) : null;
+    const xc = categories(ctx, xv.id), gc = gv ? categories(ctx, gv.id) : [null];
+    const pts: { label: string; value: number; group?: string }[] = [];
+    for (const g of gc) for (const c of xc) {
+      const rows = ctx.rows.filter((r) => String(r[xv.id]) === String(c) && (!gv || String(r[gv.id]) === String(g)));
+      const value = yv ? mean(rows.map((r) => numVal(yv, r[yv.id])).filter((x): x is number => x !== null)) : rows.length;
+      pts.push({ label: catLabel(xv, c, f), value: Number.isFinite(value) ? value : 0, group: gv ? catLabel(gv, g, f) : undefined });
+    }
+    const yl = yv ? `Mean ${vlabel(yv)}` : 'Count';
+    if (s.type === 'line') items.push(chart(`Line Chart — ${yl} by ${vlabel(xv)}`, { type: 'line', points: pts, xLabel: vlabel(xv), yLabel: yl }));
+    else if (!gv) items.push(text('Warnings', 'Clustered bar memerlukan variabel Define Clusters by.', 'warning'));
+    else items.push(chart(`Clustered Bar — ${yl} by ${vlabel(xv)} and ${vlabel(gv)}`, { type: 'bar', bars: pts.map((p) => ({ label: p.label, value: p.value, group: p.group })), xLabel: vlabel(xv), yLabel: yl }));
+  } else if (s.type === 'errorbar' && s.x && s.y) {
+    const xv = getVar(ctx, s.x), yv = getVar(ctx, s.y);
+    const gv = s.group ? getVar(ctx, s.group) : null;
+    const its: { label: string; mean: number; lo: number; hi: number; group?: string }[] = [];
+    const tb: VCell[][] = [];
+    for (const g of gv ? categories(ctx, gv.id) : [null]) for (const c of categories(ctx, xv.id)) {
+      const ys = ctx.rows.filter((r) => String(r[xv.id]) === String(c) && (!gv || String(r[gv.id]) === String(g))).map((r) => numVal(yv, r[yv.id])).filter((x): x is number => x !== null);
+      if (ys.length < 2) continue;
+      const d = describe(ys);
+      its.push({ label: catLabel(xv, c, f), mean: d.mean, lo: d.ciLow, hi: d.ciHigh, group: gv ? catLabel(gv, g, f) : undefined });
+      tb.push([S(catLabel(xv, c, f) + (gv ? ` / ${catLabel(gv, g, f)}` : '')), I(ys.length), N(d.mean, 3), N(d.ciLow, 3), N(d.ciHigh, 3)]);
+    }
+    items.push(chart(`Error Bar — 95% CI ${vlabel(yv)} by ${vlabel(xv)}`, { type: 'errorbar', items: its, xLabel: vlabel(xv), yLabel: `95% CI ${vlabel(yv)}` }));
+    items.push(table('Error Bar Values (Mean dan 95% CI)', [[E(), T('N'), T('Mean'), T('Lower'), T('Upper')]], tb));
   } else items.push(text('Warnings', 'Lengkapi variabel grafik terlebih dahulu.', 'warning'));
-  return { items, interp: [{ title: 'Membaca grafik', steps: [{ label: 'Bentuk', value: s.type, where: 'Grafik', meaning: s.type === 'histogram' ? 'Bentuk lonceng simetris → mendekati normal; ekor panjang → miring.' : s.type === 'boxplot' ? 'Kotak = Q1–Q3, garis tengah = median, ○ = outlier (>1,5 IQR), * = ekstrem (>3 IQR).' : s.type === 'scatter' ? 'Pola titik naik/turun menunjukkan arah hubungan; pola melengkung → pertimbangkan Spearman.' : 'Bandingkan tinggi batang/irisan antar kategori.' }], conclusion: 'Grafik membantu menilai bentuk data sebelum memilih uji statistik.', cautions: [] }] };
+  return { items, interp: [{ title: 'Membaca grafik', steps: [{ label: 'Bentuk', value: s.type, where: 'Grafik', meaning: s.type === 'histogram' ? 'Bentuk lonceng simetris → mendekati normal; ekor panjang → miring.' : s.type === 'boxplot' ? 'Kotak = Q1–Q3, garis tengah = median, ○ = outlier (>1,5 IQR), * = ekstrem (>3 IQR).' : s.type === 'scatter' ? 'Pola titik naik/turun menunjukkan arah hubungan; pola melengkung → pertimbangkan Spearman.' : s.type === 'errorbar' ? 'Titik = mean, garis = 95% CI. CI yang tidak tumpang tindih mengisyaratkan perbedaan bermakna (tumpang tindih sedikit belum tentu tidak bermakna).' : s.type === 'line' ? 'Garis menunjukkan tren antar kategori/waktu; garis yang tidak sejajar antar kelompok mengisyaratkan interaksi.' : 'Bandingkan tinggi batang/irisan antar kategori.' }], conclusion: 'Grafik membantu menilai bentuk data sebelum memilih uji statistik.', cautions: [] }] };
 }
 
 export function runSampleSize(s: SampleSizeSpec): RunResult {

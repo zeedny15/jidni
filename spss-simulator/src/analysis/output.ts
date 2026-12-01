@@ -33,7 +33,10 @@ export type ChartSpec =
   | { type: 'scatter'; points: { x: number; y: number; g?: string }[]; xLabel: string; yLabel: string; fit?: { a: number; b: number; r2: number } }
   | { type: 'bar'; bars: { label: string; value: number; group?: string }[]; yLabel: string; xLabel?: string }
   | { type: 'pie'; slices: { label: string; value: number }[] }
-  | { type: 'line'; points: { label: string; value: number }[]; yLabel: string; xLabel: string };
+  | { type: 'line'; points: { label: string; value: number; group?: string }[]; yLabel: string; xLabel: string }
+  | { type: 'xy'; series: XYSeries[]; xLabel: string; yLabel: string; xRange?: [number, number]; yRange?: [number, number]; diagonal?: boolean; catX?: string[] }
+  | { type: 'errorbar'; items: { label: string; mean: number; lo: number; hi: number; group?: string }[]; yLabel: string; xLabel: string };
+export interface XYSeries { name: string; points: { x: number; y: number }[]; step?: boolean; dashed?: boolean; dots?: boolean; noLine?: boolean; marks?: { x: number; y: number }[] }
 export interface ChartItem { kind: 'chart'; id: string; title: string; chart: ChartSpec }
 export interface TextItem { kind: 'text'; id: string; title: string; text: string; level?: 'info' | 'warning' | 'notes' }
 export type OutputItem = PivotTable | ChartItem | TextItem;

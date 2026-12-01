@@ -8,19 +8,19 @@ import { PostHocMethod } from '../../engine/compare';
 
 type D = Record<string, unknown>;
 const S = () => useStore.getState();
-function useRunner(_id: string) {
+export function useRunner(_id: string) {
   return {
     ok: (spec: AnalysisSpec | null) => { if (spec) S().run(spec); },
     paste: (spec: AnalysisSpec | null) => { if (spec) S().addSyntax(spec, toSyntax(spec, S().dataset)); },
   };
 }
-const err = (m: string) => { S().toast(m, 'error'); return null; };
+export const err = (m: string) => { S().toast(m, 'error'); return null; };
 const vById = (id: string) => S().dataset.variables.find((v) => v.id === id);
-const numOnly = (v: Variable) => isNum(v);
+export const numOnly = (v: Variable) => isNum(v);
 const parseCode = (s: string) => { const t = String(s).trim().replace(',', '.'); const n = Number(t); return t !== '' && Number.isFinite(n) ? n : String(s).trim(); };
 
 /** Sub-dialog sederhana dengan Continue/Cancel yang mengembalikan nilai bila Cancel. */
-function useSub<T extends D>(draft: T, set: (p: Partial<T>) => void) {
+export function useSub<T extends D>(draft: T, set: (p: Partial<T>) => void) {
   const [sub, setSub] = useState<string | null>(null);
   const [snap, setSnap] = useState<T | null>(null);
   return {
@@ -144,15 +144,15 @@ export function ExploreDialog() {
 // ======================= Crosstabs =======================
 export function CrosstabsDialog() {
   const id = 'crosstabs';
-  const [d, set, reset] = useDraft(id, () => ({ rows: [] as string[], cols: [] as string[], chisq: false, phi: false, risk: false, mcnemar: false, observed: true, expected: false, rowPct: false, colPct: false, totalPct: false, residuals: false, bar: false }));
+  const [d, set, reset] = useDraft(id, () => ({ rows: [] as string[], cols: [] as string[], layers: [] as string[], gamma: false, somers: false, taub: false, tauc: false, kappa: false, eta: false, cmh: false, chisq: false, phi: false, risk: false, mcnemar: false, observed: true, expected: false, rowPct: false, colPct: false, totalPct: false, residuals: false, bar: false }));
   const r = useRunner(id);
   const sub = useSub(d, set);
-  const spec = (): AnalysisSpec | null => (!d.rows.length || !d.cols.length ? err('Isi Row(s) (variabel independen) dan Column(s) (variabel outcome).') : { proc: 'crosstabs', rows: d.rows, cols: d.cols, chisq: d.chisq, phi: d.phi, risk: d.risk, mcnemar: d.mcnemar, observed: d.observed, expected: d.expected, rowPct: d.rowPct, colPct: d.colPct, totalPct: d.totalPct, residuals: d.residuals, bar: d.bar });
+  const spec = (): AnalysisSpec | null => (!d.rows.length || !d.cols.length ? err('Isi Row(s) (variabel independen) dan Column(s) (variabel outcome).') : { proc: 'crosstabs', rows: d.rows, cols: d.cols, layers: d.layers, ordinal: d.gamma || d.somers || d.taub || d.tauc, kappa: d.kappa, eta: d.eta, cmh: d.cmh, chisq: d.chisq, phi: d.phi, risk: d.risk, mcnemar: d.mcnemar, observed: d.observed, expected: d.expected, rowPct: d.rowPct, colPct: d.colPct, totalPct: d.totalPct, residuals: d.residuals, bar: d.bar });
   return (
     <>
       <Dlg id={id} title="Crosstabs" width={640} onOk={() => r.ok(spec())} onPaste={() => r.paste(spec())} onReset={reset}>
         <div className="flex gap-3">
-          <div className="flex-1"><VarSelector id={id} targets={[{ key: 'rows', label: 'Row(s):', multi: true, rows: 4 }, { key: 'cols', label: 'Column(s):', multi: true, rows: 4 }]} value={d} onChange={(k, v) => set({ [k]: v })} sourceRows={12} /></div>
+          <div className="flex-1"><VarSelector id={id} targets={[{ key: 'rows', label: 'Row(s):', multi: true, rows: 3 }, { key: 'cols', label: 'Column(s):', multi: true, rows: 3 }, { key: 'layers', label: 'Layer 1 of 1:', multi: true, rows: 2 }]} value={d} onChange={(k, v) => set({ [k]: v })} sourceRows={12} /></div>
           <div className="flex flex-col gap-2 w-[100px]">
             <button type="button" className="btn" onClick={() => sub.open('exact')}>Exact...</button>
             <button type="button" className="btn" onClick={() => sub.open('stats')} data-tut={`btn:${id}:Statistics...`}>Statistics...</button>
@@ -167,10 +167,15 @@ export function CrosstabsDialog() {
         </Dlg>
       )}
       {sub.sub === 'stats' && (
-        <Dlg id={`${id}.stats`} title="Crosstabs: Statistics" sub width={420} onOk={sub.cont} onCancel={sub.cancel} helpKey={id}>
+        <Dlg id={`${id}.stats`} title="Crosstabs: Statistics" sub width={480} onOk={sub.cont} onCancel={sub.cancel} helpKey={id}>
           <Check label="Chi-square" checked={d.chisq} onChange={(v) => set({ chisq: v })} tut={`chk:${id}:chisq`} />
-          <Fieldset title="Nominal"><Check label="Phi and Cramer's V" checked={d.phi} onChange={(v) => set({ phi: v })} tut={`chk:${id}:phi`} /></Fieldset>
-          <div className="grid grid-cols-2 gap-2"><Check label="Risk" checked={d.risk} onChange={(v) => set({ risk: v })} tut={`chk:${id}:risk`} /><Check label="McNemar" checked={d.mcnemar} onChange={(v) => set({ mcnemar: v })} /></div>
+          <div className="grid grid-cols-2 gap-2">
+            <Fieldset title="Nominal"><Check label="Phi and Cramer's V" checked={d.phi} onChange={(v) => set({ phi: v })} tut={`chk:${id}:phi`} /></Fieldset>
+            <Fieldset title="Ordinal"><Check label="Gamma" checked={d.gamma} onChange={(v) => set({ gamma: v })} tut={`chk:${id}:gamma`} /><Check label="Somers' d" checked={d.somers} onChange={(v) => set({ somers: v })} /><Check label="Kendall's tau-b" checked={d.taub} onChange={(v) => set({ taub: v })} /><Check label="Kendall's tau-c" checked={d.tauc} onChange={(v) => set({ tauc: v })} /></Fieldset>
+            <Fieldset title="Nominal by Interval"><Check label="Eta" checked={d.eta} onChange={(v) => set({ eta: v })} /></Fieldset>
+            <div><Check label="Kappa" checked={d.kappa} onChange={(v) => set({ kappa: v })} tut={`chk:${id}:kappa`} /><Check label="Risk" checked={d.risk} onChange={(v) => set({ risk: v })} tut={`chk:${id}:risk`} /><Check label="McNemar" checked={d.mcnemar} onChange={(v) => set({ mcnemar: v })} /></div>
+          </div>
+          <Check label="Cochran's and Mantel-Haenszel statistics (memerlukan Layer)" checked={d.cmh} onChange={(v) => set({ cmh: v })} tut={`chk:${id}:cmh`} />
         </Dlg>
       )}
       {sub.sub === 'cells' && (
@@ -431,17 +436,17 @@ export function PartialDialog() {
 // ======================= Regression =======================
 export function LinRegDialog() {
   const id = 'linreg';
-  const [d, set, reset] = useDraft(id, () => ({ dep: '', indeps: [] as string[], ci: false, ciLevel: 95, descriptives: false, collinearity: false, durbin: false, plotZ: false, plotHist: false, plotPP: false, saveResid: false, savePred: false }));
+  const [d, set, reset] = useDraft(id, () => ({ dep: '', indeps: [] as string[], method: 'enter', r2change: false, ci: false, ciLevel: 95, descriptives: false, collinearity: false, durbin: false, plotZ: false, plotHist: false, plotPP: false, saveResid: false, savePred: false }));
   const r = useRunner(id);
   const sub = useSub(d, set);
-  const spec = (): AnalysisSpec | null => (!d.dep ? err('Masukkan variabel outcome numerik ke Dependent.') : !d.indeps.length ? err('Masukkan prediktor ke Independent(s).') : { proc: 'linreg', dep: d.dep, indeps: d.indeps, ci: d.ci, ciLevel: d.ciLevel, descriptives: d.descriptives, collinearity: d.collinearity, durbin: d.durbin, plotZ: d.plotZ, plotHist: d.plotHist, plotPP: d.plotPP, saveResid: d.saveResid, savePred: d.savePred });
+  const spec = (): AnalysisSpec | null => (!d.dep ? err('Masukkan variabel outcome numerik ke Dependent.') : !d.indeps.length ? err('Masukkan prediktor ke Independent(s).') : { proc: 'linreg', dep: d.dep, indeps: d.indeps, method: d.method as 'enter', r2change: d.r2change, ci: d.ci, ciLevel: d.ciLevel, descriptives: d.descriptives, collinearity: d.collinearity, durbin: d.durbin, plotZ: d.plotZ, plotHist: d.plotHist, plotPP: d.plotPP, saveResid: d.saveResid, savePred: d.savePred });
   return (
     <>
       <Dlg id={id} title="Linear Regression" width={640} onOk={() => r.ok(spec())} onPaste={() => r.paste(spec())} onReset={reset}>
         <div className="flex gap-3">
           <div className="flex-1">
             <VarSelector id={id} targets={[{ key: 'dep', label: 'Dependent:', multi: false, accept: numOnly }, { key: 'indeps', label: 'Block 1 of 1 — Independent(s):', multi: true, rows: 6, accept: numOnly }]} value={d} onChange={(k, v) => set({ [k]: v })} sourceRows={12} />
-            <div className="mt-2 ml-[38px] flex items-center gap-2">Method: <select className="inp" value="enter" onChange={() => undefined}><option value="enter">Enter</option></select></div>
+            <div className="mt-2 ml-[38px] flex items-center gap-2">Method: <select className="inp" value={d.method} onChange={(e) => set({ method: e.target.value })} data-tut={`inp:${id}:method`}><option value="enter">Enter</option><option value="stepwise">Stepwise</option><option value="backward">Backward</option><option value="forward">Forward</option></select></div>
           </div>
           <div className="flex flex-col gap-2 w-[100px]">
             <button type="button" className="btn" onClick={() => sub.open('stats')} data-tut={`btn:${id}:Statistics...`}>Statistics...</button>
@@ -454,7 +459,7 @@ export function LinRegDialog() {
         <Dlg id={`${id}.stats`} title="Linear Regression: Statistics" sub width={480} onOk={sub.cont} onCancel={sub.cancel} helpKey={id}>
           <div className="grid grid-cols-2 gap-2">
             <Fieldset title="Regression Coefficients"><Check label="Estimates" checked onChange={() => undefined} /><Check label="Confidence intervals" checked={d.ci} onChange={(v) => set({ ci: v })} tut={`chk:${id}:ci`} /><div className="pl-6 text-[12px]">Level(%): <input className="inp w-12" value={d.ciLevel} onChange={(e) => set({ ciLevel: Number(e.target.value) || 95 })} /></div></Fieldset>
-            <div><Check label="Model fit" checked onChange={() => undefined} /><Check label="Descriptives" checked={d.descriptives} onChange={(v) => set({ descriptives: v })} /><Check label="Collinearity diagnostics" checked={d.collinearity} onChange={(v) => set({ collinearity: v })} tut={`chk:${id}:collinearity`} /></div>
+            <div><Check label="Model fit" checked onChange={() => undefined} /><Check label="R squared change" checked={d.r2change} onChange={(v) => set({ r2change: v })} /><Check label="Descriptives" checked={d.descriptives} onChange={(v) => set({ descriptives: v })} /><Check label="Collinearity diagnostics" checked={d.collinearity} onChange={(v) => set({ collinearity: v })} tut={`chk:${id}:collinearity`} /></div>
           </div>
           <Fieldset title="Residuals"><Check label="Durbin-Watson" checked={d.durbin} onChange={(v) => set({ durbin: v })} /></Fieldset>
         </Dlg>
@@ -477,7 +482,7 @@ export function LinRegDialog() {
 
 export function LogisticDialog() {
   const id = 'logistic';
-  const [d, set, reset] = useDraft(id, () => ({ dep: '', covs: [] as string[], cats: [] as string[], refs: {} as Record<string, string>, ciExp: false, ciLevel: 95, hosmer: false, cut: '0.5' }));
+  const [d, set, reset] = useDraft(id, () => ({ dep: '', covs: [] as string[], method: 'enter', cats: [] as string[], refs: {} as Record<string, string>, ciExp: false, ciLevel: 95, hosmer: false, cut: '0.5' }));
   const r = useRunner(id);
   const sub = useSub(d, set);
   const cats = (d.cats as string[]).filter((c) => d.covs.includes(c));
@@ -485,7 +490,7 @@ export function LogisticDialog() {
     if (!d.dep) return err('Masukkan outcome dikotomis (0/1) ke Dependent.');
     if (!d.covs.length) return err('Masukkan prediktor ke Covariates.');
     const cut = Number(String(d.cut).replace(',', '.'));
-    return { proc: 'logistic', dep: d.dep, covs: d.covs, categorical: cats.map((c) => ({ id: c, ref: ((d.refs as Record<string, string>)[c] ?? 'last') as 'first' })), ciExp: d.ciExp, ciLevel: d.ciLevel, hosmer: d.hosmer, cut: cut > 0 && cut < 1 ? cut : 0.5 };
+    return { proc: 'logistic', dep: d.dep, covs: d.covs, method: d.method as 'enter', categorical: cats.map((c) => ({ id: c, ref: ((d.refs as Record<string, string>)[c] ?? 'last') as 'first' })), ciExp: d.ciExp, ciLevel: d.ciLevel, hosmer: d.hosmer, cut: cut > 0 && cut < 1 ? cut : 0.5 };
   };
   const ds = useStore((s) => s.dataset);
   return (
@@ -494,7 +499,7 @@ export function LogisticDialog() {
         <div className="flex gap-3">
           <div className="flex-1">
             <VarSelector id={id} targets={[{ key: 'dep', label: 'Dependent:', multi: false, accept: numOnly }, { key: 'covs', label: 'Block 1 of 1 — Covariates:', multi: true, rows: 6, accept: numOnly, display: (v) => (cats.includes(v.id) ? `${v.name}(Cat)` : v.name) }]} value={d} onChange={(k, v) => set({ [k]: v })} sourceRows={12} />
-            <div className="mt-2 ml-[38px] flex items-center gap-2">Method: <select className="inp"><option>Enter</option></select></div>
+            <div className="mt-2 ml-[38px] flex items-center gap-2">Method: <select className="inp" value={d.method} onChange={(e) => set({ method: e.target.value })}><option value="enter">Enter</option><option value="forwardLR">Forward: LR</option><option value="backwardLR">Backward: LR</option></select></div>
           </div>
           <div className="flex flex-col gap-2 w-[100px]">
             <button type="button" className="btn" onClick={() => sub.open('cat')} disabled={!d.covs.length} data-tut={`btn:${id}:Categorical...`}>Categorical...</button>
@@ -612,13 +617,21 @@ export function NpKIndDialog() {
 
 export function NpKRelDialog() {
   const id = 'npKrel';
-  const [d, set, reset] = useDraft(id, () => ({ vars: [] as string[] }));
+  const [d, set, reset] = useDraft(id, () => ({ vars: [] as string[], friedman: true, kendallW: false, cochran: false }));
   const r = useRunner(id);
-  const spec = (): AnalysisSpec | null => (d.vars.length < 3 ? err('Masukkan minimal tiga variabel pengukuran berulang.') : { proc: 'npKrel', vars: d.vars, friedman: true });
+  const specs = (): AnalysisSpec[] | null => {
+    if (d.vars.length < 2 || (d.friedman && d.vars.length < 3)) { err(d.friedman ? 'Friedman memerlukan minimal tiga variabel pengukuran berulang.' : 'Masukkan minimal dua variabel.'); return null; }
+    const out: AnalysisSpec[] = [];
+    if (d.friedman) out.push({ proc: 'npKrel', vars: d.vars, friedman: true });
+    if (d.kendallW) out.push({ proc: 'npCochran', vars: d.vars, test: 'kendallW' });
+    if (d.cochran) out.push({ proc: 'npCochran', vars: d.vars, test: 'cochran' });
+    if (!out.length) { err('Pilih minimal satu Test Type.'); return null; }
+    return out;
+  };
   return (
-    <Dlg id={id} title="Tests for Several Related Samples" width={560} onOk={() => r.ok(spec())} onPaste={() => r.paste(spec())} onReset={reset}>
+    <Dlg id={id} title="Tests for Several Related Samples" width={560} onOk={() => specs()?.forEach((sp) => r.ok(sp))} onPaste={() => specs()?.forEach((sp) => r.paste(sp))} onReset={reset}>
       <VarSelector id={id} targets={[{ key: 'vars', label: 'Test Variables:', multi: true, rows: 8, accept: numOnly }]} value={d} onChange={(k, v) => set({ [k]: v })} />
-      <Fieldset title="Test Type"><Check label="Friedman" checked onChange={() => undefined} /></Fieldset>
+      <Fieldset title="Test Type"><div className="flex gap-6"><Check label="Friedman" checked={d.friedman} onChange={(v) => set({ friedman: v })} tut={`chk:${id}:friedman`} /><Check label="Kendall's W" checked={d.kendallW} onChange={(v) => set({ kendallW: v })} tut={`chk:${id}:kendallW`} /><Check label="Cochran's Q" checked={d.cochran} onChange={(v) => set({ cochran: v })} tut={`chk:${id}:cochran`} /></div></Fieldset>
     </Dlg>
   );
 }

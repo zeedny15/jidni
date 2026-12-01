@@ -604,25 +604,27 @@ export function AboutDialog() {
 
 // ======================= Graphs =======================
 export function GraphDialog() {
-  const props = useStore((s) => s.ui.dialog?.props) as { type: 'bar' | 'pie' | 'boxplot' | 'histogram' | 'scatter' };
+  const props = useStore((s) => s.ui.dialog?.props) as { type: 'bar' | 'pie' | 'boxplot' | 'histogram' | 'scatter' | 'line' | 'errorbar' | 'clusteredBar' };
   const type = props?.type ?? 'bar';
   const id = `graph.${type}`;
   const [d, set, reset] = useDraft(id, () => ({ x: '', y: '', group: '', normal: true, fitLine: true, summary: 'count' }));
-  const title = { bar: 'Define Simple Bar', pie: 'Define Pie', boxplot: 'Define Simple Boxplot', histogram: 'Histogram', scatter: 'Simple Scatterplot' }[type];
+  const title = { bar: 'Define Simple Bar', pie: 'Define Pie', boxplot: 'Define Simple Boxplot', histogram: 'Histogram', scatter: 'Simple Scatterplot', line: 'Define Line', errorbar: 'Define Error Bar', clusteredBar: 'Define Clustered Bar' }[type];
   const targets = type === 'histogram' ? [{ key: 'x', label: 'Variable:', multi: false, accept: isNum }]
     : type === 'scatter' ? [{ key: 'y', label: 'Y Axis:', multi: false, accept: isNum }, { key: 'x', label: 'X Axis:', multi: false, accept: isNum }, { key: 'group', label: 'Set Markers by:', multi: false }]
       : type === 'boxplot' ? [{ key: 'y', label: 'Variable:', multi: false, accept: isNum }, { key: 'x', label: 'Category Axis:', multi: false }]
+        : type === 'errorbar' ? [{ key: 'y', label: 'Variable:', multi: false, accept: isNum }, { key: 'x', label: 'Category Axis:', multi: false }, { key: 'group', label: 'Define Clusters by (opsional):', multi: false }]
+        : type === 'line' || type === 'clusteredBar' ? [...(d.summary === 'mean' ? [{ key: 'y', label: 'Variable (Mean):', multi: false, accept: isNum }] : []), { key: 'x', label: 'Category Axis:', multi: false }, { key: 'group', label: type === 'line' ? 'Define Lines by (opsional):' : 'Define Clusters by:', multi: false }]
         : type === 'bar' && d.summary === 'mean' ? [{ key: 'y', label: 'Variable (Mean):', multi: false, accept: isNum }, { key: 'x', label: 'Category Axis:', multi: false }]
           : [{ key: 'x', label: type === 'pie' ? 'Define Slices by:' : 'Category Axis:', multi: false }];
   const ok = () => {
-    const need = targets.filter((t) => t.key !== 'group' && t.key !== (type === 'boxplot' ? 'x' : '__'));
+    const need = targets.filter((t) => (t.key !== 'group' || type === 'clusteredBar') && t.key !== (type === 'boxplot' ? 'x' : '__'));
     if (need.some((t) => !(d as Record<string, unknown>)[t.key])) return err('Lengkapi variabel grafik.');
     S().run({ proc: 'graph', type, x: d.x || undefined, y: d.y || undefined, group: d.group || undefined, normal: d.normal, fitLine: d.fitLine, summary: d.summary as 'count' });
     return true;
   };
   return (
     <Dlg id="graph" title={title} width={580} onOk={() => void ok()} onReset={reset} onPaste={() => { const sp = { proc: 'graph' as const, type, x: d.x || undefined, y: d.y || undefined, group: d.group || undefined, normal: d.normal, fitLine: d.fitLine, summary: d.summary as 'count' }; S().addSyntax(sp, toSyntax(sp, S().dataset)); }} helpKey="graph">
-      {type === 'bar' && <Fieldset title="Bars Represent"><div className="flex gap-4"><Radio name="br" label="N of cases" checked={d.summary === 'count'} onChange={() => set({ summary: 'count' })} /><Radio name="br" label="Other statistic (mean)" checked={d.summary === 'mean'} onChange={() => set({ summary: 'mean' })} /></div></Fieldset>}
+      {(type === 'bar' || type === 'line' || type === 'clusteredBar') && <Fieldset title={type === 'line' ? 'Lines Represent' : 'Bars Represent'}><div className="flex gap-4"><Radio name="br" label="N of cases" checked={d.summary === 'count'} onChange={() => set({ summary: 'count' })} /><Radio name="br" label="Other statistic (mean)" checked={d.summary === 'mean'} onChange={() => set({ summary: 'mean' })} /></div></Fieldset>}
       <div className="mt-2"><VarSelector id="graph" targets={targets} value={d} onChange={(k, v) => set({ [k]: v })} sourceRows={10} /></div>
       {type === 'histogram' && <Check label="Display normal curve" checked={d.normal} onChange={(v) => set({ normal: v })} />}
       {type === 'scatter' && <Check label="Fit line (garis regresi linear) — Elements → Fit Line at Total" checked={d.fitLine} onChange={(v) => set({ fitLine: v })} />}

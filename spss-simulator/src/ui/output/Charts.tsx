@@ -1,5 +1,5 @@
 // Grafik SVG bergaya SPSS (histogram, Q-Q, boxplot, scatter, bar, pie, line).
-import { ChartSpec } from '../../analysis/output';
+import { ChartSpec, XYSeries } from '../../analysis/output';
 import { dnorm } from '../../engine/distributions';
 import { useStore } from '../../store';
 
@@ -137,7 +137,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
     }
     case 'bar':
     case 'line': {
-      const bars = spec.type === 'bar' ? spec.bars : spec.points.map((p) => ({ label: p.label, value: p.value, group: undefined as string | undefined }));
+      const bars = spec.type === 'bar' ? spec.bars : spec.points.map((p) => ({ label: p.label, value: p.value, group: p.group }));
       const cats = [...new Set(bars.map((b) => b.label))];
       const groups = [...new Set(bars.map((b) => b.group).filter(Boolean))] as string[];
       const maxV = Math.max(...bars.map((b) => b.value), 0);
@@ -152,7 +152,55 @@ export function Chart({ spec }: { spec: ChartSpec }) {
       return svg(<>
         <Axes xs={[]} ys={ys} sx={(x) => x} sy={sy} xLabel={spec.xLabel} yLabel={spec.yLabel} catLabels={cats.map((c, i) => ({ x: cx(i), label: c }))} />
         {spec.type === 'bar' ? bars.map((b, i) => { const ci = cats.indexOf(b.label), gi = b.group ? groups.indexOf(b.group) : 0; const x = cx(ci) - (bw * ng) / 2 + gi * bw; return <g key={i}><rect x={x} y={sy(b.value)} width={bw - 2} height={sy(yl) - sy(b.value)} fill={b.group ? PALETTE[gi % PALETTE.length] : LIGHT} stroke={FILL} /><text x={x + bw / 2 - 1} y={sy(b.value) - 3} textAnchor="middle" fontSize="10">{f(b.value)}</text></g>; })
-          : <><polyline points={bars.map((b, i) => `${cx(i)},${sy(b.value)}`).join(' ')} fill="none" stroke={FILL} strokeWidth="2" />{bars.map((b, i) => <g key={i}><circle cx={cx(i)} cy={sy(b.value)} r="4" fill={FILL} /><text x={cx(i)} y={sy(b.value) - 8} textAnchor="middle" fontSize="10">{f(b.value)}</text></g>)}</>}
+          : (groups.length ? groups : [undefined]).map((g, gi) => { const bs = bars.filter((b) => b.group === g); const col = PALETTE[gi % PALETTE.length]; return <g key={gi}><polyline points={bs.map((b) => `${cx(cats.indexOf(b.label))},${sy(b.value)}`).join(' ')} fill="none" stroke={col} strokeWidth="2" />{bs.map((b, i) => <g key={i}><circle cx={cx(cats.indexOf(b.label))} cy={sy(b.value)} r="4" fill={col} />{!groups.length && <text x={cx(cats.indexOf(b.label))} y={sy(b.value) - 8} textAnchor="middle" fontSize="10">{f(b.value)}</text>}</g>)}</g>; })}
+        {groups.map((g, i) => <g key={g}><rect x={M.l + 8 + i * 120} y={M.t + 6} width="10" height="10" fill={PALETTE[i % PALETTE.length]} /><text x={M.l + 22 + i * 120} y={M.t + 15} fontSize="11">{g}</text></g>)}
+      </>);
+    }
+    case 'xy': {
+      const all = spec.series.flatMap((se) => [...se.points, ...(se.marks ?? [])]);
+      if (!all.length) return null;
+      const pad = (a: number, b: number) => { const dd = (b - a) * 0.05 || 1; return [a - dd, b + dd]; };
+      const [xl, xh] = spec.xRange ?? pad(Math.min(...all.map((p) => p.x)), Math.max(...all.map((p) => p.x)));
+      const [yl, yh] = spec.yRange ?? pad(Math.min(...all.map((p) => p.y)), Math.max(...all.map((p) => p.y)));
+      const sx = (x: number) => M.l + ((x - xl) / (xh - xl)) * PW;
+      const sy = (y: number) => M.t + PH - ((y - yl) / (yh - yl)) * PH;
+      const path = (se: XYSeries) => {
+        const pts = se.points;
+        if (!se.step) return pts.map((p) => `${sx(p.x)},${sy(p.y)}`).join(' ');
+        const out: string[] = [];
+        pts.forEach((p, i) => { if (i > 0) out.push(`${sx(p.x)},${sy(pts[i - 1].y)}`); out.push(`${sx(p.x)},${sy(p.y)}`); });
+        return out.join(' ');
+      };
+      const multi = spec.series.length > 1;
+      return svg(<>
+        <Axes xs={spec.catX ? [] : niceTicks(xl, xh)} ys={niceTicks(yl, yh, 5)} sx={sx} sy={sy} xLabel={spec.xLabel} yLabel={spec.yLabel} catLabels={spec.catX?.map((c, i) => ({ x: sx(i + 1), label: c }))} />
+        {spec.diagonal && <line x1={sx(xl)} y1={sy(xl)} x2={sx(xh)} y2={sy(xh)} stroke="#999" strokeDasharray="4 3" />}
+        {spec.series.map((se, i) => {
+          const col = PALETTE[i % PALETTE.length];
+          return <g key={i}>
+            {!se.noLine && <polyline points={path(se)} fill="none" stroke={col} strokeWidth="1.8" strokeDasharray={se.dashed ? '5 4' : undefined} />}
+            {se.dots && se.points.map((p, j) => <circle key={j} cx={sx(p.x)} cy={sy(p.y)} r="3.5" fill={se.noLine ? 'none' : col} stroke={col} strokeWidth="1.5" />)}
+            {se.marks?.map((p, j) => <g key={'m' + j} stroke={col} strokeWidth="1.4"><line x1={sx(p.x)} x2={sx(p.x)} y1={sy(p.y) - 5} y2={sy(p.y) + 5} /><line x1={sx(p.x) - 4} x2={sx(p.x) + 4} y1={sy(p.y)} y2={sy(p.y)} /></g>)}
+          </g>;
+        })}
+        {multi && spec.series.map((se, i) => <g key={'lg' + i} fontSize="11" fontFamily="Arial"><line x1={W - M.r - 150} x2={W - M.r - 132} y1={M.t + 14 + i * 16} y2={M.t + 14 + i * 16} stroke={PALETTE[i % PALETTE.length]} strokeWidth="2" strokeDasharray={se.dashed ? '5 4' : undefined} /><text x={W - M.r - 128} y={M.t + 18 + i * 16}>{se.name.length > 20 ? se.name.slice(0, 19) + '…' : se.name}</text></g>)}
+      </>);
+    }
+    case 'errorbar': {
+      const it = spec.items;
+      if (!it.length) return null;
+      const cats = [...new Set(it.map((b) => b.label))];
+      const groups = [...new Set(it.map((b) => b.group).filter(Boolean))] as string[];
+      const lo = Math.min(...it.map((b) => b.lo)), hi = Math.max(...it.map((b) => b.hi));
+      const ys = niceTicks(lo - (hi - lo) * 0.1, hi + (hi - lo) * 0.1, 5);
+      const yl = ys[0], yh = ys[ys.length - 1];
+      const sy = (y: number) => M.t + PH - ((y - yl) / (yh - yl)) * PH;
+      const slot = PW / cats.length;
+      const ng = Math.max(1, groups.length);
+      const cx = (b: { label: string; group?: string }) => M.l + slot * (cats.indexOf(b.label) + 0.5) + (ng > 1 ? ((b.group ? groups.indexOf(b.group) : 0) - (ng - 1) / 2) * Math.min(24, slot / (ng + 1)) : 0);
+      return svg(<>
+        <Axes xs={[]} ys={ys} sx={(x) => x} sy={sy} xLabel={spec.xLabel} yLabel={spec.yLabel} catLabels={cats.map((c, i) => ({ x: M.l + slot * (i + 0.5), label: c }))} />
+        {it.map((b, i) => { const x = cx(b); const col = b.group ? PALETTE[groups.indexOf(b.group) % PALETTE.length] : FILL; return <g key={i} stroke={col} strokeWidth="1.6"><line x1={x} x2={x} y1={sy(b.lo)} y2={sy(b.hi)} /><line x1={x - 6} x2={x + 6} y1={sy(b.lo)} y2={sy(b.lo)} /><line x1={x - 6} x2={x + 6} y1={sy(b.hi)} y2={sy(b.hi)} /><circle cx={x} cy={sy(b.mean)} r="3.5" fill={col} /></g>; })}
         {groups.map((g, i) => <g key={g}><rect x={M.l + 8 + i * 120} y={M.t + 6} width="10" height="10" fill={PALETTE[i % PALETTE.length]} /><text x={M.l + 22 + i * 120} y={M.t + 15} fontSize="11">{g}</text></g>)}
       </>);
     }

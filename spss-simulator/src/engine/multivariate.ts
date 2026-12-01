@@ -78,7 +78,7 @@ export function varimax(L: number[][], normalize = true, maxIter = 25, eps = 1e-
   const p = L.length, m = L[0].length;
   const h = L.map((r) => Math.sqrt(r.reduce((s, v) => s + v * v, 0)) || 1);
   let A = L.map((r, i) => r.map((v) => (normalize ? v / h[i] : v)));
-  let T = Array.from({ length: m }, (_, i) => Array.from({ length: m }, (_, j) => (i === j ? 1 : 0)));
+  let T: number[][] = Array.from({ length: m }, (_, i) => Array.from({ length: m }, (_, j) => (i === j ? 1 : 0)));
   let it = 0;
   const crit = (M: number[][]) => { let s = 0; for (let j = 0; j < m; j++) { const col = M.map((r) => r[j] * r[j]); const mu = col.reduce((a, b) => a + b, 0) / p; s += col.reduce((a, b) => a + (b - mu) ** 2, 0); } return s; };
   let prev = crit(A);

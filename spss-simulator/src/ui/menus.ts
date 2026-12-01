@@ -98,19 +98,25 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
   {
     label: 'Analyze',
     items: [
+      { label: 'Reports', sub: [dlg('Codebook...', 'codebook'), dlg('Case Summaries...', 'caseSummaries')] },
       { label: 'Descriptive Statistics', sub: [dlg('Frequencies...', 'frequencies'), dlg('Descriptives...', 'descriptives'), dlg('Explore...', 'explore'), dlg('Crosstabs...', 'crosstabs'), sep, dlg('Q-Q Plots...', 'qq')] },
       { label: 'Compare Means', sub: [dlg('Means...', 'means'), dlg('One-Sample T Test...', 'ttest1'), dlg('Independent-Samples T Test...', 'ttestInd'), dlg('Paired-Samples T Test...', 'ttestPaired'), dlg('One-Way ANOVA...', 'oneway')] },
+      { label: 'General Linear Model', sub: [dlg('Univariate...', 'glmUni'), dlg('Repeated Measures...', 'glmRM')] },
       { label: 'Correlate', sub: [dlg('Bivariate...', 'corr'), dlg('Partial...', 'partial')] },
-      { label: 'Regression', sub: [dlg('Linear...', 'linreg'), dlg('Binary Logistic...', 'logistic')] },
+      { label: 'Regression', sub: [dlg('Linear...', 'linreg'), dlg('Curve Estimation...', 'curvefit'), sep, dlg('Binary Logistic...', 'logistic')] },
+      { label: 'Classify', sub: [dlg('K-Means Cluster...', 'kmeans')] },
+      { label: 'Dimension Reduction', sub: [dlg('Factor...', 'factor')] },
       { label: 'Scale', sub: [dlg('Reliability Analysis...', 'reliability')] },
-      { label: 'Nonparametric Tests', sub: [{ label: 'Legacy Dialogs', sub: [dlg('Chi-square...', 'npChisq'), dlg('1-Sample K-S...', 'npKS'), dlg('2 Independent Samples...', 'np2ind'), dlg('K Independent Samples...', 'npKind'), dlg('2 Related Samples...', 'np2rel'), dlg('K Related Samples...', 'npKrel')] }] },
+      { label: 'Nonparametric Tests', sub: [{ label: 'Legacy Dialogs', sub: [dlg('Chi-square...', 'npChisq'), dlg('Binomial...', 'npBinom'), dlg('Runs...', 'npRuns'), dlg('1-Sample K-S...', 'npKS'), dlg('2 Independent Samples...', 'np2ind'), dlg('K Independent Samples...', 'npKind'), dlg('2 Related Samples...', 'np2rel'), dlg('K Related Samples...', 'npKrel')] }] },
+      { label: 'Survival', sub: [dlg('Kaplan-Meier...', 'km'), dlg('Cox Regression...', 'cox')] },
       sep,
+      dlg('ROC Curve...', 'roc'),
       dlg('Power Analysis / Sample Size...', 'samplesize'),
     ],
   },
   {
     label: 'Graphs',
-    items: [{ label: 'Legacy Dialogs', sub: [dlg('Bar...', 'graph', { type: 'bar' }), dlg('Pie...', 'graph', { type: 'pie' }), dlg('Boxplot...', 'graph', { type: 'boxplot' }), dlg('Histogram...', 'graph', { type: 'histogram' }), dlg('Scatter/Dot...', 'graph', { type: 'scatter' })] }],
+    items: [{ label: 'Legacy Dialogs', sub: [dlg('Bar...', 'graph', { type: 'bar' }), dlg('Clustered Bar...', 'graph', { type: 'clusteredBar' }), dlg('Line...', 'graph', { type: 'line' }), dlg('Pie...', 'graph', { type: 'pie' }), sep, dlg('Boxplot...', 'graph', { type: 'boxplot' }), dlg('Error Bar...', 'graph', { type: 'errorbar' }), dlg('Histogram...', 'graph', { type: 'histogram' }), dlg('Scatter/Dot...', 'graph', { type: 'scatter' })] }],
   },
   {
     label: 'Utilities',
