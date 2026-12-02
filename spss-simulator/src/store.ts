@@ -7,7 +7,7 @@ import { DEFAULT_FORMAT, FormatSettings, OutputGroup } from './analysis/output';
 import { runAnalysis } from './analysis/run';
 import { runSyntax, RunLog } from './analysis/syntaxRun';
 
-export type View = 'home' | 'simulator' | 'tutorials' | 'learn' | 'practice' | 'cases' | 'cbt' | 'progress' | 'settings';
+export type View = 'home' | 'simulator' | 'tutorials' | 'learn' | 'practice' | 'cases' | 'materi' | 'cbt' | 'progress' | 'settings';
 export type SimWindow = 'data' | 'output' | 'syntax';
 
 export interface Settings extends FormatSettings {
@@ -40,6 +40,8 @@ interface UI {
   selectedOutput: string | null;
   learnChapter: number;
   gridLines?: boolean;
+  /** kelompok simulasi yang dibuka di laman Materi Tutorial SPSS */
+  simKey?: string;
   statusBar?: boolean;
   toolbar?: boolean;
 }

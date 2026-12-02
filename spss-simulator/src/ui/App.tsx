@@ -8,6 +8,7 @@ const TutorialCenter = lazy(() => import('./pages/TutorialCenter'));
 const LearnPage = lazy(() => import('./pages/Learn'));
 const PracticePage = lazy(() => import('./pages/Practice'));
 const CasesPage = lazy(() => import('./pages/Cases'));
+const MateriPage = lazy(() => import('./pages/Materi'));
 const CBTPage = lazy(() => import('./pages/CBT'));
 const ProgressPage = lazy(() => import('./pages/Progress'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
@@ -15,6 +16,8 @@ const SettingsPage = lazy(() => import('./pages/Settings'));
 type NavItem = { label: string; icon: string; view: View; patch?: Record<string, unknown>; open?: string; tut: string };
 const NAV: (NavItem | 'sep')[] = [
   { label: 'Home', icon: '🏠', view: 'home', tut: 'nav:home' },
+  { label: 'Tutorial SPSS', icon: '🎓', view: 'cases', tut: 'nav:cases' },
+  { label: 'Materi Tutorial SPSS', icon: '📖', view: 'materi', tut: 'nav:materi' },
   'sep',
   { label: 'SPSS Simulator', icon: '🖥️', view: 'simulator', tut: 'nav:simulator' },
   { label: 'Data Editor', icon: '▦', view: 'simulator', patch: { win: 'data', editorTab: 'data' }, tut: 'nav:data' },
@@ -25,7 +28,6 @@ const NAV: (NavItem | 'sep')[] = [
   { label: 'Tutorial Center', icon: '🎯', view: 'tutorials', tut: 'nav:tutorials' },
   { label: 'Learning Materials', icon: '📚', view: 'learn', tut: 'nav:learn' },
   { label: 'Practice Lab', icon: '🧪', view: 'practice', tut: 'nav:practice' },
-  { label: 'Case Library', icon: '🗂️', view: 'cases', tut: 'nav:cases' },
   { label: 'CBT Simulator', icon: '📝', view: 'cbt', tut: 'nav:cbt' },
   { label: 'Progress & Scores', icon: '🏅', view: 'progress', tut: 'nav:progress' },
   { label: 'Settings', icon: '⚙️', view: 'settings', tut: 'nav:settings' },
@@ -97,6 +99,7 @@ export function App() {
               {view === 'learn' && <LearnPage />}
               {view === 'practice' && <PracticePage />}
               {view === 'cases' && <CasesPage />}
+              {view === 'materi' && <MateriPage />}
               {view === 'cbt' && <CBTPage />}
               {view === 'progress' && <ProgressPage />}
               {view === 'settings' && <SettingsPage />}

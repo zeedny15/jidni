@@ -8,11 +8,12 @@ import { tutorialById } from '../../content/tutorials';
 export default function CasesPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const dirty = useStore((s) => s.dirty);
+  const go = useStore((s) => s.go);
   const open = (id: string) => { if (dirty && !confirm('Dataset saat ini belum disimpan. Ganti dengan dataset ini?')) return; openCase(id); };
   return (
     <div className="page">
-      <h1 className="text-[22px] font-bold text-[#163f6b]">🗂️ Case Library — Kasus Kedokteran</h1>
-      <p className="text-[13px] text-gray-600 mt-1">Dataset diambil dari e-book METLIT JIDNI. <span className="chip sim-badge">Semua data = SIMULASI</span> — bukan hasil penelitian nyata dan tidak boleh dikutip sebagai temuan klinis.</p>
+      <h1 className="text-[22px] font-bold text-[#163f6b]">🎓 Tutorial SPSS — Simulasi Utama</h1>
+      <p className="text-[13px] text-gray-600 mt-1">Bagian utama yang perlu dipelajari: 10 simulasi berurutan dari persiapan data sampai analisis multivariat. Untuk tiap simulasi, baca dulu <b>Materi</b>-nya, lalu buka dataset dan praktik di SPSS Simulator. Dataset diambil dari e-book METLIT JIDNI. <span className="chip sim-badge">Semua data = SIMULASI</span> — bukan hasil penelitian nyata dan tidak boleh dikutip sebagai temuan klinis.</p>
       <div className="flex flex-wrap gap-1 mt-3" aria-label="Lompat ke kelompok simulasi">
         {SIM_GROUPS.map((g) => <a key={g.key} href={`#sim-${g.key}`} onClick={(e) => { e.preventDefault(); document.getElementById(`sim-${g.key}`)?.scrollIntoView({ behavior: 'smooth' }); }} className="chip bg-[#eef4fb] text-[#163f6b] hover:bg-[#dbe8f6]">Simulasi {g.no}: {g.title.replace('Analisis ', '')}</a>)}
       </div>
@@ -22,7 +23,8 @@ export default function CasesPage() {
           <section key={g.key} id={`sim-${g.key}`} className="mt-6" data-tut={`simgroup:${g.no}`}>
             <div className="flex items-baseline gap-3 border-b-2 border-[#163f6b] pb-1">
               <span className="text-[13px] font-bold text-white bg-[#163f6b] px-2 py-[2px] rounded">SIMULASI {g.no}</span>
-              <h2 className="text-[17px] font-bold text-[#163f6b]">{g.title}</h2>
+              <h2 className="text-[17px] font-bold text-[#163f6b] flex-1">{g.title}</h2>
+              <button type="button" className="btn primary self-center" onClick={() => go('materi', { simKey: g.key })} data-tut={`simmateri:${g.no}`}>📖 Pelajari materi Simulasi {g.no}</button>
             </div>
             <p className="text-[12.5px] text-gray-600 mt-1">{g.subtitle}</p>
             <div className="grid md:grid-cols-2 gap-3 mt-3">

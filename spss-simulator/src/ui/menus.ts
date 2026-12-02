@@ -24,7 +24,7 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
     label: 'File',
     items: [
       { label: 'New', sub: [{ label: 'Data', action: A.newData }, { label: 'Syntax', action: () => st().setUI({ win: 'syntax' }) }, { label: 'Output', action: () => { st().clearOutput(); st().setUI({ win: 'output' }); } }] },
-      { label: 'Open', sub: [{ label: 'Data... (.sav, .csv, .xlsx, .jidni.json)', action: A.openFile, shortcut: 'Ctrl+O' }, { label: 'Sample Dataset (Case Library)...', dialog: 'openCase' }, { label: 'Syntax (.sps)...', action: A.openSyntax }] },
+      { label: 'Open', sub: [{ label: 'Data... (.sav, .csv, .xlsx, .jidni.json)', action: A.openFile, shortcut: 'Ctrl+O' }, { label: 'Sample Dataset (Tutorial SPSS)...', dialog: 'openCase' }, { label: 'Syntax (.sps)...', action: A.openSyntax }] },
       { label: 'Import Data', sub: [{ label: 'SPSS Statistics (.sav)...', action: A.openFile }, { label: 'Excel...', action: A.openFile }, { label: 'CSV Data...', action: A.openFile }] },
       sep,
       { label: 'Save', action: A.saveProject, shortcut: 'Ctrl+S' },
@@ -139,7 +139,7 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
   },
   {
     label: 'Extensions',
-    items: [dlg('Kalkulator Besar Sampel (Bab 13)...', 'samplesize'), dlg('Pemilih Uji Statistik (Bab 14)...', 'testChooser'), { label: 'Case Library...', dialog: 'openCase' }],
+    items: [dlg('Kalkulator Besar Sampel (Bab 13)...', 'samplesize'), dlg('Pemilih Uji Statistik (Bab 14)...', 'testChooser'), { label: 'Dataset Tutorial SPSS...', dialog: 'openCase' }],
   },
   {
     label: 'Window',
@@ -147,6 +147,6 @@ export const MENUS: { label: string; items: MenuItem[] }[] = [
   },
   {
     label: 'Help',
-    items: [{ label: 'Topics (Learning Materials)', action: () => st().go('learn') }, { label: 'Tutorial Center', action: () => st().go('tutorials') }, dlg('Statistics Coach...', 'testChooser'), dlg('Command Syntax Reference...', 'syntaxRef'), sep, dlg('About METLIT JIDNI...', 'about')],
+    items: [{ label: 'Materi Tutorial SPSS', action: () => st().go('materi') }, { label: 'Topics (Learning Materials)', action: () => st().go('learn') }, { label: 'Tutorial Center', action: () => st().go('tutorials') }, dlg('Statistics Coach...', 'testChooser'), dlg('Command Syntax Reference...', 'syntaxRef'), sep, dlg('About METLIT JIDNI...', 'about')],
   },
 ];

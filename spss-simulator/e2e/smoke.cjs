@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   await page.goto(url);
 
   // 1. Semua halaman terbuka
-  for (const v of ['tutorials', 'learn', 'practice', 'cases', 'cbt', 'progress', 'settings', 'home', 'simulator']) {
+  for (const v of ['tutorials', 'learn', 'practice', 'cases', 'materi', 'cbt', 'progress', 'settings', 'home', 'simulator']) {
     await page.evaluate((v) => window.__jidni.getState().go(v), v);
     await wait(250);
   }
@@ -79,6 +79,19 @@ const { chromium } = require('playwright');
   // 8. Simpan .sav memicu unduhan
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null), page.evaluate(() => window.__jidniActions.exportSAV())]);
   if (!dl || !/\.sav$/.test(dl.suggestedFilename())) errors.push('Export .sav tidak menghasilkan unduhan');
+
+  // 9. Lobi → Simulasi utama → Materi: setiap simulasi dapat dibuka dan contoh output tampil
+  await page.evaluate(() => window.__jidni.getState().go('home')); await wait();
+  await page.click(T('home:simulasi')); await wait();
+  if (!(await page.$(T('simgroup:1')))) errors.push('Halaman Tutorial SPSS tidak tampil');
+  await page.click(T('simmateri:3')); await wait();
+  for (let n = 1; n <= 10; n++) {
+    await page.click(T('materi:nav:' + n)); await wait(150);
+    const btn = await page.$('[data-tut^="materi:show:"]');
+    if (!btn) { errors.push('Materi ' + n + ' tanpa contoh'); continue; }
+    await btn.click(); await wait(250);
+    if (!(await page.$('table.pivot caption'))) errors.push('Output contoh materi ' + n + ' tidak tampil');
+  }
 
   await browser.close();
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
