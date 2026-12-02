@@ -76,7 +76,8 @@ export function moveVar(dlg: string, key: string, name: string, boxLabel: string
 }
 
 export const clickBtn = (dlg: string, label: string, title: string, text: string, check: TStep['check'], extra: Partial<TStep> = {}): TStep => ({ title, text, target: `btn:${dlg}:${label}`, check, ...extra });
-export const tick = (dlg: string, key: string, label: string, text: string, check: TStep['check']): TStep => ({ title: `Centang ${label}`, text, target: `chk:${dlg}:${key}`, check });
+/** Kotak centang; tut di dialog memakai id dialog utama atau sub-dialog, jadi cari keduanya. */
+export const tick = (dlg: string, key: string, label: string, text: string, check: TStep['check']): TStep => ({ title: `Centang ${label}`, text, target: () => (exists(`chk:${dlg}:${key}`) ? `chk:${dlg}:${key}` : `chk:${dlg.split('.')[0]}:${key}`), check });
 export const pressOk = (dlg: string, outKey: string, text = 'Klik **OK**. SPSS menjalankan analisis dan membuka Output Viewer.'): TStep => ({ title: 'Klik OK', text, target: `btn:${dlg}:OK`, check: lastOutput(outKey) });
 export const readOut = (outKey: string, title: string, text: string, extra: Partial<TStep> = {}): TStep => ({ title, text, target: `out:${outKey}`, ...extra });
 

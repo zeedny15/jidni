@@ -3,6 +3,29 @@
 const path = require('path');
 const { chromium } = require('playwright');
 const INPUT = { 'inp:glmRM:factorName': 'waktu', 'inp:glmRM:nLevels': '3', 'inp:km:event': '1', 'inp:cox:event': '1', 'inp:roc:stateValue': '1' };
+const T = (x) => `[data-tut="${x}"]`;
+const rule = (lo, hi, nv) => async (p) => { await p.fill(T('inp:recodeDiff:lo'), lo); await p.fill(T('inp:recodeDiff:hi'), hi); await p.fill(T('inp:recodeDiff:new'), nv); await p.click(T('btn:recodeDiff:Add')); };
+const groups = (dlg, a, b, ka = 'g1', kb = 'g2') => async (p) => { await p.fill(T(`inp:${dlg}:${ka}`), a); await p.fill(T(`inp:${dlg}:${kb}`), b); };
+const pair = (dlg, x, y) => async (p) => { await p.click(T(`src:${dlg}:${x}`)); await p.click(T(`src:${dlg}:${y}`), { modifiers: ['Control'] }); await p.click(T(`mv:${dlg}:pairs`)); };
+// Langkah yang butuh ketikan/pemilihan khusus (berdasarkan judul langkah)
+const SCRIPT = {
+  'Beri nama variabel baru': async (p) => { await p.fill(T('inp:recodeDiff:name'), 'kat_pre'); await p.click(T('btn:recodeDiff:Change')); },
+  'Tambah aturan 80 thru 100 → 1': rule('80', '100', '1'),
+  'Tambah aturan 60 thru 79,99 → 2': rule('60', '79.99', '2'),
+  'LOWEST through 59,99 → 3': async (p) => { await p.fill(T('inp:recodeDiff:lowest'), '59.99'); await p.fill(T('inp:recodeDiff:new'), '3'); await p.click(T('btn:recodeDiff:Add')); },
+  'Beri Value Labels': async (p) => { await p.evaluate(() => { const s = window.__jidni.getState(); const v = s.dataset.variables.find((x) => x.name === 'kat_pre'); s.commit({ ...s.dataset, variables: s.dataset.variables.map((x) => (x === v ? { ...x, values: [{ value: 1, label: 'Baik' }, { value: 2, label: 'Sedang' }, { value: 3, label: 'Buruk' }] } : x)) }); }); },
+  'Isi Group 1 = 1 dan Group 2 = 2': groups('ttestInd', '1', '2'),
+  'Group 1 = 1, Group 2 = 2': groups('np2ind', '1', '2'),
+  'Minimum 1, Maximum 3': groups('npKind', '1', '3', 'min', 'max'),
+  'Pilih Spearman': async (p) => { await p.click(T('chk:corr:pearson')); await p.click(T('chk:corr:spearman')); },
+  "Pilih Kendall's tau-b": async (p) => { await p.click(T('chk:corr:pearson')); await p.click(T('chk:corr:kendall')); },
+  'Target Variable: TOTAL': async (p) => { await p.fill(T('inp:compute:target'), 'TOTAL'); },
+  'Numeric Expression': async (p) => { await p.fill(T('inp:compute:expr'), 'P1 + P2 + P3 + P4 + P5 + P6'); },
+  'Masukkan P1–P6 dan TOTAL': async (p) => { for (const n of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'TOTAL']) await p.dblclick(T(`src:corr:${n}`)); },
+  'Masukkan P1–P6 ke Items': async (p) => { for (const n of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']) await p.dblclick(T(`src:reliability:${n}`)); },
+};
+const PAIRS = { 'ttest-paired': ['ttestPaired', 'hb_sebelum', 'hb_sesudah'], wilcoxon: ['np2rel', 'crp_sebelum', 'crp_sesudah'] };
+
 (async () => {
   const ids = process.argv.slice(2).length ? process.argv.slice(2) : ['recode', 'cleaning', 'frequencies', 'normality', 'ttest-ind', 'ttest-paired', 'anova', 'mannwhitney', 'wilcoxon', 'kruskal', 'chisquare', 'fisher', 'pearson', 'spearman', 'kendall', 'multireg', 'logistic', 'validity', 'reliability', 'glm-twoway', 'glm-rm', 'factor-analysis', 'km', 'cox', 'roc'];
   const browser = await chromium.launch();
@@ -28,7 +51,7 @@ const INPUT = { 'inp:glmRM:factorName': 'waktu', 'inp:glmRM:nLevels': '3', 'inp:
         const target = typeof st.target === 'function' ? st.target(s) : st.target;
         return { step: s.tutorial.step, n: t.steps.length, target, hasCheck: !!st.check, title: st.title };
       }, id);
-      if (info.end) { done = true; break; }
+      if (info.end || await page.$('[aria-label="Tutorial selesai"]')) { done = true; break; }
       if (process.env.DBG) console.log(id, info.step, info.title, info.target);
       const sel = info.target ? `[data-tut="${info.target}"]` : null;
       if (!info.hasCheck) {
@@ -43,7 +66,19 @@ const INPUT = { 'inp:glmRM:factorName': 'waktu', 'inp:glmRM:nLevels': '3', 'inp:
       if (sel && !(await page.$(sel))) { if (++miss > 4) { errors.push(`${id}: target tidak ditemukan pada langkah ${info.step + 1} "${info.title}" (${info.target})`); break; } await page.waitForTimeout(900); continue; }
       miss = 0;
       if (!sel) { errors.push(`${id}: target tidak ditemukan pada langkah ${info.step + 1} "${info.title}" (${info.target})`); break; }
-      if (info.target in INPUT) await page.fill(sel, INPUT[info.target]);
+      const scripted = SCRIPT[info.title];
+      if (scripted) { await scripted(page, id); await page.waitForTimeout(300); continue; }
+      if (info.target.startsWith('dlg:')) {
+        // langkah "centang beberapa opsi": centang semua kotak di dialog itu; bila belum cukup, lanjut dengan Next
+        for (const cb of await page.$$(sel + ' input[type=checkbox]:not(:checked)')) await cb.click();
+        await page.waitForTimeout(400);
+        const still = await page.evaluate((st) => window.__jidni.getState().tutorial?.step === st, info.step);
+        if (still) await page.click('.tut-card button.primary');
+      } else if (info.target.startsWith('srcbox:') && PAIRS[id]) {
+        await pair(...PAIRS[id])(page);
+      } else if (info.target.startsWith('srcbox:') && info.target !== 'srcbox:factor') {
+        await page.click('.tut-card button.primary');
+      } else if (info.target in INPUT) await page.fill(sel, INPUT[info.target]);
       else if (info.target === 'srcbox:factor') {
         await page.click('[data-tut="src:factor:P1"]'); await page.click('[data-tut="src:factor:P8"]', { modifiers: ['Shift'] }); await page.click('[data-tut="mv:factor:vars"]');
       } else await page.click(sel);
