@@ -78,6 +78,8 @@ const PAIRS = { 'ttest-paired': ['ttestPaired', 'hb_sebelum', 'hb_sesudah'], wil
         await pair(...PAIRS[id])(page);
       } else if (info.target.startsWith('srcbox:') && info.target !== 'srcbox:factor') {
         await page.click('.tut-card button.primary');
+      } else if (info.target.startsWith('chk:') && await page.$(sel + ' input[type=checkbox]:checked')) {
+        await page.waitForTimeout(500); // sudah tercentang (bawaan dialog): langkah lolos sendiri
       } else if (info.target in INPUT) await page.fill(sel, INPUT[info.target]);
       else if (info.target === 'srcbox:factor') {
         await page.click('[data-tut="src:factor:P1"]'); await page.click('[data-tut="src:factor:P8"]', { modifiers: ['Shift'] }); await page.click('[data-tut="mv:factor:vars"]');

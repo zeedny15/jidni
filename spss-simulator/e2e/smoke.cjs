@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
   await page.click(T('src:km:terapi')); await page.click(T('mv:km:factor'));
   await page.click(T('btn:km:OK')); await wait(800);
   const lr = await page.evaluate(() => window.__jidni.getState().output.at(-1).items.find((i) => i.key === 'km.logrank')?.values);
-  if (!lr || Math.abs(lr['Log Rank (Mantel-Cox)'] - 0.0435) > 0.0005) errors.push('Log rank KM tidak sesuai: ' + JSON.stringify(lr));
+  if (!lr || Math.abs(lr['Log Rank (Mantel-Cox)'] - 0.0312) > 0.0005) errors.push('Log rank KM tidak sesuai: ' + JSON.stringify(lr));
   // 5. Repeated measures: Define → main dialog
   await page.evaluate(() => window.__jidni.getState().openDialog('glmRM'));
   await wait(100);

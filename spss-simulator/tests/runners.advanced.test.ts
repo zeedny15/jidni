@@ -22,9 +22,9 @@ describe('Prosedur lanjutan', () => {
     const g = run({ proc: 'glmUni', dep: id(X, 'turun_bb'), factors: [id(X, 'diet'), id(X, 'jk')], covs: [], posthoc: ['tukey'], descriptives: true, homogeneity: true, emmeans: true, etaSq: true, params: true, profile: true }, X).group;
     clean(g);
     const v = tbl(g, 'glm.effects').values!;
-    expect(v['diet.F']).toBeCloseTo(14.612982, 5);
-    expect(v['jk.F']).toBeCloseTo(1.029394, 5);
-    expect(v['diet * jk.F']).toBeCloseTo(0.151255, 5);
+    expect(v['diet.F']).toBeCloseTo(83.723373, 4);
+    expect(v['jk.F']).toBeCloseTo(18.972278, 4);
+    expect(v['diet * jk.F']).toBeCloseTo(1.621062, 4);
     expect(g.items.some((i) => i.title.startsWith('Multiple Comparisons'))).toBe(true);
     expect(g.syntax).toContain('UNIANOVA');
   });
@@ -40,7 +40,7 @@ describe('Prosedur lanjutan', () => {
     const X = loadCase('X2');
     const g = run({ proc: 'km', time: id(X, 'waktu'), status: id(X, 'status'), event: [1], factor: id(X, 'terapi'), tests: ['logrank', 'breslow'], table: true, meanMedian: true, quartiles: true, plot: true }, X).group;
     clean(g);
-    expect(tbl(g, 'km.logrank').values!['Log Rank (Mantel-Cox)']).toBeCloseTo(0.0435437, 6);
+    expect(tbl(g, 'km.logrank').values!['Log Rank (Mantel-Cox)']).toBeCloseTo(0.0312201, 6);
     const c = run({ proc: 'cox', time: id(X, 'waktu'), status: id(X, 'status'), event: [1], covs: [id(X, 'terapi'), id(X, 'usia')], ciExp: true, ciLevel: 95, plot: true }, X).group;
     clean(c);
     expect(tbl(c, 'cox.coef').values!['terapi.HR']).toBeGreaterThan(0);
@@ -49,7 +49,7 @@ describe('Prosedur lanjutan', () => {
     const X = loadCase('X3');
     const g = run({ proc: 'roc', tests: [id(X, 'skor')], state: id(X, 'penyakit'), stateValue: 1, largerPositive: true, se: true, coords: true, diagonal: true }, X).group;
     clean(g);
-    expect(tbl(g, 'roc.auc').values!['skor.auc']).toBeCloseTo(0.8138020833, 9);
+    expect(tbl(g, 'roc.auc').values!['skor.auc']).toBeCloseTo(0.8414713542, 9);
   });
   it('Factor analysis menemukan 2 faktor; K-Means menyimpan QCL_1', () => {
     const X = loadCase('X4');

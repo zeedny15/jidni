@@ -84,7 +84,7 @@ PERINTAHANEH x.`;
     expect(r.created).toEqual(['RP1', 'NP1', 'NP1_1']);
     const rk = r.ds.variables.find((v) => v.name === 'RP1')!;
     const ranks = r.ds.rows.map((x) => x[rk.id] as number);
-    expect(ranks.reduce((a, b) => a + b, 0)).toBeCloseTo((60 * 61) / 2, 8);
+    expect(ranks.reduce((a, b) => a + b, 0)).toBeCloseTo((X4.rows.length * (X4.rows.length + 1)) / 2, 8);
     const A = loadCase('A');
     const cuts = binCutpoints(A.rows.map((x) => x[id(A, 'imt')] as number), 'percentiles', 3);
     expect(cuts).toHaveLength(2);

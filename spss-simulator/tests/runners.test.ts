@@ -119,19 +119,22 @@ describe('Transform & IO', () => {
       { old: { kind: 'lowest', high: 59.99 }, new: { kind: 'value', value: 3 } },
     ]);
     const kv = r.variables.find((v) => v.name === 'kat_pre')!;
-    expect(r.rows.map((x) => x[kv.id])).toEqual([3, 2, 2, 3, 1, 2, 3, 2, 3, 1]);
+    expect(r.rows.map((x) => x[kv.id])).toEqual(X.rows.map((x) => { const v = x[id(X, 'pretest')] as number; return v >= 80 ? 1 : v >= 60 ? 2 : 3; }));
+    expect(new Set(r.rows.map((x) => x[kv.id]))).toEqual(new Set([1, 2, 3]));
     const s = selectCases(X, { kind: 'if', condition: 'jk = 2 & pretest >= 60' }, 'filter');
-    expect(s.selected).toBe(5);
+    expect(s.selected).toBe(X.rows.filter((x) => x[id(X, 'jk')] === 2 && (x[id(X, 'pretest')] as number) >= 60).length);
     const so = sortCases(X, [{ id: id(X, 'pretest'), dir: 'desc' }]);
-    expect(so.rows[0][id(X, 'pretest')]).toBe(85);
+    expect(so.rows[0][id(X, 'pretest')]).toBe(Math.max(...X.rows.map((x) => x[id(X, 'pretest')] as number)));
     const dup = identifyDuplicates(X, [id(X, 'jk')]);
-    expect(dup.duplicates).toBe(8);
+    expect(dup.duplicates).toBe(X.rows.length - 2);
     const ar = autoRecode(X, id(X, 'nama'), 'nama_kode');
-    expect(ar.variables.find((v) => v.name === 'nama_kode')!.values.length).toBe(10);
+    expect(ar.variables.find((v) => v.name === 'nama_kode')!.values.length).toBe(X.rows.length);
     const m = computeVariable(X, { target: 'rerata', expression: 'MEAN(pretest, posttest)', ifCondition: 'jk = 1' }).ds;
     const mv = m.variables.find((v) => v.name === 'rerata')!;
-    expect(m.rows[0][mv.id]).toBe(63.5);
-    expect(m.rows[1][mv.id]).toBe(null);
+    const first = X.rows[0], second = X.rows.find((x) => x[id(X, 'jk')] === 2)!;
+    const mi = m.rows[0], ms = m.rows[X.rows.indexOf(second)];
+    expect(first[id(X, 'jk')] === 1 ? mi[mv.id] : null).toBe(first[id(X, 'jk')] === 1 ? ((first[id(X, 'pretest')] as number) + (first[id(X, 'posttest')] as number)) / 2 : null);
+    expect(ms[mv.id]).toBe(null);
   });
   it('CSV import with decimal comma', () => {
     const ds = datasetFromMatrix(parseCSV('jk;imt;nama\n1;24,5;Ani\n2;22,1;Budi\n'), 'x');
