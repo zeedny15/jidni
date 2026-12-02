@@ -331,7 +331,7 @@ export const SIM_LESSONS: SimLesson[] = [
     ],
     contoh: [
       {
-        caseId: 'X6', title: 'Two-way ANOVA: penurunan BB menurut diet × jenis kelamin',
+        caseId: 'X6', title: 'Two-way ANOVA: penurunan BB menurut diet × jenis kelamin', tutorial: 'glm-twoway',
         klik: ['Analyze → General Linear Model → Univariate', 'turun_bb → Dependent Variable; diet dan jk → Fixed Factor(s)', 'Plots… → profile plot diet*jk', 'Post Hoc… → Tukey untuk diet', 'Options… → Descriptive statistics, Estimates of effect size, Homogeneity tests → OK'],
         spec: (id) => ({ proc: 'glmUni', dep: id('turun_bb'), factors: [id('diet'), id('jk')], covs: [], posthoc: ['tukey'], descriptives: true, homogeneity: true, emmeans: false, etaSq: true, params: false, profile: true }),
         baca: [
@@ -340,7 +340,7 @@ export const SIM_LESSONS: SimLesson[] = [
         ],
       },
       {
-        caseId: 'X5', title: 'Repeated Measures: Hb minggu 0–4–8 pada kelompok suplementasi vs plasebo',
+        caseId: 'X5', title: 'Repeated Measures: Hb minggu 0–4–8 pada kelompok suplementasi vs plasebo', tutorial: 'glm-rm',
         klik: ['Analyze → General Linear Model → Repeated Measures', 'Within-Subject Factor Name: waktu; Number of Levels: 3 → Add → Define', 'hb_m0, hb_m4, hb_m8 → Within-Subjects Variables (urut); kelompok → Between-Subjects Factor(s)', 'EM Means… → Compare main effects (Bonferroni); Options… → Descriptive statistics, effect size → OK'],
         spec: (id) => ({ proc: 'glmRM', factorName: 'waktu', levels: [id('hb_m0'), id('hb_m4'), id('hb_m8')], between: id('kelompok'), descriptives: true, etaSq: true, pairwise: true, profile: true }),
         baca: [
@@ -389,7 +389,7 @@ export const SIM_LESSONS: SimLesson[] = [
         ],
       },
       {
-        caseId: 'X4', title: 'Analisis faktor 8 butir (PCA + Varimax)',
+        caseId: 'X4', title: 'Analisis faktor 8 butir (PCA + Varimax)', tutorial: 'factor-analysis',
         klik: ['Analyze → Dimension Reduction → Factor', 'P1–P8 → Variables', 'Descriptives… → KMO and Bartlett’s test', 'Extraction… → Principal components, Eigenvalues > 1, Scree plot', 'Rotation… → Varimax; Options… → Sorted by size, Suppress < 0,40 → OK'],
         spec: (id) => ({ proc: 'factor', vars: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => id(`P${i}`)), method: 'pca', extract: 'eigen', minEigen: 1, nFactors: 2, rotation: 'varimax', kmo: true, corr: false, antiImage: false, scree: true, sortSize: true, suppress: 0.4 }),
         baca: [
@@ -422,7 +422,7 @@ export const SIM_LESSONS: SimLesson[] = [
     ],
     contoh: [
       {
-        caseId: 'X2', title: 'Kaplan-Meier: survival menurut jenis terapi',
+        caseId: 'X2', title: 'Kaplan-Meier: survival menurut jenis terapi', tutorial: 'km',
         klik: ['Analyze → Survival → Kaplan-Meier', 'waktu → Time; status → Status → Define Event… → Single value: 1 → Continue', 'terapi → Factor', 'Compare Factor… → Log rank → Continue; Options… → Mean and median survival, plot Survival → OK'],
         spec: (id) => ({ proc: 'km', time: id('waktu'), status: id('status'), event: [1], factor: id('terapi'), tests: ['logrank'], table: false, meanMedian: true, quartiles: false, plot: true }),
         baca: [
@@ -432,7 +432,7 @@ export const SIM_LESSONS: SimLesson[] = [
         ],
       },
       {
-        caseId: 'X2', title: 'Cox Regression: terapi dan usia',
+        caseId: 'X2', title: 'Cox Regression: terapi dan usia', tutorial: 'cox',
         klik: ['Analyze → Survival → Cox Regression', 'waktu → Time; status → Status (Define Event 1)', 'terapi dan usia → Covariates; Options… → CI for exp(B) 95% → OK'],
         spec: (id) => ({ proc: 'cox', time: id('waktu'), status: id('status'), event: [1], covs: [id('terapi'), id('usia')], ciExp: true, ciLevel: 95, plot: false }),
         baca: [{ tabel: 'Variables in the Equation', lihat: 'Exp(B) dan 95% CI tiap kovariat', arti: 'Hazard ratio setelah dikontrol kovariat lain.' }],
@@ -463,7 +463,7 @@ export const SIM_LESSONS: SimLesson[] = [
     pilihUji: { head: ['', 'Baku emas: Sakit', 'Baku emas: Tidak sakit'], rows: [['Tes positif', 'a (true positive)', 'b (false positive)'], ['Tes negatif', 'c (false negative)', 'd (true negative)']] },
     contoh: [
       {
-        caseId: 'X3', title: 'Kurva ROC skor skrining',
+        caseId: 'X3', title: 'Kurva ROC skor skrining', tutorial: 'roc',
         klik: ['Analyze → ROC Curve', 'skor → Test Variable; penyakit → State Variable; Value of State Variable: 1', 'Centang ROC Curve, With diagonal reference line, Standard error and confidence interval, Coordinate points → OK'],
         spec: (id) => ({ proc: 'roc', tests: [id('skor')], state: id('penyakit'), stateValue: 1, largerPositive: true, se: true, coords: true, diagonal: true }),
         baca: [

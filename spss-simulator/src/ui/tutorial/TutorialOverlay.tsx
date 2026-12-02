@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { tutorialById } from '../../content/tutorials';
 import { q } from '../../content/tutorialKit';
@@ -15,6 +15,9 @@ export function TutorialOverlay() {
   const [done, setDone] = useState(false);
   const [min, setMin] = useState(false);
   const entered = useRef<string>('');
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardH, setCardH] = useState(300);
+  useLayoutEffect(() => { const h = cardRef.current?.offsetHeight; if (h && Math.abs(h - cardH) > 4) setCardH(h); });
   const t = tut ? tutorialById(tut.id) : undefined;
   const step = t && tut ? t.steps[tut.step] : undefined;
 
@@ -86,12 +89,15 @@ export function TutorialOverlay() {
     else if (dr.left - W - 12 > 0) { left = dr.left - W - 12; top = cardTop; }
     else { left = window.innerWidth - W - 10; top = Math.min(window.innerHeight - 290, dr.bottom + 8); }
   }
+  // jaga agar seluruh kartu (termasuk tombol Next) selalu terlihat di layar
+  top = Math.max(8, Math.min(top, window.innerHeight - cardH - 8));
+  left = Math.max(8, Math.min(left, window.innerWidth - Math.min(W, window.innerWidth - 24) - 8));
   const dialogOpen = !!useStore.getState().ui.dialog;
   return (
     <>
       {rect && <div className={`tut-ring ${dialogOpen || min ? 'nodim' : ''}`} style={{ left: rect.left - 4, top: rect.top - 4, width: rect.width + 8, height: rect.height + 8 }} />}
       {rect && <div className="tut-pointer" style={{ left: rect.left + Math.min(rect.width - 6, 24), top: rect.bottom - 6 }}>👆</div>}
-      <div className="tut-card" style={min ? { right: 16, bottom: 34, width: 260 } : { left, top }} role="dialog" aria-label="Langkah tutorial">
+      <div ref={cardRef} className="tut-card" style={min ? { right: 16, bottom: 34, width: 260 } : { left, top }} role="dialog" aria-label="Langkah tutorial">
         <div className="px-3 pt-2 pb-1 flex items-center gap-2 text-[11px] text-gray-500">
           <span className="font-semibold text-[#b45309]">Tutorial · Bab {t.chapter}</span>
           <span className="flex-1 truncate">{t.title}</span>

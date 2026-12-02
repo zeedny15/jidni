@@ -121,7 +121,7 @@ body {
 .tut-ring.nodim { box-shadow: 0 0 0 3px rgba(245,158,11,.35); }
 .tut-pointer { position: fixed; z-index: 121; pointer-events: none; font-size: 28px; animation: bob 1s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 @keyframes bob { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-6px,-6px); } }
-.tut-card { position: fixed; z-index: 122; width: 360px; max-width: calc(100vw - 24px); background: #fff; border-radius: 8px; box-shadow: 0 10px 34px rgba(0,0,0,.3); border-top: 4px solid #f59e0b; font-size: 13px; }
+.tut-card { position: fixed; z-index: 122; width: 360px; max-width: calc(100vw - 24px); max-height: calc(100vh - 16px); overflow-y: auto; background: #fff; border-radius: 8px; box-shadow: 0 10px 34px rgba(0,0,0,.3); border-top: 4px solid #f59e0b; font-size: 13px; }
 
 /* ---------- App pages ---------- */
 .page { max-width: 1120px; margin: 0 auto; padding: 18px 20px 40px; }

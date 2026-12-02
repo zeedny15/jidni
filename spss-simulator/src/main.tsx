@@ -14,4 +14,5 @@ import { useStore } from './store';
 (window as unknown as { __jidni: typeof useStore }).__jidni = useStore;
 import { loadCase } from './data/datasets';
 import * as actions from './ui/actions';
-Object.assign(window, { __jidniLoad: loadCase, __jidniActions: actions });
+import { TUTORIALS } from './content/tutorials';
+Object.assign(window, { __jidniLoad: loadCase, __jidniActions: actions, __jidniTutorials: TUTORIALS });

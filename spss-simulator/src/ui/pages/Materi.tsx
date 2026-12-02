@@ -78,10 +78,10 @@ function Example({ ex, n }: { ex: LessonExample; n: number }) {
         </div>
       </div>
       <div className="flex gap-2 flex-wrap mt-3">
+        {tut && <button type="button" className="font-semibold px-3 py-[5px] rounded bg-[#f59e0b] text-[#1b1b1b] hover:bg-[#fbbf24] border border-[#d98a06]" onClick={() => startTutorial(tut.id)} data-tut={`materi:tut:${tut.id}`}>🎯 Mulai klik-demi-klik ({tut.steps.length} langkah)</button>}
         <button type="button" className="btn primary" onClick={() => setShow(!show)} data-tut={`materi:show:${ex.caseId}`}>{show ? 'Sembunyikan output' : '▶ Lihat output contoh'}</button>
         <button type="button" className="btn" onClick={() => openInSim(false)}>🖥️ Buka dataset & praktik sendiri</button>
         <button type="button" className="btn" onClick={() => openInSim(true)}>⚡ Jalankan di Output Viewer</button>
-        {tut && <button type="button" className="btn" onClick={() => startTutorial(tut.id)}>🎯 Tutorial klik-demi-klik</button>}
       </div>
       {show && <LiveOutput ex={ex} />}
     </div>
@@ -161,7 +161,7 @@ export default function MateriPage() {
         )}
 
         <h2 className="text-[16px] font-bold text-[#163f6b] mt-5">{L.pilihUji ? 3 : 2}. Praktik dengan dataset SIMULASI</h2>
-        <p className="text-[12px] text-gray-600">Ikuti langkah klik, lalu cocokkan output kamu dengan output contoh. Semua angka dihitung langsung dari data — tidak ada hasil yang ditulis manual.</p>
+        <p className="text-[12px] text-gray-600">Cara paling mudah: klik <b>🎯 Mulai klik-demi-klik</b> — simulator terbuka, tombol yang harus diklik disorot dengan penunjuk animasi, dan langkah berikutnya muncul otomatis setelah kamu melakukannya dengan benar. Setelah itu cocokkan output kamu dengan output contoh. Semua angka dihitung langsung dari data — tidak ada hasil yang ditulis manual.</p>
         {L.contoh.map((ex, i) => <Example key={`${g.key}-${i}`} ex={ex} n={i + 1} />)}
 
         <h2 className="text-[16px] font-bold text-[#163f6b] mt-5">{L.pilihUji ? 4 : 3}. Menulis hasil di laporan</h2>
