@@ -3,7 +3,7 @@ import { useStore } from '../store';
 import { emptyDataset, valueLabel, Cell } from '../data/types';
 import { download, importFile, pickFile, toCSV, toXLSXBlob, parseClipboardTable } from '../data/io';
 import { deleteCases, deleteVariables, insertCases, insertVariable, setCell, parseCellInput, ensureRows } from '../data/transform';
-import { loadCase } from '../data/datasets';
+import { loadCase, simLabel } from '../data/datasets';
 import { writeSav } from '../data/sav';
 import { tableToHTML, cellText, OutputGroup } from '../analysis/output';
 
@@ -43,7 +43,7 @@ export function openCase(id: string) {
   st().replaceDataset(ds);
   st().setUI({ view: 'simulator', win: 'data', editorTab: 'data' });
   st().log('case.open', id);
-  st().toast(`${ds.name} dibuka (DATA SIMULASI).`, 'success');
+  st().toast(`${ds.name} dibuka — ${simLabel(id)} (DATA SIMULASI).`, 'success');
 }
 
 const safeName = (s: string) => s.replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 60) || 'dataset';

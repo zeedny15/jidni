@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../../store';
-import { CASE_LIBRARY, loadCase } from '../../data/datasets';
+import { CASE_LIBRARY, SIM_GROUPS, loadCase } from '../../data/datasets';
 import { openCase } from '../actions';
 import { startTutorial } from './TutorialCenter';
 import { tutorialById } from '../../content/tutorials';
@@ -13,13 +13,25 @@ export default function CasesPage() {
     <div className="page">
       <h1 className="text-[22px] font-bold text-[#163f6b]">🗂️ Case Library — Kasus Kedokteran</h1>
       <p className="text-[13px] text-gray-600 mt-1">Dataset diambil dari e-book METLIT JIDNI. <span className="chip sim-badge">Semua data = SIMULASI</span> — bukan hasil penelitian nyata dan tidak boleh dikutip sebagai temuan klinis.</p>
-      <div className="grid md:grid-cols-2 gap-3 mt-4">
-        {CASE_LIBRARY.map((c) => {
+      <div className="flex flex-wrap gap-1 mt-3" aria-label="Lompat ke kelompok simulasi">
+        {SIM_GROUPS.map((g) => <a key={g.key} href={`#sim-${g.key}`} onClick={(e) => { e.preventDefault(); document.getElementById(`sim-${g.key}`)?.scrollIntoView({ behavior: 'smooth' }); }} className="chip bg-[#eef4fb] text-[#163f6b] hover:bg-[#dbe8f6]">Simulasi {g.no}: {g.title.replace('Analisis ', '')}</a>)}
+      </div>
+      {SIM_GROUPS.map((g) => {
+        const list = g.ids.map((id) => CASE_LIBRARY.find((c) => c.id === id)!).filter(Boolean);
+        return (
+          <section key={g.key} id={`sim-${g.key}`} className="mt-6" data-tut={`simgroup:${g.no}`}>
+            <div className="flex items-baseline gap-3 border-b-2 border-[#163f6b] pb-1">
+              <span className="text-[13px] font-bold text-white bg-[#163f6b] px-2 py-[2px] rounded">SIMULASI {g.no}</span>
+              <h2 className="text-[17px] font-bold text-[#163f6b]">{g.title}</h2>
+            </div>
+            <p className="text-[12.5px] text-gray-600 mt-1">{g.subtitle}</p>
+            <div className="grid md:grid-cols-2 gap-3 mt-3">
+              {list.map((c) => {
           const ds = preview === c.id ? loadCase(c.id) : null;
           return (
             <div key={c.id} className="card p-3">
               <div className="flex items-center gap-2"><span className="w-9 h-9 rounded bg-[#163f6b] text-white font-bold grid place-items-center text-[12px]">{c.code}</span>
-                <div className="flex-1"><div className="font-semibold text-[13.5px]">{c.title}</div><div className="text-[11px] text-gray-500">Bab {c.chapter} · {c.fromPdf ? 'dari e-book' : 'dataset latihan tambahan'} · SIMULASI</div></div></div>
+                <div className="flex-1"><div className="font-semibold text-[13.5px]">{c.title}</div><div className="text-[11px] text-gray-500">Dataset {c.code} · Bab {c.chapter} · {c.fromPdf ? 'dari e-book' : 'dataset latihan tambahan'} · SIMULASI</div></div></div>
               <p className="text-[12.5px] mt-2">{c.description}</p>
               <div className="flex flex-wrap gap-1 mt-2">{c.analyses.map((a) => <span key={a} className="chip bg-[#eef4fb] text-[#163f6b]">{a}</span>)}</div>
               {c.note && <p className="text-[11.5px] text-[#8a5300] mt-1">⚠ {c.note}</p>}
@@ -37,7 +49,10 @@ export default function CasesPage() {
             </div>
           );
         })}
-      </div>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

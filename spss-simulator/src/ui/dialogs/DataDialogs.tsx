@@ -4,7 +4,7 @@ import { Check, Dlg, Fieldset, Radio, VarSelector, isNum, useDraft, varText } fr
 import { Variable, MissingSpec, valueLabel } from '../../data/types';
 import * as T from '../../data/transform';
 import { FUNCTIONS } from '../../data/expr';
-import { CASE_LIBRARY, loadCase } from '../../data/datasets';
+import { CASE_LIBRARY, SIM_GROUPS, loadCase, simLabel } from '../../data/datasets';
 import { openCase } from '../actions';
 import { importFile, pickFile } from '../../data/io';
 import { MeasureIcon } from '../common/VarIcon';
@@ -272,7 +272,7 @@ export function MergeDialog() {
         <Radio name="ms" label="Case Library (dataset simulasi)" checked={!fileDs} onChange={() => setFileDs(null)} />
         <select className="inp w-full ml-6 mb-2" style={{ width: 'calc(100% - 24px)' }} value={src} onChange={(e) => { setSrc(e.target.value); setFileDs(null); }}>
           <option value="">— pilih —</option>
-          {CASE_LIBRARY.map((c) => <option key={c.id} value={c.id}>{c.code}: {c.title}</option>)}
+          {SIM_GROUPS.map((g) => <optgroup key={g.key} label={`Simulasi ${g.no} — ${g.title}`}>{g.ids.map((id) => CASE_LIBRARY.find((c) => c.id === id)!).filter(Boolean).map((c) => <option key={c.id} value={c.id}>{c.code}: {c.title}</option>)}</optgroup>)}
         </select>
         <Radio name="ms" label={`An external data file ${fileDs ? `(${fileDs.name})` : ''}`} checked={!!fileDs} onChange={async () => { const f = await pickFile('.csv,.xlsx,.xls,.json'); if (f) try { setFileDs(await importFile(f)); } catch (e) { err((e as Error).message); } }} />
       </Fieldset>
@@ -574,9 +574,9 @@ export function OpenCaseDialog() {
   return (
     <Dlg id="openCase" title="Open Sample Dataset — Case Library (DATA SIMULASI)" width={640} onOk={() => { if (S().dirty && !confirm('Dataset saat ini belum disimpan. Ganti dengan dataset contoh?')) return; close(); openCase(sel); }} okLabel="Open">
       <div className="flex gap-3">
-        <div className="listbox w-[260px] h-[300px]">{CASE_LIBRARY.map((c) => <div key={c.id} className={`li ${sel === c.id ? 'on' : ''}`} onMouseDown={() => setSel(c.id)} onDoubleClick={() => { close(); openCase(c.id); }} data-tut={`case:${c.id}`}>{c.code}: {c.title.slice(0, 38)}</div>)}</div>
+        <div className="listbox w-[280px] h-[340px]">{SIM_GROUPS.map((g) => <div key={g.key}><div className="px-1 pt-1 text-[11px] font-bold text-[#163f6b] bg-[#eef4fb] border-b">SIMULASI {g.no} — {g.title.replace('Analisis ', '')}</div>{g.ids.map((id) => CASE_LIBRARY.find((c) => c.id === id)!).filter(Boolean).map((c) => <div key={c.id} className={`li pl-3 ${sel === c.id ? 'on' : ''}`} onMouseDown={() => setSel(c.id)} onDoubleClick={() => { close(); openCase(c.id); }} data-tut={`case:${c.id}`}>{c.code}: {c.title.slice(0, 34)}</div>)}</div>)}</div>
         <div className="flex-1 bg-white border p-3 text-[12.5px]">
-          <span className="chip sim-badge">SIMULASI</span> <span className="text-gray-500 text-[11px]">Bab {meta.chapter}{meta.fromPdf ? ' — e-book METLIT JIDNI' : ' — tambahan latihan'}</span>
+          <span className="chip sim-badge">SIMULASI</span> <b className="text-[#163f6b] text-[12px]">{simLabel(meta.id)}</b><br /><span className="text-gray-500 text-[11px]">Dataset {meta.code} · Bab {meta.chapter}{meta.fromPdf ? ' — e-book METLIT JIDNI' : ' — tambahan latihan'}</span>
           <h3 className="font-semibold mt-1">{meta.title}</h3>
           <p className="mt-1">{meta.description}</p>
           <p className="mt-2"><b>Analisis:</b> {meta.analyses.join(', ')}</p>

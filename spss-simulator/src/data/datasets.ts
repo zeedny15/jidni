@@ -28,6 +28,7 @@ interface CaseDef extends CaseMeta {
   rows: (number | string | null)[][];
 }
 
+const simLabelLazy = (id: string) => simLabel(id);
 function build(def: CaseDef): Dataset {
   const variables: Variable[] = def.vars.map((s) =>
     makeVariable(s.name, {
@@ -49,7 +50,7 @@ function build(def: CaseDef): Dataset {
   return {
     id: uid('d'),
     name: `${def.code === '—' ? '' : 'Dataset ' + def.code + ' — '}${def.title}`,
-    source: `Bab ${def.chapter} — ${def.title}`,
+    source: `${simLabelLazy(def.id)} · Bab ${def.chapter} — ${def.title}`,
     simulated: true,
     variables,
     rows,
@@ -269,7 +270,27 @@ const CASES: CaseDef[] = [
   },
 ];
 
-export const CASE_LIBRARY: CaseMeta[] = CASES.map(({ vars, rows, ...meta }) => meta);
+/** Pengelompokan dataset menurut jenis analisis (urutan = urutan belajar). */
+export interface SimGroup { no: number; key: string; title: string; subtitle: string; ids: string[] }
+export const SIM_GROUPS: SimGroup[] = [
+  { no: 1, key: 'persiapan', title: 'Persiapan & Pembersihan Data', subtitle: 'Entri data, Recode, Compute, cek kode & duplikat sebelum analisis.', ids: ['X1', 'P15M'] },
+  { no: 2, key: 'univariat', title: 'Analisis Univariat (Deskriptif & Normalitas)', subtitle: 'Satu variabel: frekuensi, mean/SD, median/IQR, uji normalitas.', ids: ['A', 'P15B'] },
+  { no: 3, key: 'bivariat-beda', title: 'Analisis Bivariat — Uji Beda (numerik × kelompok)', subtitle: 'T-test, ANOVA, dan alternatif nonparametriknya (Mann-Whitney, Wilcoxon, Kruskal-Wallis).', ids: ['B', 'C', 'D', 'E', 'F', 'G'] },
+  { no: 4, key: 'bivariat-kategorik', title: 'Analisis Bivariat — Kategorik × Kategorik', subtitle: 'Crosstabs, Chi-Square, Fisher’s Exact, Odds Ratio / Risk.', ids: ['H', 'I'] },
+  { no: 5, key: 'bivariat-korelasi', title: 'Analisis Bivariat — Korelasi (numerik × numerik)', subtitle: 'Pearson, Spearman, Kendall’s tau-b, scatterplot.', ids: ['L', 'M'] },
+  { no: 6, key: 'multivariat-regresi', title: 'Analisis Multivariat — Regresi', subtitle: 'Regresi linear berganda (kolinearitas, partial) dan regresi logistik biner (OR adjusted).', ids: ['R', 'J'] },
+  { no: 7, key: 'multivariat-glm', title: 'Analisis Multivariat — ANOVA Faktorial & Repeated Measures', subtitle: 'Univariate GLM (two-way ANOVA, interaksi) dan Repeated Measures (mixed design).', ids: ['X6', 'X5'] },
+  { no: 8, key: 'instrumen', title: 'Validitas, Reliabilitas & Analisis Faktor', subtitle: 'Korelasi item-total, Cronbach’s Alpha, KMO/Bartlett, Factor (Varimax), K-Means.', ids: ['K', 'X4'] },
+  { no: 9, key: 'survival', title: 'Analisis Survival', subtitle: 'Kaplan-Meier (Log Rank) dan Cox Regression (Hazard Ratio).', ids: ['X2'] },
+  { no: 10, key: 'diagnostik', title: 'Uji Diagnostik', subtitle: 'Kurva ROC, AUC, titik potong (Youden), Kappa.', ids: ['X3'] },
+];
+export const simGroupOf = (id: string) => SIM_GROUPS.find((g) => g.ids.includes(id));
+/** Label singkat, mis. "Simulasi 3 — Bivariat: Uji Beda". */
+export const simLabel = (id: string) => { const g = simGroupOf(id); return g ? `Simulasi ${g.no} — ${g.title}` : 'Simulasi'; };
+
+const ALL_META: CaseMeta[] = CASES.map(({ vars, rows, ...meta }) => meta);
+/** Diurutkan menurut kelompok simulasi. */
+export const CASE_LIBRARY: CaseMeta[] = [...SIM_GROUPS.flatMap((g) => g.ids.map((id) => ALL_META.find((m) => m.id === id)!).filter(Boolean)), ...ALL_META.filter((m) => !simGroupOf(m.id))];
 
 export function loadCase(id: string): Dataset {
   const def = CASES.find((c) => c.id === id);

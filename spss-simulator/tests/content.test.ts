@@ -77,3 +77,13 @@ describe('Tutorial', () => {
     expect(TUTORIALS.length).toBeGreaterThanOrEqual(20);
   });
 });
+
+import { SIM_GROUPS, CASE_LIBRARY as CL } from '../src/data/datasets';
+describe('Kelompok simulasi', () => {
+  it('setiap dataset masuk tepat satu kelompok Simulasi 1..N', () => {
+    const ids = SIM_GROUPS.flatMap((g) => g.ids);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort()).toEqual(CL.map((c) => c.id).sort());
+    expect(SIM_GROUPS.map((g) => g.no)).toEqual(SIM_GROUPS.map((_, i) => i + 1));
+  });
+});
