@@ -84,6 +84,7 @@ const { chromium } = require('playwright');
   await page.evaluate(() => window.__jidni.getState().go('home')); await wait();
   await page.click(T('home:simulasi')); await wait();
   if (!(await page.$(T('simgroup:1')))) errors.push('Halaman Tutorial SPSS tidak tampil');
+  if ((await page.$$('[data-tut^="simtut:"]')).length < 25) errors.push('Tombol tutorial di Tutorial SPSS kurang dari 25');
   await page.click(T('simmateri:3')); await wait();
   for (let n = 1; n <= 10; n++) {
     await page.click(T('materi:nav:' + n)); await wait(150);

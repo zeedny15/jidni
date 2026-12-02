@@ -1,60 +1,43 @@
-import { useState } from 'react';
+// Tutorial SPSS — Simulasi Utama: judul tiap simulasi + tombol tutorial klik-demi-klik.
 import { useStore } from '../../store';
-import { CASE_LIBRARY, SIM_GROUPS, loadCase } from '../../data/datasets';
-import { openCase } from '../actions';
-import { startTutorial } from './TutorialCenter';
+import { SIM_GROUPS } from '../../data/datasets';
+import { SIM_LESSONS } from '../../content/simLessons';
 import { tutorialById } from '../../content/tutorials';
+import { startTutorial } from './TutorialCenter';
 
 export default function CasesPage() {
-  const [preview, setPreview] = useState<string | null>(null);
-  const dirty = useStore((s) => s.dirty);
   const go = useStore((s) => s.go);
-  const open = (id: string) => { if (dirty && !confirm('Dataset saat ini belum disimpan. Ganti dengan dataset ini?')) return; openCase(id); };
+  const done = useStore((s) => s.progress.tutorials);
   return (
     <div className="page">
-      <h1 className="text-[22px] font-bold text-[#163f6b]">🎓 Tutorial SPSS — Simulasi Utama</h1>
-      <p className="text-[13px] text-gray-600 mt-1">Bagian utama yang perlu dipelajari: 10 simulasi berurutan dari persiapan data sampai analisis multivariat. Untuk tiap simulasi, baca dulu <b>Materi</b>-nya, lalu buka dataset dan praktik di SPSS Simulator. Dataset diambil dari e-book METLIT JIDNI. <span className="chip sim-badge">Semua data = SIMULASI</span> — bukan hasil penelitian nyata dan tidak boleh dikutip sebagai temuan klinis.</p>
-      <div className="flex flex-wrap gap-1 mt-3" aria-label="Lompat ke kelompok simulasi">
-        {SIM_GROUPS.map((g) => <a key={g.key} href={`#sim-${g.key}`} onClick={(e) => { e.preventDefault(); document.getElementById(`sim-${g.key}`)?.scrollIntoView({ behavior: 'smooth' }); }} className="chip bg-[#eef4fb] text-[#163f6b] hover:bg-[#dbe8f6]">Simulasi {g.no}: {g.title.replace('Analisis ', '')}</a>)}
-      </div>
-      {SIM_GROUPS.map((g) => {
-        const list = g.ids.map((id) => CASE_LIBRARY.find((c) => c.id === id)!).filter(Boolean);
-        return (
-          <section key={g.key} id={`sim-${g.key}`} className="mt-6" data-tut={`simgroup:${g.no}`}>
-            <div className="flex items-baseline gap-3 border-b-2 border-[#163f6b] pb-1">
-              <span className="text-[13px] font-bold text-white bg-[#163f6b] px-2 py-[2px] rounded">SIMULASI {g.no}</span>
-              <h2 className="text-[17px] font-bold text-[#163f6b] flex-1">{g.title}</h2>
-              <button type="button" className="btn primary self-center" onClick={() => go('materi', { simKey: g.key })} data-tut={`simmateri:${g.no}`}>📖 Pelajari materi Simulasi {g.no}</button>
-            </div>
-            <p className="text-[12.5px] text-gray-600 mt-1">{g.subtitle}</p>
-            <div className="grid md:grid-cols-2 gap-3 mt-3">
-              {list.map((c) => {
-          const ds = preview === c.id ? loadCase(c.id) : null;
+      <h1 className="text-[22px] font-bold text-[#163f6b]">🎓 Tutorial SPSS</h1>
+      <p className="text-[13px] text-gray-600 mt-1">Pilih tutorial, lalu ikuti sorotan klik-demi-klik di simulator. <span className="chip sim-badge">Data = SIMULASI</span></p>
+      <div className="grid md:grid-cols-2 gap-3 mt-4">
+        {SIM_GROUPS.map((g) => {
+          const tuts = (SIM_LESSONS.find((l) => l.key === g.key)?.contoh ?? [])
+            .map((ex) => (ex.tutorial ? { t: tutorialById(ex.tutorial), label: ex.title } : null))
+            .filter((x): x is { t: NonNullable<ReturnType<typeof tutorialById>>; label: string } => !!x?.t);
           return (
-            <div key={c.id} className="card p-3">
-              <div className="flex items-center gap-2"><span className="w-9 h-9 rounded bg-[#163f6b] text-white font-bold grid place-items-center text-[12px]">{c.code}</span>
-                <div className="flex-1"><div className="font-semibold text-[13.5px]">{c.title}</div><div className="text-[11px] text-gray-500">Dataset {c.code} · Bab {c.chapter} · {c.fromPdf ? 'dari e-book' : 'dataset latihan tambahan'} · SIMULASI</div></div></div>
-              <p className="text-[12.5px] mt-2">{c.description}</p>
-              <div className="flex flex-wrap gap-1 mt-2">{c.analyses.map((a) => <span key={a} className="chip bg-[#eef4fb] text-[#163f6b]">{a}</span>)}</div>
-              {c.note && <p className="text-[11.5px] text-[#8a5300] mt-1">⚠ {c.note}</p>}
-              <div className="flex gap-2 mt-3 flex-wrap">
-                <button type="button" className="btn primary" onClick={() => open(c.id)} data-tut={`caseopen:${c.id}`}>Buka di Data Editor</button>
-                <button type="button" className="btn" onClick={() => setPreview(preview === c.id ? null : c.id)}>{preview === c.id ? 'Tutup pratinjau' : 'Pratinjau data'}</button>
-                {c.tutorialIds?.filter((t) => tutorialById(t)).slice(0, 2).map((t) => <button key={t} type="button" className="btn" onClick={() => startTutorial(t)}>🎯 {tutorialById(t)!.title.split(':')[0].slice(0, 26)}</button>)}
+            <section key={g.key} id={`sim-${g.key}`} className="card p-3" data-tut={`simgroup:${g.no}`}>
+              <div className="flex items-center gap-2">
+                <span className="w-8 h-8 shrink-0 rounded-full bg-[#163f6b] text-white font-bold grid place-items-center text-[13px]">{g.no}</span>
+                <h2 className="text-[16px] font-bold text-[#163f6b] flex-1 leading-tight">{g.title}</h2>
+                <button type="button" className="text-[12px] text-[#1f5f9e] hover:underline shrink-0" onClick={() => go('materi', { simKey: g.key })} data-tut={`simmateri:${g.no}`} title="Baca materi">📖 Materi</button>
               </div>
-              {ds && (
-                <div className="mt-2 max-h-56 overflow-auto border">
-                  <table className="pivot w-full"><thead><tr><th>#</th>{ds.variables.map((v) => <th key={v.id}>{v.name}</th>)}</tr></thead>
-                    <tbody>{ds.rows.map((r, i) => <tr key={i}><th>{i + 1}</th>{ds.variables.map((v) => <td key={v.id}>{r[v.id] === null ? '.' : String(r[v.id]).replace('.', ',')}</td>)}</tr>)}</tbody></table>
-                </div>
-              )}
-            </div>
+              <div className="flex flex-col gap-2 mt-3">
+                {tuts.map(({ t, label }) => (
+                  <button key={t.id} type="button" onClick={() => startTutorial(t.id)} data-tut={`simtut:${t.id}`}
+                    className="flex items-center gap-2 text-left px-3 py-2 rounded border border-[#d98a06] bg-[#fff7e6] hover:bg-[#ffedc2] transition">
+                    <span className="text-[16px]">{done[t.id]?.done ? '✅' : '🎯'}</span>
+                    <span className="flex-1 text-[13px] font-semibold text-[#3b2a00]">{label}</span>
+                    <span className="text-[11px] text-[#8a5300] shrink-0">{t.steps.length} langkah ▶</span>
+                  </button>
+                ))}
+              </div>
+            </section>
           );
         })}
-            </div>
-          </section>
-        );
-      })}
+      </div>
     </div>
   );
 }
