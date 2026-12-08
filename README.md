@@ -42,3 +42,7 @@ assets/js/modules/*.js       Isi & visual tiap topik
 ## Menambah / mengubah modul
 Isi topik ada di `assets/js/modules/<id>.js` dan memanggil `registerModule({ id, sections: [...] })`.
 Jenis kartu yang tersedia: HTML bebas, `explorer` (langkah + visual), `chain`, `clinic`, `order`, `match`, dan bagian `quiz`.
+
+## SPSS MASTER LAB — Kapita Selekta 2
+Simulator IBM SPSS Statistics untuk Praktikum V (soal 1–60): `spss/index.html` (hasil build) · sumber di `spss-lab/`.
+Lihat `spss-lab/README.md`.

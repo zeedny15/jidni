@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --win: #f0f0f0;
+  --edge: #a0a0a0;
+  --line: #d4d4d4;
+  --hdr: #e9edf2;
+  --sel: #fff2a8;
+  --accent: #1f5aa6;
+  --ibm: #2b4f81;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 12px;
+  color: #1b1b1b;
+  background: #6b7f99;
+  overflow: hidden;
+}
+
+/* ---------- jendela & menu */
+.titlebar { background: linear-gradient(#fdfdfd, #e9eef5); border-bottom: 1px solid #c6ccd5; }
+.menubar { background: #f7f7f7; border-bottom: 1px solid #dadada; }
+.menubar > button { padding: 3px 9px; }
+.menubar > button:hover, .menubar > button.open { background: #cce4f7; outline: 1px solid #99c9ef; }
+.menu-pop { background: #f2f2f2; border: 1px solid #979797; box-shadow: 2px 3px 6px rgba(0,0,0,.25); min-width: 220px; padding: 2px 0; z-index: 60; }
+.menu-item { display: flex; align-items: center; gap: 8px; padding: 3px 24px 3px 28px; white-space: nowrap; position: relative; cursor: default; }
+.menu-item:hover:not(.disabled), .menu-item.open { background: #91c9f7; }
+.menu-item.disabled { color: #9a9a9a; }
+.menu-sep { height: 1px; background: #d0d0d0; margin: 3px 2px 3px 28px; }
+.toolbar { background: #f4f4f4; border-bottom: 1px solid #d3d3d3; }
+.tb { width: 26px; height: 24px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 2px; font-size: 14px; }
+.tb:hover { background: #dcebfb; border-color: #a7cdf0; }
+.tb.on { background: #cfe3f8; border-color: #7eb4ea; }
+.tb-sep { width: 1px; height: 20px; background: #cfcfcf; margin: 0 4px; }
+
+/* ---------- grid data */
+.sgrid { border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 12px; }
+.sgrid th, .sgrid td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); height: 21px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sgrid thead th { position: sticky; top: 0; background: linear-gradient(#fbfbfb, #e7e7e7); font-weight: normal; z-index: 3; color: #111; }
+.sgrid tbody th { position: sticky; left: 0; background: linear-gradient(90deg, #fbfbfb, #e9e9e9); font-weight: normal; text-align: center; z-index: 2; color: #444; }
+.sgrid thead th.corner { left: 0; z-index: 4; }
+.sgrid td { background: #fff; cursor: cell; }
+.sgrid td.active { outline: 2px solid #2f6fd6; outline-offset: -2px; background: #fffbe0; }
+.sgrid td.insel { background: #d9e8fb; }
+.sgrid th.hlcol { background: linear-gradient(#ffe9a6, #ffd65c) !important; }
+.sgrid th.hlrow { background: linear-gradient(90deg, #ffe9a6, #ffd65c) !important; }
+.sgrid td.missing { color: #999; }
+.sgrid input, .sgrid select { width: 100%; height: 19px; border: none; outline: none; font: inherit; background: #fff; padding: 0; }
+.tabs-bottom button { padding: 3px 14px; border: 1px solid #b9b9b9; border-top: none; background: #e4e4e4; margin-right: -1px; }
+.tabs-bottom button.on { background: #fff; font-weight: 600; }
+
+/* ---------- dialog */
+.dlg { background: var(--win); border: 1px solid #7a8ba3; box-shadow: 0 8px 28px rgba(0,0,0,.35); border-radius: 3px; }
+.dlg-title { background: linear-gradient(#ffffff, #dde6f1); border-bottom: 1px solid #b6c3d4; padding: 5px 8px; font-weight: 600; cursor: move; user-select: none; }
+.btn { min-width: 74px; padding: 3px 10px; border: 1px solid #adadad; background: linear-gradient(#fdfdfd, #e3e3e3); border-radius: 2px; }
+.btn:hover:not(:disabled) { border-color: #3c7fb1; background: linear-gradient(#eaf6fd, #c7e5f8); }
+.btn:disabled { color: #a0a0a0; }
+.btn.primary { border-color: #3c7fb1; }
+.listbox { background: #fff; border: 1px solid #8f9cae; overflow: auto; }
+.listbox .li { padding: 1px 4px; white-space: nowrap; display: flex; align-items: center; gap: 4px; cursor: default; }
+.listbox .li.sel { background: #3399ff; color: #fff; }
+.arrow-btn { width: 30px; height: 26px; border: 1px solid #adadad; background: linear-gradient(#fdfdfd, #e3e3e3); display: grid; place-items: center; font-size: 15px; }
+.arrow-btn:hover { border-color: #3c7fb1; background: #dcecfc; }
+fieldset.grp { border: 1px solid #c7c7c7; padding: 4px 8px 6px; }
+fieldset.grp legend { padding: 0 3px; color: #1d3f72; }
+.field { border: 1px solid #8f9cae; background: #fff; padding: 1px 4px; height: 21px; }
+
+/* ---------- output SPSS */
+.out-pane { background: #fff; }
+.spss-table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; margin: 4px 0 2px; }
+.spss-table caption { font-weight: bold; font-size: 13px; padding: 6px 0 4px; text-align: center; caption-side: top; }
+.spss-table th, .spss-table td { padding: 2px 8px; border: 1px solid #c3c9d1; }
+.spss-table thead th { background: #fff; font-weight: normal; text-align: center; vertical-align: bottom; }
+.spss-table tbody th { background: #e9eef4; font-weight: normal; text-align: left; vertical-align: top; }
+.spss-table tbody td { text-align: right; background: #fff; font-variant-numeric: tabular-nums; }
+.spss-table td.hl { background: #fff3b0; box-shadow: inset 0 0 0 2px #e0a800; }
+.footnote { font-size: 11px; color: #222; max-width: 720px; }
+.outline-tree .node { padding: 1px 4px; cursor: pointer; white-space: nowrap; border-radius: 2px; }
+.outline-tree .node:hover { background: #e4effb; }
+.outline-tree .node.on { background: #cde3fb; }
+.syntax { font-family: Consolas, "Courier New", monospace; font-size: 11.5px; color: #1a1a8a; white-space: pre; }
+
+/* ---------- tutor & highlight */
+@keyframes tutorpulse { 0%,100% { box-shadow: 0 0 0 2px #ff7a00, 0 0 0 6px rgba(255,122,0,.35); } 50% { box-shadow: 0 0 0 2px #ff7a00, 0 0 0 11px rgba(255,122,0,0); } }
+.tutor-hl { position: relative; z-index: 5; animation: tutorpulse 1.3s infinite; border-radius: 2px; }
+
+/* ---------- halaman belajar */
+.page { background: #f9fafb; }
+.card { background: #fff; border: 1px solid #d9dee5; border-radius: 6px; }
+.doc h2 { font-size: 18px; font-weight: 700; color: #1d3f72; margin: 0 0 8px; }
+.doc h3 { font-size: 14px; font-weight: 700; color: #1d3f72; margin: 14px 0 6px; }
+.doc p, .doc li { font-size: 13px; line-height: 1.55; }
+.doc ul { list-style: disc; padding-left: 20px; }
+.doc ol { list-style: decimal; padding-left: 20px; }
+.doc table.t { border-collapse: collapse; font-size: 12.5px; }
+.doc table.t th, .doc table.t td { border: 1px solid #cfd6df; padding: 4px 8px; vertical-align: top; }
+.doc table.t th { background: #eef3f9; text-align: left; }
+.chip { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.sim-badge { background: #fff1c2; color: #7a4b00; border: 1px solid #f0c75e; }
+kbd { font-family: inherit; background: #eef1f5; border: 1px solid #c8cfd8; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; font-size: 11px; }
+.scroll-thin::-webkit-scrollbar { width: 12px; height: 12px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #c9c9c9; border: 3px solid #f0f0f0; border-radius: 6px; }
