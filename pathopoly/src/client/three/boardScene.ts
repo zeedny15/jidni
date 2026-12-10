@@ -1606,7 +1606,8 @@ export async function createBoardScene(
     raf = requestAnimationFrame(loop);
     const now = performance.now();
     const raw = now - last;
-    const dt = Math.min(0.05, raw / 1000);
+    // batas 0,1 dtk: perangkat lambat tetap sinkron dengan waktu nyata permainan
+    const dt = Math.min(0.1, raw / 1000);
     last = now;
     if (document.hidden) return;
     if (perfLevel < 2 && frame > 40 && raw < 400) {

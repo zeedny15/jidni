@@ -39,19 +39,29 @@ aktif setelah server multiplayer di-deploy, lihat [`docs/DEPLOYMENT.md`](docs/DE
   dengan animasi idle, lambaian, dan efek cahaya di bangsal rumah sakit futuristik (three.js, bloom, partikel).
   Kiri: Profil · Koleksi · Inventaris · Statistik. Kanan: **MAIN** · Multiplayer · Room · Peringkat · Setelan.
   Bawah: avatar, nama, level & XP, MedCoin.
-- 6 hero bertema medis (dr. Sena, Apt. Kira, Rafi, Ners Lala, dr. Jaya, Tia) — sekaligus menjadi pion di papan.
+- Karakter = tim PATHOPOLY: **dr. Kaka, Sp.BS** (bedah saraf), **dr. Zeedni, Sp.OT** (ortopedi),
+  **dr. Bagas, M.Kes**, **Romy, Mahasiswa FK**, **Rangga, Maba culun** (kemeja putih dimasukkan ke celana
+  hitam bersabuk, kacamata, ransel pink, rambut disisir ke kanan), ditambah satu karakter fiktif
+  **Prof. Patho, Mentor** agar cukup untuk 6 pemain. Karakter sekaligus menjadi pion 3D di papan, dan nama
+  pemain bawaan mengikuti nama karakter (bisa diganti).
 - Profil lokal: level/XP, MedCoin, lencana, aura hero yang dapat dibeli, statistik per sistem organ, papan
   peringkat perangkat. XP & MedCoin hanya kosmetik, **tidak memengaruhi aturan permainan**.
 - Layar persiapan bergaya *draft* (pilih hero tiap pemain) → intro **VS** → permainan.
-- Saat bermain: papan di tengah, panel pemain & koin di kiri, potret hero yang sedang giliran, umpan aktivitas,
+- Saat bermain: **papan 3D isometrik** di tengah, panel pemain & koin di kiri, potret hero yang sedang giliran, umpan aktivitas,
   laci Aset/Riwayat/Transaksi/Statistik, dan tombol aksi besar di kanan bawah (zona ibu jari; Spasi/Enter di
   keyboard).
 
 **Pengalaman bermain**
-- Papan premium berwarna per kelompok organ; **setiap petak penyakit bergambar ilustrasi organ/penyakitnya**
-  (Servier Medical Art, CC BY 4.0); semua petak bisa diketuk untuk melihat kartunya.
-- **Dadu kubus 3D** yang terlempar, berguling, dan memantul sebelum berhenti di hasilnya; pion hero melompat
+- **Papan 3D** (three.js) bergaya permainan papan isometrik: 40 petak dengan **model organ/penyakit 3D**
+  di setiap petak (jantung berdetak, paru, ginjal, otak, nyamuk DBD, tulang, dll.), laboratorium, fasilitas,
+  ambulans "Masuk Isolasi", ruang isolasi kaca, dan tempat tidur jaga. Kepemilikan ditandai warna pemain,
+  Modul Pemahaman berupa buku, Sertifikat Kompetensi berupa medali emas, petak gadai bergaris.
+- Kamera **mengikuti pion yang berjalan** lalu kembali ke tampilan seluruh papan; cubit/scroll untuk zoom,
+  geser untuk menggeser papan, tombol 🔍 untuk perbesar. Semua petak bisa diketuk untuk melihat kartunya.
+- **Dadu fisik 3D** yang dilempar ke tengah papan dan memantul sebelum berhenti; pion karakter melompat
   **petak demi petak**; saat berhenti muncul gelombang cahaya, bunyi, dan banner sesuai jenis petak.
+- Tanpa WebGL (atau Setelan → Papan 3D dimatikan) dipakai papan 2D dengan ilustrasi organ dari
+  Servier Medical Art (CC BY 4.0). Perangkat lambat otomatis menurunkan efek (bloom, bayangan, resolusi).
 - Kartu kasus dengan animasi *flip* dalam tata letak dua kolom (kartu ↔ jawaban).
 - Penguji (pemain di sebelah kiri) melihat kunci jawaban dan menilai **Benar/Salah**; tersedia juga mode
   **pilihan ganda** otomatis. Pemain bisa mengetik jawaban atau menjawab lisan.
