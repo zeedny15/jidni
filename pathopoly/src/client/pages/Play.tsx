@@ -9,7 +9,7 @@ import type { AnswerMode, GameMode, Settings } from '../../engine/types';
 import { go } from '../lib/router';
 import { getPrefs, setPrefs } from '../lib/prefs';
 import { newLocalGame } from '../lib/local';
-import { call, getSession, setSession, useNet, useServerHealth, leaveRoom, SERVER_URL } from '../lib/net';
+import { call, getSession, setSession, useNet, useServerHealth, leaveRoom, SERVER_URL, IS_PREVIEW } from '../lib/net';
 import type { RoomView } from '../../shared/protocol';
 import { sfx } from '../lib/sound';
 
@@ -32,7 +32,7 @@ export function PlayMenu() {
             title="Online dengan kode room"
             body="Setiap pemain bermain dari perangkatnya sendiri. Buat room baru atau bergabung menggunakan kode dari temanmu."
             accent="from-brand-500/30"
-            badge={health === null ? 'Memeriksa server…' : health ? 'Server online' : 'Server belum tersedia'}
+            badge={IS_PREVIEW ? 'Perlu server' : health === null ? 'Memeriksa server…' : health ? 'Server online' : 'Server belum tersedia'}
             badgeOk={!!health}
           >
             <div className="grid grid-cols-2 gap-2">
@@ -43,11 +43,16 @@ export function PlayMenu() {
                 <LogIn size={18} /> Gabung
               </button>
             </div>
-            {health === false && (
-              <p className="mt-3 text-xs text-amber-200/80">
-                Server multiplayer tidak dapat dihubungi di <span className="font-mono">{SERVER_URL}</span>. Mode satu perangkat tetap dapat dimainkan.
-              </p>
-            )}
+            {health === false &&
+              (IS_PREVIEW ? (
+                <p className="mt-3 text-xs text-amber-200/80">
+                  Ini versi pratinjau tanpa server. Mode online aktif setelah PATHOPOLY di-deploy ke hosting (lihat panduan deployment). Sementara itu, coba mode satu perangkat.
+                </p>
+              ) : (
+                <p className="mt-3 text-xs text-amber-200/80">
+                  Server multiplayer tidak dapat dihubungi di <span className="font-mono">{SERVER_URL}</span>. Mode satu perangkat tetap dapat dimainkan.
+                </p>
+              ))}
           </ModeCard>
           <ModeCard icon={<Smartphone size={28} />} title="Satu perangkat (pass-and-play)" body="Semua pemain bergantian memakai satu HP/tablet/laptop. Cocok untuk belajar kelompok. Tidak perlu internet." accent="from-amber-400/25">
             <button className="btn-gold w-full" onClick={() => go('/main/lokal')}>

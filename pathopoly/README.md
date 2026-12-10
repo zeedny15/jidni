@@ -72,6 +72,7 @@ dari ponsel (mode produksi), lalu buat room di satu perangkat dan gabung dengan 
 | `npm run dev` | Server (tsx watch) + Vite dev server dengan proxy Socket.IO |
 | `npm run build` | Build frontend ke `dist/client` dan bundle server ke `dist/server/index.js` |
 | `npm start` | Jalankan server produksi (menyajikan `dist/client`) |
+| `npm run build:preview` | Build statis tanpa server (hanya pass-and-play) ke `dist/preview`, untuk pratinjau/hosting statis |
 | `npm test` | Seluruh test (Vitest): data, engine, simulasi, server multiplayer |
 | `npm run typecheck` | Pemeriksaan TypeScript |
 

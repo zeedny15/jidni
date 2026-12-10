@@ -32,8 +32,12 @@ export const getSession = (): Session | null => {
   }
 };
 export const setSession = (s: Session | null) => {
-  if (s) localStorage.setItem(SKEY, JSON.stringify(s));
-  else localStorage.removeItem(SKEY);
+  try {
+    if (s) localStorage.setItem(SKEY, JSON.stringify(s));
+    else localStorage.removeItem(SKEY);
+  } catch {
+    /* penyimpanan diblokir (mode privat / sandbox) */
+  }
 };
 
 export function getSocket(): S {
@@ -116,9 +120,13 @@ export function leaveRoom() {
 }
 
 /** Cek apakah server multiplayer dapat dihubungi */
+/** Build pratinjau statis (tanpa server multiplayer), mis. untuk dicoba sebelum deploy */
+export const IS_PREVIEW = import.meta.env.MODE === 'preview' || import.meta.env.VITE_PREVIEW === '1';
+
 export function useServerHealth() {
-  const [ok, setOk] = useState<boolean | null>(null);
+  const [ok, setOk] = useState<boolean | null>(IS_PREVIEW ? false : null);
   useEffect(() => {
+    if (IS_PREVIEW) return;
     let alive = true;
     const ctl = new AbortController();
     fetch(`${SERVER_URL}/healthz`, { signal: ctl.signal })
