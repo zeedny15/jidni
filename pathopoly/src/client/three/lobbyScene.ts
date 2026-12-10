@@ -76,7 +76,8 @@ export function createLobbyScene(
   const disposables: { dispose(): void }[] = [envTex, pmrem];
   const T = <X extends { dispose(): void }>(x: X) => (disposables.push(x), x);
 
-  let auraColor = new THREE.Color(opts.aura ?? heroOf(opts.hero).color);
+  const auraColor = new THREE.Color(opts.aura ?? heroOf(opts.hero).color);
+  const auraTarget = auraColor.clone();
 
   /* ---------------- Lantai ---------------- */
   const floor = new THREE.Mesh(T(new THREE.CircleGeometry(30, 64)), T(new THREE.MeshStandardMaterial({ color: '#0a1a2d', metalness: 0.55, roughness: 0.3 })));
@@ -176,6 +177,16 @@ export function createLobbyScene(
   beam.position.y = 1.9;
   beam.rotation.y = Math.PI / 6;
   stage.add(beam);
+  // Efek ganti hero: kolom cahaya yang menyala lalu memudar + cincin kejut di panggung
+  const flashMat = auraMat(0, beamTex);
+  const flash = new THREE.Mesh(T(new THREE.CylinderGeometry(0.62, 0.7, 3.2, 24, 1, true)), flashMat);
+  flash.position.y = 1.84;
+  stage.add(flash);
+  const burstMat = auraMat(0);
+  const burst = new THREE.Mesh(T(new THREE.RingGeometry(0.86, 0.98, 64, 1)), burstMat);
+  burst.rotation.x = -Math.PI / 2;
+  burst.position.y = 0.27;
+  stage.add(burst);
 
   /* ---------------- Dinding & ruang ---------------- */
   const wallTex = T(
@@ -464,14 +475,18 @@ export function createLobbyScene(
   scene.add(fill);
 
   /* ---------------- Hero ---------------- */
+  // Setiap hero di panggung punya "slot" dengan nilai kemunculan x (0 = hilang,
+  // 1 = tampil penuh) yang digerakkan pegas. Ganti hero cepat berkali-kali pun
+  // aman: hero yang sedang menghilang bisa berbalik muncul tanpa lompatan, dan
+  // ukuran selalu dihitung ulang dari x sehingga tidak ada hero yang tertinggal kecil.
+  type Slot = { rig: HeroRig; x: number; v: number; target: 0 | 1 };
   const heroes = new Map<string, HeroRig>();
+  const slots = new Map<string, Slot>();
   let current: HeroRig | null = null;
-  let leaving: { rig: HeroRig; t0: number } | null = null;
   const getRig = (id: string) => {
     let r = heroes.get(id);
     if (!r) {
       r = createHero(heroOf(id));
-      r.root.position.y = 0.26;
       heroes.set(id, r);
     }
     return r;
@@ -479,16 +494,70 @@ export function createLobbyScene(
   const heroHolder = new THREE.Group();
   heroHolder.position.y = 0.26;
   scene.add(heroHolder);
+  let fx = 0; // energi efek cahaya (1 = baru saja ganti)
+  let burstAge = 9;
+  const applySlot = (sl: Slot) => {
+    const c = Math.max(0, sl.x);
+    const u = Math.min(1, c);
+    const over = c - 1; // >0 saat melampaui (mendarat), <0 sedikit saat memantul
+    const root = sl.rig.root;
+    const squash = u >= 1 ? over : 0;
+    const sxz = Math.max(0.001, Math.pow(u, 1.5)) * (1 + squash * 0.9);
+    const sy = (0.6 + 0.4 * u) * (1 - squash * 0.55);
+    root.scale.set(sxz, sy, sxz);
+    root.position.set(0, (1 - u) * 0.55, 0);
+    root.rotation.set(0, (1 - u) * 2.2, 0);
+    root.visible = c > 0.003;
+  };
   function setHero(id: string, animate = true) {
-    if (current?.def.id === id) return;
-    if (current) {
-      leaving = { rig: current, t0: clock };
+    if (current?.def.id === id && slots.get(id)?.target === 1) return;
+    slots.forEach((sl, k) => {
+      if (k !== id) sl.target = 0;
+    });
+    const rig = getRig(id);
+    let sl = slots.get(id);
+    if (!sl) {
+      sl = { rig, x: animate ? 0 : 1, v: 0, target: 1 };
+      slots.set(id, sl);
+      heroHolder.add(rig.root);
     }
-    current = getRig(id);
-    current.root.position.set(0, 0, 0);
-    heroHolder.add(current.root);
-    if (animate) current.enter();
+    sl.target = 1;
+    applySlot(sl);
+    current = rig;
+    if (animate) {
+      rig.enter();
+      fx = 1;
+      burstAge = 0;
+    }
   }
+  const stepSlots = (t: number, dt: number) => {
+    slots.forEach((sl, id) => {
+      // Muncul: pegas agak kenyal (memantul sedikit). Menghilang: cepat tanpa pantul.
+      const w = sl.target ? 12 : 19;
+      const z = sl.target ? 0.52 : 1;
+      const h = dt / 3;
+      for (let i = 0; i < 3; i++) {
+        const a = -w * w * (sl.x - sl.target) - 2 * z * w * sl.v;
+        sl.v += a * h;
+        sl.x += sl.v * h;
+      }
+      if (sl.target === 0 && sl.x <= 0.015) {
+        heroHolder.remove(sl.rig.root);
+        sl.rig.root.scale.set(1, 1, 1);
+        sl.rig.root.position.set(0, 0, 0);
+        sl.rig.root.rotation.set(0, 0, 0);
+        sl.rig.root.visible = true;
+        slots.delete(id);
+        return;
+      }
+      if (sl.target === 1 && Math.abs(sl.x - 1) < 0.0005 && Math.abs(sl.v) < 0.002) {
+        sl.x = 1;
+        sl.v = 0;
+      }
+      sl.rig.update(t, dt, look);
+      applySlot(sl);
+    });
+  };
 
   /* ---------------- Post-processing ---------------- */
   let quality: Quality = opts.quality;
@@ -544,7 +613,7 @@ export function createLobbyScene(
   window.addEventListener('pointermove', onMove);
   const ray = new THREE.Raycaster();
   const onDown = (e: PointerEvent) => {
-    if (!current) return;
+    if (!current || !slots.has(current.def.id)) return;
     const r = canvas.getBoundingClientRect();
     const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(p, camera);
@@ -637,28 +706,42 @@ export function createLobbyScene(
       ecgAcc %= 1;
     }
 
-    if (current) {
-      current.update(t, dt, look);
-      if (t > waveAt) {
-        current.wave();
-        waveAt = t + 9 + Math.random() * 6;
-      }
+    stepSlots(t, dt);
+    if (current && t > waveAt && slots.get(current.def.id)?.x === 1) {
+      current.wave();
+      waveAt = t + 9 + Math.random() * 6;
     }
-    if (leaving) {
-      const p = (t - leaving.t0) / 0.25;
-      if (p >= 1) {
-        heroHolder.remove(leaving.rig.root);
-        leaving = null;
-      } else {
-        leaving.rig.root.scale.setScalar(1 - p);
-        leaving.rig.root.position.y = p * 0.4;
-      }
+    // Efek cahaya ganti hero
+    if (fx > 0) fx = Math.max(0, fx - dt * 2.4);
+    const fe = fx * fx;
+    flashMat.opacity = 0.7 * fe;
+    flash.scale.set(0.55 + (1 - fx) * 0.7, 1, 0.55 + (1 - fx) * 0.7);
+    flash.visible = fe > 0.002;
+    beamMat.opacity = 0.1 + 0.35 * fe;
+    if (burstAge < 1) {
+      burstAge += dt;
+      const k = Math.min(1, burstAge / 0.6);
+      burst.scale.setScalar(1 + k * 1.9);
+      burstMat.opacity = 0.9 * (1 - k) * (1 - k);
+      burst.visible = k < 1;
+    } else burst.visible = false;
+    // Warna aura berpindah halus ke warna hero baru
+    if (!auraColor.equals(auraTarget)) {
+      auraColor.lerp(auraTarget, Math.min(1, dt * 5));
+      if (Math.abs(auraColor.r - auraTarget.r) + Math.abs(auraColor.g - auraTarget.g) + Math.abs(auraColor.b - auraTarget.b) < 0.004) auraColor.copy(auraTarget);
+      paintAura();
     }
 
     if (composer) composer.render(dt);
     else renderer.render(scene, camera);
   };
 
+  const paintAura = () => {
+    auraMats.forEach((m) => m.color.copy(auraColor));
+    auraP.m.color.copy(auraColor);
+    rimL.color.copy(auraColor);
+    under.color.copy(auraColor);
+  };
   setHero(opts.hero, false);
   buildComposer();
   drawEcg(512);
@@ -685,11 +768,7 @@ export function createLobbyScene(
       resize();
     },
     setAura(color) {
-      auraColor = new THREE.Color(color);
-      auraMats.forEach((m) => m.color.copy(auraColor));
-      auraP.m.color.copy(auraColor);
-      rimL.color.copy(auraColor);
-      under.color.copy(auraColor);
+      auraTarget.set(color);
     },
     dispose() {
       cancelAnimationFrame(raf);

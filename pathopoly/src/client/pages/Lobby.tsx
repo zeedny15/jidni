@@ -76,7 +76,7 @@ function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; 
       <div className="absolute inset-0 overflow-hidden game-bg">
         <div className="absolute inset-0 hex-bg" />
         <div className="absolute bottom-[14%] left-1/2 h-[16%] w-[34%] -translate-x-1/2 rounded-[50%] blur-sm" style={{ background: `radial-gradient(ellipse, ${c}88, transparent 70%)` }} />
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           <motion.button key={hero} onClick={onTap} initial={{ scale: 0.7, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: [0, -8, 0] }} exit={{ scale: 0.8, opacity: 0 }} transition={{ y: { repeat: Infinity, duration: 3, ease: 'easeInOut' } }} className="absolute bottom-[16%] left-1/2 h-[68%] -translate-x-1/2" style={{ aspectRatio: '300 / 420' }}>
             <HeroImage pawn={hero} full className="h-full w-full drop-shadow-[0_20px_30px_#000c]" />
           </motion.button>
@@ -86,6 +86,13 @@ function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; 
   }
   return <canvas ref={ref} className="absolute inset-0 block h-full w-full" data-testid="lobby-3d" />;
 }
+
+/** Nama hero bergeser searah tombol yang ditekan; nama lama & baru beranimasi bersamaan */
+const NAME_SWAP = {
+  enter: (d: number) => ({ opacity: 0, x: d * 46 }),
+  center: { opacity: 1, x: 0 },
+  exit: (d: number) => ({ opacity: 0, x: d * -46, transition: { duration: 0.16, ease: 'easeIn' as const } }),
+};
 
 /* ---------------- Tombol rel ---------------- */
 function RailButton({ icon, label, onClick, testId, badge }: { icon: React.ReactNode; label: string; onClick: () => void; testId?: string; badge?: boolean }) {
@@ -142,6 +149,7 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
   const hero = heroOf(profile.hero);
   const lv = levelOf(profile.xp);
   const [bubble, setBubble] = useState<{ key: number; text: string; title: string } | null>(null);
+  const switchDir = useRef<1 | -1>(1);
   const [fs, setFs] = useState(!!document.fullscreenElement);
   const session = getSession();
   const saved = useState(() => {
@@ -163,6 +171,7 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
   }, [bubble]);
 
   const switchHero = (dir: 1 | -1) => {
+    switchDir.current = dir;
     const i = HEROES.findIndex((h) => h.id === hero.id);
     const next = HEROES[(i + dir + HEROES.length) % HEROES.length];
     sfx.select();
@@ -292,8 +301,18 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
         <button className="press hud clip-hud-sm grid size-10 place-items-center text-brand-100" aria-label="Hero sebelumnya" onClick={() => switchHero(-1)} data-testid="hero-prev">
           <ChevronLeft size={22} />
         </button>
-        <AnimatePresence mode="wait">
-          <motion.div key={hero.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="min-w-[230px] text-center">
+        <div className="relative w-[300px] max-w-[42vw]">
+        <AnimatePresence mode="popLayout" initial={false} custom={switchDir.current}>
+          <motion.div
+            key={hero.id}
+            custom={switchDir.current}
+            variants={NAME_SWAP}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
+            className="w-full whitespace-nowrap text-center"
+          >
             <div className="font-game text-[26px] font-black italic leading-none tracking-tight text-white text-stroke" style={{ textShadow: `0 0 22px ${hero.color}, 0 2px 0 #000a` }}>
               {hero.name}
             </div>
@@ -302,6 +321,7 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
             </div>
           </motion.div>
         </AnimatePresence>
+        </div>
         <button className="press hud clip-hud-sm grid size-10 place-items-center text-brand-100" aria-label="Hero berikutnya" onClick={() => switchHero(1)} data-testid="hero-next">
           <ChevronRight size={22} />
         </button>

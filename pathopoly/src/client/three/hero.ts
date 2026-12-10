@@ -548,7 +548,6 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
   let nextBlink = 1.5 + Math.random() * 2;
   let blinkT = -1;
   let action: { kind: 'wave' | 'cheer' | 'enter'; t0: number; dur: number } | null = null;
-  let now = 0;
   const lookS = { x: 0, y: 0 };
   const ease = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
   const phase = Math.random() * 10;
@@ -557,7 +556,6 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
     def,
     root,
     update(t, dt, look) {
-      now = t;
       const tt = t + phase;
       lookS.x += (look.x - lookS.x) * Math.min(1, dt * 4);
       lookS.y += (look.y - lookS.y) * Math.min(1, dt * 4);
@@ -586,6 +584,9 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
       }
 
       if (action) {
+        // Aksi dimulai pada pembaruan pertama setelah dipicu (jam hero yang baru
+        // muncul bisa tertinggal, jadi jangan memakai waktu lama)
+        if (action.t0 < 0) action.t0 = t;
         const p = (t - action.t0) / action.dur;
         if (p >= 1) action = null;
         else if (action.kind === 'wave') {
@@ -601,10 +602,12 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
           armR.rotation.z = 0.16 + k * 2.5;
           head.rotation.x -= k * 0.2;
         } else if (action.kind === 'enter') {
-          const e = ease(p * 1.15);
-          body.scale.setScalar(0.55 + 0.45 * (1 + Math.sin(e * Math.PI) * 0.12));
-          body.rotation.y += (1 - e) * Math.PI * 2;
-          body.position.y = Math.sin(Math.min(1, p * 1.6) * Math.PI) * 0.3;
+          // Pose "siap" singkat setelah muncul: tangan terbuka lalu kembali santai
+          const k = Math.sin(ease(p) * Math.PI);
+          armL.rotation.z = -0.16 - k * 0.75;
+          armR.rotation.z = 0.16 + k * 0.75;
+          head.rotation.x -= k * 0.12;
+          body.position.y = k * 0.05;
         }
       }
 
@@ -614,13 +617,13 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
       }
     },
     wave() {
-      action = { kind: 'wave', t0: now, dur: 1.7 };
+      action = { kind: 'wave', t0: -1, dur: 1.7 };
     },
     cheer() {
-      action = { kind: 'cheer', t0: now, dur: 0.9 };
+      action = { kind: 'cheer', t0: -1, dur: 0.9 };
     },
     enter() {
-      action = { kind: 'enter', t0: now, dur: 0.75 };
+      action = { kind: 'enter', t0: -1, dur: 0.9 };
     },
     setPropVisible(v) {
       if (prop) prop.obj.visible = v;
