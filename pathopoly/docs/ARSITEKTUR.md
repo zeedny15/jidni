@@ -2,8 +2,8 @@
 
 ```
 ┌──────────────────────── Browser (React 19 + Vite + Tailwind v4) ────────────────────────┐
-│  pages/ (Beranda, Cara Bermain, Kartu, Tentang, Main, Lobby, Game)                      │
-│  components/ (Board, Cards, Dice, game/*: HUD, panel, modal, efek, tutorial, hasil)     │
+│  shell/ (Stage landscape, Boot, Intro VS) · three/ (lobby 3D, hero, potret)             │
+│  pages/ (Lobby + panel, MatchSetup, RoomLobby, GamePage) · game/ (papan, dadu, dok)     │
 │  lib/controller ── GameController { state, dispatch(actor, action) }                    │
 │        │ mode lokal                               │ mode online                          │
 │        ▼                                          ▼                                      │
@@ -64,17 +64,32 @@ ack) dan `room:state`, `room:closed` (server → klien).
 
 ## 3. Frontend (`src/client/`)
 
+| Folder | Isi |
+| --- | --- |
+| `shell/Stage.tsx` | Panggung landscape: UI dirancang pada resolusi logis 900–1600 × 500–860 lalu diskalakan ke layar (laptop/tablet/ponsel mendatar). Ponsel tegak → layar "Putar perangkat" + tombol layar penuh |
+| `shell/Boot.tsx` | Layar pemuatan: font, 22 ilustrasi penyakit, deteksi WebGL, render potret hero; "Ketuk untuk mulai" sekaligus membuka kunci audio |
+| `shell/Intro.tsx` | Layar "VS" saat lobby beralih ke permainan (lokal & online) |
+| `three/` | `hero.ts` karakter chibi prosedural (tanpa aset eksternal), `lobbyScene.ts` bangsal futuristik + bloom + partikel, `portraits.ts` merender potret hero menjadi gambar (avatar & pion). Dimuat dinamis (chunk terpisah) |
+| `pages/Lobby.tsx`, `pages/lobby/Panels.tsx` | Lobby gaya MOBA dan panelnya (Profil, Koleksi, Inventaris, Statistik, Peringkat, Setelan, Multiplayer, Room, Panduan, Tentang) |
+| `pages/MatchSetup.tsx`, `pages/RoomLobby.tsx` | Persiapan pertandingan satu perangkat & ruang tunggu room online |
+| `pages/GamePage.tsx`, `game/*` | Layar permainan: `PlayerRail` (kiri), papan + `BoardCenter` + `Dice3D` (tengah), `ActionDock` (kanan), `ResultsScreen` |
+| `lib/profile.ts` | Profil lokal (XP, level, MedCoin, lencana, aura, statistik, papan peringkat perangkat) — kosmetik, terpisah dari engine |
+| `lib/heroes.ts` | 6 hero; id hero = id pion engine, sehingga protokol server tidak berubah |
+
+Grafis 3D dapat diturunkan (Setelan → Grafis: Tinggi / Hemat / 2D). Tanpa WebGL, lobby otomatis memakai
+gambar 2D dan potret SVG.
+
 - **Satu antarmuka untuk dua mode**: `GameController` menyatukan mode lokal (engine dijalankan di browser,
   disimpan ke `localStorage` tiap aksi) dan online (aksi dikirim ke server). Komponen permainan tidak perlu
   tahu mode mana yang dipakai.
-- **`useEventPlayer`** memutar event engine secara berurutan: dadu → langkah pion per petak → efek uang →
-  kartu/overlay → perayaan, lalu menyelaraskan posisi pion.
+- **`useEventPlayer`** memutar event engine secara berurutan: dadu 3D (±1 detik) → langkah pion per petak →
+  efek mendarat sesuai jenis petak → efek uang → kartu/overlay → perayaan, lalu menyelaraskan posisi pion.
 - **Papan** memakai CSS grid 11×11 dan *container queries* sehingga skala teks & ikon mengikuti ukuran papan
   (ponsel ↔ desktop). Petak penyakit menampilkan ilustrasi organ/penyakit dari Servier Medical Art
   (CC BY 4.0, `src/client/assets/penyakit/`, kredit di halaman Tentang).
 - **Suara** disintesis dengan Web Audio API (tanpa file audio), musik latar opsional, semua dapat diatur.
-- **Routing** berbasis hash (`#/main`, `#/room/KODE`) sehingga dapat di-hosting di mana saja tanpa aturan
-  rewrite.
+- **Routing** berbasis hash (`#/`, `#/koleksi`, `#/main/lokal`, `#/lokal`, `#/room/KODE`, `#/room?kode=KODE`)
+  sehingga dapat di-hosting di mana saja tanpa aturan rewrite.
 
 ## 4. Pengujian (`tests/`)
 

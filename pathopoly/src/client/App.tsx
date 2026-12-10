@@ -1,37 +1,71 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Home } from './pages/Home';
-import { About, CardLibrary, HowToPlay } from './pages/InfoPages';
-import { LocalSetup, OnlineEntry, PlayMenu, RoomLobby } from './pages/Play';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Home, LogIn } from 'lucide-react';
+import { Lobby } from './pages/Lobby';
+import type { PanelId } from './pages/lobby/Panels';
+import { MatchSetup } from './pages/MatchSetup';
+import { RoomLobby } from './pages/RoomLobby';
 import { GamePage } from './pages/GamePage';
 import { go, useRoute } from './lib/router';
 import { loadLocal, localAct, newLocalGame, saveLocal } from './lib/local';
 import { call, getSession, getSocket, leaveRoom, setSession, useNet } from './lib/net';
 import type { GameController } from './lib/controller';
 import type { Action, GameState } from '../engine/types';
-import { PageShell } from './components/Site';
 import { LogoMark } from './components/Brand';
-import { syncMusic } from './lib/sound';
+import { Stage } from './shell/Stage';
+import { Boot } from './shell/Boot';
+import { IntroLayer, playIntro } from './shell/Intro';
+import { GameButton } from './ui/Game';
+
+/** Rute → panel lobby. Semua panel tampil di atas lobby 3D yang sama. */
+const PANELS: Record<string, PanelId | null> = {
+  '/': null,
+  '/main': null,
+  '/profil': 'profil',
+  '/koleksi': 'koleksi',
+  '/kartu': 'kartu',
+  '/inventaris': 'inventaris',
+  '/statistik': 'statistik',
+  '/peringkat': 'peringkat',
+  '/pengaturan': 'pengaturan',
+  '/multiplayer': 'multiplayer',
+  '/main/buat': 'multiplayer',
+  '/room': 'room',
+  '/main/gabung': 'room',
+  '/cara-bermain': 'cara-bermain',
+  '/tentang': 'tentang',
+};
+
+const isGameRoute = (r: string) => r === '/lokal' || /^\/room\/[A-Z0-9]{5}$/i.test(r);
 
 export function App() {
   const route = useRoute();
-  useEffect(() => {
-    const unlock = () => syncMusic();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    return () => window.removeEventListener('pointerdown', unlock);
-  }, []);
+  const [booted, setBooted] = useState(false);
+  const path = route.split('?')[0];
 
-  if (route === '/' || route === '') return <Home />;
-  if (route === '/cara-bermain') return <HowToPlay />;
-  if (route === '/kartu') return <CardLibrary />;
-  if (route === '/tentang') return <About />;
-  if (route === '/main') return <PlayMenu />;
-  if (route === '/main/lokal') return <LocalSetup />;
-  if (route === '/main/buat') return <OnlineEntry mode="create" />;
-  if (route.startsWith('/main/gabung')) return <OnlineEntry mode="join" />;
-  if (route === '/lokal') return <LocalGame />;
-  const m = route.match(/^\/room\/([A-Z0-9]{5})$/i);
-  if (m) return <OnlineRoom code={m[1].toUpperCase()} />;
-  return <NotFound />;
+  let screen: { key: string; node: React.ReactNode };
+  if (path in PANELS) screen = { key: 'lobby', node: <Lobby panel={PANELS[path]} /> };
+  else if (path === '/main/lokal') screen = { key: 'setup', node: <MatchSetup /> };
+  else if (path === '/lokal') screen = { key: 'local', node: <LocalGame /> };
+  else {
+    const m = path.match(/^\/room\/([A-Z0-9]{5})$/i);
+    screen = m ? { key: `room-${m[1].toUpperCase()}`, node: <OnlineRoom code={m[1].toUpperCase()} /> } : { key: 'missing', node: <NotFound /> };
+  }
+
+  return (
+    <Stage>
+      {!booted ? (
+        <Boot resume={isGameRoute(path)} onDone={() => setBooted(true)} />
+      ) : (
+        <AnimatePresence mode="popLayout">
+          <motion.div key={screen.key} className="absolute inset-0" initial={{ opacity: 0, scale: 1.02 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
+            {screen.node}
+          </motion.div>
+        </AnimatePresence>
+      )}
+      <IntroLayer />
+    </Stage>
+  );
 }
 
 function LocalGame() {
@@ -65,17 +99,17 @@ function LocalGame() {
         dispatch,
         exit: () => go('/'),
         rematch: () => {
-          const g = newLocalGame(
-            state.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, pawn: p.pawn })),
-            state.settings,
+          const players = state.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, pawn: p.pawn }));
+          playIntro(
+            players.map((p) => ({ name: p.name, hero: p.pawn })),
+            () => setState(newLocalGame(players, state.settings)),
           );
-          setState(g);
         },
       },
     [state, dispatch],
   );
   if (!controller) return null;
-  return <GamePage controller={controller} />;
+  return <GamePage key={controller.state.id} controller={controller} />;
 }
 
 function OnlineRoom({ code }: { code: string }) {
@@ -103,6 +137,19 @@ function OnlineRoom({ code }: { code: string }) {
 
   const room = net.room && net.room.code === code ? net.room : null;
 
+  // Layar "VS" saat host memulai pertandingan
+  const prevStatus = useRef(room?.status);
+  useEffect(() => {
+    if (!room) return;
+    if (prevStatus.current === 'lobby' && room.status === 'playing' && room.game) {
+      playIntro(
+        room.game.players.map((p) => ({ name: p.name, hero: p.pawn })),
+        () => {},
+      );
+    }
+    prevStatus.current = room.status;
+  }, [room]);
+
   const controller = useMemo<GameController | null>(() => {
     if (!room?.game) return null;
     return {
@@ -127,46 +174,50 @@ function OnlineRoom({ code }: { code: string }) {
 
   if (error || net.closedReason) {
     return (
-      <PageShell>
-        <div className="mx-auto max-w-md px-4 py-24 text-center">
-          <LogoMark size={56} className="mx-auto" />
-          <h1 className="mt-6 font-display text-2xl font-bold">Tidak dapat membuka room {code}</h1>
-          <p className="mt-2 text-slate-400">{error ?? net.closedReason}</p>
-          <div className="mt-6 flex justify-center gap-2">
-            <button className="btn-primary" onClick={() => go(`/main/gabung?kode=${code}`)}>
-              Gabung ke room ini
-            </button>
-            <button className="btn-ghost" onClick={() => go('/main')}>
-              Kembali
-            </button>
-          </div>
-        </div>
-      </PageShell>
+      <CenterMessage title={`Tidak dapat membuka room ${code}`} body={error ?? net.closedReason ?? ''}>
+        <GameButton tone="teal" onClick={() => go(`/room?kode=${code}`)} icon={<LogIn size={17} />}>
+          Gabung ke room ini
+        </GameButton>
+        <GameButton tone="ghost" onClick={() => go('/')} icon={<Home size={17} />}>
+          Lobby
+        </GameButton>
+      </CenterMessage>
     );
   }
   if (!room) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-app">
+      <div className="absolute inset-0 grid place-items-center game-bg">
         <div className="text-center">
           <LogoMark size={64} className="mx-auto animate-pulse" />
-          <p className="mt-4 text-slate-300">{net.status === 'offline' ? 'Menghubungkan ulang ke server…' : 'Memuat room…'}</p>
+          <p className="mt-4 font-game font-bold text-slate-300">{net.status === 'offline' ? 'Menghubungkan ulang ke server…' : 'Memuat room…'}</p>
         </div>
       </div>
     );
   }
   if (room.status === 'lobby' || !controller) return <RoomLobby room={room} />;
-  return <GamePage controller={controller} />;
+  return <GamePage key={controller.state.id} controller={controller} />;
+}
+
+function CenterMessage({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+  return (
+    <div className="absolute inset-0 grid place-items-center game-bg">
+      <div className="absolute inset-0 hex-bg opacity-50" />
+      <div className="hud clip-hud relative max-w-md p-8 text-center">
+        <LogoMark size={56} className="mx-auto" />
+        <h1 className="mt-5 font-game text-2xl font-black">{title}</h1>
+        <p className="mt-2 text-slate-400">{body}</p>
+        <div className="mt-6 flex justify-center gap-2">{children}</div>
+      </div>
+    </div>
+  );
 }
 
 function NotFound() {
   return (
-    <PageShell>
-      <div className="mx-auto max-w-md px-4 py-24 text-center">
-        <h1 className="font-display text-3xl font-bold">Halaman tidak ditemukan</h1>
-        <button className="btn-primary mt-6" onClick={() => go('/')}>
-          Ke beranda
-        </button>
-      </div>
-    </PageShell>
+    <CenterMessage title="Halaman tidak ditemukan" body="Tautan ini tidak mengarah ke layar mana pun di PATHOPOLY.">
+      <GameButton tone="teal" onClick={() => go('/')} icon={<Home size={17} />}>
+        Ke lobby
+      </GameButton>
+    </CenterMessage>
   );
 }

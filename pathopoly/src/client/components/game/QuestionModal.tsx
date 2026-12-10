@@ -50,8 +50,9 @@ export function QuestionPanel({ c, q }: { c: GameController; q: Question }) {
   const showKey = judged || examinerView;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3 pl-1 pr-12">
+    <div className="grid grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] gap-5">
+      <div className="min-w-0 space-y-3">
+      <div className="flex items-center gap-3 pl-1">
         <Avatar p={answerer} size={40} />
         <div className="min-w-0">
           <div className="text-xs font-semibold uppercase tracking-wider text-brand-300">{q.purpose === 'buy' || q.purpose === 'rent' ? BOARD[q.square!].name : 'Kartu Kasus Klinis'}</div>
@@ -66,6 +67,8 @@ export function QuestionPanel({ c, q }: { c: GameController; q: Question }) {
         <CaseFace cardNo={q.cardNo} showAnswer={showKey} />
       </FlipCard>
 
+      </div>
+      <div className="flex min-w-0 flex-col justify-center space-y-3 pt-10">
       {/* Hasil */}
       {judged && (
         <motion.div
@@ -116,7 +119,7 @@ export function QuestionPanel({ c, q }: { c: GameController; q: Question }) {
       {!q.submitted && iAnswer && q.mode === 'examiner' && (
         <div className="space-y-2">
           <textarea
-            className="field min-h-[84px] resize-none"
+            className="field min-h-[110px] resize-none"
             placeholder="Ketik jawabanmu tentang mekanismenya… (atau jawab secara lisan ke penguji)"
             value={text}
             maxLength={500}
@@ -169,6 +172,7 @@ export function QuestionPanel({ c, q }: { c: GameController; q: Question }) {
         </button>
       )}
       {judged && !canActAs(c, q.answererId) && <Waiting text={`Menunggu ${answerer.name} melanjutkan…`} />}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/exo-2';
 
 @theme {
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
+  --font-game: 'Exo 2 Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
 
   --color-navy-950: #050f1a;
   --color-navy-900: #08182a;
@@ -49,12 +51,16 @@
   to { stroke-dashoffset: 0 }
 }
 
-html, body, #root { min-height: 100% }
+html, body, #root { height: 100%; overflow: hidden }
 body {
   @apply bg-navy-950 text-slate-100 font-sans antialiased;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
+input, textarea { user-select: text; -webkit-user-select: text }
 button { cursor: pointer }
 button:disabled { cursor: not-allowed }
 ::selection { background: #2dd4bf55 }
@@ -133,6 +139,94 @@ button:disabled { cursor: not-allowed }
 .preserve-3d { transform-style: preserve-3d }
 .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden }
 
+/* ---------------- Antarmuka game ---------------- */
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-20deg) }
+  55%, 100% { transform: translateX(230%) skewX(-20deg) }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: .55 }
+  50% { opacity: 1 }
+}
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) }
+  50% { transform: translate3d(12px, -18px, 0) rotate(8deg) }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) }
+}
+@keyframes hex-pan {
+  from { background-position: 0 0 }
+  to { background-position: 84px 146px }
+}
+@keyframes spin-slow { to { transform: rotate(360deg) } }
+@keyframes rotate-hint {
+  0%, 20% { transform: rotate(0deg) }
+  45%, 75% { transform: rotate(-90deg) }
+  100% { transform: rotate(-90deg) }
+}
+.game-bg {
+  background:
+    radial-gradient(900px 520px at 50% 115%, #0d948844, transparent 60%),
+    radial-gradient(700px 420px at 8% -10%, #1f4b7466, transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, #5b21b633, transparent 60%),
+    linear-gradient(180deg, #061527, #040d18);
+}
+.hex-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='146' viewBox='0 0 84 146'%3E%3Cpath d='M42 0l42 24v49L42 97 0 73V24zM42 97l42 24v49M42 97L0 121v49' fill='none' stroke='%235eead4' stroke-opacity='.08' stroke-width='1.2'/%3E%3C/svg%3E");
+  animation: hex-pan 40s linear infinite;
+}
+.vignette { background: radial-gradient(ellipse at 50% 45%, transparent 45%, #020812cc 100%) }
+.shine { position: relative; overflow: hidden; isolation: isolate }
+.shine::after {
+  content: ''; position: absolute; inset: -20% auto -20% 0; width: 40%; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffffff88, transparent);
+  animation: shine 3.2s ease-in-out infinite;
+}
+.text-glow { text-shadow: 0 0 18px #2dd4bf88, 0 2px 0 #0008 }
+.text-stroke { text-shadow: 0 2px 0 #0009, 0 0 1px #000 }
+.clip-hud { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px) }
+.clip-hud-sm { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px) }
+.clip-hex { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%) }
+.clip-play { clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px) }
+
+@utility hud {
+  background: linear-gradient(180deg, #0f2a44e6, #081a2ef0);
+  border: 1px solid #5eead42e;
+  box-shadow: 0 0 0 1px #00000040, 0 12px 40px -12px #000c, inset 0 1px 0 #ffffff14;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+@utility press {
+  @apply transition-[transform,filter,box-shadow] duration-150 select-none active:scale-[0.95] hover:brightness-110 disabled:opacity-45 disabled:active:scale-100 disabled:hover:brightness-100;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important }
+}
+
+/* ---------- Dadu 3D ---------- */
+@keyframes die-hop {
+  0% { transform: translate(-70%, -60%) scale(0.85); }
+  30% { transform: translate(-25%, -95%) scale(1.05); }
+  55% { transform: translate(0, 0) scale(1); }
+  70% { transform: translate(0, -22%); }
+  84% { transform: translate(0, 0); }
+  92% { transform: translate(0, -6%); }
+  100% { transform: none; }
+}
+@keyframes die-shadow {
+  0% { opacity: 0.12; transform: scale(0.45); }
+  30% { opacity: 0.08; transform: scale(0.35); }
+  55% { opacity: 0.55; transform: scale(1); }
+  70% { opacity: 0.3; transform: scale(0.75); }
+  84% { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0.5; transform: scale(1); }
+}
+/* Gelombang saat pion mendarat */
+@keyframes land-ring {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
+}
+@keyframes turn-glow {
+  0%, 100% { box-shadow: 0 0 0 1px var(--glow), 0 0 18px -4px var(--glow); }
+  50% { box-shadow: 0 0 0 2px var(--glow), 0 0 30px 0 var(--glow); }
 }

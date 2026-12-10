@@ -10,12 +10,14 @@ export interface Prefs {
   lastName: string;
   lastAvatar: string;
   lastPawn: string;
+  /** Kualitas grafis lobby 3D */
+  graphics: 'high' | 'low' | 'off';
 }
 
 const KEY = 'pathopoly:prefs';
 const DEFAULTS: Prefs = {
   sfx: true,
-  music: false,
+  music: true,
   sfxVolume: 0.7,
   musicVolume: 0.35,
   tutorialDone: false,
@@ -23,6 +25,7 @@ const DEFAULTS: Prefs = {
   lastName: '',
   lastAvatar: '🧑‍⚕️',
   lastPawn: 'stetoskop',
+  graphics: 'high',
 };
 
 let current: Prefs = (() => {

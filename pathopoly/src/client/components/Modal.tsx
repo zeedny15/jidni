@@ -2,11 +2,16 @@ import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 
+/**
+ * Dialog di dalam panggung landscape. Berada di tengah layar, tidak pernah
+ * melebihi tinggi panggung (isi dapat digulir), dan lebar mengikuti `size`.
+ */
 export function Modal({
   open,
   onClose,
   children,
   wide = false,
+  size,
   label,
   dismissable = true,
 }: {
@@ -14,6 +19,7 @@ export function Modal({
   onClose?: () => void;
   children: ReactNode;
   wide?: boolean;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   label?: string;
   dismissable?: boolean;
 }) {
@@ -23,11 +29,12 @@ export function Modal({
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
   }, [open, dismissable, onClose]);
+  const width = { sm: 'w-[min(440px,100%)]', md: 'w-[min(560px,100%)]', lg: 'w-[min(820px,100%)]', xl: 'w-[min(1040px,100%)]' }[size ?? (wide ? 'lg' : 'md')];
   return (
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -35,16 +42,16 @@ export function Modal({
           aria-modal="true"
           aria-label={label}
         >
-          <div className="absolute inset-0 bg-navy-950/70 backdrop-blur-[3px]" onClick={() => dismissable && onClose?.()} />
+          <div className="absolute inset-0 bg-[#020a14]/75 backdrop-blur-[3px]" onClick={() => dismissable && onClose?.()} />
           <motion.div
-            className={`relative max-h-[92dvh] w-full overflow-y-auto scrollbar-thin rounded-t-3xl sm:rounded-3xl ${wide ? 'sm:max-w-2xl' : 'sm:max-w-md'}`}
-            initial={{ y: 40, scale: 0.97, opacity: 0 }}
+            className={`relative max-h-full overflow-y-auto scrollbar-thin rounded-3xl ${width}`}
+            initial={{ y: 40, scale: 0.94, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={{ y: 30, scale: 0.98, opacity: 0 }}
+            exit={{ y: 24, scale: 0.97, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
           >
             {dismissable && onClose && (
-              <button onClick={onClose} className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-navy-950/60 text-white/90 ring-1 ring-white/15 hover:bg-navy-950" aria-label="Tutup">
+              <button onClick={onClose} className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-navy-950/70 text-white/90 ring-1 ring-white/15 hover:bg-navy-950" aria-label="Tutup" data-testid="modal-close">
                 <X size={18} />
               </button>
             )}
@@ -57,5 +64,5 @@ export function Modal({
 }
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`card-surface p-5 sm:p-6 ${className}`}>{children}</div>;
+  return <div className={`card-surface p-5 ${className}`}>{children}</div>;
 }

@@ -7,7 +7,7 @@ import { BOARD } from '../../../engine/board';
 import { GROUPS, type GroupId } from '../../../engine/data';
 import type { FxState } from '../../lib/useEventPlayer';
 import { ChanceFace, FlipCard } from '../Cards';
-import { OrganIcon } from '../Icons';
+import { OrganIcon, SquareIcon } from '../Icons';
 import { Avatar } from './PlayersPanel';
 import { getPrefs } from '../../lib/prefs';
 
@@ -27,10 +27,37 @@ export function Effects({ fx, state, onSkip }: { fx: FxState; state: GameState; 
     burst([color, '#2dd4bf', '#ffffff', '#f5b83d']);
   }, [fx.celebration?.id]);
 
+  const land = fx.landing ? BOARD[fx.landing.square] : null;
+  const landInfo = land ? landingText(land, state) : null;
+
   return (
     <>
+      {/* Banner mendarat di petak */}
+      <AnimatePresence>
+        {land && landInfo && (
+          <motion.div
+            key={fx.landing!.key}
+            className="pointer-events-none absolute inset-x-0 top-[13%] z-[58] flex justify-center"
+            initial={{ opacity: 0, y: -16, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+          >
+            <div className="clip-hud flex items-center gap-3 py-2 pl-2.5 pr-5 shadow-2xl" style={{ background: `linear-gradient(90deg, ${landInfo.color}, color-mix(in oklab, ${landInfo.color} 30%, #061325))` }}>
+              <span className="grid size-10 place-items-center rounded-xl bg-white/95 text-navy-900 shadow-inner">
+                <SquareIcon sq={land} className="size-6" />
+              </span>
+              <span>
+                <span className="block font-game text-[18px] font-black uppercase italic leading-none text-white drop-shadow">{land.name}</span>
+                <span className="mt-0.5 block font-game text-[12px] font-bold text-white/85">{landInfo.sub}</span>
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Toast */}
-      <div className="pointer-events-none fixed inset-x-0 top-16 z-[60] flex flex-col items-center gap-2 px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-[26%] z-[60] flex flex-col items-center gap-2 px-4">
         <AnimatePresence>
           {fx.toasts.map((t) => (
             <motion.div
@@ -167,4 +194,33 @@ function CertificateCelebration({ square, name }: { square: number; name: string
       </div>
     </div>
   );
+}
+
+function landingText(sq: (typeof BOARD)[number], state: GameState): { color: string; sub: string } {
+  const prop = state.properties[sq.index];
+  const owner = prop?.owner ? state.players.find((p) => p.id === prop.owner) : null;
+  switch (sq.type) {
+    case 'disease':
+      return { color: GROUPS[sq.group!].color, sub: owner ? `Milik ${owner.name}${prop.mortgaged ? ' · tergadai' : ' · bayar sewa'}` : `Belum dimiliki · ${sq.price} koin` };
+    case 'lab':
+      return { color: '#0284c7', sub: owner ? `Laboratorium milik ${owner.name}` : `Laboratorium · ${sq.price} koin` };
+    case 'facility':
+      return { color: '#4f46e5', sub: owner ? `Fasilitas milik ${owner.name}` : `Fasilitas · ${sq.price} koin` };
+    case 'clinical':
+      return { color: '#059669', sub: 'Ambil Kartu Kasus Klinis!' };
+    case 'chance':
+      return { color: '#2563eb', sub: 'Ambil Kartu Kesempatan!' };
+    case 'fee':
+      return { color: '#dc2626', sub: `Bayar ${sq.fee} koin ke bank` };
+    case 'start':
+      return { color: '#0d9488', sub: 'Terima 200 koin' };
+    case 'isolation':
+      return { color: '#d97706', sub: 'Hanya berkunjung' };
+    case 'rest':
+      return { color: '#16a34a', sub: 'Beristirahat · aman' };
+    case 'goToIsolation':
+      return { color: '#b91c1c', sub: 'Langsung masuk Ruang Isolasi!' };
+    default:
+      return { color: '#0f766e', sub: '' };
+  }
 }

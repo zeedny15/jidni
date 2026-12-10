@@ -8,7 +8,8 @@ klinis** patofisiologi untuk berhak membeli penyakit atau memotong sewa.
 - **Pass-and-play** — satu perangkat dipakai bergiliran (tanpa server, tersimpan otomatis di browser).
 - **Online multiplayer** — tiap pemain di perangkatnya sendiri lewat **kode room 5 karakter**; semua
   aturan divalidasi di server dan disinkronkan real-time.
-- Bahasa Indonesia, responsif (Android, iPhone, tablet, laptop), tanpa login, tanpa instalasi.
+- Tampilan **game landscape 16:9** (laptop, tablet, ponsel mendatar); ponsel tegak diminta memutar perangkat.
+- Bahasa Indonesia, tanpa login, tanpa instalasi.
 
 **Main sekarang:** https://zeedny15.github.io/jidni/pathopoly/ (GitHub Pages — mode satu perangkat; mode online
 aktif setelah server multiplayer di-deploy, lihat [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)).
@@ -33,18 +34,33 @@ aktif setelah server multiplayer di-deploy, lihat [`docs/DEPLOYMENT.md`](docs/DE
   biaya modul per kelompok, pembangunan merata, gadai 50% & tebus +10%, kebangkrutan, isolasi, dadu kembar.
 - Mode **Standar** (pemain terakhir bertahan) dan **Singkat** (waktu habis → total kekayaan; seri → jawaban benar terbanyak).
 
+**Antarmuka bergaya game**
+- Layar pemuatan (aset, potret hero 3D) → "Ketuk untuk mulai" → **lobby 3D**: karakter dokter 3D di tengah
+  dengan animasi idle, lambaian, dan efek cahaya di bangsal rumah sakit futuristik (three.js, bloom, partikel).
+  Kiri: Profil · Koleksi · Inventaris · Statistik. Kanan: **MAIN** · Multiplayer · Room · Peringkat · Setelan.
+  Bawah: avatar, nama, level & XP, MedCoin.
+- 6 hero bertema medis (dr. Sena, Apt. Kira, Rafi, Ners Lala, dr. Jaya, Tia) — sekaligus menjadi pion di papan.
+- Profil lokal: level/XP, MedCoin, lencana, aura hero yang dapat dibeli, statistik per sistem organ, papan
+  peringkat perangkat. XP & MedCoin hanya kosmetik, **tidak memengaruhi aturan permainan**.
+- Layar persiapan bergaya *draft* (pilih hero tiap pemain) → intro **VS** → permainan.
+- Saat bermain: papan di tengah, panel pemain & koin di kiri, potret hero yang sedang giliran, umpan aktivitas,
+  laci Aset/Riwayat/Transaksi/Statistik, dan tombol aksi besar di kanan bawah (zona ibu jari; Spasi/Enter di
+  keyboard).
+
 **Pengalaman bermain**
 - Papan premium berwarna per kelompok organ; **setiap petak penyakit bergambar ilustrasi organ/penyakitnya**
   (Servier Medical Art, CC BY 4.0); semua petak bisa diketuk untuk melihat kartunya.
-- Dadu 3D beranimasi, pion bergerak petak demi petak, kartu kasus dengan animasi *flip*.
+- **Dadu kubus 3D** yang terlempar, berguling, dan memantul sebelum berhenti di hasilnya; pion hero melompat
+  **petak demi petak**; saat berhenti muncul gelombang cahaya, bunyi, dan banner sesuai jenis petak.
+- Kartu kasus dengan animasi *flip* dalam tata letak dua kolom (kartu ↔ jawaban).
 - Penguji (pemain di sebelah kiri) melihat kunci jawaban dan menilai **Benar/Salah**; tersedia juga mode
   **pilihan ganda** otomatis. Pemain bisa mengetik jawaban atau menjawab lisan.
 - Efek beli (stempel), bayar sewa, koin masuk/keluar, notifikasi benar/salah, perayaan saat menguasai
   satu kelompok organ atau mendapat Sertifikat Kompetensi (confetti + fanfare).
 - Dashboard aset, daftar kepemilikan, statistik jawaban, riwayat aktivitas, riwayat transaksi.
 - Timer permainan, jeda/lanjut, efek suara & musik (dapat diatur volumenya), mode animasi cepat.
-- Tutorial interaktif 8 langkah untuk pemain baru; halaman Cara Bermain & Perpustakaan Kartu.
-- Halaman hasil akhir: podium, ranking, rincian kekayaan, akurasi jawaban, tombol main lagi.
+- Tutorial interaktif 8 langkah untuk pemain baru; Panduan & Koleksi kartu di lobby.
+- Layar hasil akhir: podium hero, ranking, rincian kekayaan, akurasi jawaban, hadiah XP/MedCoin, main lagi.
 
 ---
 

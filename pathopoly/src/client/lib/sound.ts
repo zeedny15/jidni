@@ -117,6 +117,53 @@ export const sfx = {
     tone(784, 0, 0.12, 'sine', 0.25);
     tone(1175, 0.1, 0.25, 'sine', 0.25);
   },
+  /** Sapuan lembut saat panel dibuka */
+  whoosh() {
+    noise(0, 0.22, 0.22, 900);
+    tone(300, 0, 0.2, 'sine', 0.08, 620);
+  },
+  back() {
+    tone(620, 0, 0.07, 'triangle', 0.18, 420);
+  },
+  hover() {
+    tone(1400, 0, 0.03, 'sine', 0.05);
+  },
+  select() {
+    tone(660, 0, 0.08, 'triangle', 0.22);
+    tone(990, 0.06, 0.14, 'triangle', 0.22);
+  },
+  /** Bunyi "power up" saat memulai pertandingan */
+  start() {
+    [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.06, 0.35, 'sawtooth', 0.07));
+    [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.06, 0.45, 'triangle', 0.2));
+    noise(0.28, 0.4, 0.15, 3000);
+  },
+  /** Bunyi mendarat sesuai jenis petak */
+  land(kind: string) {
+    switch (kind) {
+      case 'disease':
+        tone(523, 0, 0.12, 'triangle', 0.22);
+        tone(784, 0.06, 0.18, 'sine', 0.2);
+        break;
+      case 'chance':
+        [880, 1175, 1568].forEach((f, i) => tone(f, i * 0.05, 0.18, 'sine', 0.16));
+        break;
+      case 'clinical':
+        tone(659, 0, 0.1, 'triangle', 0.2);
+        tone(988, 0.08, 0.2, 'triangle', 0.18);
+        break;
+      case 'fee':
+        tone(330, 0, 0.15, 'square', 0.1, 260);
+        break;
+      case 'start':
+        [784, 988, 1318].forEach((f, i) => tone(f, i * 0.07, 0.22, 'square', 0.08));
+        break;
+      case 'goToIsolation':
+        break;
+      default:
+        tone(700, 0, 0.1, 'sine', 0.18);
+    }
+  },
 };
 
 /* ---------- Musik latar ambient (progresi akor lembut) ---------- */

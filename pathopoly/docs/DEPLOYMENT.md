@@ -35,7 +35,7 @@ Yang perlu kamu siapkan: akun GitHub (sudah ada) dan akun Render (gratis).
 6. Tunggu build selesai (±3–5 menit). URL publik muncul di halaman layanan, misalnya
    `https://pathopoly.onrender.com` (nama bisa berbeda bila sudah dipakai orang lain).
 7. Uji: buka `https://<url>/healthz` → harus tampil `{"ok":true,...}`. Lalu buka situsnya di laptop,
-   **PLAY NOW → Online → Buat room**, dan gabung dari ponsel dengan kode room yang muncul.
+   **Multiplayer → Buat room** di lobby, lalu gabung dari ponsel lewat **Room** dengan kode yang muncul.
 
 Setiap `git push` ke branch yang terhubung akan memicu deploy ulang otomatis.
 

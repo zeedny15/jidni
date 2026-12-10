@@ -31,8 +31,12 @@ export function BuyOffer({ c, pend }: { c: GameController; pend: Extract<Pending
   const mine = canActAs(c, p.id);
   const short = p.coins < sq.price!;
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3 pl-1 pr-12">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-5">
+      <motion.div initial={{ rotate: -4, y: 20, opacity: 0 }} animate={{ rotate: 0, y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>
+        <SquareInfoCard square={pend.square} state={s} />
+      </motion.div>
+      <div className="min-w-0 space-y-4 pt-8">
+      <div className="flex items-center gap-3 pl-1">
         <Avatar p={p} size={40} />
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-brand-300">Tawaran pembelian</div>
@@ -43,9 +47,12 @@ export function BuyOffer({ c, pend }: { c: GameController; pend: Extract<Pending
           <Money value={p.coins} className="font-bold text-amber-200" />
         </div>
       </div>
-      <motion.div initial={{ rotate: -2, y: 10, opacity: 0 }} animate={{ rotate: 0, y: 0, opacity: 1 }}>
-        <SquareInfoCard square={pend.square} state={s} />
-      </motion.div>
+      <div className="rounded-2xl bg-white/[0.05] p-3 text-center ring-1 ring-white/10">
+        <div className="font-game text-[12px] font-bold uppercase tracking-[0.16em] text-brand-200/80">Harga beli</div>
+        <div className="mt-0.5 flex items-center justify-center gap-2 font-game text-[34px] font-black text-amber-200">
+          <Coin size={28} /> {sq.price}
+        </div>
+      </div>
       {mine ? (
         <>
           {short && (
@@ -54,10 +61,10 @@ export function BuyOffer({ c, pend }: { c: GameController; pend: Extract<Pending
             </div>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn-ghost" disabled={busy} onClick={() => run(p.id, { type: 'DECLINE_BUY' })}>
+            <button className="btn-ghost" disabled={busy} onClick={() => run(p.id, { type: 'DECLINE_BUY' })} data-testid="decline-buy">
               Lewati
             </button>
-            <button className="btn-gold" disabled={busy || short} onClick={() => run(p.id, { type: 'BUY' })}>
+            <button className="btn-gold" disabled={busy || short} onClick={() => run(p.id, { type: 'BUY' })} data-testid="buy">
               <ShoppingCart size={18} /> Beli <Coin size={16} /> {sq.price}
             </button>
           </div>
@@ -65,6 +72,7 @@ export function BuyOffer({ c, pend }: { c: GameController; pend: Extract<Pending
       ) : (
         <Waiting text={`${p.name} sedang memutuskan membeli ${sq.name}…`} />
       )}
+      </div>
     </div>
   );
 }
@@ -76,8 +84,10 @@ export function RentOffer({ c, pend }: { c: GameController; pend: Extract<Pendin
   const { busy, run } = useAct(c);
   const mine = canActAs(c, p.id);
   return (
-    <div className="space-y-4">
-      <div className="mr-11 flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-5">
+      <SquareInfoCard square={pend.square} state={s} />
+      <div className="min-w-0 space-y-4 pt-8">
+      <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
         <Avatar p={p} size={38} />
         <HandCoins className="text-amber-300" />
         <Avatar p={owner} size={38} />
@@ -91,19 +101,19 @@ export function RentOffer({ c, pend }: { c: GameController; pend: Extract<Pendin
           <Money value={pend.fullRent} size={20} />
         </div>
       </div>
-      <SquareInfoCard square={pend.square} state={s} />
       {mine ? (
         <div className="space-y-2">
-          <button className="btn-primary w-full" disabled={busy} onClick={() => run(p.id, { type: 'RENT_ANSWER' })}>
+          <button className="btn-primary w-full" disabled={busy} onClick={() => run(p.id, { type: 'RENT_ANSWER' })} data-testid="rent-answer">
             <BookOpen size={18} /> Jawab kasus klinis — benar bayar {halfRent(pend.fullRent)} saja
           </button>
-          <button className="btn-ghost w-full" disabled={busy} onClick={() => run(p.id, { type: 'RENT_PAY_FULL' })}>
+          <button className="btn-ghost w-full" disabled={busy} onClick={() => run(p.id, { type: 'RENT_PAY_FULL' })} data-testid="rent-full">
             <Wallet size={18} /> Bayar penuh {pend.fullRent} koin
           </button>
         </div>
       ) : (
         <Waiting text={`${p.name} memilih: menjawab kasus atau membayar penuh…`} />
       )}
+      </div>
     </div>
   );
 }
@@ -120,8 +130,8 @@ export function DebtPanel({ c, pend }: { c: GameController; pend: Extract<Pendin
   const hopeless = liq < d.amount;
   const props = OWNABLE_INDICES.filter((i) => s.properties[i].owner === p.id);
   return (
-    <div className="space-y-4">
-      <div className="mr-11 rounded-2xl bg-gradient-to-br from-red-500/25 to-red-900/20 p-4 ring-1 ring-red-400/40">
+    <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-5">
+      <div className="rounded-2xl bg-gradient-to-br from-red-500/25 to-red-900/20 p-4 ring-1 ring-red-400/40">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-red-200">
           <AlertTriangle size={15} /> Kewajiban pembayaran
         </div>
@@ -147,11 +157,12 @@ export function DebtPanel({ c, pend }: { c: GameController; pend: Extract<Pendin
           </span>
         </div>
       </div>
+      <div className="min-w-0 space-y-3 pt-9">
       {mine ? (
         <>
           {!canPay && !hopeless && <p className="text-sm text-slate-300">Gadaikan petak (50% harga beli) atau jual bangunan untuk mengumpulkan koin.</p>}
           {!canPay && props.length > 0 && (
-            <div className="max-h-[38vh] space-y-1.5 overflow-y-auto scrollbar-thin pr-1">
+            <div className="max-h-[210px] space-y-1.5 overflow-y-auto scrollbar-thin pr-1">
               {props.map((i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{BOARD[i].name}</span>
@@ -175,6 +186,7 @@ export function DebtPanel({ c, pend }: { c: GameController; pend: Extract<Pendin
       ) : (
         <Waiting text={`${p.name} sedang mengumpulkan dana untuk membayar…`} />
       )}
+      </div>
     </div>
   );
 }

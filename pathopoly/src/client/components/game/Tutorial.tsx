@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, GraduationCap } from 'lucide-react';
+import { toStageRect, useStage } from '../../shell/Stage';
+
+type Rect = ReturnType<typeof toStageRect>;
 
 interface Step {
   target: string | null;
@@ -14,14 +17,15 @@ const STEPS: Step[] = [
   { target: 'dice', title: 'Lempar dua dadu', body: 'Pion maju sesuai total mata dadu. Dadu kembar memberi lemparan tambahan — tetapi kembar tiga kali berturut-turut membuatmu masuk Ruang Isolasi!' },
   { target: 'action', title: 'Tombol aksi utama', body: 'Tindakan yang tersedia muncul di sini: lempar dadu, buka kartu, atau akhiri giliran. Saat di Ruang Isolasi, pilih cara keluar di sini.' },
   { target: 'players', title: 'Pemain & koin', body: 'Setiap pemain mulai dengan 1.500 koin. Lingkaran berdenyut menandai pemain yang sedang bertindak. Statistik jawaban benar/salah tercatat di sini.' },
-  { target: 'side', title: 'Aset, riwayat & transaksi', body: 'Kelola penyakit milikmu: bangun Modul Pemahaman setelah menguasai satu kelompok, tukar 4 modul menjadi Sertifikat Kompetensi, atau gadaikan petak saat butuh koin.' },
+  { target: 'drawers', title: 'Aset, riwayat & transaksi', body: 'Kelola penyakit milikmu di Aset: bangun Modul Pemahaman setelah menguasai satu kelompok, tukar 4 modul menjadi Sertifikat Kompetensi, atau gadaikan petak saat butuh koin.' },
   { target: null, title: 'Kartu Kasus Klinis', body: 'Mendarat di penyakit yang belum dimiliki? Jawab kasusnya dengan benar untuk berhak membeli. Di petak milik lawan, jawaban benar memotong sewa 50%. Penguji (pemain di sebelah kiri) menilai jawabanmu dan membacakan kunci agar semua ikut belajar.' },
-  { target: 'topbar', title: 'Timer, jeda & suara', body: 'Pantau durasi permainan, jeda kapan saja, atur efek suara dan musik, serta buka tutorial ini lagi dari menu pengaturan. Selamat bermain!' },
+  { target: 'topbar', title: 'Timer, jeda & suara', body: 'Pantau durasi permainan, jeda kapan saja, atur efek suara dan musik, serta buka tutorial ini lagi dari tombol topi wisuda. Selamat bermain!' },
 ];
 
 export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [i, setI] = useState(0);
-  const [rect, setRect] = useState<DOMRect | null>(null);
+  const [rect, setRect] = useState<Rect | null>(null);
+  const st = useStage();
   const step = STEPS[i];
 
   useEffect(() => {
@@ -34,10 +38,8 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
       const el = step.target
         ? ((Array.from(document.querySelectorAll(`[data-tour="${step.target}"]`)) as HTMLElement[]).find((x) => x.offsetParent !== null) ?? null)
         : null;
-      if (el) {
-        el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        setRect(el.getBoundingClientRect());
-      } else setRect(null);
+      if (el) setRect(toStageRect(el.getBoundingClientRect(), st));
+      else setRect(null);
     };
     update();
     const t = setTimeout(update, 350);
@@ -46,31 +48,34 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
       clearTimeout(t);
       window.removeEventListener('resize', update);
     };
-  }, [open, i, step.target]);
+  }, [open, i, step.target, st]);
 
   if (!open) return null;
   const pad = 8;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const w = Math.min(360, vw - 32);
-  const cardH = 270;
-  // Posisi kartu penjelasan: di bawah/atas sorotan; bila tidak muat, menempel di bawah layar.
-  // (Tidak memakai transform karena animasi motion memakai transform.)
-  let mode: 'center' | 'bottom' | 'abs' = 'center';
+  // Koordinat panggung (landscape terskala)
+  const vw = st.w;
+  const vh = st.h;
+  const w = 340;
+  const cardH = 250;
+  // Kartu penjelasan: di samping sorotan (landscape), atau di bawah/atas; bila tidak muat, di tengah.
+  let mode: 'center' | 'abs' = 'center';
   let cardStyle: React.CSSProperties = {};
   if (rect) {
-    const left = Math.min(Math.max(16, rect.left + rect.width / 2 - w / 2), vw - w - 16);
-    if (rect.bottom + 16 + cardH < vh) {
+    const top = Math.min(Math.max(12, rect.top + rect.height / 2 - cardH / 2), vh - cardH - 12);
+    if (rect.right + 20 + w < vw) {
       mode = 'abs';
-      cardStyle = { left, top: rect.bottom + 16 };
-    } else if (rect.top - 16 - cardH > 0) {
+      cardStyle = { left: rect.right + 20, top };
+    } else if (rect.left - 20 - w > 0) {
       mode = 'abs';
-      cardStyle = { left, bottom: vh - rect.top + 16 };
-    } else mode = 'bottom';
+      cardStyle = { left: rect.left - 20 - w, top };
+    } else if (rect.bottom + 16 + cardH < vh) {
+      mode = 'abs';
+      cardStyle = { left: Math.min(Math.max(12, rect.left + rect.width / 2 - w / 2), vw - w - 12), top: rect.bottom + 16 };
+    }
   }
 
   return (
-    <div className="fixed inset-0 z-[90]">
+    <div className="fixed inset-0 z-[90]" data-testid="tutorial">
       <svg className="absolute inset-0 h-full w-full" onClick={onClose}>
         <defs>
           <mask id="tour-mask">
@@ -82,7 +87,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
         {rect && <rect x={rect.left - pad} y={rect.top - pad} width={rect.width + pad * 2} height={rect.height + pad * 2} rx="16" fill="none" stroke="#2dd4bf" strokeWidth="3" className="animate-pulse" />}
       </svg>
       <div
-        className={`pointer-events-none absolute inset-0 flex justify-center p-4 ${mode === 'center' ? 'items-center' : 'items-end pb-[max(1.25rem,env(safe-area-inset-bottom))]'}`}
+        className="pointer-events-none absolute inset-0 flex items-center justify-center p-4"
       >
       <AnimatePresence mode="wait">
         <motion.div
@@ -90,7 +95,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          className={`pointer-events-auto rounded-3xl glass p-5 shadow-2xl ${mode === 'abs' ? 'absolute' : 'relative'}`}
+          className={`pointer-events-auto rounded-3xl bg-navy-900/95 p-5 shadow-2xl ring-1 ring-brand-300/30 ${mode === 'abs' ? 'absolute' : 'relative'}`}
           style={{ width: w, ...cardStyle }}
         >
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-300">
@@ -99,7 +104,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
           <h3 className="mt-2 font-display text-xl font-bold">{step.title}</h3>
           <p className="mt-1.5 text-[14px] leading-relaxed text-slate-300">{step.body}</p>
           <div className="mt-4 flex items-center gap-2">
-            <button className="text-sm text-slate-400 hover:text-white" onClick={onClose}>
+            <button className="text-sm text-slate-400 hover:text-white" onClick={onClose} data-testid="tutorial-skip">
               Lewati
             </button>
             <div className="ml-auto flex gap-2">

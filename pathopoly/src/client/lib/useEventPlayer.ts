@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GameEvent, GameState } from '../../engine/types';
-import { BOARD_SIZE } from '../../engine/board';
+import { BOARD, BOARD_SIZE } from '../../engine/board';
 import { sfx } from './sound';
 import { getPrefs } from './prefs';
 
@@ -28,6 +28,12 @@ export interface FxState {
   answer: { correct: boolean; playerId: string; key: number } | null;
   flashTile: number | null;
   stamp: { square: number; playerId: string; key: number } | null;
+  /** Bertambah setiap kali dadu dilempar (memicu animasi dadu 3D) */
+  rollId: number;
+  /** Efek mendarat di petak */
+  landing: { square: number; playerId: string; key: number } | null;
+  /** Pemain yang pionnya sedang bergerak */
+  moving: string | null;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -53,6 +59,9 @@ export function useEventPlayer(state: GameState) {
     answer: null,
     flashTile: null,
     stamp: null,
+    rollId: 0,
+    landing: null,
+    moving: null,
   }));
   const set = (patch: Partial<FxState> | ((f: FxState) => Partial<FxState>)) => setFx((f) => ({ ...f, ...(typeof patch === 'function' ? patch(f) : patch) }));
 
@@ -74,20 +83,31 @@ export function useEventPlayer(state: GameState) {
       skipRef.current = done;
     });
 
+  /** Animasi & bunyi sesuai jenis petak tempat pion berhenti */
+  async function land(square: number, playerId: string, fast: boolean) {
+    const key = uid++;
+    set({ flashTile: square, landing: { square, playerId, key } });
+    sfx.land(BOARD[square].type);
+    setTimeout(() => set((f) => ({ ...(f.flashTile === square ? { flashTile: null } : {}), ...(f.landing?.key === key ? { landing: null } : {}) })), 1500);
+    await wait(fast ? 80 : 650);
+  }
+
   const name = (id: string) => stateRef.current.players.find((p) => p.id === id)?.name ?? '';
 
   async function play(e: GameEvent) {
     const fast = getPrefs().reducedMotion;
     switch (e.type) {
       case 'dice': {
-        set({ rolling: true });
+        // Dadu 3D langsung diarahkan ke hasil; animasi lemparan ±1 detik
+        set((f) => ({ rolling: true, dice: e.dice, rollId: f.rollId + 1 }));
         sfx.dice();
-        await wait(fast ? 150 : 620);
-        set({ rolling: false, dice: e.dice });
-        await wait(fast ? 50 : 220);
+        await wait(fast ? 200 : 1050);
+        set({ rolling: false });
+        await wait(fast ? 50 : 200);
         return;
       }
       case 'move': {
+        set({ moving: e.playerId });
         if (fast || e.steps > 20) {
           set((f) => ({ positions: { ...f.positions, [e.playerId]: e.to } }));
           sfx.step();
@@ -100,15 +120,16 @@ export function useEventPlayer(state: GameState) {
             await wait(e.steps > 10 ? 105 : 150);
           }
         }
-        set({ flashTile: e.to });
-        setTimeout(() => set((f) => (f.flashTile === e.to ? { flashTile: null } : {})), 1400);
-        await wait(fast ? 50 : 160);
+        set({ moving: null });
+        await land(e.to, e.playerId, fast);
         return;
       }
       case 'teleport': {
         await wait(fast ? 50 : 250);
         set((f) => ({ positions: { ...f.positions, [e.playerId]: e.to } }));
         await wait(fast ? 50 : 350);
+        set({ flashTile: e.to });
+        setTimeout(() => set((f) => (f.flashTile === e.to ? { flashTile: null } : {})), 1400);
         return;
       }
       case 'money': {

@@ -4,8 +4,9 @@ import { Award } from 'lucide-react';
 import { BOARD, type Square } from '../../engine/board';
 import { GROUPS } from '../../engine/data';
 import type { GameState, PlayerState } from '../../engine/types';
-import { OrganIcon, PawnIcon, SquareIcon } from './Icons';
+import { OrganIcon, SquareIcon } from './Icons';
 import { diseaseArt } from '../lib/diseaseArt';
+import { HeroImage } from '../ui/HeroAvatar';
 
 /* ---------------- Geometri papan ---------------- */
 const C = 1.6; // lebar petak sudut relatif terhadap petak biasa
@@ -193,9 +194,26 @@ export interface BoardProps {
   onTileClick?: (i: number) => void;
   center?: ReactNode;
   className?: string;
+  /** Efek gelombang saat pion mendarat */
+  landing?: { square: number; key: number } | null;
+  /** Pemain yang sedang melangkah (pion diangkat) */
+  moving?: string | null;
 }
 
-export function Board({ state, positions, activePlayerId, highlight, onTileClick, center, className = '' }: BoardProps) {
+const LAND_COLOR: Record<string, string> = {
+  disease: '#2dd4bf',
+  lab: '#38bdf8',
+  facility: '#818cf8',
+  clinical: '#34d399',
+  chance: '#60a5fa',
+  fee: '#f87171',
+  start: '#fbbf24',
+  isolation: '#fbbf24',
+  rest: '#86efac',
+  goToIsolation: '#ef4444',
+};
+
+export function Board({ state, positions, activePlayerId, highlight, onTileClick, center, className = '', landing, moving }: BoardProps) {
   const players = state?.players ?? [];
   const byId = new Map(players.map((p) => [p.id, p]));
   const pos = positions ?? Object.fromEntries(players.map((p) => [p.id, p.position]));
@@ -211,8 +229,9 @@ export function Board({ state, positions, activePlayerId, highlight, onTileClick
 
   return (
     <div className={`@container relative aspect-square w-full select-none ${className}`}>
-      <div className="absolute -inset-[1.6%] rounded-[3.2%] bg-gradient-to-br from-brand-400 via-brand-600 to-navy-700 shadow-[0_30px_80px_-20px_#000c,0_0_0_1px_#ffffff22_inset]" />
-      <div className="absolute -inset-[0.5%] rounded-[2%] bg-navy-950/40" />
+      <div className="absolute -inset-[3%] rounded-[4%] bg-brand-400/20 blur-2xl" />
+      <div className="absolute -inset-[1.6%] rounded-[3.2%] bg-[linear-gradient(135deg,#5eead4,#0f766e_30%,#0b2a40_60%,#14b8a6)] shadow-[0_30px_80px_-20px_#000,0_0_0_1px_#ffffff33_inset]" />
+      <div className="absolute -inset-[0.7%] rounded-[2.2%] bg-[#04111f]" />
       <div className="relative grid h-full w-full overflow-hidden rounded-[1.2%] bg-cream" style={{ gridTemplateColumns: GRID, gridTemplateRows: GRID }}>
         {BOARD.map((sq) => {
           const prop = state?.properties[sq.index];
@@ -230,14 +249,34 @@ export function Board({ state, positions, activePlayerId, highlight, onTileClick
           );
         })}
         <div className="relative overflow-hidden" style={{ gridColumn: '2 / 11', gridRow: '2 / 11' }}>
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#e6fffa,#c7f0e8_45%,#9ad9cf)]" />
-          <div className="absolute inset-0 opacity-[0.35] bg-[linear-gradient(#0f766e14_1px,transparent_1px),linear-gradient(90deg,#0f766e14_1px,transparent_1px)] bg-[size:6%_6%]" />
-          <svg className="absolute inset-x-0 top-[8%] w-full opacity-20" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden>
-            <path d="M0 30h120l12-20 18 40 14-30 10 10h226" fill="none" stroke="#0f766e" strokeWidth="2" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,#11475a,#0a2a3d_50%,#061a2b)]" />
+          <div className="absolute inset-0 hex-bg opacity-70" />
+          <div className="absolute inset-0 shadow-[inset_0_0_40px_#000a]" />
+          <svg className="absolute inset-x-0 bottom-[10%] w-full opacity-40" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden>
+            <path className="ecg-line" d="M0 30h120l12-20 18 40 14-30 10 10h226" fill="none" stroke="#2dd4bf" strokeWidth="1.6" />
           </svg>
           <div className="relative h-full w-full">{center}</div>
         </div>
       </div>
+
+      {/* Gelombang mendarat */}
+      {landing && (
+        <div className="pointer-events-none absolute inset-0" key={landing.key}>
+          {[0, 1].map((r) => (
+            <span
+              key={r}
+              className="absolute aspect-square w-[9%] rounded-full border-[max(2px,0.5cqw)]"
+              style={{
+                left: `${tileCenter(landing.square).x}%`,
+                top: `${tileCenter(landing.square).y}%`,
+                borderColor: LAND_COLOR[BOARD[landing.square].type] ?? '#fff',
+                boxShadow: `0 0 18px ${LAND_COLOR[BOARD[landing.square].type] ?? '#fff'}`,
+                animation: `land-ring 0.9s ${r * 0.18}s ease-out both`,
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* Pion */}
       <div className="pointer-events-none absolute inset-0">
@@ -250,19 +289,23 @@ export function Board({ state, positions, activePlayerId, highlight, onTileClick
             const x = c.x + Math.cos(angle) * spread;
             const y = c.y + Math.sin(angle) * spread * 0.9;
             const active = activePlayerId === p.id;
+            const walking = moving === p.id;
             return (
               <motion.div
                 key={p.id}
                 className="absolute"
                 initial={false}
-                animate={{ left: `${x}%`, top: `${y}%`, scale: active ? 1.12 : 1 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 28, mass: 0.6 }}
-                style={{ translateX: '-50%', translateY: '-62%', zIndex: active ? 30 : 20 + k }}
+                animate={{ left: `${x}%`, top: `${y}%`, scale: active ? 1.14 : 0.94 }}
+                transition={{ type: 'spring', stiffness: walking ? 520 : 380, damping: walking ? 34 : 28, mass: 0.6 }}
+                style={{ translateX: '-50%', translateY: '-66%', zIndex: walking ? 40 : active ? 30 : 20 + k }}
               >
-                <motion.div animate={active ? { y: [0, -4, 0] } : { y: 0 }} transition={active ? { repeat: Infinity, duration: 1.4, ease: 'easeInOut' } : {}}>
-                  <div className="h-[max(16px,3.6cqw)] w-[max(16px,3.6cqw)]">
-                    <FluidToken pawn={p.pawn} color={p.color} active={active} />
-                  </div>
+                {/* lompatan kecil setiap langkah */}
+                <motion.div key={walking ? at : 'still'} initial={{ y: '0%' }} animate={walking ? { y: ['0%', '-42%', '0%'] } : { y: '0%' }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+                  <motion.div animate={active && !walking ? { y: [0, -3, 0] } : { y: 0 }} transition={active && !walking ? { repeat: Infinity, duration: 1.4, ease: 'easeInOut' } : {}}>
+                    <div className="h-[max(18px,4.4cqw)] w-[max(18px,4.4cqw)]">
+                      <HeroToken pawn={p.pawn} color={p.color} active={active} />
+                    </div>
+                  </motion.div>
                 </motion.div>
               </motion.div>
             );
@@ -273,20 +316,20 @@ export function Board({ state, positions, activePlayerId, highlight, onTileClick
   );
 }
 
-/** Token pion yang mengikuti ukuran kontainer (berbasis persentase) */
-function FluidToken({ pawn, color, active }: { pawn: string; color: string; active: boolean }) {
+/** Pion hero: potret bulat dengan cincin warna pemain & bayangan di papan */
+function HeroToken({ pawn, color, active }: { pawn: string; color: string; active: boolean }) {
   return (
-    <div
-      className="relative grid h-full w-full place-items-center rounded-full"
-      style={{
-        background: `radial-gradient(circle at 35% 28%, color-mix(in oklab, ${color} 55%, white), ${color} 55%, color-mix(in oklab, ${color} 60%, black))`,
-        boxShadow: `0 2px 0 color-mix(in oklab, ${color} 55%, black), 0 5px 10px -2px #000a${active ? `, 0 0 0 2px #fff, 0 0 14px 3px ${color}` : ''}`,
-      }}
-    >
-      <div className="h-[58%] w-[58%] text-white">
-        <PawnIcon pawn={pawn} size={64} className="h-full w-full drop-shadow" strokeWidth={2.6} />
+    <div className="relative h-full w-full">
+      <div className="absolute left-1/2 top-[84%] h-[30%] w-[86%] -translate-x-1/2 rounded-[50%] bg-black/50 blur-[2px]" />
+      <div
+        className="absolute inset-0 overflow-hidden rounded-full"
+        style={{
+          background: `radial-gradient(circle at 50% 30%, color-mix(in oklab, ${color} 50%, white), ${color} 60%, color-mix(in oklab, ${color} 55%, black))`,
+          boxShadow: `0 0 0 max(1.5px,0.28cqw) ${active ? '#ffffff' : `color-mix(in oklab, ${color} 65%, white)`}, 0 4px 8px -2px #000c${active ? `, 0 0 16px 4px ${color}` : ''}`,
+        }}
+      >
+        <HeroImage pawn={pawn} className="absolute inset-0 h-full w-full translate-y-[7%] scale-[1.1]" />
       </div>
     </div>
   );
 }
-
