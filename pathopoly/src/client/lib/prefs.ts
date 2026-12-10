@@ -10,8 +10,12 @@ export interface Prefs {
   lastName: string;
   lastAvatar: string;
   lastPawn: string;
-  /** Kualitas grafis lobby 3D */
+  /** Kualitas grafis 3D (lobby & papan) */
   graphics: 'high' | 'low' | 'off';
+  /** Tampilan papan permainan */
+  board: '3d' | '2d';
+  /** Kamera papan 3D mendekat mengikuti pion yang berjalan */
+  cinematic: boolean;
 }
 
 const KEY = 'pathopoly:prefs';
@@ -26,6 +30,8 @@ const DEFAULTS: Prefs = {
   lastAvatar: '🧑‍⚕️',
   lastPawn: 'stetoskop',
   graphics: 'high',
+  board: '3d',
+  cinematic: true,
 };
 
 let current: Prefs = (() => {

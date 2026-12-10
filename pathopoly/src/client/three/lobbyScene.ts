@@ -20,6 +20,8 @@ export interface LobbyScene {
   setQuality(q: Quality): void;
   setPixelScale(s: number): void;
   setAura(color: string): void;
+  /** Hentikan gambar ulang saat panel menu menutupi adegan (animasi panel jadi mulus) */
+  setPaused(b: boolean): void;
   dispose(): void;
 }
 
@@ -493,12 +495,15 @@ export function createLobbyScene(
   let pixelScale = opts.pixelScale;
   let composer: EffectComposer | null = null;
   let bloom: UnrealBloomPass | null = null;
+  let autoScale = 1;
+  let paused = false;
   const buildComposer = () => {
     composer?.dispose();
     composer = null;
     bloom = null;
     if (quality === 'high') {
-      composer = new EffectComposer(renderer);
+      // MSAA 4× pada target render agar tepi model halus meski memakai bloom
+      composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
       composer.addPass(new RenderPass(scene, camera));
       bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.5, 0.45, 1.7);
       composer.addPass(bloom);
@@ -516,7 +521,7 @@ export function createLobbyScene(
     w = parent.clientWidth || 960;
     h = parent.clientHeight || 540;
     const dpr = Math.min(window.devicePixelRatio || 1, quality === 'high' ? 1.75 : 1.25);
-    const pr = Math.min(2.4, dpr * pixelScale);
+    const pr = Math.max(0.5, Math.min(2.4, dpr * pixelScale * autoScale));
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
     composer?.setPixelRatio(pr);
@@ -557,12 +562,36 @@ export function createLobbyScene(
   let ecgAcc = 0;
   let waveAt = 4;
   const tmp = new THREE.Vector3();
+  // Penyesuaian otomatis untuk perangkat lambat
+  let perfN = 0;
+  let perfSum = 0;
+  let perfLevel = 0;
+  let frames = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const nowMs = performance.now();
-    const dt = Math.min(0.05, (nowMs - last) / 1000);
+    const raw = nowMs - last;
+    const dt = Math.min(0.05, raw / 1000);
     last = nowMs;
-    if (document.hidden) return;
+    if (document.hidden || paused) return;
+    frames++;
+    if (perfLevel < 2 && frames > 40 && raw < 400) {
+      perfN++;
+      perfSum += raw;
+      if (perfN >= 75) {
+        if (perfSum / perfN > 38) {
+          perfLevel++;
+          if (perfLevel === 1 && quality === 'high') {
+            composer?.dispose();
+            composer = null;
+            autoScale = 0.85;
+          } else autoScale = 0.65;
+          resize();
+        }
+        perfN = 0;
+        perfSum = 0;
+      }
+    }
     clock += dt;
     const t = clock;
 
@@ -636,6 +665,10 @@ export function createLobbyScene(
   raf = requestAnimationFrame(loop);
 
   return {
+    setPaused: (b) => {
+      paused = b;
+      last = performance.now();
+    },
     setHero: (id) => {
       setHero(id, true);
       waveAt = clock + 1.2;

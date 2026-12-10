@@ -443,14 +443,12 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
         break;
       case 'sidepart': {
         // Disisir rapi ke sisi kanan (dilihat dari depan): belahan di kiri, poni menyapu ke kanan
-        cap(Math.PI * 0.52, -0.45, [1.03, 0.98, 0.98]);
-        lock(-0.06, 0.25, 0.27, 1.35, -0.42, 0.8, 0.5, -0.5);
-        lock(0.16, 0.2, 0.28, 1.15, -0.62, 0.7, 0.5, -0.4);
-        lock(0.3, 0.1, 0.2, 0.8, -1.05, 0.7, 0.55, -0.2);
-        head.add(mesh(S(0.14), hair, H(0.34, 0.02, 0.0), [0, 0, -0.2], [0.45, 1.05, 1.2]));
-        head.add(mesh(S(0.12), hair, H(-0.36, 0.0, -0.02), [0, 0, 0.15], [0.38, 0.9, 1.1]));
-        // garis belahan rambut
-        head.add(mesh(track(new THREE.CapsuleGeometry(0.008, 0.2, 4, 6)), skin, H(-0.17, 0.33, 0.12), [1.05, 0, 0.35]));
+        cap(Math.PI * 0.5, -0.58, [1.03, 0.98, 0.99]);
+        head.add(mesh(S(0.2), hair, H(0.07, 0.25, 0.21), [-0.5, 0.1, -0.3], [1.85, 0.5, 0.95]));
+        head.add(mesh(S(0.14), hair, H(0.27, 0.13, 0.2), [-0.3, 0.2, -0.75], [1.1, 0.55, 0.8]));
+        head.add(mesh(S(0.13), hair, H(0.36, 0.0, 0.02), [0, 0, -0.15], [0.42, 1.0, 1.15]));
+        head.add(mesh(S(0.12), hair, H(-0.36, 0.02, -0.03), [0, 0, 0.12], [0.36, 0.85, 1.05]));
+        head.add(mesh(S(0.11), hair, H(-0.2, 0.27, 0.19), [-0.5, 0, 0.5], [0.9, 0.38, 0.7]));
         break;
       }
       case 'curly': {
@@ -469,9 +467,12 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
       }
       case 'gray': {
         // Rambut uban di sisi & belakang (dahi lebar khas profesor)
-        const g = 1.05;
-        head.add(mesh(track(new THREE.SphereGeometry(0.43, seg(48), seg(16), Math.PI / 2 + g, Math.PI * 2 - 2 * g, Math.PI * 0.3, Math.PI * 0.34)), hair, H(0, 0.0, -0.01), [0, 0, 0], [1.03, 1.02, 1]));
-        for (const side of [-1, 1]) head.add(mesh(S(0.1), hair, H(side * 0.36, 0.12, 0.05), [0, 0, side * 0.4], [0.6, 0.9, 1]));
+        const g = 1.0;
+        head.add(mesh(track(new THREE.SphereGeometry(0.432, seg(48), seg(16), Math.PI / 2 + g, Math.PI * 2 - 2 * g, Math.PI * 0.27, Math.PI * 0.4)), hair, H(0, 0.0, -0.01), [0, 0, 0], [1.03, 1.0, 1]));
+        for (const side of [-1, 1]) {
+          head.add(mesh(S(0.11), hair, H(side * 0.37, 0.1, 0.02), [0, 0, side * 0.3], [0.55, 0.85, 1.1]));
+          head.add(mesh(S(0.09), hair, H(side * 0.3, 0.24, -0.12), [0, 0, side * 0.6], [0.8, 0.6, 1]));
+        }
         break;
       }
     }
@@ -515,8 +516,8 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
       const lens = mesh(track(new THREE.CircleGeometry(r * 0.95, seg(24))), track(new Phys({ color: '#bfe8ff', transparent: true, opacity: big ? 0.26 : 0.18, roughness: 0.05 })), H(side * 0.148, -0.035, big ? 0.372 : 0.366), [0, side * 0.35, 0]);
       lens.castShadow = false;
       head.add(lens);
-      // gagang ke telinga
-      head.add(mesh(track(new THREE.BoxGeometry(0.012, 0.012, 0.26)), frameMat, H(side * 0.33, -0.02, 0.2), [0, side * 0.2, 0]));
+      // gagang ke telinga (menyusuri sisi kepala)
+      head.add(mesh(track(new THREE.BoxGeometry(0.012, 0.012, 0.36)), frameMat, H(side * 0.335, -0.02, 0.18), [0, -side * 0.4, 0]));
     }
     head.add(mesh(track(new THREE.CylinderGeometry(big ? 0.012 : 0.008, big ? 0.012 : 0.008, 0.07, 8)), frameMat, H(0, -0.03, big ? 0.392 : 0.385), [0, 0, Math.PI / 2]));
   }

@@ -98,9 +98,8 @@ button:disabled { cursor: not-allowed }
 .no-scrollbar::-webkit-scrollbar { display: none }
 
 @utility glass {
-  background: linear-gradient(180deg, #0f2a44cc, #08182acc);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* tanpa backdrop-filter: blur di atas kanvas 3D yang bergerak sangat berat di ponsel */
+  background: linear-gradient(180deg, #0f2a44f0, #08182af2);
   border: 1px solid #ffffff14;
 }
 @utility btn {
@@ -192,12 +191,35 @@ button:disabled { cursor: not-allowed }
   background: linear-gradient(180deg, #0f2a44e6, #081a2ef0);
   border: 1px solid #5eead42e;
   box-shadow: 0 0 0 1px #00000040, 0 12px 40px -12px #000c, inset 0 1px 0 #ffffff14;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
+/*
+ * Umpan balik tekan yang mulus: mengecil cepat saat ditekan lalu memantul kembali.
+ * Memakai properti `scale` (bukan transform) agar tidak bentrok dengan translate/animasi motion.
+ * [data-pressed] dipasang oleh pengendali pointer global (lib/press.ts) — :active tidak andal di iOS.
+ */
 @utility press {
-  @apply transition-[transform,filter,box-shadow] duration-150 select-none active:scale-[0.95] hover:brightness-110 disabled:opacity-45 disabled:active:scale-100 disabled:hover:brightness-100;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    scale 420ms cubic-bezier(0.3, 1.6, 0.55, 1),
+    filter 220ms ease,
+    box-shadow 220ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+  &:disabled { opacity: 0.45; }
+  &[data-pressed]:not(:disabled) {
+    scale: 0.93;
+    filter: brightness(0.94) saturate(1.1);
+    transition: scale 110ms cubic-bezier(0.2, 0.9, 0.3, 1), filter 110ms ease;
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled):not([data-pressed]) { filter: brightness(1.12); }
+  }
 }
+
+button, [role='button'], a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important }

@@ -113,7 +113,7 @@ export function Sheet({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <div className="absolute inset-0 bg-[#030b16]/80 backdrop-blur-md" />
+      <div className="absolute inset-0 bg-[#030b16]/90" />
       <div className="absolute inset-0 hex-bg opacity-50" />
       <motion.div className="relative flex min-h-0 flex-1 flex-col" initial={{ y: 18, scale: 0.985 }} animate={{ y: 0, scale: 1 }} exit={{ y: 12 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }}>
         <header className="flex h-16 shrink-0 items-center gap-3 border-b border-brand-300/15 bg-gradient-to-b from-navy-900/90 to-navy-900/40 px-4">
@@ -141,7 +141,7 @@ export function Sheet({
                     sfx.click();
                     onTab?.(t.id);
                   }}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-game text-[13px] font-bold transition ${tab === t.id ? 'bg-brand-400 text-navy-950 shadow-[0_0_16px_-4px_#2dd4bf]' : 'text-slate-300 hover:bg-white/8'}`}
+                  className={`press flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-game text-[13px] font-bold ${tab === t.id ? 'bg-brand-400 text-navy-950 shadow-[0_0_16px_-4px_#2dd4bf]' : 'text-slate-300 hover:bg-white/8'}`}
                 >
                   {t.icon}
                   {t.label}

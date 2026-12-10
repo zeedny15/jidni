@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Music, Volume2, VolumeX, Zap } from 'lucide-react';
+import { Box, Music, Sparkles, Video, Volume2, VolumeX, Zap } from 'lucide-react';
 import { elapsedMs, timeLimitMs } from '../../../engine/engine';
 import type { GameState } from '../../../engine/types';
 import { setPrefs, usePrefs } from '../../lib/prefs';
@@ -42,6 +42,28 @@ export function SoundSettings() {
         <input type="range" min={0} max={1} step={0.05} value={p.musicVolume} onChange={(e) => (setPrefs({ musicVolume: +e.target.value }), syncMusic())} className="w-full accent-brand-400" aria-label="Volume musik" />
       </Row>
       <Row icon={<Zap size={16} />} label="Animasi cepat" on={p.reducedMotion} onToggle={() => toggle('reducedMotion')} />
+    </div>
+  );
+}
+
+/** Pengaturan tampilan papan permainan */
+export function BoardSettings({ webgl }: { webgl: boolean }) {
+  const p = usePrefs();
+  const set = (patch: Parameters<typeof setPrefs>[0]) => {
+    setPrefs(patch);
+    sfx.click();
+  };
+  const three = webgl && p.graphics !== 'off';
+  return (
+    <div className="space-y-2.5">
+      <Row icon={<Box size={16} />} label="Papan 3D" on={three && p.board === '3d'} onToggle={() => (three ? set({ board: p.board === '3d' ? '2d' : '3d' }) : set({ graphics: 'high', board: '3d' }))} />
+      {three && p.board === '3d' && (
+        <>
+          <Row icon={<Video size={16} />} label="Kamera mengikuti pion" on={p.cinematic} onToggle={() => set({ cinematic: !p.cinematic })} />
+          <Row icon={<Sparkles size={16} />} label="Grafis tinggi (bayangan & cahaya)" on={p.graphics === 'high'} onToggle={() => set({ graphics: p.graphics === 'high' ? 'low' : 'high' })} />
+        </>
+      )}
+      {!webgl && <p className="px-1 text-[12px] text-slate-400">Perangkat ini tidak mendukung WebGL, papan ditampilkan 2D.</p>}
     </div>
   );
 }

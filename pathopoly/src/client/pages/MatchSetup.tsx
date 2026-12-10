@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Play, Plus, UserRound, X } from 'lucide-react';
-import { HEROES, heroOf } from '../lib/heroes';
+import { HEROES, heroOf, isHeroName } from '../lib/heroes';
 import { getProfile, updateProfile } from '../lib/profile';
 import { newLocalGame } from '../lib/local';
 import { go } from '../lib/router';
@@ -17,15 +17,17 @@ interface Slot {
   hero: string;
 }
 
-const NAMES = ['Rani', 'Bima', 'Sekar', 'Dimas', 'Laras', 'Fajar'];
-
 /** Persiapan pertandingan satu perangkat — gaya "draft" hero */
 export function MatchSetup() {
   const prof = getProfile();
   const [count, setCount] = useState(2);
   const [slots, setSlots] = useState<Slot[]>(() => {
     const others = HEROES.map((h) => h.id).filter((id) => id !== prof.hero);
-    return Array.from({ length: 6 }, (_, i) => ({ name: i === 0 ? prof.name || NAMES[0] : NAMES[i], hero: i === 0 ? prof.hero : others[i - 1] }));
+    // Nama bawaan = nama karakter (dr. Kaka, dr. Zeedni, …); nama ketikan sendiri tetap dipakai
+    return Array.from({ length: 6 }, (_, i) => {
+      const hero = i === 0 ? prof.hero : others[i - 1];
+      return { name: i === 0 && prof.name.trim() && !isHeroName(prof.name) ? prof.name : heroOf(hero).name, hero };
+    });
   });
   const [sel, setSel] = useState(0);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -36,14 +38,15 @@ export function MatchSetup() {
   const pickHero = (id: string) => {
     // Tukar hero bila sedang dipakai slot lain
     const other = active.findIndex((s, k) => k !== sel && s.hero === id);
-    setSlots((ss) => ss.map((s, k) => (k === sel ? { ...s, hero: id } : k === other ? { ...s, hero: ss[sel].hero } : s)));
+    const follow = (s: Slot, hero: string) => ({ hero, name: !s.name.trim() || isHeroName(s.name) ? heroOf(hero).name : s.name });
+    setSlots((ss) => ss.map((s, k) => (k === sel ? follow(s, id) : k === other ? follow(s, ss[sel].hero) : s)));
   };
   const add = () => {
     if (count >= 6) return;
     // pastikan slot baru memakai hero yang belum dipakai
     const used = new Set(active.map((s) => s.hero));
     const free = HEROES.find((h) => !used.has(h.id))!.id;
-    setSlot(count, { hero: free });
+    setSlot(count, { hero: free, name: !slots[count].name.trim() || isHeroName(slots[count].name) ? heroOf(free).name : slots[count].name });
     setCount(count + 1);
     setSel(count);
   };
@@ -57,8 +60,8 @@ export function MatchSetup() {
   const start = () => {
     if (!valid) return;
     sfx.unlock();
-    if (active[0].name.trim()) updateProfile({ name: active[0].name.trim(), hero: active[0].hero });
-    const players = active.map((s, i) => ({ id: `p${i + 1}`, name: s.name.trim().slice(0, 18), avatar: heroOf(s.hero).avatar, pawn: s.hero }));
+    updateProfile({ name: isHeroName(active[0].name) ? '' : active[0].name.trim(), hero: active[0].hero });
+    const players = active.map((s, i) => ({ id: `p${i + 1}`, name: s.name.trim().slice(0, 22), avatar: heroOf(s.hero).avatar, pawn: s.hero }));
     playIntro(
       players.map((p) => ({ name: p.name, hero: p.pawn })),
       () => {
@@ -84,7 +87,7 @@ export function MatchSetup() {
                     key={i}
                     onClick={() => (sfx.select(), setSel(i))}
                     data-testid={`slot-${i}`}
-                    className={`group relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl text-left ring-inset transition ${on ? 'ring-2' : 'ring-1 ring-white/12'}`}
+                    className={`group relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl text-left ring-inset transition-[box-shadow] duration-200 ${on ? 'ring-2' : 'ring-1 ring-white/12'}`}
                     style={{ background: `linear-gradient(180deg, ${h.color}55, #07182b 72%)`, ['--tw-ring-color' as string]: on ? '#fff' : undefined, boxShadow: on ? `0 0 30px -8px ${h.color}` : undefined }}
                   >
                     <div className="absolute inset-0 hex-bg opacity-40" />
@@ -119,7 +122,7 @@ export function MatchSetup() {
                       </div>
                       <input
                         value={s.name}
-                        maxLength={18}
+                        maxLength={22}
                         onClick={(e) => e.stopPropagation()}
                         onFocus={() => setSel(i)}
                         onChange={(e) => setSlot(i, { name: e.target.value })}

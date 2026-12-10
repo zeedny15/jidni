@@ -157,7 +157,7 @@ export const HEROES: HeroDef[] = [
     color: '#ef4444',
     scrub: '#b83a3a',
     skin: '#d9a679',
-    hair: '#cfd4dc',
+    hair: '#b9c0ca',
     hairStyle: 'gray',
     outfit: 'coat',
     glasses: 'round',
@@ -193,3 +193,8 @@ export function usePortraits() {
     () => portraits,
   );
 }
+
+/** Apakah nama ini nama bawaan salah satu karakter (belum diganti pemain)? */
+export const isHeroName = (n: string) => HEROES.some((h) => h.name === n.trim());
+/** Nama tampil pemain: nama yang diketik, atau nama karakter bila kosong */
+export const displayName = (name: string, heroId: string) => name.trim() || heroOf(heroId).name;

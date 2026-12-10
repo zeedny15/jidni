@@ -71,7 +71,7 @@ export function cleanProfile(p: Partial<ProfileInput>): Partial<ProfileInput> {
   const out: Partial<ProfileInput> = {};
   if (p.name !== undefined) {
     if (typeof p.name !== 'string') fail('Nama tidak sah.');
-    const n = p.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 18);
+    const n = p.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 22);
     if (!n) fail('Nama tidak boleh kosong.');
     out.name = n;
   }

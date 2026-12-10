@@ -21,7 +21,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { LogoMark } from '../components/Brand';
-import { HEROES, heroOf } from '../lib/heroes';
+import { HEROES, displayName, heroOf } from '../lib/heroes';
 import { AURAS, levelOf, titleOf, updateProfile, useProfile } from '../lib/profile';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { sfx, syncMusic } from '../lib/sound';
@@ -37,7 +37,7 @@ import { LobbyPanels, type PanelId } from './lobby/Panels';
 import type { LobbyScene } from '../three/lobbyScene';
 
 /* ---------------- Adegan 3D ---------------- */
-function HeroStage({ hero, aura, onTap }: { hero: string; aura: string; onTap: () => void }) {
+function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; onTap: () => void; paused: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const scene = useRef<LobbyScene | null>(null);
   const prefs = usePrefs();
@@ -67,6 +67,8 @@ function HeroStage({ hero, aura, onTap }: { hero: string; aura: string; onTap: (
   useEffect(() => scene.current?.setPixelScale(st.s), [st.s]);
   useEffect(() => scene.current?.setQuality(prefs.graphics === 'low' ? 'low' : 'high'), [prefs.graphics]);
   useEffect(() => scene.current?.setAura(aura || heroOf(hero).color), [aura, hero]);
+  // Panel menu menutupi adegan: hentikan render agar animasi panel mulus
+  useEffect(() => scene.current?.setPaused(paused), [paused]);
 
   if (!use3d) {
     const c = aura || heroOf(hero).color;
@@ -90,7 +92,8 @@ function RailButton({ icon, label, onClick, testId, badge }: { icon: React.React
   return (
     <motion.button
       whileHover={{ x: 3 }}
-      whileTap={{ scale: 0.93 }}
+      whileTap={{ scale: 0.9 }}
+      transition={{ type: 'spring', stiffness: 520, damping: 24, mass: 0.6 }}
       onPointerEnter={(e) => e.pointerType === 'mouse' && sfx.hover()}
       onClick={() => {
         sfx.whoosh();
@@ -113,7 +116,8 @@ function SideButton({ icon, label, sub, onClick, testId, tone = 'navy' }: { icon
   return (
     <motion.button
       whileHover={{ y: -2 }}
-      whileTap={{ scale: 0.95 }}
+      whileTap={{ scale: 0.94 }}
+      transition={{ type: 'spring', stiffness: 520, damping: 26, mass: 0.6 }}
       onPointerEnter={(e) => e.pointerType === 'mouse' && sfx.hover()}
       onClick={() => {
         sfx.whoosh();
@@ -121,7 +125,7 @@ function SideButton({ icon, label, sub, onClick, testId, tone = 'navy' }: { icon
       }}
       data-testid={testId}
       title={sub}
-      className={`clip-hud-sm relative flex h-[74px] flex-col items-center justify-center gap-1 overflow-hidden px-2 text-center ring-1 ring-inset transition hover:brightness-125 ${
+      className={`clip-hud-sm relative flex h-[74px] flex-col items-center justify-center gap-1 overflow-hidden px-2 text-center ring-1 ring-inset transition-[filter,box-shadow] duration-200 hover:brightness-125 ${
         tone === 'violet' ? 'bg-[linear-gradient(135deg,#3b2a7a,#1e1b4b)] ring-violet-300/30' : 'bg-[linear-gradient(135deg,#123352,#0a1c31)] ring-brand-300/25'
       }`}
     >
@@ -145,7 +149,7 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
     return g && g.stage !== 'finished' ? g : null;
   })[0];
   const auraColor = AURAS.find((a) => a.id === profile.aura)?.color ?? '';
-  const needName = !profile.name.trim();
+  const needName = false;
 
   useEffect(() => {
     const on = () => setFs(!!document.fullscreenElement);
@@ -174,7 +178,7 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#04101d]">
-      <HeroStage hero={hero.id} aura={auraColor} onTap={tapHero} />
+      <HeroStage hero={hero.id} aura={auraColor} onTap={tapHero} paused={!!panel} />
       <div className="pointer-events-none absolute inset-0 vignette" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#020812cc] to-transparent" />
 
@@ -256,7 +260,8 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.96 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 24, mass: 0.7 }}
           onPointerEnter={(e) => e.pointerType === 'mouse' && sfx.hover()}
           onClick={() => {
             sfx.start();
@@ -313,7 +318,7 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
             </div>
             <div className="min-w-0">
               <div className="flex items-baseline gap-2">
-                <span className="max-w-[180px] truncate font-game text-[17px] font-extrabold text-white">{profile.name || 'Tanpa nama'}</span>
+                <span className="max-w-[180px] truncate font-game text-[17px] font-extrabold text-white">{displayName(profile.name, profile.hero)}</span>
                 <span className="font-game text-[11px] font-bold uppercase tracking-wider text-amber-200/90">{titleOf(lv.level)}</span>
               </div>
               <div className="mt-1 flex items-center gap-2">

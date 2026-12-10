@@ -42,7 +42,7 @@ export function Modal({
           aria-modal="true"
           aria-label={label}
         >
-          <div className="absolute inset-0 bg-[#020a14]/75 backdrop-blur-[3px]" onClick={() => dismissable && onClose?.()} />
+          <div className="absolute inset-0 bg-[#020a14]/80" onClick={() => dismissable && onClose?.()} />
           <motion.div
             className={`relative max-h-full overflow-y-auto scrollbar-thin rounded-3xl ${width}`}
             initial={{ y: 40, scale: 0.94, opacity: 0 }}
@@ -51,7 +51,7 @@ export function Modal({
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
           >
             {dismissable && onClose && (
-              <button onClick={onClose} className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-navy-950/70 text-white/90 ring-1 ring-white/15 hover:bg-navy-950" aria-label="Tutup" data-testid="modal-close">
+              <button onClick={onClose} className="press absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-navy-950/70 text-white/90 ring-1 ring-white/15 hover:bg-navy-950" aria-label="Tutup" data-testid="modal-close">
                 <X size={18} />
               </button>
             )}

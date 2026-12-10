@@ -5,7 +5,7 @@ import type { RoomView } from '../../shared/protocol';
 import { call, leaveRoom } from '../lib/net';
 import { go } from '../lib/router';
 import { sfx } from '../lib/sound';
-import { heroOf } from '../lib/heroes';
+import { heroOf, isHeroName } from '../lib/heroes';
 import { updateProfile } from '../lib/profile';
 import { GameButton, Label, Sheet } from '../ui/Game';
 import { HeroImage } from '../ui/HeroAvatar';
@@ -43,7 +43,12 @@ export function RoomLobby({ room }: { room: RoomView }) {
   };
   const pickHero = async (id: string) => {
     const h = heroOf(id);
-    if (await run(call('room:profile', { pawn: h.id, avatar: h.avatar }))) updateProfile({ hero: h.id });
+    // nama bawaan ikut berganti bersama karakter
+    const rename = isHeroName(me.name) && me.name !== h.name ? { name: h.name } : {};
+    if (await run(call('room:profile', { pawn: h.id, avatar: h.avatar, ...rename }))) {
+      updateProfile({ hero: h.id });
+      if (rename.name) setName(h.name);
+    }
   };
   const saveName = async () => {
     const n = name.trim();

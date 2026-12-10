@@ -191,11 +191,12 @@ export function ActionDock({ c, fx, onOpenPending, pendingHidden }: { c: GameCon
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             whileTap={{ scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 26, mass: 0.7 }}
             disabled={lock}
             onClick={primary.onClick}
             data-testid="primary-action"
             data-tour={primary.label === 'LEMPAR' && s.stage === 'preRoll' ? 'roll' : primary.label === 'SELESAI' ? 'end' : undefined}
-            className={`clip-hud shine group relative flex h-[86px] w-full items-center gap-3 overflow-hidden pl-3 pr-4 text-left transition disabled:saturate-50 ${
+            className={`clip-hud shine group relative flex h-[86px] w-full items-center gap-3 overflow-hidden pl-3 pr-4 text-left transition-[filter,box-shadow] duration-200 disabled:saturate-50 ${
               primary.tone === 'gold'
                 ? 'bg-[linear-gradient(180deg,#ffe28a,#f5b83d_55%,#d97f0e)] text-navy-950 shadow-[inset_0_1px_0_#fff,inset_0_-4px_0_#a8650a]'
                 : 'bg-[linear-gradient(180deg,#7af3e0,#14b8a6_55%,#0b7f74)] text-navy-950 shadow-[inset_0_1px_0_#fff,inset_0_-4px_0_#0b6f66]'

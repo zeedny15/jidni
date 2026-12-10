@@ -8,8 +8,8 @@ import { HeroAvatar } from '../ui/HeroAvatar';
 import type { FxState } from '../lib/useEventPlayer';
 import { Dice3D } from './Dice3D';
 
-/** Area tengah papan: logo, giliran, dadu 3D, dan status singkat */
-export function BoardCenter({ state: s, fx, diceSize }: { state: GameState; fx: FxState; diceSize: number }) {
+/** Status singkat permainan (lemparan awal, tindakan tertunda, isolasi, total dadu) */
+export function BoardStatus({ state: s, fx }: { state: GameState; fx: FxState }) {
   const cur = s.players[s.current];
   const actor = expectedActor(s);
   const who = s.players.find((p) => p.id === actor);
@@ -64,7 +64,35 @@ export function BoardCenter({ state: s, fx, diceSize }: { state: GameState; fx: 
       </div>
     );
   }
+  return status;
+}
 
+/** Pil "Giliran …" dengan warna pemain aktif */
+export function TurnPill({ state: s, size }: { state: GameState; size: number }) {
+  const cur = s.players[s.current];
+  return (
+    <AnimatePresence mode="popLayout">
+      {s.stage !== 'initialRoll' && s.stage !== 'finished' && (
+        <motion.div
+          key={cur.id}
+          initial={{ x: 30, opacity: 0, scale: 0.9 }}
+          animate={{ x: 0, opacity: 1, scale: 1 }}
+          exit={{ x: -30, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+          className="flex items-center gap-2 rounded-full py-[3px] pl-[3px] pr-4 shadow-lg"
+          style={{ background: `linear-gradient(90deg, ${cur.color}, color-mix(in oklab, ${cur.color} 40%, #071a2c))` }}
+          data-tour="turn"
+        >
+          <HeroAvatar pawn={cur.pawn} color={cur.color} size={size} ring={false} />
+          <span className="font-game text-[max(11px,1.7cqw)] font-black uppercase italic text-white drop-shadow">Giliran {cur.name}</span>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Area tengah papan 2D: logo, giliran, dadu 3D, dan status singkat */
+export function BoardCenter({ state: s, fx, diceSize }: { state: GameState; fx: FxState; diceSize: number }) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-[3.5%] p-[5%]">
       <div className="flex items-center gap-[2cqw]">
@@ -74,27 +102,14 @@ export function BoardCenter({ state: s, fx, diceSize }: { state: GameState; fx: 
           <span className="bg-gradient-to-r from-brand-200 to-brand-400 bg-clip-text text-transparent">POLY</span>
         </div>
       </div>
-      <AnimatePresence mode="popLayout">
-        {s.stage !== 'initialRoll' && s.stage !== 'finished' && (
-          <motion.div
-            key={cur.id}
-            initial={{ x: 30, opacity: 0, scale: 0.9 }}
-            animate={{ x: 0, opacity: 1, scale: 1 }}
-            exit={{ x: -30, opacity: 0 }}
-            className="flex items-center gap-2 rounded-full py-[3px] pl-[3px] pr-4 shadow-lg"
-            style={{ background: `linear-gradient(90deg, ${cur.color}, color-mix(in oklab, ${cur.color} 40%, #071a2c))` }}
-            data-tour="turn"
-          >
-            <HeroAvatar pawn={cur.pawn} color={cur.color} size={diceSize * 0.5} ring={false} />
-            <span className="font-game text-[max(11px,1.7cqw)] font-black uppercase italic text-white drop-shadow">Giliran {cur.name}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <TurnPill state={s} size={diceSize * 0.5} />
       <div data-tour="dice" className="relative py-[2%]">
         <div className="absolute inset-x-[-20%] inset-y-[-10%] rounded-[50%] bg-brand-400/10 blur-xl" />
         <Dice3D dice={fx.dice} rollId={fx.rollId} size={diceSize} />
       </div>
-      <div className="min-h-[2.4em]">{status}</div>
+      <div className="min-h-[2.4em]">
+        <BoardStatus state={s} fx={fx} />
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BarChart3, Briefcase, Copy, Flag, GraduationCap, History, LogOut, Pause, Play, Receipt, Settings, Timer, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
 import { Board } from '../components/Board';
@@ -10,7 +10,7 @@ import { BuyOffer, DebtPanel, RentOffer } from '../components/game/OfferModals';
 import { AssetsPanel, ActionButtons } from '../components/game/AssetsPanel';
 import { ActivityLog, StatsTable, TransactionLog } from '../components/game/LogPanels';
 import { Effects } from '../components/game/Effects';
-import { SoundSettings, mmss, useClock } from '../components/game/Clock';
+import { BoardSettings, SoundSettings, mmss, useClock } from '../components/game/Clock';
 import { Tutorial } from '../components/game/Tutorial';
 import { useEventPlayer } from '../lib/useEventPlayer';
 import { canActAs, type GameController } from '../lib/controller';
@@ -20,7 +20,10 @@ import { sfx, syncMusic } from '../lib/sound';
 import { heroOf } from '../lib/heroes';
 import { recordAnswers } from '../lib/profile';
 import { useStage } from '../shell/Stage';
-import { BoardCenter } from '../game/BoardCenter';
+import { BoardCenter, BoardStatus, TurnPill } from '../game/BoardCenter';
+import { Board3D } from '../game/Board3D';
+import { getWebGL } from '../lib/gfx';
+import type { Region } from '../three/boardScene';
 import { PlayerRail } from '../game/PlayerRail';
 import { ActionDock, DrawerButtons, MiniFeed, TurnHero, type DrawerTab } from '../game/ActionDock';
 import { ResultsScreen } from '../game/ResultsScreen';
@@ -61,6 +64,19 @@ export function GamePage({ controller }: { controller: GameController }) {
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const { elapsed, remaining } = useClock(s);
+  const [board3dFailed, setBoard3dFailed] = useState(false);
+  const use3d = getWebGL() !== false && prefs.graphics !== 'off' && prefs.board === '3d' && !board3dFailed;
+  const centerRef = useRef<HTMLElement>(null);
+  const [region, setRegion] = useState<Region | null>(null);
+  useLayoutEffect(() => {
+    const el = centerRef.current;
+    if (!use3d || !el) return;
+    const measure = () => setRegion({ x: el.offsetLeft - 8, y: el.offsetTop, w: el.offsetWidth + 16, h: el.offsetHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [use3d]);
   const meId = c.mode === 'online' ? c.me : (s.players[0]?.id ?? null);
 
   // Statistik profil: catat jawaban pemain di perangkat ini
@@ -127,12 +143,27 @@ export function GamePage({ controller }: { controller: GameController }) {
 
   return (
     <motion.div className="absolute inset-0 overflow-hidden game-bg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-      <div className="absolute inset-0 hex-bg opacity-40" />
-      <div className="vignette absolute inset-0" />
+      {use3d ? (
+        <Board3D
+          state={s}
+          fx={fx}
+          region={region}
+          quality={prefs.graphics === 'low' ? 'low' : 'high'}
+          pixelScale={st.s}
+          reducedMotion={prefs.reducedMotion}
+          cinematic={prefs.cinematic}
+          lowPower={!!drawer || showPending || square !== null || menu || tutorial || s.paused || confirmEnd || confirmExit}
+          onTileClick={(i) => (sfx.select(), setSquare(i))}
+          onFail={() => setBoard3dFailed(true)}
+        />
+      ) : (
+        <div className="absolute inset-0 hex-bg opacity-40" />
+      )}
+      <div className="vignette pointer-events-none absolute inset-0" />
 
-      <div className="relative flex h-full items-stretch gap-[14px] p-3">
+      <div className={`relative flex h-full items-stretch gap-[14px] p-3 ${use3d ? 'pointer-events-none' : ''}`}>
         {/* ============ KIRI: pemain ============ */}
-        <motion.aside initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15, type: 'spring', stiffness: 220, damping: 26 }} className="flex min-w-[205px] flex-1 flex-col gap-2">
+        <motion.aside initial={{ x: -60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15, type: 'spring', stiffness: 220, damping: 26 }} className={`pointer-events-auto flex flex-col gap-2 ${use3d ? 'w-[212px] shrink-0' : 'min-w-[205px] flex-1'}`}>
           <div className="flex items-center gap-2">
             <button onClick={() => (sfx.back(), exit())} className="press flex h-10 items-center gap-1.5 rounded-xl bg-navy-900/80 pl-1.5 pr-2.5 ring-1 ring-white/12 hover:bg-navy-800" aria-label="Keluar ke lobby" data-testid="game-exit">
               <LogoMark size={28} />
@@ -161,23 +192,35 @@ export function GamePage({ controller }: { controller: GameController }) {
         </motion.aside>
 
         {/* ============ TENGAH: papan ============ */}
-        <motion.section initial={{ scale: 0.9, opacity: 0, rotateX: 18 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} className="grid shrink-0 place-items-center" style={{ width: B, perspective: 1400 }}>
-          <div style={{ width: B * 0.965, height: B * 0.965 }} data-tour="board">
-            <Board
-              state={s}
-              positions={fx.positions}
-              activePlayerId={s.stage === 'initialRoll' ? null : s.players[s.current].id}
-              highlight={fx.flashTile}
-              landing={fx.landing}
-              moving={fx.moving}
-              onTileClick={(i) => (sfx.select(), setSquare(i))}
-              center={<BoardCenter state={s} fx={fx} diceSize={diceSize} />}
-            />
-          </div>
-        </motion.section>
+        {use3d ? (
+          <section ref={centerRef} className="pointer-events-none relative min-w-0 flex-1" data-tour="board" data-testid="board-region">
+            <div className="absolute left-1 top-0 flex w-[780px] flex-col items-start gap-2 [container-type:inline-size]">
+              <TurnPill state={s} size={30} />
+              <div className="flex max-w-full justify-start text-left [&_.justify-center]:justify-start [&_.items-center]:items-start">
+                <BoardStatus state={s} fx={fx} />
+              </div>
+            </div>
+            <div className="absolute left-1/2 top-1/2 h-[18%] w-[22%] -translate-x-1/2 -translate-y-1/2" data-tour="dice" />
+          </section>
+        ) : (
+          <motion.section initial={{ scale: 0.9, opacity: 0, rotateX: 18 }} animate={{ scale: 1, opacity: 1, rotateX: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} className="grid shrink-0 place-items-center" style={{ width: B, perspective: 1400 }}>
+            <div style={{ width: B * 0.965, height: B * 0.965 }} data-tour="board">
+              <Board
+                state={s}
+                positions={fx.positions}
+                activePlayerId={s.stage === 'initialRoll' ? null : s.players[s.current].id}
+                highlight={fx.flashTile}
+                landing={fx.landing}
+                moving={fx.moving}
+                onTileClick={(i) => (sfx.select(), setSquare(i))}
+                center={<BoardCenter state={s} fx={fx} diceSize={diceSize} />}
+              />
+            </div>
+          </motion.section>
+        )}
 
         {/* ============ KANAN: kontrol & aksi ============ */}
-        <motion.aside initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15, type: 'spring', stiffness: 220, damping: 26 }} className="flex min-w-[205px] flex-1 flex-col gap-2">
+        <motion.aside initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.15, type: 'spring', stiffness: 220, damping: 26 }} className={`pointer-events-auto flex flex-col gap-2 ${use3d ? 'w-[212px] shrink-0' : 'min-w-[205px] flex-1'}`}>
           <div className="flex justify-end gap-1.5" data-tour="topbar">
             {canPause && (
               <HudIcon label={s.paused ? 'Lanjutkan' : 'Jeda'} onClick={() => c.dispatch(actorAny, { type: s.paused ? 'RESUME' : 'PAUSE' })} testId="pause">
@@ -245,19 +288,19 @@ export function GamePage({ controller }: { controller: GameController }) {
                     ['stats', 'Statistik', <BarChart3 size={15} key="d" />],
                   ] as const
                 ).map(([k, label, icon]) => (
-                  <button key={k} onClick={() => (sfx.click(), setDrawer(k))} className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-game text-[12.5px] font-bold transition ${drawer === k ? 'bg-brand-400 text-navy-950' : 'text-slate-300 hover:bg-white/8'}`}>
+                  <button key={k} onClick={() => (sfx.click(), setDrawer(k))} className={`press flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-game text-[12.5px] font-bold ${drawer === k ? 'bg-brand-400 text-navy-950' : 'text-slate-300 hover:bg-white/8'}`}>
                     {icon}
                     {label}
                   </button>
                 ))}
-                <button onClick={() => (sfx.back(), setDrawer(null))} className="ml-auto grid size-8 place-items-center rounded-lg bg-white/8 hover:bg-white/15" aria-label="Tutup laci" data-testid="drawer-close">
+                <button onClick={() => (sfx.back(), setDrawer(null))} className="press ml-auto grid size-8 place-items-center rounded-lg bg-white/8 hover:bg-white/15" aria-label="Tutup laci" data-testid="drawer-close">
                   <X size={16} />
                 </button>
               </div>
               {drawer === 'assets' && (
                 <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-2 pt-2">
                   {s.players.map((p) => (
-                    <button key={p.id} onClick={() => (sfx.select(), setViewPlayer(p.id))} className={`flex shrink-0 items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-2.5 font-game text-[12px] font-bold ring-1 ${assetPlayer === p.id ? 'bg-white/15 ring-white/50' : 'bg-white/5 ring-white/10'}`}>
+                    <button key={p.id} onClick={() => (sfx.select(), setViewPlayer(p.id))} className={`press flex shrink-0 items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-2.5 font-game text-[12px] font-bold ring-1 ${assetPlayer === p.id ? 'bg-white/15 ring-white/50' : 'bg-white/5 ring-white/10'}`}>
                       <HeroAvatar pawn={p.pawn} color={p.color} size={22} ring={false} />
                       {p.name}
                     </button>
@@ -304,6 +347,9 @@ export function GamePage({ controller }: { controller: GameController }) {
         <div className="space-y-3 rounded-3xl bg-navy-900 p-5 ring-1 ring-white/10">
           <div className="font-game text-[18px] font-black uppercase italic">Pengaturan</div>
           <SoundSettings />
+          <div className="border-t border-white/10 pt-3">
+            <BoardSettings webgl={getWebGL() !== false} />
+          </div>
           <div className="grid gap-2 pt-1">
             <GameButton tone="ghost" size="sm" onClick={() => (setMenu(false), setTutorial(true))} icon={<GraduationCap size={15} />}>
               Tutorial interaktif
@@ -361,7 +407,7 @@ export function GamePage({ controller }: { controller: GameController }) {
       {/* Jeda */}
       <AnimatePresence>
         {s.paused && (
-          <motion.div className="absolute inset-0 z-[55] grid place-items-center bg-[#020a14]/85 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} data-testid="paused">
+          <motion.div className="absolute inset-0 z-[55] grid place-items-center bg-[#020a14]/90" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} data-testid="paused">
             <div className="text-center">
               <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 2 }} className="mx-auto grid size-24 place-items-center rounded-full bg-white/10 ring-2 ring-brand-300/50">
                 <Pause size={42} />

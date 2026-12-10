@@ -42,7 +42,7 @@ import { CaseFace, ChanceFace, DiseaseCard, FlipCard } from '../../components/Ca
 import { OrganIcon } from '../../components/Icons';
 import { Coin } from '../../components/Brand';
 import { SoundSettings } from '../../components/game/Clock';
-import { HEROES, heroOf } from '../../lib/heroes';
+import { HEROES, displayName, heroOf } from '../../lib/heroes';
 import { AURAS, BADGES, buyAura, levelOf, resetProfile, titleOf, updateProfile, useLeaderboard, useProfile } from '../../lib/profile';
 import { setPrefs, usePrefs } from '../../lib/prefs';
 import { go } from '../../lib/router';
@@ -87,14 +87,14 @@ export function LobbyPanels({ panel }: { panel: PanelId }) {
 }
 
 /* ======================= PROFIL ======================= */
-export function NameField({ value, onChange, autoFocus }: { value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+export function NameField({ value, onChange, autoFocus, placeholder }: { value: string; onChange: (v: string) => void; autoFocus?: boolean; placeholder?: string }) {
   return (
     <input
       className="clip-hud-sm h-12 w-full bg-navy-950/70 px-4 font-game text-[18px] font-bold text-white outline-none ring-1 ring-inset ring-white/15 placeholder:text-slate-500 focus:ring-2 focus:ring-brand-300"
       value={value}
-      maxLength={18}
+      maxLength={22}
       autoFocus={autoFocus}
-      placeholder="mis. dr. Rani"
+      placeholder={placeholder ?? 'mis. dr. Kaka, Sp.BS'}
       onChange={(e) => onChange(e.target.value)}
       data-testid="name-input"
     />
@@ -158,7 +158,7 @@ function ProfilePanel() {
         <div className="flex min-h-0 flex-col gap-4">
           <div>
             <Label className="mb-1.5">Nama pemain</Label>
-            <NameField value={p.name} onChange={(name) => updateProfile({ name })} autoFocus={!p.name} />
+            <NameField value={p.name} onChange={(name) => updateProfile({ name })} placeholder={heroOf(p.hero).name} />
           </div>
           <div className="hud clip-hud flex items-center gap-4 p-4">
             <div className="clip-hex grid h-16 w-[72px] shrink-0 place-items-center bg-gradient-to-b from-amber-300 to-amber-600 font-game text-3xl font-black text-navy-950">{lv.level}</div>
@@ -334,7 +334,7 @@ export function CardModal({ open, onClose, children }: { open: boolean; onClose:
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#020812]/75 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <motion.div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#020812]/85 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 26 }} className="relative max-h-full overflow-y-auto scrollbar-thin" onClick={(e) => e.stopPropagation()}>
             {children}
           </motion.div>
@@ -705,11 +705,10 @@ function MultiplayerPanel() {
   const [busy, setBusy] = useState(false);
   const create = async () => {
     setErr(null);
-    if (!p.name.trim()) return setErr('Isi nama pemain terlebih dahulu.');
     setBusy(true);
     sfx.unlock();
     const h = heroOf(p.hero);
-    const r = await call('room:create', { name: p.name.trim(), avatar: h.avatar, pawn: h.id, maxPlayers: max, settings });
+    const r = await call('room:create', { name: displayName(p.name, h.id), avatar: h.avatar, pawn: h.id, maxPlayers: max, settings });
     setBusy(false);
     if (!r.ok) return setErr(r.error);
     setSession({ code: r.code, token: r.token, playerId: r.playerId });
@@ -724,7 +723,7 @@ function MultiplayerPanel() {
           <div className="flex items-center gap-3">
             <HeroAvatar pawn={p.hero} size={60} />
             <div className="min-w-0 flex-1">
-              <NameField value={p.name} onChange={(name) => updateProfile({ name })} />
+              <NameField value={p.name} onChange={(name) => updateProfile({ name })} placeholder={heroOf(p.hero).name} />
             </div>
           </div>
           <HeroGrid value={p.hero} onPick={(hero) => updateProfile({ hero })} size={44} />
@@ -763,12 +762,11 @@ function JoinPanel() {
   const [busy, setBusy] = useState(false);
   const join = async () => {
     setErr(null);
-    if (!p.name.trim()) return setErr('Isi nama pemain terlebih dahulu.');
     if (code.trim().length < 5) return setErr('Masukkan kode room 5 karakter.');
     setBusy(true);
     sfx.unlock();
     const h = heroOf(p.hero);
-    const r = await call('room:join', { name: p.name.trim(), avatar: h.avatar, pawn: h.id, code: code.trim().toUpperCase() });
+    const r = await call('room:join', { name: displayName(p.name, h.id), avatar: h.avatar, pawn: h.id, code: code.trim().toUpperCase() });
     setBusy(false);
     if (!r.ok) return setErr(r.error);
     setSession({ code: r.code, token: r.token, playerId: r.playerId });
@@ -802,7 +800,7 @@ function JoinPanel() {
             <div className="flex items-center gap-3">
               <HeroAvatar pawn={p.hero} size={52} />
               <div className="min-w-0 flex-1">
-                <NameField value={p.name} onChange={(name) => updateProfile({ name })} />
+                <NameField value={p.name} onChange={(name) => updateProfile({ name })} placeholder={heroOf(p.hero).name} />
               </div>
             </div>
             <HeroGrid value={p.hero} onPick={(hero) => updateProfile({ hero })} size={40} />

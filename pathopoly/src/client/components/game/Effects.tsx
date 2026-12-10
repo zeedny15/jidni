@@ -66,7 +66,7 @@ export function Effects({ fx, state, onSkip }: { fx: FxState; state: GameState; 
               initial={{ opacity: 0, y: -14, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10 }}
-              className={`rounded-full px-4 py-2 text-sm font-semibold shadow-xl ring-1 backdrop-blur ${
+              className={`rounded-full px-4 py-2 text-sm font-semibold shadow-xl ring-1 ${
                 t.tone === 'good' ? 'bg-green-500/90 text-white ring-green-300/40' : t.tone === 'bad' ? 'bg-red-500/90 text-white ring-red-300/40' : t.tone === 'money' ? 'bg-amber-400/95 text-navy-950 ring-amber-200' : 'bg-navy-800/95 text-white ring-white/15'
               }`}
             >
@@ -98,7 +98,7 @@ export function Effects({ fx, state, onSkip }: { fx: FxState; state: GameState; 
       {/* Kartu kesempatan */}
       <AnimatePresence>
         {fx.chance && (
-          <motion.div className="fixed inset-0 z-[65] grid place-items-center bg-navy-950/60 p-6 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onSkip}>
+          <motion.div className="fixed inset-0 z-[65] grid place-items-center bg-navy-950/70 p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onSkip}>
             <motion.div initial={{ y: 60, scale: 0.8 }} animate={{ y: 0, scale: 1 }} exit={{ y: -40, opacity: 0 }} className="w-full max-w-sm">
               <div className="mb-3 flex items-center justify-center gap-2 text-sm font-semibold text-white">
                 <Avatar p={player(fx.chance.playerId)} size={26} /> {player(fx.chance.playerId).name} menarik Kartu Kesempatan
@@ -133,7 +133,7 @@ export function Effects({ fx, state, onSkip }: { fx: FxState; state: GameState; 
               initial={{ scale: 2.4, rotate: -18, opacity: 0 }}
               animate={{ scale: 1, rotate: -8, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-              className="rounded-2xl border-[5px] px-6 py-3 font-display text-3xl font-extrabold uppercase tracking-wider shadow-2xl backdrop-blur-sm"
+              className="rounded-2xl border-[5px] px-6 py-3 font-display text-3xl font-extrabold uppercase tracking-wider shadow-2xl"
               style={{ borderColor: player(fx.stamp.playerId).color, color: '#fff', background: `color-mix(in oklab, ${player(fx.stamp.playerId).color} 70%, transparent)` }}
             >
               Dimiliki!
