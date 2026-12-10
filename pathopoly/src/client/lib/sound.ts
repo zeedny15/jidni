@@ -27,7 +27,7 @@ function ac() {
 export function applyVolumes() {
   const p = getPrefs();
   if (sfxGain) sfxGain.gain.value = p.sfx ? p.sfxVolume * 0.5 : 0;
-  if (musicGain) musicGain.gain.value = p.music ? p.musicVolume * 0.22 : 0;
+  if (musicGain) musicGain.gain.value = p.music ? p.musicVolume * 0.4 : 0;
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'sine', vol = 0.6, glideTo?: number) {
@@ -166,63 +166,257 @@ export const sfx = {
   },
 };
 
-/* ---------- Musik latar ambient (progresi akor lembut) ---------- */
-const CHORDS = [
-  [220, 277.18, 329.63, 440], // A
-  [185, 233.08, 277.18, 369.99], // F#m
-  [146.83, 185, 220, 293.66], // D
-  [164.81, 207.65, 246.94, 329.63], // E
+/* ---------- Musik latar instrumental (orisinal) ----------
+ * Lagu pendek 8 birama dalam A minor (84 BPM), disusun khusus untuk PATHOPOLY dan dimainkan
+ * dengan instrumen sintetis: harpa (pluck), marimba (melodi), pad string, bass, dan perkusi ringan.
+ * Seluruh bunyi dibentuk dengan Web Audio, tanpa file audio eksternal.
+ */
+
+const BPM = 84;
+const BEAT = 60 / BPM;
+const BARS = 8;
+/** Panjang satu putaran lagu (detik) */
+export const LOOP_SEC = BARS * 4 * BEAT;
+
+const hz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+type Track = (n: AudioScheduledSourceNode) => void;
+
+/** Progresi akor per birama: voicing pad dan nada akar bass */
+const PROG = [
+  { pad: [57, 60, 64], root: 45 }, // Am
+  { pad: [53, 57, 60], root: 41 }, // F
+  { pad: [55, 60, 64], root: 36 }, // C
+  { pad: [55, 59, 62], root: 43 }, // G
+  { pad: [57, 60, 64], root: 45 }, // Am
+  { pad: [53, 57, 60], root: 41 }, // F
+  { pad: [53, 57, 62], root: 38 }, // Dm
+  { pad: [56, 59, 64], root: 40 }, // E
+];
+/** Pola harpa per setengah ketuk (indeks nada akor, diangkat satu oktaf) */
+const HARP = [0, 1, 2, 1, 0, 2, 1, 2];
+/** Melodi marimba: [birama, ketukan dalam birama, nada MIDI, durasi dalam ketukan] */
+const MELODY: [number, number, number, number][] = [
+  [0, 0, 76, 1], [0, 1, 72, 0.5], [0, 1.5, 74, 0.5], [0, 2, 76, 2],
+  [1, 0, 81, 1.5], [1, 1.5, 79, 0.5], [1, 2, 77, 1], [1, 3, 76, 1],
+  [2, 0, 79, 2], [2, 2, 76, 1], [2, 3, 72, 1],
+  [3, 0, 74, 1], [3, 1, 71, 1], [3, 2, 74, 2],
+  [4, 0, 72, 1], [4, 1, 76, 1], [4, 2, 81, 2],
+  [5, 0, 79, 0.5], [5, 0.5, 81, 0.5], [5, 1, 77, 1], [5, 2, 72, 2],
+  [6, 0, 74, 1.5], [6, 1.5, 77, 0.5], [6, 2, 76, 1], [6, 3, 74, 1],
+  [7, 0, 71, 2], [7, 2, 76, 1], [7, 3, 71, 1],
 ];
 
-function playChord(freqs: number[], when: number, dur: number) {
-  const c = ctx!;
-  for (const [i, f] of freqs.entries()) {
-    const o = c.createOscillator();
-    const g = c.createGain();
-    const lp = c.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 900;
-    o.type = i === 0 ? 'triangle' : 'sine';
-    o.frequency.value = f;
-    o.detune.value = (Math.random() - 0.5) * 8;
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.linearRampToValueAtTime(0.18, when + dur * 0.3);
-    g.gain.linearRampToValueAtTime(0.0001, when + dur);
-    o.connect(lp).connect(g).connect(musicGain!);
-    o.start(when);
-    o.stop(when + dur + 0.1);
+/** Pad string: dua sawtooth per nada yang sedikit di-detune, difilter lembut */
+function pad(c: BaseAudioContext, out: AudioNode, t: number, notes: number[], dur: number, vol: number, track: Track) {
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 950;
+  lp.Q.value = 0.5;
+  const g = c.createGain();
+  const end = t + dur + 0.5;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.9);
+  g.gain.setValueAtTime(vol, t + dur - 0.2);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  lp.connect(g).connect(out);
+  for (const m of notes)
+    for (const det of [-6, 6]) {
+      const o = c.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = hz(m);
+      o.detune.value = det;
+      o.connect(lp);
+      o.start(t);
+      o.stop(end + 0.05);
+      track(o);
+    }
+}
+
+/** Harpa / gitar: sintesis Karplus-Strong (string digetarkan lalu meluruh alami) */
+const pluckCache = new WeakMap<BaseAudioContext, Map<number, AudioBuffer>>();
+function pluckBuffer(c: BaseAudioContext, midi: number) {
+  let cache = pluckCache.get(c);
+  if (!cache) {
+    cache = new Map();
+    pluckCache.set(c, cache);
   }
-  // Arpeggio lembut di atas akor
-  for (let k = 0; k < 4; k++) {
+  const hit = cache.get(midi);
+  if (hit) return hit;
+  const sr = c.sampleRate;
+  const n = Math.max(2, Math.round(sr / hz(midi)));
+  const ring = new Float32Array(n);
+  let seed = midi * 9301 + 49297;
+  for (let i = 0; i < n; i++) {
+    seed = (seed * 9301 + 49297) % 233280;
+    ring[i] = (seed / 233280) * 2 - 1;
+  }
+  const len = Math.round(sr * 1.6);
+  const buf = c.createBuffer(1, len, sr);
+  const d = buf.getChannelData(0);
+  let idx = 0;
+  for (let i = 0; i < len; i++) {
+    const a = ring[idx];
+    const b = ring[(idx + 1) % n];
+    d[i] = a;
+    ring[idx] = 0.4975 * (a + b);
+    idx = (idx + 1) % n;
+  }
+  cache.set(midi, buf);
+  return buf;
+}
+function pluck(c: BaseAudioContext, out: AudioNode, t: number, midi: number, vol: number, track: Track) {
+  const src = c.createBufferSource();
+  src.buffer = pluckBuffer(c, midi);
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2800;
+  const g = c.createGain();
+  g.gain.value = vol;
+  src.connect(lp).connect(g).connect(out);
+  src.start(t);
+  src.stop(t + 1.65);
+  track(src);
+}
+
+/** Marimba: nada dasar sinus + dua parsial inharmonik yang cepat meluruh */
+function bell(c: BaseAudioContext, out: AudioNode, t: number, midi: number, vol: number, len: number, track: Track) {
+  const f = hz(midi);
+  const decay = Math.max(0.5, Math.min(1.6, len * 2.5));
+  const parts: [number, number, number][] = [
+    [1, 1, decay],
+    [3.95, 0.16, decay * 0.35],
+    [9.2, 0.04, decay * 0.15],
+  ];
+  for (const [ratio, amp, dec] of parts) {
     const o = c.createOscillator();
-    const g = c.createGain();
     o.type = 'sine';
-    o.frequency.value = freqs[(k * 2 + 1) % freqs.length] * 2;
-    const t = when + k * (dur / 4) + 0.2;
+    o.frequency.value = f * ratio;
+    const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.05, t + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-    o.connect(g).connect(musicGain!);
+    g.gain.exponentialRampToValueAtTime(vol * amp, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+    o.connect(g).connect(out);
     o.start(t);
-    o.stop(t + 1.5);
+    o.stop(t + dec + 0.05);
+    track(o);
   }
 }
+
+/** Bass pizzicato: segitiga yang difilter, meluruh cepat */
+function bass(c: BaseAudioContext, out: AudioNode, t: number, midi: number, dur: number, vol: number, track: Track) {
+  const o = c.createOscillator();
+  o.type = 'triangle';
+  o.frequency.value = hz(midi);
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 420;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(lp).connect(g).connect(out);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+  track(o);
+}
+
+/** Kick sintetis: sinus dengan sapuan nada turun */
+function kick(c: BaseAudioContext, out: AudioNode, t: number, vol: number, track: Track) {
+  const o = c.createOscillator();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(140, t);
+  o.frequency.exponentialRampToValueAtTime(45, t + 0.16);
+  const g = c.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+  o.connect(g).connect(out);
+  o.start(t);
+  o.stop(t + 0.35);
+  track(o);
+}
+
+/** Hi-hat & snare lembut dari derau yang difilter */
+const noiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
+function noiseBuf(c: BaseAudioContext) {
+  let b = noiseCache.get(c);
+  if (!b) {
+    b = c.createBuffer(1, Math.floor(c.sampleRate * 0.5), c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseCache.set(c, b);
+  }
+  return b;
+}
+function noiseHit(c: BaseAudioContext, out: AudioNode, t: number, type: BiquadFilterType, freq: number, vol: number, decay: number, track: Track) {
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf(c);
+  const f = c.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  const g = c.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  src.connect(f).connect(g).connect(out);
+  src.start(t, Math.random() * 0.4, decay + 0.02);
+  track(src);
+}
+
+/** Menjadwalkan satu putaran lagu mulai dari waktu t0 ke tujuan `out`. */
+export function scheduleScore(c: BaseAudioContext, out: AudioNode, t0: number, track: Track = () => {}) {
+  const at = (beat: number) => t0 + beat * BEAT;
+  PROG.forEach((ch, bar) => {
+    const b = bar * 4;
+    pad(c, out, at(b), ch.pad, 4 * BEAT, 0.03, track);
+    HARP.forEach((n, k) => pluck(c, out, at(b + k * 0.5), ch.pad[n] + 12, 0.2, track));
+    bass(c, out, at(b), ch.root, 1.4 * BEAT, 0.5, track);
+    bass(c, out, at(b + 1.5), ch.root + 12, 0.45 * BEAT, 0.3, track);
+    bass(c, out, at(b + 2), ch.root + 7, 0.9 * BEAT, 0.4, track);
+    bass(c, out, at(b + 3), ch.root, 0.9 * BEAT, 0.4, track);
+    kick(c, out, at(b), 0.8, track);
+    kick(c, out, at(b + 2), 0.6, track);
+    noiseHit(c, out, at(b + 1), 'bandpass', 1800, 0.06, 0.12, track);
+    noiseHit(c, out, at(b + 3), 'bandpass', 1800, 0.06, 0.12, track);
+    for (let k = 0; k < 8; k++) noiseHit(c, out, at(b + k * 0.5), 'highpass', 7000, k % 2 ? 0.025 : 0.05, 0.04, track);
+  });
+  for (const [bar, beat, midi, dur] of MELODY) bell(c, out, at(bar * 4 + beat), midi, 0.22, dur * BEAT, track);
+}
+
+/** Kompresor kecil agar puncak instrumen tidak terpotong dan tidak menutupi efek suara */
+export function createMusicBus(c: BaseAudioContext) {
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -24;
+  comp.knee.value = 12;
+  comp.ratio.value = 4;
+  comp.attack.value = 0.01;
+  comp.release.value = 0.25;
+  return comp;
+}
+
+let musicBus: DynamicsCompressorNode | null = null;
+let loopAt = 0;
+const live = new Set<AudioScheduledSourceNode>();
 
 export function startMusic() {
   const c = ac();
   if (!c || musicTimer != null) return;
-  let i = 0;
-  let next = c.currentTime + 0.1;
-  const dur = 4.2;
-  const schedule = () => {
-    while (next < c.currentTime + 6) {
-      playChord(CHORDS[i % CHORDS.length], next, dur);
-      next += dur;
-      i++;
+  if (!musicBus) {
+    musicBus = createMusicBus(c);
+    musicBus.connect(musicGain!);
+  }
+  loopAt = c.currentTime + 0.2;
+  const keep: Track = (n) => {
+    live.add(n);
+    n.onended = () => live.delete(n);
+  };
+  const fill = () => {
+    // Jadwalkan putaran berikutnya sebelum habis; setiap putaran ±23 detik
+    while (loopAt < c.currentTime + 3) {
+      scheduleScore(c, musicBus!, loopAt, keep);
+      loopAt += LOOP_SEC;
     }
   };
-  schedule();
-  musicTimer = window.setInterval(schedule, 2000);
+  fill();
+  musicTimer = window.setInterval(fill, 1000);
 }
 
 export function stopMusic() {
@@ -230,6 +424,14 @@ export function stopMusic() {
     clearInterval(musicTimer);
     musicTimer = null;
   }
+  live.forEach((n) => {
+    try {
+      n.stop();
+    } catch {
+      /* sudah berhenti */
+    }
+  });
+  live.clear();
 }
 
 export function syncMusic() {
