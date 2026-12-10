@@ -1,0 +1,82 @@
+# Build & deploy PATHOPOLY ke GitHub Pages (folder /pathopoly di branch gh-pages).
+# Hanya folder pathopoly/ di gh-pages yang diganti; situs lain di branch itu tidak disentuh.
+#
+# Mode online: setelah server multiplayer di-deploy (mis. Render), isi variabel repositori
+# PATHOPOLY_SERVER_URL (Settings → Secrets and variables → Actions → Variables) dengan URL server,
+# dan set CORS_ORIGIN=https://zeedny15.github.io di server. Tanpa variabel itu, situs dibangun
+# sebagai versi satu perangkat (pass-and-play).
+name: PATHOPOLY → GitHub Pages
+
+on:
+  push:
+    branches: [claude/funny-johnson-wl9cv5, main]
+    paths: ['pathopoly/**', '.github/workflows/pathopoly-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pathopoly-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: pathopoly
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pathopoly/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck & test
+        run: |
+          npx tsc --noEmit -p .
+          npm test
+
+      - name: Build
+        env:
+          SERVER_URL: ${{ vars.PATHOPOLY_SERVER_URL }}
+        run: |
+          if [ -n "$SERVER_URL" ]; then
+            echo "Build dengan server multiplayer: $SERVER_URL"
+            VITE_SERVER_URL="$SERVER_URL" npx vite build --outDir dist/pages
+          else
+            echo "Build tanpa server (mode satu perangkat)"
+            npx vite build --mode preview --outDir dist/pages
+          fi
+
+      - name: Publish ke gh-pages/pathopoly
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            rm -rf /tmp/ghp
+            git clone --quiet --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/ghp
+            rm -rf /tmp/ghp/pathopoly
+            mkdir -p /tmp/ghp/pathopoly
+            cp -r pathopoly/dist/pages/. /tmp/ghp/pathopoly/
+            cd /tmp/ghp
+            git add -A pathopoly
+            if git diff --cached --quiet; then echo "Tidak ada perubahan."; exit 0; fi
+            git commit --quiet -m "PATHOPOLY: deploy ${GITHUB_SHA::7} dari ${GITHUB_REF_NAME}"
+            if git push --quiet origin gh-pages; then echo "Terbit: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/pathopoly/"; exit 0; fi
+            cd "$GITHUB_WORKSPACE"
+            echo "Push ditolak (gh-pages berubah), coba lagi ($attempt)…"
+            sleep $((attempt * 5))
+          done
+          exit 1

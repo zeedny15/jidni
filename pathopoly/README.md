@@ -10,6 +10,9 @@ klinis** patofisiologi untuk berhak membeli penyakit atau memotong sewa.
   aturan divalidasi di server dan disinkronkan real-time.
 - Bahasa Indonesia, responsif (Android, iPhone, tablet, laptop), tanpa login, tanpa instalasi.
 
+**Main sekarang:** https://zeedny15.github.io/jidni/pathopoly/ (GitHub Pages — mode satu perangkat; mode online
+aktif setelah server multiplayer di-deploy, lihat [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)).
+
 | Dokumen | Isi |
 | --- | --- |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Langkah publikasi ke internet (Render, Railway/Fly, Vercel, GitHub Pages) + environment variables |

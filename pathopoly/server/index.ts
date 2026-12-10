@@ -54,7 +54,18 @@ export async function startServer(opts: ServerOptions = {}) {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
-  app.get('/healthz', (_req, res) => {
+  // Origin frontend yang diizinkan (frontend di domain lain, mis. GitHub Pages / Vercel)
+  const corsEnv = process.env.CORS_ORIGIN?.split(',').map((s) => s.trim()).filter(Boolean);
+  const corsOrigin: string | string[] = opts.corsOrigin ?? (corsEnv && corsEnv.length ? corsEnv : '*');
+  const allowOrigin = (origin: string | undefined) =>
+    corsOrigin === '*' ? '*' : origin && (Array.isArray(corsOrigin) ? corsOrigin : [corsOrigin]).includes(origin) ? origin : null;
+
+  app.get('/healthz', (req, res) => {
+    const allowed = allowOrigin(req.headers.origin);
+    if (allowed) {
+      res.setHeader('Access-Control-Allow-Origin', allowed);
+      if (allowed !== '*') res.setHeader('Vary', 'Origin');
+    }
     res.json({ ok: true, rooms: manager.rooms.size, time: new Date().toISOString() });
   });
 
@@ -70,9 +81,8 @@ export async function startServer(opts: ServerOptions = {}) {
   }
 
   const server = http.createServer(app);
-  const corsEnv = process.env.CORS_ORIGIN?.split(',').map((s) => s.trim()).filter(Boolean);
   const io = new Server<ClientToServer, ServerToClient, {}, SocketData>(server, {
-    cors: { origin: opts.corsOrigin ?? (corsEnv && corsEnv.length ? corsEnv : '*') },
+    cors: { origin: corsOrigin },
     maxHttpBufferSize: 64 * 1024,
     pingInterval: 20_000,
     pingTimeout: 25_000,

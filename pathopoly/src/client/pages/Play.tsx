@@ -46,7 +46,7 @@ export function PlayMenu() {
             {health === false &&
               (IS_PREVIEW ? (
                 <p className="mt-3 text-xs text-amber-200/80">
-                  Ini versi pratinjau tanpa server. Mode online aktif setelah PATHOPOLY di-deploy ke hosting (lihat panduan deployment). Sementara itu, coba mode satu perangkat.
+                  Versi ini berjalan tanpa server multiplayer, jadi mode online belum aktif. Mode satu perangkat dapat dimainkan sepenuhnya.
                 </p>
               ) : (
                 <p className="mt-3 text-xs text-amber-200/80">

@@ -145,3 +145,22 @@ describe('Server multiplayer (Socket.IO)', () => {
     for (const c of [host, ...others]) c.s.disconnect();
   });
 });
+
+describe('CORS untuk frontend di domain lain', () => {
+  it('/healthz mengirim Access-Control-Allow-Origin hanya untuk origin yang diizinkan', async () => {
+    const s2 = await startServer({ port: 0, store: new MemoryStore(), staticDir: null, log: false, corsOrigin: ['https://zeedny15.github.io'] });
+    try {
+      const base = `http://localhost:${s2.port}/healthz`;
+      const ok = await fetch(base, { headers: { Origin: 'https://zeedny15.github.io' } });
+      expect(ok.headers.get('access-control-allow-origin')).toBe('https://zeedny15.github.io');
+      expect((await ok.json()).ok).toBe(true);
+      const bad = await fetch(base, { headers: { Origin: 'https://evil.example' } });
+      expect(bad.headers.get('access-control-allow-origin')).toBeNull();
+    } finally {
+      await s2.close();
+    }
+    // tanpa CORS_ORIGIN: semua origin boleh membaca status server
+    const open = await fetch(`${url}/healthz`, { headers: { Origin: 'https://siapa.saja' } });
+    expect(open.headers.get('access-control-allow-origin')).toBe('*');
+  });
+});

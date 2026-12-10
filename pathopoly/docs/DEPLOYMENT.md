@@ -14,7 +14,7 @@ memvalidasi aturan dan menyinkronkan room. Paling sederhana: **satu layanan Node
 | **A. Render (disarankan)** | Gratis | ✅ | ✅ | Satu klik via `render.yaml`. Paket gratis "tidur" setelah 15 menit tanpa pengunjung (bangun ±30–60 detik) |
 | B. Railway / Fly.io / VPS (Docker) | Mulai ±US$5/bln | ✅ | ✅ | Pakai `Dockerfile`, tidak tidur |
 | C. Vercel (frontend) + Render (server) | Gratis | ✅ | ✅ | Domain Vercel, server terpisah |
-| D. GitHub Pages | Gratis | ❌ | ✅ | Hanya mode satu perangkat |
+| **D. GitHub Pages (aktif)** | Gratis | ➕ dengan server opsi A | ✅ | Sudah live di https://zeedny15.github.io/jidni/pathopoly/ dan otomatis diperbarui |
 
 ---
 
@@ -91,13 +91,33 @@ docker run -p 3001:3001 -v pathopoly-data:/app/data pathopoly
 
 ---
 
-## D. GitHub Pages (pass-and-play saja)
+## D. GitHub Pages — sudah aktif
 
-Frontend dapat dibangun sebagai situs statis (`npm run build:web` → folder `dist/client`, memakai jalur
-relatif sehingga bisa diletakkan di subfolder seperti `/jidni/pathopoly/`). Tanpa server, menu online
-otomatis dinonaktifkan dan hanya mode satu perangkat yang tersedia. Repositori ini sudah memakai GitHub
-Pages dari branch `gh-pages` untuk situs KardioBelajar; menambahkan PATHOPOLY ke sana memerlukan commit
-hasil build ke branch tersebut.
+**URL publik: https://zeedny15.github.io/jidni/pathopoly/**
+
+- Frontend di-hosting di branch `gh-pages`, folder `pathopoly/` (situs KardioBelajar di branch yang sama tidak
+  disentuh).
+- Workflow [`.github/workflows/pathopoly-pages.yml`](../../.github/workflows/pathopoly-pages.yml) berjalan
+  otomatis setiap ada perubahan di folder `pathopoly/` pada branch `claude/funny-johnson-wl9cv5` atau `main`:
+  install → typecheck & seluruh test → build → ganti folder `pathopoly/` di `gh-pages`. Bisa juga dijalankan
+  manual dari tab **Actions** setelah workflow ada di branch default.
+- GitHub Pages hanya menyajikan file statis, jadi **tanpa server** situs ini berjalan dalam mode satu perangkat
+  (pass-and-play) dan menu online menampilkan keterangan bahwa server belum tersedia.
+
+### Mengaktifkan mode online di GitHub Pages
+
+GitHub tidak dapat menjalankan server Node/WebSocket permanen, jadi server multiplayer tetap perlu di-hosting
+di tempat lain (opsi A, Render gratis). Setelah itu:
+
+1. Deploy server dengan opsi A, catat URL-nya, mis. `https://pathopoly.onrender.com`.
+2. Render → layanan → **Environment**: `CORS_ORIGIN = https://zeedny15.github.io`.
+3. GitHub → repo `jidni` → **Settings → Secrets and variables → Actions → Variables → New repository
+   variable**: `PATHOPOLY_SERVER_URL = https://pathopoly.onrender.com` (hanya URL, bukan rahasia).
+4. Jalankan ulang workflow (tab **Actions** → *PATHOPOLY → GitHub Pages* → **Re-run**), atau push perubahan
+   apa pun di `pathopoly/`. Situs GitHub Pages kini terhubung ke server dan tombol **Buat room / Gabung** aktif.
+
+Build manual (tanpa Actions): `npm run build:preview` lalu salin isi `dist/preview/` ke folder `pathopoly/`
+di branch `gh-pages`.
 
 ---
 
@@ -108,8 +128,8 @@ hasil build ke branch tersebut.
 | `PORT` | server | tidak | Port HTTP (diisi otomatis oleh hosting) |
 | `REDIS_URL` | server | **ya** | Penyimpanan room di Redis |
 | `DATA_DIR` | server | tidak | Folder penyimpanan JSON bila tanpa Redis (`./data/rooms`), atau `memory` |
-| `CORS_ORIGIN` | server | tidak | Origin frontend yang diizinkan (hanya opsi C) |
-| `VITE_SERVER_URL` | build frontend | tidak (publik) | Alamat server (hanya opsi C) |
+| `CORS_ORIGIN` | server | tidak | Origin frontend yang diizinkan (opsi C dan D, mis. `https://zeedny15.github.io`) |
+| `VITE_SERVER_URL` | build frontend | tidak (publik) | Alamat server (opsi C; pada opsi D diisi dari variabel repo `PATHOPOLY_SERVER_URL`) |
 
 Frontend **tidak memerlukan API key apa pun**. Semua yang berawalan `VITE_` ikut tertanam di JavaScript
 yang diunduh browser, jadi jangan pernah mengisi rahasia di variabel `VITE_*`.

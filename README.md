@@ -47,5 +47,6 @@ Jenis kartu yang tersedia: HTML bebas, `explorer` (langkah + visual), `chain`, `
 
 ## PATHOPOLY (folder `pathopoly/`)
 Permainan papan edukasi patofisiologi digital (2–6 pemain, pass-and-play & online dengan kode room).
+Online: https://zeedny15.github.io/jidni/pathopoly/
 Lihat [`pathopoly/README.md`](pathopoly/README.md) untuk cara menjalankan, dan
 [`pathopoly/docs/DEPLOYMENT.md`](pathopoly/docs/DEPLOYMENT.md) untuk publikasi ke internet.
