@@ -2,120 +2,170 @@ import { useSyncExternalStore } from 'react';
 import { AVATARS, PAWNS, type PawnId } from '../../engine/pieces';
 
 /**
- * Enam karakter (hero) PATHOPOLY. Setiap hero terikat satu-satu dengan pion pada engine
- * (id hero = id pion), sehingga protokol permainan & aturan tidak berubah: memilih hero
- * berarti memilih pion. Profil hero hanya kosmetik — tidak memberi keuntungan permainan.
+ * Enam karakter (hero) PATHOPOLY: lima anggota tim pengusul (Lampiran 2 proposal) dengan
+ * gelar sesuai permintaan tim, ditambah satu mentor fiktif agar tersedia 6 pion. Setiap hero
+ * terikat satu-satu dengan pion pada engine (id hero = id pion), sehingga protokol permainan
+ * & aturan tidak berubah: memilih hero berarti memilih pion. Hero hanya kosmetik.
  */
-export type HairStyle = 'short' | 'bob' | 'spiky' | 'bun' | 'slick' | 'ponytail';
-export type Prop = 'stethoscope' | 'capsule' | 'virus' | 'syringe' | 'heart' | 'testtube';
+/** sidepart: disisir ke sisi kanan (dilihat dari depan) */
+export type HairStyle = 'short' | 'spiky' | 'slick' | 'sidepart' | 'curly' | 'gray';
+export type Prop = 'brain' | 'bone' | 'chart' | 'book' | 'pencil' | 'virus';
+export type Outfit = 'coat' | 'scrubs' | 'shirt';
 
 export interface HeroDef {
   id: PawnId;
+  /** Nama lengkap dengan gelar — juga nama pemain bawaan */
   name: string;
+  /** Nama singkat tanpa gelar */
+  short: string;
+  /** Gelar */
+  title: string;
   role: string;
   motto: string;
   /** Warna identitas: dipakai sebagai warna pemain di papan */
   color: string;
-  /** Warna seragam/scrub */
+  /** Warna seragam/scrub/kemeja dalam */
   scrub: string;
   skin: string;
   hair: string;
   hairStyle: HairStyle;
+  outfit: Outfit;
+  /** Kompatibilitas: berjas dokter */
   coat: boolean;
-  glasses?: boolean;
-  nurseCap?: boolean;
+  glasses?: 'round' | 'square' | 'big';
+  /** Penutup kepala bedah */
+  surgicalCap?: string;
+  /** Lampu kepala bedah */
+  headlamp?: boolean;
+  /** Masker bedah tergantung di leher */
+  mask?: boolean;
+  /** Dasi */
+  tie?: string;
+  /** Stetoskop di leher */
+  stethoscope?: boolean;
+  /** Papan nama kardus khas ospek */
+  ospek?: boolean;
+  /** Tas ransel */
+  backpack?: string;
+  /** Kumis */
+  mustache?: boolean;
+  /** Celana */
+  pants?: string;
+  /** Kemeja dimasukkan ke celana bersabuk */
+  belt?: boolean;
   prop: Prop;
   /** Avatar emoji untuk protokol (harus termasuk AVATARS) */
   avatar: (typeof AVATARS)[number];
 }
 
+const H = (h: Omit<HeroDef, 'name' | 'coat'>): HeroDef => ({ ...h, name: `${h.short}, ${h.title}`, coat: h.outfit === 'coat' });
+
 export const HEROES: HeroDef[] = [
-  {
+  H({
     id: 'stetoskop',
-    name: 'dr. Sena',
-    role: 'Dokter Penyakit Dalam',
-    motto: 'Anamnesis yang baik adalah separuh diagnosis.',
+    short: 'dr. Kaka',
+    title: 'Sp.BS',
+    role: 'Spesialis Bedah Saraf',
+    motto: 'Presisi milimeter, keputusan sepersekian detik.',
     color: '#14b8a6',
-    scrub: '#0f9c8c',
-    skin: '#e9b98f',
-    hair: '#1d1b2b',
+    scrub: '#0f8f84',
+    skin: '#d6a274',
+    hair: '#17131c',
     hairStyle: 'short',
-    coat: true,
-    prop: 'stethoscope',
-    avatar: '🧑‍⚕️',
-  },
-  {
+    outfit: 'scrubs',
+    surgicalCap: '#0b6f73',
+    headlamp: true,
+    mask: true,
+    prop: 'brain',
+    avatar: '👨‍⚕️',
+  }),
+  H({
     id: 'kapsul',
-    name: 'Apt. Kira',
-    role: 'Apoteker Klinis',
-    motto: 'Dosis tepat, terapi selamat.',
+    short: 'dr. Zeedni',
+    title: 'Sp.OT',
+    role: 'Spesialis Ortopedi & Traumatologi',
+    motto: 'Tulang patah bisa disambung, semangat jangan sampai patah.',
     color: '#f97316',
-    scrub: '#f97316',
-    skin: '#f1c7a3',
-    hair: '#6b3a24',
-    hairStyle: 'bob',
-    coat: true,
-    prop: 'capsule',
-    avatar: '👩‍⚕️',
-  },
-  {
-    id: 'mikroskop',
-    name: 'Rafi',
-    role: 'Peneliti Patologi',
-    motto: 'Setiap sel menyimpan cerita.',
-    color: '#8b5cf6',
-    scrub: '#7c4ee6',
+    scrub: '#e8661a',
     skin: '#c98e62',
-    hair: '#2a2238',
+    hair: '#1b1620',
     hairStyle: 'spiky',
-    coat: true,
-    glasses: true,
-    prop: 'virus',
-    avatar: '🧑‍🔬',
-  },
-  {
+    outfit: 'coat',
+    stethoscope: true,
+    prop: 'bone',
+    avatar: '🧑‍⚕️',
+  }),
+  H({
+    id: 'mikroskop',
+    short: 'dr. Bagas',
+    title: 'M.Kes',
+    role: 'Magister Kesehatan',
+    motto: 'Data yang rapi, kesehatan masyarakat terjaga.',
+    color: '#8b5cf6',
+    scrub: '#dfe9fb',
+    skin: '#e0ad82',
+    hair: '#221a26',
+    hairStyle: 'slick',
+    outfit: 'coat',
+    glasses: 'square',
+    tie: '#7c4ee6',
+    prop: 'chart',
+    avatar: '👨‍⚕️',
+  }),
+  H({
     id: 'spuit',
-    name: 'Ners Lala',
-    role: 'Perawat Gawat Darurat',
-    motto: 'Cepat, tepat, penuh empati.',
+    short: 'Romy',
+    title: 'Mahasiswa FK',
+    role: 'Calon dokter, rajin praktikum',
+    motto: 'Hari ini praktikum, besok jadi dokter.',
     color: '#3b82f6',
     scrub: '#3b82f6',
-    skin: '#f3cfae',
-    hair: '#3a2418',
-    hairStyle: 'bun',
-    coat: false,
-    nurseCap: true,
-    prop: 'syringe',
-    avatar: '👩‍⚕️',
-  },
-  {
-    id: 'jantung',
-    name: 'dr. Jaya',
-    role: 'Dokter Spesialis Jantung',
-    motto: 'Dengarkan irama, pahami mekanismenya.',
-    color: '#ef4444',
-    scrub: '#dc3b3b',
-    skin: '#b97a52',
-    hair: '#141018',
-    hairStyle: 'slick',
-    coat: true,
-    prop: 'heart',
-    avatar: '👨‍⚕️',
-  },
-  {
+    skin: '#c48a5c',
+    hair: '#1a1418',
+    hairStyle: 'curly',
+    outfit: 'coat',
+    stethoscope: true,
+    prop: 'book',
+    avatar: '🧑‍🔬',
+  }),
+  H({
     id: 'tabung',
-    name: 'Tia',
-    role: 'Analis Laboratorium',
-    motto: 'Hasil lab bicara lewat angka.',
+    short: 'Rangga',
+    title: 'Maba culun',
+    role: 'Mahasiswa baru, catatannya paling lengkap',
+    motto: 'Kacamata tebal, catatan lengkap, semangat penuh!',
     color: '#eab308',
-    scrub: '#d9a406',
+    scrub: '#f8fafc',
     skin: '#e7b48c',
-    hair: '#4a2c1c',
-    hairStyle: 'ponytail',
-    coat: true,
-    prop: 'testtube',
-    avatar: '👩‍🔬',
-  },
+    hair: '#14111a',
+    hairStyle: 'sidepart',
+    outfit: 'shirt',
+    pants: '#121419',
+    belt: true,
+    glasses: 'big',
+    ospek: true,
+    backpack: '#f472b6',
+    prop: 'pencil',
+    avatar: '🧑‍🔬',
+  }),
+  H({
+    id: 'jantung',
+    short: 'Prof. Patho',
+    title: 'Mentor',
+    role: 'Mentor Patofisiologi',
+    motto: 'Pahami mekanismenya, bukan sekadar hafalannya.',
+    color: '#ef4444',
+    scrub: '#b83a3a',
+    skin: '#d9a679',
+    hair: '#cfd4dc',
+    hairStyle: 'gray',
+    outfit: 'coat',
+    glasses: 'round',
+    mustache: true,
+    tie: '#b91c1c',
+    prop: 'virus',
+    avatar: '👨‍🔬',
+  }),
 ];
 
 if (HEROES.length !== PAWNS.length) throw new Error('Jumlah hero harus sama dengan jumlah pion');
