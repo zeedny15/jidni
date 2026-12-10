@@ -1,0 +1,19 @@
+# Render Blueprint — PATHOPOLY (server multiplayer + frontend dalam satu layanan)
+# Render → New → Blueprint → pilih repositori ini. Lihat pathopoly/docs/DEPLOYMENT.md
+services:
+  - type: web
+    name: pathopoly
+    runtime: node
+    rootDir: pathopoly
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Isi di dashboard Render (Environment) dengan URL Redis, mis. dari Upstash.
+      # Tanpa REDIS_URL room tersimpan di disk sementara dan hilang saat layanan restart/tidur.
+      - key: REDIS_URL
+        sync: false

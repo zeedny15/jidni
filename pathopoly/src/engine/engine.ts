@@ -237,7 +237,7 @@ export const halfRent = (rent: number) => Math.ceil(rent / 2);
 export const mortgageValue = (i: number) => Math.floor(BOARD[i].price! * RULES.mortgagePct);
 /** Harga tebus = nilai gadai + 10%, dibulatkan ke atas */
 export const redeemCost = (i: number) => Math.ceil((mortgageValue(i) * 11) / 10);
-/** Asumsi implementasi: modul dijual kembali ke bank seharga 50% biaya modul (lihat RULES-NOTES.md) */
+/** Asumsi implementasi: modul dijual kembali ke bank seharga 50% biaya modul (lihat docs/ATURAN.md) */
 export const moduleSaleValue = (i: number) => Math.floor(moduleCostOf(i) / 2);
 
 export function ownedBy(state: GameState, id: string) {
@@ -264,7 +264,7 @@ export function wealthOf(state: GameState, id: string) {
   let certificateValue = 0;
   for (const i of ownedBy(state, id)) {
     const prop = state.properties[i];
-    // Petak tergadai dihitung harga beli dikurangi utang gadainya (lihat RULES-NOTES.md)
+    // Petak tergadai dihitung harga beli dikurangi utang gadainya (lihat docs/ATURAN.md)
     propertyValue += BOARD[i].price! - (prop.mortgaged ? mortgageValue(i) : 0);
     if (BOARD[i].type === 'disease') {
       if (prop.certificate) certificateValue += 4 * moduleCostOf(i);
@@ -705,7 +705,7 @@ function requireOwner(state: GameState, actor: string, i: number) {
 }
 
 /** Siapa yang boleh mengelola aset (gadai/jual) saat ini */
-function canManageAssets(state: GameState, actor: string, raising: boolean) {
+export function canManageAssets(state: GameState, actor: string, raising: boolean) {
   if (state.stage === 'finished' || state.stage === 'initialRoll') return false;
   const p = state.pending;
   if (p?.kind === 'debt') return p.debt.debtorId === actor;

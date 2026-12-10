@@ -1,0 +1,10 @@
+{
+  "name": "PATHOPOLY",
+  "short_name": "PATHOPOLY",
+  "description": "Learn Pathophysiology Through Play",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#06131f",
+  "theme_color": "#06131f",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
