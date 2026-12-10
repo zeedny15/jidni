@@ -16,7 +16,11 @@ export interface Prefs {
   board: '3d' | '2d';
   /** Kamera papan 3D mendekat mengikuti pion yang berjalan */
   cinematic: boolean;
+  /** Musik latar: aransemen piano Mars Bela Negara atau musik orisinal PATHOPOLY */
+  musicTrack: MusicTrack;
 }
+
+export type MusicTrack = 'mars' | 'orisinal';
 
 const KEY = 'pathopoly:prefs';
 const DEFAULTS: Prefs = {
@@ -32,6 +36,7 @@ const DEFAULTS: Prefs = {
   graphics: 'high',
   board: '3d',
   cinematic: true,
+  musicTrack: 'mars',
 };
 
 let current: Prefs = (() => {

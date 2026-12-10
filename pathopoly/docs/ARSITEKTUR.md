@@ -93,7 +93,7 @@ render lobby berhenti saat panel menu terbuka, dan papan mengurangi laju gambar 
   model organ dibangun prosedural lalu digabung per material agar jumlah *draw call* kecil.
 - **Papan 2D** (cadangan) memakai CSS grid 11×11 dan *container queries*. Petak penyakit menampilkan ilustrasi
   organ/penyakit dari Servier Medical Art (CC BY 4.0, `src/client/assets/penyakit/`, kredit di halaman Tentang).
-- **Suara** disintesis dengan Web Audio API (tanpa file audio), musik latar opsional, semua dapat diatur.
+- **Suara**: efek suara disintesis dengan Web Audio API. Musik latar ada dua pilihan: aransemen piano Mars Bela Negara (`src/client/assets/audio/`, diputar bertahap lewat elemen `<audio>` yang dialirkan ke Web Audio agar volumenya ikut pengaturan) atau tema orisinal yang disintesis. Skrip aransemen ada di `tools/music/`.
 - **Routing** berbasis hash (`#/`, `#/koleksi`, `#/main/lokal`, `#/lokal`, `#/room/KODE`, `#/room?kode=KODE`)
   sehingga dapat di-hosting di mana saja tanpa aturan rewrite.
 

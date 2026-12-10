@@ -68,7 +68,8 @@ aktif setelah server multiplayer di-deploy, lihat [`docs/DEPLOYMENT.md`](docs/DE
 - Efek beli (stempel), bayar sewa, koin masuk/keluar, notifikasi benar/salah, perayaan saat menguasai
   satu kelompok organ atau mendapat Sertifikat Kompetensi (confetti + fanfare).
 - Dashboard aset, daftar kepemilikan, statistik jawaban, riwayat aktivitas, riwayat transaksi.
-- Timer permainan, jeda/lanjut, efek suara & musik (dapat diatur volumenya), mode animasi cepat.
+- Timer permainan, jeda/lanjut, efek suara & musik latar (dapat diatur volumenya), mode animasi cepat.
+- Musik latar bisa dipilih di Setelan: aransemen piano **Mars Bela Negara** (cipt. Dharma Oratmangun; lihat `tools/music/README.md`) atau tema instrumental orisinal PATHOPOLY.
 - Tutorial interaktif 8 langkah untuk pemain baru; Panduan & Koleksi kartu di lobby.
 - Layar hasil akhir: podium hero, ranking, rincian kekayaan, akurasi jawaban, hadiah XP/MedCoin, main lagi.
 

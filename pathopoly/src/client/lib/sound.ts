@@ -1,13 +1,17 @@
 /**
- * Efek suara & musik latar disintesis langsung dengan Web Audio API —
- * tanpa file audio eksternal, ringan, dan berfungsi offline.
+ * Efek suara disintesis langsung dengan Web Audio API. Musik latar ada dua:
+ * - "mars": aransemen piano Mars Bela Negara (file MP3, diputar bertahap/streaming)
+ * - "orisinal": musik instrumental PATHOPOLY yang disintesis (tanpa file)
  */
-import { getPrefs } from './prefs';
+import marsUrl from '../assets/audio/mars-bela-negara-piano.mp3?url';
+import { getPrefs, type MusicTrack } from './prefs';
 
 let ctx: AudioContext | null = null;
 let sfxGain: GainNode | null = null;
 let musicGain: GainNode | null = null;
 let musicTimer: number | null = null;
+let marsEl: HTMLAudioElement | null = null;
+let marsRouted = false;
 
 function ac() {
   if (!ctx) {
@@ -28,6 +32,7 @@ export function applyVolumes() {
   const p = getPrefs();
   if (sfxGain) sfxGain.gain.value = p.sfx ? p.sfxVolume * 0.5 : 0;
   if (musicGain) musicGain.gain.value = p.music ? p.musicVolume * 0.4 : 0;
+  if (marsEl && !marsRouted) marsEl.volume = marsFallbackVolume();
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType = 'sine', vol = 0.6, glideTo?: number) {
@@ -396,9 +401,8 @@ let musicBus: DynamicsCompressorNode | null = null;
 let loopAt = 0;
 const live = new Set<AudioScheduledSourceNode>();
 
-export function startMusic() {
-  const c = ac();
-  if (!c || musicTimer != null) return;
+function startSynth(c: AudioContext) {
+  if (musicTimer != null) return;
   if (!musicBus) {
     musicBus = createMusicBus(c);
     musicBus.connect(musicGain!);
@@ -419,7 +423,7 @@ export function startMusic() {
   musicTimer = window.setInterval(fill, 1000);
 }
 
-export function stopMusic() {
+function stopSynth() {
   if (musicTimer != null) {
     clearInterval(musicTimer);
     musicTimer = null;
@@ -432,6 +436,81 @@ export function stopMusic() {
     }
   });
   live.clear();
+}
+
+/* ---- Mars Bela Negara (piano): elemen <audio> agar diputar bertahap tanpa
+   memuat ±165 detik audio ke memori, dialirkan lewat musicGain agar volume
+   tetap diatur oleh pengaturan musik. */
+const MARS_TRIM = 0.8;
+let retryArmed = false;
+const marsFallbackVolume = () => {
+  const p = getPrefs();
+  return Math.min(1, (p.music ? p.musicVolume : 0) * 0.4 * MARS_TRIM * 2);
+};
+
+function marsElement(c: AudioContext) {
+  if (!marsEl) {
+    marsEl = new Audio(marsUrl);
+    marsEl.loop = true;
+    marsEl.preload = 'auto';
+    try {
+      const trim = c.createGain();
+      trim.gain.value = MARS_TRIM;
+      c.createMediaElementSource(marsEl).connect(trim).connect(musicGain!);
+      marsRouted = true;
+    } catch {
+      marsRouted = false;
+    }
+  }
+  if (!marsRouted) marsEl.volume = marsFallbackVolume();
+  return marsEl;
+}
+
+function playMars() {
+  const c = ac();
+  if (!c) return;
+  const el = marsElement(c);
+  el.play().catch(() => {
+    // Diblokir kebijakan autoplay: coba lagi pada sentuhan/tombol berikutnya
+    if (retryArmed) return;
+    retryArmed = true;
+    const again = () => {
+      retryArmed = false;
+      window.removeEventListener('pointerdown', again, true);
+      window.removeEventListener('keydown', again, true);
+      if (playing === 'mars' && !document.hidden) playMars();
+    };
+    window.addEventListener('pointerdown', again, true);
+    window.addEventListener('keydown', again, true);
+  });
+}
+
+let playing: MusicTrack | null = null;
+
+export function startMusic() {
+  const c = ac();
+  if (!c) return;
+  const want = getPrefs().musicTrack === 'orisinal' ? 'orisinal' : 'mars';
+  if (playing === want) return;
+  stopMusic();
+  playing = want;
+  if (want === 'mars') playMars();
+  else startSynth(c);
+}
+
+export function stopMusic() {
+  stopSynth();
+  marsEl?.pause();
+  playing = null;
+}
+
+/* Hentikan musik saat tab disembunyikan, lanjutkan saat kembali */
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (playing !== 'mars' || !marsEl) return;
+    if (document.hidden) marsEl.pause();
+    else playMars();
+  });
 }
 
 export function syncMusic() {

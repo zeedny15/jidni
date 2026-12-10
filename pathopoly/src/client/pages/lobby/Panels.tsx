@@ -1053,6 +1053,11 @@ function AboutPanel() {
             Papan 40 petak · 22 kartu penyakit · 22 kartu kasus klinis · 10 kartu kesempatan · 6 pion · 2 dadu · 32 token Modul Pemahaman · 12 token Sertifikat Kompetensi.
           </div>
         </div>
+        <div className="hud clip-hud p-4 text-[12px] leading-relaxed text-slate-400" id="kredit-musik">
+          <Label className="mb-1">Kredit musik</Label>
+          Musik latar: <span className="font-semibold text-slate-200">Mars Bela Negara</span>, cipt. Dharma Oratmangun, diaransemen untuk piano oleh tim PATHOPOLY berdasarkan not angka resmi Kementerian Pertahanan RI. Suara
+          piano: “Splendid Grand Piano” (domain publik) dari MuseScore General SoundFont (MIT). Tema instrumental PATHOPOLY disintesis langsung di peramban.
+        </div>
         <div className="hud clip-hud p-4" id="kredit-ilustrasi">
           <Label className="mb-1">Kredit ilustrasi</Label>
           <p className="mb-2 text-[12px] text-slate-400">

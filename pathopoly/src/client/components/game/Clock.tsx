@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Box, Music, Sparkles, Video, Volume2, VolumeX, Zap } from 'lucide-react';
 import { elapsedMs, timeLimitMs } from '../../../engine/engine';
 import type { GameState } from '../../../engine/types';
-import { setPrefs, usePrefs } from '../../lib/prefs';
+import { setPrefs, usePrefs, type MusicTrack } from '../../lib/prefs';
 import { sfx, syncMusic } from '../../lib/sound';
 
 /** Jam permainan, format waktu, dan pengaturan suara (dipakai layar permainan & lobby) */
@@ -40,11 +40,38 @@ export function SoundSettings() {
       </Row>
       <Row icon={<Music size={16} />} label="Musik latar" on={p.music} onToggle={() => toggle('music')}>
         <input type="range" min={0} max={1} step={0.05} value={p.musicVolume} onChange={(e) => (setPrefs({ musicVolume: +e.target.value }), syncMusic())} className="w-full accent-brand-400" aria-label="Volume musik" />
+        <div className="mt-2 grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Pilihan musik latar">
+          {MUSIC_TRACKS.map((t) => {
+            const on = p.musicTrack === t.id;
+            return (
+              <button
+                key={t.id}
+                role="radio"
+                aria-checked={on}
+                data-testid={`musik-${t.id}`}
+                onClick={() => {
+                  setPrefs({ musicTrack: t.id });
+                  syncMusic();
+                  sfx.click();
+                }}
+                className={`press rounded-xl px-2.5 py-2 text-left ring-1 ring-inset transition-colors ${on ? 'bg-brand-500/20 ring-brand-400/70' : 'bg-white/[0.04] ring-white/10 hover:bg-white/[0.08]'}`}
+              >
+                <span className="block text-[12.5px] font-bold leading-tight">{t.label}</span>
+                <span className="block text-[10.5px] text-slate-400">{t.sub}</span>
+              </button>
+            );
+          })}
+        </div>
       </Row>
       <Row icon={<Zap size={16} />} label="Animasi cepat" on={p.reducedMotion} onToggle={() => toggle('reducedMotion')} />
     </div>
   );
 }
+
+const MUSIC_TRACKS: { id: MusicTrack; label: string; sub: string }[] = [
+  { id: 'mars', label: 'Mars Bela Negara', sub: 'Aransemen piano' },
+  { id: 'orisinal', label: 'Tema PATHOPOLY', sub: 'Instrumental orisinal' },
+];
 
 /** Pengaturan tampilan papan permainan */
 export function BoardSettings({ webgl }: { webgl: boolean }) {
