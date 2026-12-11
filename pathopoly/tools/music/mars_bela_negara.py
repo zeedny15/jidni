@@ -222,23 +222,39 @@ t = bar(t, END_REST, H_REST, "B", 1.0)
 for i in (25, 26):
     t = bar(t, B[i], H[i], "B", 1.04)
 # ritardando pada dua birama terakhir
+RIT_AT = t
 T.tempo(t, 92)
 t = bar(t, B[27], H[27], "B", 1.04)
-T.tempo(t, 80)
-# akor penutup: tahan 4 ketukan
+FINAL_AT = t
+T.tempo(t, 88)
+# akor penutup 4 ketukan, tetap berdenting (pedal ditahan) sampai intro putaran
+# berikutnya masuk; arpeggio naik lembut di ketukan 3-4 sebagai jembatan
 melody(t, END_FINAL, "B", 1.02)
 pedal(t, 4)
 r = bass_root("Bb")
 for n in [r, r + 12] + tones_in("Bb", 50, 62) + [pitch("3'"), pitch("5'")]:
     T.note(t, 4, n, 66, legato=1.0)
+for i, tok in enumerate(["5", "1'", "2'", "3'"]):
+    T.note(t + 2 + i * 0.5, 2 - i * 0.5, pitch(tok), 46 + i * 3, legato=1.0)
 t += 4
-T.cc(t + 0.6, 64, 0)
-END_BEATS = t
-# satu birama ekor untuk gema
-T.ev.append((int(round((t + 4) * TPB)), 2, mido.MetaMessage("marker", text="end")))
+CYCLE_BEATS = t
+
+# Panjang satu putaran (detik) dari peta tempo
+CYCLE_SEC = RIT_AT * 60 / BPM + (FINAL_AT - RIT_AT) * 60 / 92 + (CYCLE_BEATS - FINAL_AT) * 60 / 88
+
+# File MIDI berisi beberapa putaran identik berturut-turut. Render-nya dipotong
+# tepat satu putaran dari tengah (lihat README) sehingga gema akhir lagu sudah
+# ada di awal file dan loop tersambung tanpa jeda.
+CYCLES = int(sys.argv[2]) if len(sys.argv) > 2 else 3
+cycle_ticks = int(round(CYCLE_BEATS * TPB))
+events = list(T.ev)
+T.ev = []
+for k in range(CYCLES):
+    for tick, order, msg in events:
+        T.ev.append((tick + k * cycle_ticks, order, msg))
 
 mid = mido.MidiFile(ticks_per_beat=TPB)
 mid.tracks.append(T.to_track())
 out = sys.argv[1] if len(sys.argv) > 1 else "mars.mid"
 mid.save(out)
-print("beats", END_BEATS, "seconds~", mid.length)
+print(f"cycle_beats={CYCLE_BEATS} cycle_sec={CYCLE_SEC:.6f}")

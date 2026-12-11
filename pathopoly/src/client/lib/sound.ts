@@ -1,6 +1,6 @@
 /**
  * Efek suara disintesis langsung dengan Web Audio API. Musik latar ada dua:
- * - "mars": aransemen piano Mars Bela Negara (file MP3, diputar bertahap/streaming)
+ * - "mars": aransemen piano Mars Bela Negara (file MP3, disambung tanpa jeda lewat Web Audio)
  * - "orisinal": musik instrumental PATHOPOLY yang disintesis (tanpa file)
  */
 import marsUrl from '../assets/audio/mars-bela-negara-piano.mp3?url';
@@ -438,15 +438,117 @@ function stopSynth() {
   live.clear();
 }
 
-/* ---- Mars Bela Negara (piano): elemen <audio> agar diputar bertahap tanpa
-   memuat ±165 detik audio ke memori, dialirkan lewat musicGain agar volume
-   tetap diatur oleh pengaturan musik. */
+/* ---- Mars Bela Negara (piano) ----
+   File MP3 berisi tepat satu putaran (MARS_LOOP_SEC) ditambah ±1 detik lanjutan
+   lagu. Gema akhir lagu sudah terekam di awal file, jadi putaran-putaran
+   disambung tanpa jeda: putaran berikutnya dijadwalkan presisi-sampel lewat
+   Web Audio, dengan silang-pudar sangat singkat pada bunyi yang identik.
+   Jika dekode gagal, dipakai elemen <audio> (loop biasa) sebagai cadangan. */
 const MARS_TRIM = 0.8;
+const MARS_LOOP_SEC = 7114880 / 44100;
+const XF_DELAY = 0.045; // lewati jeda awal dekoder MP3 (±25 md) sebelum menyambung
+const XF = 0.04;
+let marsBuf: AudioBuffer | null = null;
+let marsLoad: Promise<AudioBuffer | null> | null = null;
+let marsUseElement = false;
+let marsToken = 0;
+let marsPhase = 0;
+type MarsSession = { out: GainNode; srcs: Set<AudioBufferSourceNode>; t0: number; next: number; timer: number };
+let marsSess: MarsSession | null = null;
 let retryArmed = false;
 const marsFallbackVolume = () => {
   const p = getPrefs();
   return Math.min(1, (p.music ? p.musicVolume : 0) * 0.4 * MARS_TRIM * 2);
 };
+
+function loadMars(c: AudioContext) {
+  if (!marsLoad) {
+    marsLoad = fetch(marsUrl)
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.arrayBuffer();
+      })
+      .then(
+        (ab) =>
+          new Promise<AudioBuffer>((ok, err) => {
+            const p = c.decodeAudioData(ab, ok, err) as Promise<AudioBuffer> | undefined;
+            p?.catch?.(() => {});
+          }),
+      )
+      .then((b) => (marsBuf = b))
+      .catch(() => {
+        marsUseElement = true;
+        return null;
+      });
+  }
+  return marsLoad;
+}
+
+/** Jadwalkan satu putaran mulai `at` dari posisi `offset`; kembalikan waktu awal putaran berikutnya */
+function marsIter(s: Pick<MarsSession, 'out' | 'srcs'>, buf: AudioBuffer, at: number, offset: number, fade: 'soft' | 'join') {
+  const c = s.out.context;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const g = c.createGain();
+  src.connect(g);
+  g.connect(s.out);
+  const gp = g.gain;
+  gp.setValueAtTime(0, at);
+  if (fade === 'soft') gp.linearRampToValueAtTime(1, at + 0.8);
+  else {
+    gp.setValueAtTime(0, at + XF_DELAY);
+    gp.linearRampToValueAtTime(1, at + XF_DELAY + XF);
+  }
+  const next = at + (MARS_LOOP_SEC - offset);
+  gp.setValueAtTime(1, next + XF_DELAY);
+  gp.linearRampToValueAtTime(0, next + XF_DELAY + XF);
+  src.start(at, offset);
+  src.stop(next + XF_DELAY + XF + 0.05);
+  s.srcs.add(src);
+  src.onended = () => {
+    s.srcs.delete(src);
+    g.disconnect();
+  };
+  return next;
+}
+
+/** Untuk uji sambungan secara offline (OfflineAudioContext) */
+export const marsLoopInternals = { LOOP_SEC: MARS_LOOP_SEC, iter: marsIter };
+
+function startMarsBuffer(c: AudioContext, buf: AudioBuffer) {
+  const out = c.createGain();
+  out.gain.value = MARS_TRIM;
+  out.connect(musicGain!);
+  // Lanjutkan dari posisi terakhir (mis. setelah tab disembunyikan)
+  const offset = marsPhase > MARS_LOOP_SEC - 3 ? 0 : marsPhase;
+  const at = c.currentTime + 0.06;
+  const s: MarsSession = { out, srcs: new Set(), t0: at - offset, next: 0, timer: 0 };
+  s.next = marsIter(s, buf, at, offset, 'soft');
+  const fill = () => {
+    while (s.next < c.currentTime + 4) s.next = marsIter(s, buf, s.next, 0, 'join');
+  };
+  s.timer = window.setInterval(fill, 1000);
+  marsSess = s;
+}
+
+function stopMarsBuffer() {
+  const s = marsSess;
+  if (!s) return;
+  marsSess = null;
+  clearInterval(s.timer);
+  const c = s.out.context;
+  marsPhase = (((c.currentTime - s.t0) % MARS_LOOP_SEC) + MARS_LOOP_SEC) % MARS_LOOP_SEC;
+  s.out.gain.setTargetAtTime(0, c.currentTime, 0.08);
+  const stopAt = c.currentTime + 0.5;
+  s.srcs.forEach((src) => {
+    try {
+      src.stop(stopAt);
+    } catch {
+      /* peramban lama: cukup diputus di bawah */
+    }
+  });
+  window.setTimeout(() => s.out.disconnect(), 700);
+}
 
 function marsElement(c: AudioContext) {
   if (!marsEl) {
@@ -466,9 +568,7 @@ function marsElement(c: AudioContext) {
   return marsEl;
 }
 
-function playMars() {
-  const c = ac();
-  if (!c) return;
+function playMarsElement(c: AudioContext) {
   const el = marsElement(c);
   el.play().catch(() => {
     // Diblokir kebijakan autoplay: coba lagi pada sentuhan/tombol berikutnya
@@ -483,6 +583,28 @@ function playMars() {
     window.addEventListener('pointerdown', again, true);
     window.addEventListener('keydown', again, true);
   });
+}
+
+function playMars() {
+  const c = ac();
+  if (!c) return;
+  if (marsUseElement) return playMarsElement(c);
+  if (marsBuf) {
+    if (!marsSess) startMarsBuffer(c, marsBuf);
+    return;
+  }
+  const token = ++marsToken;
+  loadMars(c).then((b) => {
+    if (token !== marsToken || playing !== 'mars' || document.hidden || marsSess) return;
+    if (b) startMarsBuffer(c, b);
+    else playMarsElement(c);
+  });
+}
+
+function pauseMars() {
+  marsToken++;
+  stopMarsBuffer();
+  marsEl?.pause();
 }
 
 let playing: MusicTrack | null = null;
@@ -500,15 +622,15 @@ export function startMusic() {
 
 export function stopMusic() {
   stopSynth();
-  marsEl?.pause();
+  pauseMars();
   playing = null;
 }
 
-/* Hentikan musik saat tab disembunyikan, lanjutkan saat kembali */
+/* Hentikan musik saat tab disembunyikan, lanjutkan dari posisi yang sama saat kembali */
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
-    if (playing !== 'mars' || !marsEl) return;
-    if (document.hidden) marsEl.pause();
+    if (playing !== 'mars') return;
+    if (document.hidden) pauseMars();
     else playMars();
   });
 }
