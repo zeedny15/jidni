@@ -1,4 +1,4 @@
-import{C as e,M as t,R as n,S as r,U as i,Z as a,_ as o,ct as s,dt as c,ft as l,it as u,k as d,mt as f,pt as p,z as m}from"./hero-HPkbobD7.js";var h={name:`CopyShader`,uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
+import{C as e,M as t,R as n,S as r,U as i,Z as a,_ as o,ct as s,dt as c,ft as l,it as u,k as d,mt as f,pt as p,z as m}from"./hero-DteUIXPK.js";var h={name:`CopyShader`,uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
 
 		varying vec2 vUv;
 
