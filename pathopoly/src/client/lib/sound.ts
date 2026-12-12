@@ -12,6 +12,8 @@ let musicGain: GainNode | null = null;
 let musicTimer: number | null = null;
 let marsEl: HTMLAudioElement | null = null;
 let marsRouted = false;
+/** Pengecil musik latar sementara (mis. saat irama dansa diputar) */
+let duck = 1;
 
 function ac() {
   if (!ctx) {
@@ -31,7 +33,7 @@ function ac() {
 export function applyVolumes() {
   const p = getPrefs();
   if (sfxGain) sfxGain.gain.value = p.sfx ? p.sfxVolume * 0.5 : 0;
-  if (musicGain) musicGain.gain.value = p.music ? p.musicVolume * 0.4 : 0;
+  if (musicGain) musicGain.gain.value = (p.music ? p.musicVolume * 0.4 : 0) * duck;
   if (marsEl && !marsRouted) marsEl.volume = marsFallbackVolume();
 }
 
@@ -633,6 +635,158 @@ if (typeof document !== 'undefined') {
     if (document.hidden) pauseMars();
     else playMars();
   });
+}
+
+/* ---- Irama dansa lobby ----
+   Ketukan funk orisinal bergaya funk Brasil (pola perkusi "tamborzão" yang disinkop,
+   bas 808, dan melodi cowbell khas phonk) — disintesis, bukan lagu tren aslinya. */
+export const DANCE_BPM = 130;
+export const DANCE_BEATS = 28;
+let danceBeat: { out: GainNode; srcs: AudioScheduledSourceNode[]; timer: number; t0: number } | null = null;
+
+/** Posisi ketukan irama dansa menurut jam audio (null bila irama tidak diputar) */
+export function danceBeatPos(): number | null {
+  if (!danceBeat || !ctx || ctx.state !== 'running') return null;
+  const lat = (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0;
+  return (ctx.currentTime - danceBeat.t0 - lat) * (DANCE_BPM / 60);
+}
+
+function setDuck(d: number) {
+  duck = d;
+  if (!ctx || !musicGain) return;
+  const p = getPrefs();
+  const now = ctx.currentTime;
+  musicGain.gain.cancelScheduledValues(now);
+  musicGain.gain.setValueAtTime(musicGain.gain.value, now);
+  musicGain.gain.setTargetAtTime((p.music ? p.musicVolume * 0.4 : 0) * d, now, 0.12);
+}
+
+/**
+ * Jadwalkan irama dansa pada konteks audio mana pun (juga OfflineAudioContext untuk pratinjau).
+ * Mengembalikan sumber bunyi agar bisa dihentikan.
+ */
+export function scheduleDanceBeat(c: BaseAudioContext, out: AudioNode, t0: number, beats: number) {
+  const srcs: AudioScheduledSourceNode[] = [];
+  const step = 60 / DANCE_BPM / 4; // 1/16
+  const nbuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.6), c.sampleRate);
+  const nd = nbuf.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  const env = (at: number, dur: number, vol: number, attack = 0.004) => {
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    g.connect(out);
+    return g;
+  };
+  const osc = (type: OscillatorType, f: number, at: number, dur: number, vol: number, glideTo?: number, dest?: AudioNode) => {
+    const o = c.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f, at);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, at + Math.min(dur, 0.09));
+    o.connect(dest ?? env(at, dur, vol));
+    o.start(at);
+    o.stop(at + dur + 0.02);
+    srcs.push(o);
+  };
+  const nz = (at: number, dur: number, vol: number, type: BiquadFilterType, freq: number, q = 0.8) => {
+    const s = c.createBufferSource();
+    s.buffer = nbuf;
+    const f = c.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    s.connect(f).connect(env(at, dur, vol, 0.002));
+    s.start(at, Math.random() * 0.3, dur + 0.02);
+    srcs.push(s);
+  };
+  const kick = (at: number) => osc('sine', 160, at, 0.2, 0.9, 52);
+  const bass = (at: number, f: number, dur = 0.32) => osc('sine', f * 1.03, at, dur, 0.55, f);
+  const clap = (at: number) => {
+    nz(at, 0.13, 0.55, 'bandpass', 1500);
+    nz(at + 0.014, 0.1, 0.4, 'bandpass', 2300, 1.2);
+  };
+  const tom = (at: number, f: number) => osc('sine', f, at, 0.14, 0.42, f * 0.62);
+  const hat = (at: number, v: number) => nz(at, 0.035, v, 'highpass', 7500, 0.7);
+  const bell = (at: number, f: number) => {
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = f * 1.25;
+    bp.Q.value = 3;
+    bp.connect(env(at, 0.17, 0.2, 0.002));
+    osc('square', f, at, 0.17, 0, undefined, bp);
+    osc('square', f * 1.48, at, 0.17, 0, undefined, bp);
+  };
+  const midi = (n: number) => 440 * 2 ** ((n - 69) / 12);
+  // melodi cowbell orisinal (A minor), dua frasa bergantian
+  const BELL: [number, number][][] = [
+    [[0, 69], [3, 69], [6, 72], [8, 69], [10, 67], [12, 64], [14, 67]],
+    [[0, 69], [3, 69], [6, 72], [8, 74], [10, 72], [12, 69], [14, 67]],
+  ];
+  const ROOT = [45, 45, 41, 43]; // A, A, F, G (bas per birama)
+  const bars = Math.ceil(beats / 4);
+  for (let bar = 0; bar < bars; bar++) {
+    const b0 = t0 + bar * 16 * step;
+    const at = (i: number) => b0 + i * step;
+    if (bar === bars - 1) {
+      // birama penutup: hentakan untuk lompatan lalu pose
+      kick(at(0));
+      bass(at(0), midi(33), 0.7);
+      nz(at(0), 0.9, 0.3, 'highpass', 5000, 0.5);
+      bell(at(0), midi(81));
+      bell(at(0), midi(76));
+      kick(at(4));
+      clap(at(4));
+      bass(at(4), midi(33), 0.5);
+      bell(at(4), midi(81));
+      continue;
+    }
+    const root = midi(ROOT[bar % 4]);
+    for (const i of [0, 3, 6, 10]) {
+      kick(at(i));
+      bass(at(i), root);
+    }
+    for (const i of [4, 12]) clap(at(i));
+    for (const i of [2, 7, 9, 14]) tom(at(i), i % 7 === 0 ? 210 : 165);
+    for (let i = 1; i < 16; i += 2) hat(at(i), i % 4 === 3 ? 0.22 : 0.14);
+    for (const [i, n] of BELL[bar % 2]) bell(at(i), midi(n));
+  }
+  return srcs;
+}
+
+export function startDanceBeat(beats: number) {
+  stopDanceBeat();
+  const c = ac();
+  if (!c || !sfxGain || !getPrefs().sfx) return;
+  const out = c.createGain();
+  out.gain.value = 1.3;
+  out.connect(sfxGain);
+  const t0 = c.currentTime + 0.04;
+  const srcs = scheduleDanceBeat(c, out, t0, beats);
+  if (getPrefs().music) setDuck(0.22);
+  const dur = beats * (60 / DANCE_BPM);
+  const timer = window.setTimeout(() => stopDanceBeat(), (dur + 0.9) * 1000);
+  danceBeat = { out, srcs, timer, t0 };
+}
+
+export function stopDanceBeat() {
+  const d = danceBeat;
+  if (!d) return;
+  danceBeat = null;
+  clearTimeout(d.timer);
+  setDuck(1);
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  d.out.gain.setTargetAtTime(0, now, 0.04);
+  d.srcs.forEach((s) => {
+    try {
+      s.stop(now + 0.2);
+    } catch {
+      /* sudah berhenti */
+    }
+  });
+  window.setTimeout(() => d.out.disconnect(), 400);
 }
 
 export function syncMusic() {

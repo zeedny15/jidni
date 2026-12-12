@@ -22,6 +22,14 @@ export interface HeroRig {
   wave(): void;
   cheer(): void;
   enter(): void;
+  /**
+   * Mulai dansa bergaya funk Brasil (koreografi orisinal) sepanjang `beats` ketukan.
+   * `beatClock` (opsional) memberi posisi ketukan saat ini agar gerakan pas dengan irama audio.
+   */
+  dance(bpm: number, beats: number, beatClock?: () => number): void;
+  /** Hentikan dansa dengan transisi halus ke pose santai */
+  stopDance(): void;
+  dancing(): boolean;
   setPropVisible(v: boolean): void;
   dispose(): void;
 }
@@ -364,10 +372,17 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
   const S = (r: number, w = 24, h = 16) => track(new THREE.SphereGeometry(r, seg(w), seg(h)));
 
   // ---------- Kaki ----------
+  // Kaki berporos di pinggul (y = HIP) agar bisa melangkah & menekuk saat berdansa
+  const HIP = 0.45;
+  const legs: THREE.Group[] = [];
   for (const side of [-1, 1]) {
-    body.add(mesh(track(new THREE.CapsuleGeometry(0.105, 0.24, 6, seg(16))), pants, [side * 0.12, 0.3, 0]));
-    body.add(mesh(S(0.12), shoe, [side * 0.12, 0.085, 0.04], [0, 0, 0], [1, 0.64, 1.42]));
-    body.add(mesh(track(new THREE.CylinderGeometry(0.12, 0.125, 0.03, seg(24))), sole, [side * 0.12, 0.02, 0.04], [0, 0, 0], [1, 1, 1.42]));
+    const leg = new THREE.Group();
+    leg.position.set(side * 0.12, HIP, 0);
+    leg.add(mesh(track(new THREE.CapsuleGeometry(0.105, 0.24, 6, seg(16))), pants, [0, 0.3 - HIP, 0]));
+    leg.add(mesh(S(0.12), shoe, [0, 0.085 - HIP, 0.04], [0, 0, 0], [1, 0.64, 1.42]));
+    leg.add(mesh(track(new THREE.CylinderGeometry(0.12, 0.125, 0.03, seg(24))), sole, [0, 0.02 - HIP, 0.04], [0, 0, 0], [1, 1, 1.42]));
+    legs.push(leg);
+    body.add(leg);
   }
   body.add(mesh(track(new THREE.CylinderGeometry(0.255, 0.25, 0.16, seg(32))), pants, [0, 0.48, 0]));
 
@@ -520,24 +535,34 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
   }
 
   // ---------- Lengan ----------
+  // Lengan berporos di bahu dengan sendi siku (ELBOW di bawah bahu)
+  const ELBOW = -0.21;
   const arms: THREE.Group[] = [];
+  const elbows: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const pivot = new THREE.Group();
     pivot.position.set(side * 0.33, 1.13, 0);
+    const elbow = new THREE.Group();
+    elbow.position.y = ELBOW;
     if (def.outfit === 'coat' || def.outfit === 'shirt') {
       const sleeve = def.outfit === 'coat' ? coat : top;
-      pivot.add(mesh(track(new THREE.CapsuleGeometry(0.088, 0.25, 6, seg(16))), sleeve, [0, -0.19, 0]));
-      pivot.add(mesh(track(new THREE.CylinderGeometry(0.094, 0.094, 0.05, seg(20))), sleeve, [0, -0.35, 0]));
+      pivot.add(mesh(track(new THREE.CapsuleGeometry(0.088, 0.13, 6, seg(16))), sleeve, [0, -0.12, 0]));
+      elbow.add(mesh(track(new THREE.CapsuleGeometry(0.086, 0.12, 6, seg(16))), sleeve, [0, -0.07, 0]));
+      elbow.add(mesh(track(new THREE.CylinderGeometry(0.094, 0.094, 0.05, seg(20))), sleeve, [0, -0.35 - ELBOW, 0]));
     } else {
       pivot.add(mesh(track(new THREE.CapsuleGeometry(0.094, 0.08, 6, seg(16))), scrub, [0, -0.08, 0]));
-      pivot.add(mesh(track(new THREE.CapsuleGeometry(0.07, 0.2, 6, seg(16))), skin, [0, -0.25, 0]));
+      pivot.add(mesh(track(new THREE.CapsuleGeometry(0.07, 0.08, 6, seg(16))), skin, [0, -0.17, 0]));
+      elbow.add(mesh(track(new THREE.CapsuleGeometry(0.07, 0.12, 6, seg(16))), skin, [0, -0.06, 0]));
     }
-    pivot.add(mesh(S(0.078, 20, 14), skin, [0, -0.43, 0.01], [0, 0, 0], [1, 1.12, 0.9]));
+    elbow.add(mesh(S(0.078, 20, 14), skin, [0, -0.43 - ELBOW, 0.01], [0, 0, 0], [1, 1.12, 0.9]));
+    pivot.add(elbow);
     pivot.rotation.z = side * 0.16;
     arms.push(pivot);
+    elbows.push(elbow);
     body.add(pivot);
   }
   const [armL, armR] = arms;
+  const [elbowL, elbowR] = elbows;
 
   // ---------- Kepala ----------
   body.add(mesh(track(new THREE.CylinderGeometry(0.075, 0.085, 0.12, seg(16))), skin, [0, 1.25, 0]));
@@ -816,14 +841,168 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
   let nextBlink = 1.5 + Math.random() * 2;
   let blinkT = -1;
   let action: { kind: 'wave' | 'cheer' | 'enter'; t0: number; dur: number } | null = null;
+  let dance: { beats: number; pos: () => number } | null = null;
   const lookS = { x: 0, y: 0 };
   const ease = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
   const phase = Math.random() * 10;
+
+
+  // ---------- Dansa: koreografi orisinal bergaya funk Brasil (4 bagian, 28 ketukan) ----------
+  //  0–8   memantul di setiap ketukan sambil memompa lengan bergantian
+  //  8–16  langkah ke samping + goyang pinggul, lengan berayun berlawanan
+  //  16–24 "passinho": tubuh memutar tiap ketukan, kaki menendang kecil, lengan bergulir
+  //  24–28 lompat lalu pose akhir menunjuk ke atas
+  type Pose = {
+    bx: number; by: number; bry: number; brz: number;
+    hx: number; hy: number; hz: number;
+    aLx: number; aLz: number; aRx: number; aRz: number; eL: number; eR: number;
+    lLx: number; lLz: number; lRx: number; lRz: number; liftL: number; liftR: number; footYaw: number;
+  };
+  const basePose = (): Pose => ({ bx: 0, by: 0, bry: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: -0.16, aRx: 0, aRz: 0.16, eL: 0, eR: 0, lLx: 0, lLz: 0, lRx: 0, lRz: 0, liftL: 0, liftR: 0, footYaw: 0 });
+  const TAU = Math.PI * 2;
+  /** 1 tepat di ketukan, turun ke 0 di antara ketukan */
+  const pulse = (b: number) => (0.5 + 0.5 * Math.cos(TAU * (((b % 1) + 1) % 1))) ** 2;
+  const section = (i: number, b: number): Pose => {
+    const p = basePose();
+    const dip = pulse(b);
+    if (i === 0) {
+      // Ketukan 0–8: memantul di lutut sambil meninju ke atas bergantian
+      const sgn = Math.sin(Math.PI * b);
+      const R = Math.max(0, sgn);
+      const Lf = Math.max(0, -sgn);
+      p.by = -0.11 * dip;
+      p.bry = 0.22 * sgn;
+      p.brz = 0.06 * sgn;
+      p.hx = 0.18 * dip - 0.05;
+      p.hz = -0.09 * sgn;
+      p.aRz = 0.55 + 1.85 * R;
+      p.aRx = -0.4 * (1 - R);
+      p.eR = -1.55 + 1.3 * R;
+      p.aLz = -0.55 - 1.85 * Lf;
+      p.aLx = -0.4 * (1 - Lf);
+      p.eL = -1.55 + 1.3 * Lf;
+      p.lLz = -0.14;
+      p.lRz = 0.14;
+    } else if (i === 1) {
+      // Ketukan 8–16: langkah ke samping, kedua lengan menyapu lebar searah pinggul
+      const u = b - 8;
+      const sw = Math.sin(Math.PI * u);
+      const lift = Math.sin(Math.PI * (((u % 1) + 1) % 1)) ** 2;
+      p.bx = 0.13 * sw;
+      p.by = -0.07 * dip;
+      p.brz = -0.14 * sw;
+      p.bry = -0.22 * sw;
+      p.hx = 0.1 * dip;
+      p.hy = 0.28 * sw;
+      p.hz = 0.12 * sw;
+      p.aLz = -0.25 - 1.25 * sw;
+      p.aRz = 0.25 - 1.25 * sw;
+      p.aLx = p.aRx = -0.35;
+      p.eL = p.eR = -0.45;
+      const odd = Math.floor(u) % 2 === 1;
+      p.liftL = odd ? lift : 0;
+      p.liftR = odd ? 0 : lift;
+      p.lLz = -0.08;
+      p.lRz = 0.08;
+    } else if (i === 2) {
+      // Ketukan 16–24: satu tangan mengayun di atas kepala, tangan lain di pinggang,
+      // kaki menendang ke samping bergantian (ganti tangan tiap 4 ketukan)
+      const u = b - 16;
+      const sway = Math.sin(Math.PI * u);
+      const kick = Math.max(0, Math.sin(TAU * u)) ** 0.7;
+      // bobot tangan kanan di atas: 1 pada ketukan 16–20, berpindah mulus ke tangan kiri
+      const w = u < 4 ? 1 : 1 - ease(Math.min(1, (u - 4) / 0.4));
+      const upR = 2.3 + 0.4 * sway;
+      const upL = -2.3 + 0.4 * sway;
+      p.aRz = 0.6 + (upR - 0.6) * w;
+      p.aRx = 0.3 - 0.45 * w;
+      p.eR = -1.5 + 1.15 * w;
+      p.aLz = -0.6 + (upL + 0.6) * (1 - w);
+      p.aLx = 0.3 - 0.45 * (1 - w);
+      p.eL = -1.5 + 1.15 * (1 - w);
+      p.bry = 0.3 * sway;
+      p.brz = 0.12 * sway;
+      p.bx = 0.05 * sway;
+      p.by = -0.06 * dip;
+      p.hz = 0.12 * sway;
+      p.hy = -0.2 * sway;
+      p.footYaw = -0.25 * sway;
+      if (Math.floor(u) % 2 === 0) p.lLz = -0.1 - 0.5 * kick;
+      else p.lRz = 0.1 + 0.5 * kick;
+      p.lLz = Math.min(p.lLz, -0.1);
+      p.lRz = Math.max(p.lRz, 0.1);
+    } else {
+      const u = b - 24;
+      // pose akhir: tangan kanan menunjuk ke atas, tangan kiri di pinggang
+      p.aRz = 2.55;
+      p.aRx = -0.25;
+      p.eR = -0.15;
+      p.aLz = -0.55;
+      p.aLx = 0.3;
+      p.eL = -1.5;
+      p.bry = 0.18;
+      p.brz = 0.07;
+      p.hx = -0.12;
+      p.hy = 0.1;
+      p.hz = 0.14;
+      p.lLz = -0.22;
+      p.lRz = 0.06;
+      if (u < 1) {
+        const j = Math.sin(Math.PI * u);
+        p.by = 0.22 * j;
+        p.liftL = p.liftR = 0.55 * j;
+        p.aLz += (-2.5 - p.aLz) * j;
+        p.aLx *= 1 - j;
+        p.eL *= 1 - j;
+      } else if (u < 1.5) p.by = -0.07 * Math.sin((Math.PI * (u - 1)) / 0.5);
+    }
+    return p;
+  };
+  const mixPose = (a: Pose, b: Pose, k: number) => {
+    const o = { ...a };
+    for (const key of Object.keys(o) as (keyof Pose)[]) o[key] = a[key] + (b[key] - a[key]) * k;
+    return o;
+  };
+  const dancePose = (b: number) => {
+    const i = Math.min(3, Math.floor(b / 8));
+    const p = section(i, b);
+    const since = b - i * 8;
+    return i > 0 && since < 0.4 ? mixPose(section(i - 1, b), p, ease(since / 0.4)) : p;
+  };
+  const applyDance = (p: Pose, k: number) => {
+    const L = (from: number, to: number) => from + (to - from) * k;
+    body.position.x = L(body.position.x, p.bx);
+    body.position.y = L(body.position.y, p.by);
+    body.rotation.y = L(body.rotation.y, p.bry);
+    body.rotation.z = L(body.rotation.z, p.brz);
+    head.rotation.x = L(head.rotation.x, p.hx);
+    head.rotation.y = L(head.rotation.y, p.hy);
+    head.rotation.z = L(head.rotation.z, p.hz);
+    armL.rotation.x = L(armL.rotation.x, p.aLx);
+    armL.rotation.z = L(armL.rotation.z, p.aLz);
+    armR.rotation.x = L(armR.rotation.x, p.aRx);
+    armR.rotation.z = L(armR.rotation.z, p.aRz);
+    elbowL.rotation.x = L(0, p.eL);
+    elbowR.rotation.x = L(0, p.eR);
+    // Kaki: memendek saat tubuh turun agar telapak tetap di lantai (kesan lutut menekuk),
+    // memendek lebih jauh saat diangkat, dan condong menahan geseran pinggul.
+    const down = Math.min(0, p.by) * k;
+    const lean = -Math.atan2(p.bx * 0.6, HIP) * k;
+    legs.forEach((leg, i) => {
+      const lift = (i === 0 ? p.liftL : p.liftR) * k;
+      leg.scale.y = (HIP + down) / HIP - 0.24 * lift;
+      leg.rotation.x = L(0, i === 0 ? p.lLx : p.lRx) - 0.35 * lift;
+      leg.rotation.z = L(0, i === 0 ? p.lLz : p.lRz) + lean;
+      leg.rotation.y = L(0, p.footYaw - p.bry);
+    });
+  };
+  let clockNow = 0;
 
   const rig: HeroRig = {
     def,
     root,
     update(t, dt, look) {
+      clockNow = t;
       const tt = t + phase;
       lookS.x += (look.x - lookS.x) * Math.min(1, dt * 4);
       lookS.y += (look.y - lookS.y) * Math.min(1, dt * 4);
@@ -836,8 +1015,16 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
       head.rotation.z = Math.sin(tt * 0.9) * 0.04;
       armL.rotation.set(Math.sin(tt * 1.1) * 0.05, 0, -0.16 - br * 0.025);
       armR.rotation.set(Math.sin(tt * 1.1 + 1) * 0.05, 0, 0.16 + br * 0.025);
+      elbowL.rotation.set(0, 0, 0);
+      elbowR.rotation.set(0, 0, 0);
+      legs.forEach((l) => {
+        l.rotation.set(0, 0, 0);
+        l.scale.set(1, 1, 1);
+      });
       body.scale.setScalar(1);
-      body.position.y = 0;
+      body.position.set(0, 0, 0);
+      body.rotation.x = 0;
+      body.rotation.z = 0;
 
       if (t > nextBlink && blinkT < 0) blinkT = t;
       if (blinkT >= 0) {
@@ -879,20 +1066,54 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
         }
       }
 
+      if (dance) {
+        const b = dance.pos();
+        if (b >= dance.beats) dance = null;
+        else if (b > 0) {
+          const k = Math.min(ease(b / 0.6), ease((dance.beats - b) / 1.2));
+          applyDance(dancePose(b), k);
+        }
+      }
+
       if (prop) {
         prop.obj.position.y = propBase.y + Math.sin(tt * 1.7) * 0.06;
         prop.obj.rotation.y += dt * 0.9;
       }
     },
     wave() {
-      action = { kind: 'wave', t0: -1, dur: 1.7 };
+      if (!dance) action = { kind: 'wave', t0: -1, dur: 1.7 };
     },
     cheer() {
-      action = { kind: 'cheer', t0: -1, dur: 0.9 };
+      if (!dance) action = { kind: 'cheer', t0: -1, dur: 0.9 };
     },
     enter() {
-      action = { kind: 'enter', t0: -1, dur: 0.9 };
+      if (!dance) action = { kind: 'enter', t0: -1, dur: 0.9 };
     },
+    dance(bpm, beats, beatClock) {
+      action = null;
+      if (beatClock) dance = { beats, pos: beatClock };
+      else {
+        let t0 = -1;
+        dance = {
+          beats,
+          pos: () => {
+            if (t0 < 0) t0 = clockNow;
+            return (clockNow - t0) * (bpm / 60);
+          },
+        };
+      }
+    },
+    stopDance() {
+      if (!dance) return;
+      const b = dance.pos();
+      if (b <= 0) {
+        dance = null;
+        return;
+      }
+      // selesaikan dengan transisi 1,2 ketukan dari posisi sekarang
+      dance.beats = Math.min(dance.beats, b + 1.2);
+    },
+    dancing: () => !!dance,
     setPropVisible(v) {
       if (prop) prop.obj.visible = v;
     },

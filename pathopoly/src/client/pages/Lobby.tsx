@@ -24,7 +24,7 @@ import { LogoMark } from '../components/Brand';
 import { HEROES, displayName, heroOf } from '../lib/heroes';
 import { AURAS, levelOf, titleOf, updateProfile, useProfile } from '../lib/profile';
 import { setPrefs, usePrefs } from '../lib/prefs';
-import { sfx, syncMusic } from '../lib/sound';
+import { DANCE_BEATS, DANCE_BPM, sfx, startDanceBeat, stopDanceBeat, syncMusic } from '../lib/sound';
 import { go } from '../lib/router';
 import { getWebGL } from '../lib/gfx';
 import { useStage, enterFullscreenLandscape } from '../shell/Stage';
@@ -37,7 +37,7 @@ import { LobbyPanels, type PanelId } from './lobby/Panels';
 import type { LobbyScene } from '../three/lobbyScene';
 
 /* ---------------- Adegan 3D ---------------- */
-function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; onTap: () => void; paused: boolean }) {
+function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; onTap: (dancing: boolean) => void; paused: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const scene = useRef<LobbyScene | null>(null);
   const prefs = usePrefs();
@@ -53,7 +53,7 @@ function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; 
     import('../three/lobbyScene')
       .then(({ createLobbyScene }) => {
         if (!alive || !ref.current) return;
-        scene.current = createLobbyScene(ref.current, { hero, quality: prefs.graphics === 'low' ? 'low' : 'high', pixelScale: st.s, aura: aura || undefined, onHeroTap: () => tapRef.current() });
+        scene.current = createLobbyScene(ref.current, { hero, quality: prefs.graphics === 'low' ? 'low' : 'high', pixelScale: st.s, aura: aura || undefined, onHeroTap: (d) => tapRef.current(d) });
       })
       .catch(() => setFailed(true));
     return () => {
@@ -70,6 +70,24 @@ function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; 
   // Panel menu menutupi adegan: hentikan render agar animasi panel mulus
   useEffect(() => scene.current?.setPaused(paused), [paused]);
 
+  /* Dansa versi 2D (tanpa WebGL): goyang mengikuti irama yang sama */
+  const [dance2d, setDance2d] = useState(false);
+  useEffect(() => {
+    if (!dance2d) return;
+    const t = setTimeout(() => setDance2d(false), (DANCE_BEATS * 60 * 1000) / DANCE_BPM);
+    return () => {
+      clearTimeout(t);
+      stopDanceBeat();
+    };
+  }, [dance2d]);
+  useEffect(() => setDance2d(false), [hero, paused]);
+  const tap2d = () => {
+    const next = !dance2d;
+    if (next) startDanceBeat(DANCE_BEATS);
+    setDance2d(next);
+    onTap(next);
+  };
+
   if (!use3d) {
     const c = aura || heroOf(hero).color;
     return (
@@ -77,8 +95,22 @@ function HeroStage({ hero, aura, onTap, paused }: { hero: string; aura: string; 
         <div className="absolute inset-0 hex-bg" />
         <div className="absolute bottom-[14%] left-1/2 h-[16%] w-[34%] -translate-x-1/2 rounded-[50%] blur-sm" style={{ background: `radial-gradient(ellipse, ${c}88, transparent 70%)` }} />
         <AnimatePresence initial={false}>
-          <motion.button key={hero} onClick={onTap} initial={{ scale: 0.7, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: [0, -8, 0] }} exit={{ scale: 0.8, opacity: 0 }} transition={{ y: { repeat: Infinity, duration: 3, ease: 'easeInOut' } }} className="absolute bottom-[16%] left-1/2 h-[68%] -translate-x-1/2" style={{ aspectRatio: '300 / 420' }}>
-            <HeroImage pawn={hero} full className="h-full w-full drop-shadow-[0_20px_30px_#000c]" />
+          <motion.button key={hero} onClick={tap2d} data-testid="hero-2d" initial={{ scale: 0.7, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: [0, -8, 0] }} exit={{ scale: 0.8, opacity: 0 }} transition={{ y: { repeat: Infinity, duration: 3, ease: 'easeInOut' } }} className="absolute bottom-[16%] left-1/2 h-[68%] -translate-x-1/2" style={{ aspectRatio: '300 / 420' }}>
+            <motion.div
+              className="h-full w-full origin-bottom"
+              animate={dance2d ? { y: [0, -16, 0], rotate: [-7, 7, -7], scaleY: [1, 0.95, 1.02, 1] } : { y: 0, rotate: 0, scaleY: 1 }}
+              transition={
+                dance2d
+                  ? {
+                      y: { repeat: Infinity, duration: 60 / DANCE_BPM, ease: 'easeOut' },
+                      scaleY: { repeat: Infinity, duration: 60 / DANCE_BPM },
+                      rotate: { repeat: Infinity, duration: 120 / DANCE_BPM, ease: 'easeInOut' },
+                    }
+                  : { duration: 0.35 }
+              }
+            >
+              <HeroImage pawn={hero} full className="h-full w-full drop-shadow-[0_20px_30px_#000c]" />
+            </motion.div>
           </motion.button>
         </AnimatePresence>
       </div>
@@ -148,7 +180,7 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
   const prefs = usePrefs();
   const hero = heroOf(profile.hero);
   const lv = levelOf(profile.xp);
-  const [bubble, setBubble] = useState<{ key: number; text: string; title: string } | null>(null);
+  const [bubble, setBubble] = useState<{ key: number; text: string; title: string; dance?: boolean } | null>(null);
   const switchDir = useRef<1 | -1>(1);
   const [fs, setFs] = useState(!!document.fullscreenElement);
   const session = getSession();
@@ -178,7 +210,12 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
     updateProfile({ hero: next.id });
     setBubble(null);
   };
-  const tapHero = () => {
+  /** Klik karakter: mulai dansa; klik lagi: berhenti lalu karakter membagikan fakta penyakit */
+  const tapHero = (dancing: boolean) => {
+    if (dancing) {
+      setBubble({ key: Date.now(), dance: true, title: 'Waktunya joget! 🎶', text: 'Ketuk karakter lagi untuk berhenti.' });
+      return;
+    }
     sfx.select();
     const d = DISEASES[Math.floor(Math.random() * DISEASES.length)];
     setBubble({ key: Date.now(), title: d.name, text: d.summary });
@@ -199,10 +236,10 @@ export function Lobby({ panel }: { panel: PanelId | null }) {
             initial={{ opacity: 0, scale: 0.8, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9 }}
-            className="pointer-events-none absolute left-1/2 top-[9%] z-10 ml-[90px] w-[300px] rounded-2xl rounded-bl-sm bg-white/95 p-3.5 text-navy-900 shadow-2xl"
+            className="pointer-events-none absolute right-1/2 top-[11%] z-10 mr-[86px] w-[min(290px,calc(50%-190px))] origin-bottom-right rounded-2xl rounded-br-sm bg-white/95 p-3.5 text-navy-900 shadow-2xl"
           >
             <div className="font-game text-[11px] font-extrabold uppercase tracking-wider" style={{ color: hero.color }}>
-              {hero.name} · Tahukah kamu?
+              {hero.name} · {bubble.dance ? 'Mode joget' : 'Tahukah kamu?'}
             </div>
             <div className="mt-0.5 font-game text-[15px] font-extrabold">{bubble.title}</div>
             <p className="mt-1 line-clamp-4 text-[12.5px] leading-snug text-navy-800">{bubble.text}</p>

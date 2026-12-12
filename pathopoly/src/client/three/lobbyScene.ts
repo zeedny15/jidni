@@ -10,6 +10,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { createHero, type HeroRig } from './hero';
 import { HEROES, heroOf } from '../lib/heroes';
+import { DANCE_BEATS, DANCE_BPM, danceBeatPos, startDanceBeat, stopDanceBeat } from '../lib/sound';
 
 export type Quality = 'high' | 'low';
 
@@ -48,7 +49,7 @@ const spriteTex = () =>
 
 export function createLobbyScene(
   canvas: HTMLCanvasElement,
-  opts: { hero: string; quality: Quality; pixelScale: number; aura?: string; onHeroTap?: () => void },
+  opts: { hero: string; quality: Quality; pixelScale: number; aura?: string; onHeroTap?: (dancing: boolean) => void },
 ): LobbyScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -612,15 +613,33 @@ export function createLobbyScene(
   };
   window.addEventListener('pointermove', onMove);
   const ray = new THREE.Raycaster();
+  /* Dansa funk Brasil: klik karakter untuk mulai, klik lagi untuk berhenti */
+  let dancer: HeroRig | null = null;
+  const stopDancing = () => {
+    if (dancer?.dancing()) dancer.stopDance();
+    dancer = null;
+    stopDanceBeat();
+  };
+  const toggleDance = () => {
+    if (!current) return false;
+    if (current.dancing()) {
+      stopDancing();
+      return false;
+    }
+    startDanceBeat(DANCE_BEATS);
+    // ikuti jam audio agar gerakan pas dengan irama; tanpa suara pakai jam sendiri
+    const start = performance.now() / 1000 + 0.06;
+    const beatClock = () => danceBeatPos() ?? (performance.now() / 1000 - start) * (DANCE_BPM / 60);
+    current.dance(DANCE_BPM, DANCE_BEATS, beatClock);
+    dancer = current;
+    return true;
+  };
   const onDown = (e: PointerEvent) => {
     if (!current || !slots.has(current.def.id)) return;
     const r = canvas.getBoundingClientRect();
     const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(p, camera);
-    if (ray.intersectObject(current.root, true).length) {
-      current.cheer();
-      opts.onHeroTap?.();
-    }
+    if (ray.intersectObject(current.root, true).length) opts.onHeroTap?.(toggleDance());
   };
   canvas.addEventListener('pointerdown', onDown);
 
@@ -707,7 +726,14 @@ export function createLobbyScene(
     }
 
     stepSlots(t, dt);
-    if (current && t > waveAt && slots.get(current.def.id)?.x === 1) {
+    if (dancer && !dancer.dancing()) dancer = null;
+    // Panggung berdenyut mengikuti ketukan saat karakter berdansa
+    const db = dancer ? danceBeatPos() : null;
+    const pulseK = db != null && db > 0 && db < DANCE_BEATS - 1 ? Math.pow(1 - (db % 1), 3) : 0;
+    rimL.intensity = 55 + pulseK * 70;
+    under.intensity = 0.9 + pulseK * 1.6;
+    if (current?.dancing()) waveAt = Math.max(waveAt, t + 4);
+    if (current && !current.dancing() && t > waveAt && slots.get(current.def.id)?.x === 1) {
       current.wave();
       waveAt = t + 9 + Math.random() * 6;
     }
@@ -749,10 +775,12 @@ export function createLobbyScene(
 
   return {
     setPaused: (b) => {
+      if (b) stopDancing();
       paused = b;
       last = performance.now();
     },
     setHero: (id) => {
+      stopDancing();
       setHero(id, true);
       waveAt = clock + 1.2;
     },
@@ -771,6 +799,7 @@ export function createLobbyScene(
       auraTarget.set(color);
     },
     dispose() {
+      stopDancing();
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);
