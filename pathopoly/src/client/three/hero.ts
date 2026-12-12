@@ -8,7 +8,8 @@
  * dan mesh digabung per bagian beranimasi sehingga draw call turun drastis.
  */
 import * as THREE from 'three';
-import type { HeroDef } from '../lib/heroes';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { FaceDef, HeroDef } from '../lib/heroes';
 import { bakeGroup, canvasTexture, roundRect, toStandardMaterials } from './util';
 
 const { MeshPhysicalMaterial: Phys, MeshStandardMaterial: Std } = THREE;
@@ -143,6 +144,167 @@ function buildProp(def: HeroDef): { obj: THREE.Group; beat: boolean; bubbles?: T
   return { obj: g, beat };
 }
 
+/**
+ * Kepala lonjong: separuh bawah dipanjangkan sedikit dan menyempit ke dagu (rahang
+ * bentuk V lembut), dagu sedikit maju. Mata/hidung hampir tidak bergeser.
+ */
+function shapedHead(r: number, face: FaceDef, w: number, h: number) {
+  const g = new THREE.SphereGeometry(r, w, h);
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const ny = v.y / r;
+    if (ny < 0) {
+      const t = -ny;
+      const front = Math.max(0, v.z / r);
+      v.x *= 1 - face.jaw * 0.3 * t ** 1.7;
+      v.y *= 1 + face.long * 0.13 * t ** 1.4;
+      v.z += face.long * 0.025 * front * t * t;
+    } else if (ny < 0.35) {
+      // tulang pipi/pelipis sedikit tegas
+      const k = 1 - Math.abs(ny - 0.12) / 0.23;
+      if (k > 0) v.x *= 1 + 0.02 * k;
+    }
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * Tekstur rambut bergelombang: permukaan digeser sepanjang normal dengan pola gelombang
+ * searah aliran rambut sehingga tampak bertekstur (bukan bola licin).
+ */
+function wavyGeometry(src: THREE.BufferGeometry, amp: number, freq: number, seed: number) {
+  src.deleteAttribute('uv');
+  src.deleteAttribute('normal');
+  const g = mergeVertices(src);
+  src.dispose();
+  g.computeVertexNormals();
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const n = g.getAttribute('normal') as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  const nv = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    nv.fromBufferAttribute(n, i);
+    const f =
+      0.6 * Math.sin(v.x * freq + v.z * freq * 0.35 + seed) +
+      0.4 * Math.sin(v.y * freq * 1.4 - v.x * freq * 0.6 + seed * 1.7) * Math.sin(v.z * freq * 0.9 + seed * 0.6) +
+      0.22 * Math.sin(v.x * freq * 2.6 - v.z * freq * 1.1 + seed * 2.3) * Math.sin(v.y * freq * 2.2 + seed); // tekstur halus
+    v.addScaledVector(nv, f * amp);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * Kulit bola parsial dengan batas atas/bawah yang berubah mengikuti sudut keliling (phi):
+ * dipakai untuk rambut pendek samping/belakang yang garis bawahnya melengkung
+ * (tinggi di atas telinga, turun di tengkuk). Konvensi sudut sama dengan SphereGeometry.
+ */
+function shellGeometry(r: number, ph0: number, ph1: number, t0: (phi: number) => number, t1: (phi: number) => number, ws: number, hs: number, grad?: [THREE.Color, THREE.Color]) {
+  const pos: number[] = [];
+  const col: number[] = [];
+  const c = new THREE.Color();
+  const nor: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  for (let iy = 0; iy <= hs; iy++) {
+    for (let ix = 0; ix <= ws; ix++) {
+      const phi = ph0 + (ix / ws) * (ph1 - ph0);
+      const a = t0(phi);
+      const th = a + (iy / hs) * (t1(phi) - a);
+      const x = -Math.cos(phi) * Math.sin(th);
+      const y = Math.cos(th);
+      const z = Math.sin(phi) * Math.sin(th);
+      pos.push(x * r, y * r, z * r);
+      nor.push(x, y, z);
+      uv.push(ix / ws, 1 - iy / hs);
+      if (grad) {
+        c.copy(grad[0]).lerp(grad[1], (iy / hs) ** 0.8);
+        col.push(c.r, c.g, c.b);
+      }
+    }
+  }
+  const row = ws + 1;
+  for (let iy = 0; iy < hs; iy++) {
+    for (let ix = 0; ix < ws; ix++) {
+      const a = iy * row + ix + 1;
+      const b = iy * row + ix;
+      const c = (iy + 1) * row + ix;
+      const d = (iy + 1) * row + ix + 1;
+      idx.push(a, b, d, b, c, d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  if (grad) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+/** Senyum lebar memperlihatkan gigi atas, bibir penuh (digambar sebagai stiker melengkung) */
+function smileTexture(lips: string) {
+  return canvasTexture(256, 128, (g) => {
+    g.clearRect(0, 0, 256, 128);
+    const lipPath = () => {
+      g.beginPath();
+      g.moveTo(18, 46);
+      g.bezierCurveTo(60, 30, 104, 22, 128, 32); // bibir atas, busur cupid
+      g.bezierCurveTo(152, 22, 196, 30, 238, 46);
+      g.bezierCurveTo(212, 104, 170, 120, 128, 120); // bibir bawah penuh
+      g.bezierCurveTo(86, 120, 44, 104, 18, 46);
+      g.closePath();
+    };
+    g.fillStyle = lips;
+    lipPath();
+    g.fill();
+    // rongga mulut
+    g.beginPath();
+    g.moveTo(30, 50);
+    g.bezierCurveTo(80, 42, 176, 42, 226, 50);
+    g.bezierCurveTo(196, 96, 160, 104, 128, 104);
+    g.bezierCurveTo(96, 104, 60, 96, 30, 50);
+    g.closePath();
+    g.fillStyle = '#3d151b';
+    g.fill();
+    g.save();
+    g.clip();
+    // gigi atas
+    g.fillStyle = '#f6f1e8';
+    g.beginPath();
+    g.moveTo(26, 46);
+    g.bezierCurveTo(80, 40, 176, 40, 230, 46);
+    g.bezierCurveTo(200, 78, 160, 80, 128, 80);
+    g.bezierCurveTo(96, 80, 56, 78, 26, 46);
+    g.fill();
+    g.strokeStyle = 'rgba(150,140,130,0.55)';
+    g.lineWidth = 2;
+    for (const x of [100, 128, 156]) {
+      g.beginPath();
+      g.moveTo(x, 44);
+      g.lineTo(x + (x - 128) * 0.06, 76);
+      g.stroke();
+    }
+    // lidah samar
+    g.fillStyle = '#a2434c';
+    g.beginPath();
+    g.ellipse(128, 104, 46, 12, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    // kilau bibir bawah
+    g.fillStyle = 'rgba(255,255,255,0.18)';
+    g.beginPath();
+    g.ellipse(128, 112, 34, 4, 0, 0, Math.PI * 2);
+    g.fill();
+  });
+}
+
 /** Papan nama kardus khas ospek */
 function ospekTexture(name: string) {
   return canvasTexture(256, 192, (g) => {
@@ -186,7 +348,7 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
   const pants = track(new Phys({ color: pantsColor, roughness: 0.66, sheen: 0.35, sheenColor: new THREE.Color('#8aa0c8') }));
   const shoe = track(new Phys({ color: def.outfit === 'shirt' ? '#16181d' : '#dfe5ee', roughness: def.outfit === 'shirt' ? 0.3 : 0.45, clearcoat: def.outfit === 'shirt' ? 0.9 : 0.4 }));
   const sole = track(new Std({ color: def.outfit === 'shirt' ? '#3a3f4a' : def.color, roughness: 0.45 }));
-  const hair = track(new Phys({ color: def.hair, roughness: 0.4, clearcoat: def.hairStyle === 'sidepart' || def.hairStyle === 'slick' ? 0.8 : 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: shade(def.hair, 2.4) }));
+  const hair = track(new Phys({ color: def.hair, roughness: def.hairStyle === 'wavy' ? 0.5 : 0.4, clearcoat: def.hairStyle === 'sidepart' || def.hairStyle === 'slick' ? 0.8 : def.hairStyle === 'wavy' ? 0.15 : 0.35, clearcoatRoughness: 0.4, sheen: def.hairStyle === 'wavy' ? 0.25 : 0.4, sheenColor: shade(def.hair, 2.4) }));
   const eyeMat = track(new Phys({ color: '#10131f', roughness: 0.08, clearcoat: 1 }));
   const irisMat = track(new Std({ color: shade(def.color, 0.75), roughness: 0.2, emissive: def.color, emissiveIntensity: 0.25 }));
   const white = track(new Std({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.9 }));
@@ -383,29 +545,85 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
   head.position.set(0, 1.3, 0);
   body.add(head);
   const H = (x: number, y: number, z: number) => [x, y + 0.3, z] as [number, number, number];
-  head.add(mesh(S(0.4, 48, 32), skin, H(0, 0, 0), [0, 0, 0], [1, 0.95, 0.94]));
-  for (const side of [-1, 1]) head.add(mesh(S(0.075, 16, 12), skin, H(side * 0.39, -0.03, -0.01), [0, 0, 0], [0.55, 1, 0.8]));
+  const face = def.face;
+  head.add(mesh(face ? track(shapedHead(0.4, face, seg(48), seg(32))) : S(0.4, 48, 32), skin, H(0, 0, 0), [0, 0, 0], [1, 0.95, 0.94]));
+  const earK = face?.ear ?? 1;
+  for (const side of [-1, 1]) head.add(mesh(S(0.075, 16, 12), skin, H(side * (0.39 + (earK - 1) * 0.05), -0.035, -0.01), [0, 0, side * -0.08], [0.55 * (face ? 1.1 : 1), earK, 0.8 * earK]));
 
   const eyes: THREE.Group[] = [];
-  for (const side of [-1, 1]) {
-    const e = new THREE.Group();
-    e.position.set(...H(side * 0.145, -0.035, 0.333));
-    e.rotation.y = side * 0.38;
-    e.add(mesh(S(0.064, 24, 16), eyeMat, [0, 0, 0], [0, 0, 0], [0.84, 1.18, 0.55]));
-    e.add(mesh(S(0.04, 20, 12), irisMat, [0, -0.018, 0.016], [0, 0, 0], [0.9, 1, 0.5]));
-    e.add(mesh(S(0.019, 12, 8), white, [0.018 * -side + 0.006, 0.03, 0.032]));
-    e.add(mesh(S(0.009, 8, 6), white, [-0.014, -0.028, 0.034]));
-    eyes.push(e);
-    head.add(e);
-    const browColor = def.hairStyle === 'gray' ? hair : def.surgicalCap ? track(new Std({ color: '#1b1620', roughness: 0.6 })) : hair;
-    head.add(mesh(track(new THREE.CapsuleGeometry(0.012, 0.075, 4, 8)), browColor, H(side * 0.15, 0.085, 0.345), [0, side * 0.35, Math.PI / 2 + side * 0.12]));
-    const cheek = mesh(track(new THREE.CircleGeometry(0.055, 24)), blush, H(side * 0.235, -0.135, 0.29));
-    cheek.rotation.y = side * 0.62;
-    cheek.castShadow = false;
-    head.add(cheek);
+  if (!face) {
+    for (const side of [-1, 1]) {
+      const e = new THREE.Group();
+      e.position.set(...H(side * 0.145, -0.035, 0.333));
+      e.rotation.y = side * 0.38;
+      e.add(mesh(S(0.064, 24, 16), eyeMat, [0, 0, 0], [0, 0, 0], [0.84, 1.18, 0.55]));
+      e.add(mesh(S(0.04, 20, 12), irisMat, [0, -0.018, 0.016], [0, 0, 0], [0.9, 1, 0.5]));
+      e.add(mesh(S(0.019, 12, 8), white, [0.018 * -side + 0.006, 0.03, 0.032]));
+      e.add(mesh(S(0.009, 8, 6), white, [-0.014, -0.028, 0.034]));
+      eyes.push(e);
+      head.add(e);
+      const browColor = def.hairStyle === 'gray' ? hair : def.surgicalCap ? track(new Std({ color: '#1b1620', roughness: 0.6 })) : hair;
+      head.add(mesh(track(new THREE.CapsuleGeometry(0.012, 0.075, 4, 8)), browColor, H(side * 0.15, 0.085, 0.345), [0, side * 0.35, Math.PI / 2 + side * 0.12]));
+      const cheek = mesh(track(new THREE.CircleGeometry(0.055, 24)), blush, H(side * 0.235, -0.135, 0.29));
+      cheek.rotation.y = side * 0.62;
+      cheek.castShadow = false;
+      head.add(cheek);
+    }
+    head.add(mesh(S(0.024, 12, 8), skin, H(0, -0.09, 0.372)));
+    head.add(mesh(track(new THREE.TorusGeometry(0.046, 0.011, 8, 20, Math.PI)), mouth, H(0, -0.175, 0.352), [-0.3, 0, Math.PI]));
+  } else {
+    // ---- Wajah khusus: mata almond agak sayu, alis tebal, hidung bulat, senyum lebar ----
+    const sclera = track(new Std({ color: '#f2ede6', roughness: 0.3 }));
+    const irisF = track(new Phys({ color: face.iris, roughness: 0.15, clearcoat: 1 }));
+    const lashMat = track(new Std({ color: '#120d10', roughness: 0.6 }));
+    const skinDark = track(new Phys({ color: shade(def.skin, 0.78), roughness: 0.6 }));
+    const lidGeo = track(new THREE.SphereGeometry(0.066, seg(24), seg(12), 0, Math.PI * 2, 0, 1.2));
+    for (const side of [-1, 1]) {
+      const e = new THREE.Group();
+      e.position.set(...H(side * 0.142, -0.04, 0.334));
+      e.rotation.set(0, side * 0.38, side * 0.07);
+      e.scale.setScalar(1.1);
+      e.add(mesh(S(0.062, 24, 16), sclera, [0, 0, 0], [0, 0, 0], [1.08, 0.74, 0.5]));
+      e.add(mesh(S(0.038, 20, 14), irisF, [0, -0.004, 0.018], [0, 0, 0], [0.92, 0.95, 0.45]));
+      e.add(mesh(S(0.019, 12, 8), eyeMat, [0, -0.004, 0.026], [0, 0, 0], [1, 1, 0.4]));
+      e.add(mesh(S(0.011, 10, 6), white, [0.012 * -side + 0.004, 0.011, 0.034]));
+      e.add(mesh(S(0.005, 8, 6), white, [-0.01 * -side, -0.016, 0.034]));
+      // kelopak atas (agak sayu) + garis bulu mata
+      e.add(mesh(lidGeo, skin, [0, 0.003, 0.004], [0.18, 0, 0], [1.1, 0.78, 0.6]));
+      e.add(mesh(track(new THREE.TorusGeometry(0.062, 0.0065, 6, seg(24), Math.PI)), lashMat, [0, -0.006, 0.02], [0, 0, 0], [1.1, 0.42, 1]));
+      // lipatan kelopak
+      e.add(mesh(track(new THREE.TorusGeometry(0.064, 0.0035, 5, seg(20), Math.PI * 0.8)), skinDark, [0.003 * side, 0.014, 0.022], [0, 0, Math.PI * 0.1], [1.05, 0.42, 1]));
+      eyes.push(e);
+      head.add(e);
+      // alis tebal, hampir lurus, ekor sedikit turun
+      head.add(mesh(track(new THREE.CapsuleGeometry(0.017, 0.07, 4, 10)), hair, H(side * 0.135, 0.068, 0.35), [0, side * 0.32, Math.PI / 2 + side * 0.06], [1, 1, 0.55]));
+      head.add(mesh(track(new THREE.CapsuleGeometry(0.012, 0.045, 4, 8)), hair, H(side * 0.205, 0.062, 0.318), [0, side * 0.62, Math.PI / 2 - side * 0.28], [1, 1, 0.55]));
+      const cheek = mesh(track(new THREE.CircleGeometry(0.05, 24)), blush, H(side * 0.235, -0.14, 0.29));
+      cheek.rotation.y = side * 0.62;
+      cheek.scale.setScalar(0.9);
+      cheek.castShadow = false;
+      cheek.material = track(new THREE.MeshBasicMaterial({ color: '#e07a72', transparent: true, opacity: 0.16, depthWrite: false }));
+      head.add(cheek);
+      // cuping hidung
+      head.add(mesh(S(0.02, 12, 8), skin, H(side * 0.031, -0.112, 0.356), [0, 0, 0], [1, 0.85, 0.9]));
+      head.add(mesh(S(0.0075, 8, 6), track(new Std({ color: '#4a2219', roughness: 0.8 })), H(side * 0.017, -0.124, 0.382), [0, 0, 0], [1.4, 0.6, 1]));
+      // tulang rahang & dagu (bayangan halus)
+    }
+    // batang & ujung hidung bulat
+    head.add(mesh(track(new THREE.CapsuleGeometry(0.012, 0.05, 4, 8)), skin, H(0, -0.05, 0.372), [-0.12, 0, 0]));
+    head.add(mesh(S(0.03, 16, 12), skin, H(0, -0.1, 0.374), [0, 0, 0], [1.22, 0.95, 0.95]));
+    // senyum: stiker melengkung mengikuti permukaan wajah bagian bawah
+    const R = 0.34;
+    const arc = 0.52;
+    const smile = new THREE.Group();
+    smile.position.set(...H(0, -0.19, 0.326 + face.long * 0.012));
+    smile.rotation.x = 0.5;
+    const smileMat = track(new THREE.MeshStandardMaterial({ map: track(smileTexture(face.lips)), transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    const sm = mesh(track(new THREE.CylinderGeometry(R, R, 0.088, seg(20), 1, true, -arc / 2, arc)), smileMat, [0, 0, -R + 0.006]);
+    sm.castShadow = false;
+    smile.add(sm);
+    head.add(smile);
   }
-  head.add(mesh(S(0.024, 12, 8), skin, H(0, -0.09, 0.372)));
-  head.add(mesh(track(new THREE.TorusGeometry(0.046, 0.011, 8, 20, Math.PI)), mouth, H(0, -0.175, 0.352), [-0.3, 0, Math.PI]));
   if (def.mustache) {
     for (const side of [-1, 1]) head.add(mesh(S(0.05, 14, 10), hair, H(side * 0.045, -0.13, 0.365), [0, 0, side * -0.35], [1.1, 0.42, 0.55]));
   }
@@ -463,6 +681,56 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
           if (v.y < 0.05) continue;
           head.add(mesh(S(0.085 + (i % 3) * 0.01, 12, 10), hair, H(v.x * 0.41, v.y * 0.39 + 0.03, v.z * 0.4 - 0.01)));
         }
+        break;
+      }
+      case 'wavy': {
+        // Atas tebal bergelombang disapu ke atas dengan belahan tengah; samping & belakang
+        // dipotong tipis bergradasi (low fade) dengan cambang pendek di depan telinga.
+        const mix = (k: number) => new THREE.Color(def.hair).lerp(new THREE.Color(def.skin), k);
+        const fadeGrad = track(new Phys({ color: '#ffffff', vertexColors: true, roughness: 0.85 }));
+        const fadeDark = track(new Phys({ color: mix(0.04), roughness: 0.85 }));
+        // Rambut pendek samping & belakang (bagian depan terbuka untuk dahi). Garis bawahnya
+        // melengkung: setinggi atas telinga di samping, turun ke tengkuk di belakang;
+        // di bawahnya pita tipis yang lebih terang sebagai gradasi ke kulit (fade).
+        const open = 1.05; // sudut bukaan depan dari tengah (garis rambut pelipis)
+        const ph0 = Math.PI / 2 + open;
+        const ph1 = Math.PI / 2 - open + Math.PI * 2;
+        const sm = (a: number, b: number, x: number) => {
+          const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        };
+        const lowAt = (phi: number) => {
+          // jarak sudut dari depan wajah (0 = depan, π = belakang)
+          const af = Math.abs(((((phi - Math.PI / 2) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+          const back = Math.max(0, -Math.cos(af));
+          let t = 0.485 + 0.13 * back ** 1.5; // atas telinga -> tengkuk
+          t -= 0.09 * (1 - sm(open, open + 0.2, af)); // pelipis: naik ke sudut dahi
+          t += 0.05 * sm(open + 0.12, open + 0.25, af) * (1 - sm(1.45, 1.53, af)); // cambang
+          return Math.PI * t;
+        };
+        const shellMesh = (r: number, t0: (phi: number) => number, t1: (phi: number) => number, mat: THREE.Material, grad?: [THREE.Color, THREE.Color]) =>
+          head.add(mesh(track(shellGeometry(r, ph0, ph1, t0, t1, seg(56), seg(18), grad)), mat, H(0, 0.01, -0.005), [0, 0, 0], [1.02, 0.97, 0.97]));
+        shellMesh(0.411, () => 0, lowAt, fadeDark);
+        // gradasi: gelap rambut -> warna kulit (keduanya warna linear, sama seperti material kulit)
+        shellMesh(0.4075, (phi) => lowAt(phi) - 0.03 * Math.PI, (phi) => lowAt(phi) + 0.07 * Math.PI, fadeGrad, [mix(0.04), new THREE.Color(def.skin)]);
+        const clump = (r: number, p: [number, number, number], rot: [number, number, number], scl: [number, number, number], seed: number, amp = 0.012, freq = 40) =>
+          head.add(mesh(track(wavyGeometry(new THREE.SphereGeometry(r, seg(30), seg(22)), amp, freq, seed)), hair, H(...p), rot, scl));
+        // massa utama (volume ke atas & ke depan)
+        clump(0.3, [0, 0.29, 0.0], [-0.25, 0, 0], [1.34, 0.8, 1.28], 1, 0.011, 34);
+        for (const side of [-1, 1]) {
+          // sayap depan dari belahan tengah, menyapu ke atas lalu ke samping
+          clump(0.18, [side * 0.13, 0.32, 0.2], [-0.95, side * 0.3, side * -0.38], [1.12, 0.62, 1.05], 2 + side, 0.013, 44);
+          // sapuan pelipis
+          clump(0.14, [side * 0.31, 0.25, 0.1], [-0.4, side * 0.45, side * -1.1], [1.0, 0.55, 1.0], 4 + side, 0.012, 46);
+          // volume di atas samping yang tipis
+          clump(0.14, [side * 0.33, 0.22, -0.08], [0, 0, side * -0.75], [0.8, 0.52, 1.2], 6 + side, 0.012, 42);
+          // ombak di puncak kepala
+          clump(0.13, [side * 0.08, 0.45, 0.06 - side * 0.04], [-0.35, 0, side * -0.45], [1.1, 0.58, 1.2], 8 + side, 0.013, 48);
+          clump(0.13, [side * 0.21, 0.36, -0.12], [0.2, 0, side * -0.7], [1.0, 0.55, 1.15], 10 + side, 0.012, 44);
+          // ujung sapuan yang melengkung naik di atas belahan tengah
+          clump(0.08, [side * 0.06, 0.37, 0.31], [-1.1, side * 0.2, side * -0.3], [0.9, 0.55, 0.8], 14 + side, 0.01, 52);
+        }
+        clump(0.14, [0, 0.38, -0.17], [0.35, 0, 0], [1.3, 0.55, 1.0], 12, 0.012, 42);
         break;
       }
       case 'gray': {
@@ -575,10 +843,10 @@ export function createHero(def: HeroDef, opts: { lite?: boolean } = {}): HeroRig
       if (blinkT >= 0) {
         const p = (t - blinkT) / 0.14;
         const s = p < 0.5 ? 1 - p * 1.8 : 0.1 + (p - 0.5) * 1.8;
-        eyes.forEach((e) => (e.scale.y = Math.max(0.1, Math.min(1, s))));
+        eyes.forEach((e) => (e.scale.y = e.scale.x * Math.max(0.1, Math.min(1, s))));
         if (p >= 1) {
           blinkT = -1;
-          eyes.forEach((e) => (e.scale.y = 1));
+          eyes.forEach((e) => (e.scale.y = e.scale.x));
           nextBlink = t + 2 + Math.random() * 3.5;
         }
       }

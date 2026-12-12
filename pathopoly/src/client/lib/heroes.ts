@@ -7,10 +7,29 @@ import { AVATARS, PAWNS, type PawnId } from '../../engine/pieces';
  * terikat satu-satu dengan pion pada engine (id hero = id pion), sehingga protokol permainan
  * & aturan tidak berubah: memilih hero berarti memilih pion. Hero hanya kosmetik.
  */
-/** sidepart: disisir ke sisi kanan (dilihat dari depan) */
-export type HairStyle = 'short' | 'spiky' | 'slick' | 'sidepart' | 'curly' | 'gray';
+/**
+ * sidepart: disisir ke sisi kanan (dilihat dari depan)
+ * wavy: atas tebal bergelombang disapu ke atas dengan belahan tengah, samping tipis (fade)
+ */
+export type HairStyle = 'short' | 'spiky' | 'slick' | 'sidepart' | 'curly' | 'gray' | 'wavy';
 export type Prop = 'brain' | 'bone' | 'chart' | 'book' | 'pencil' | 'virus';
 export type Outfit = 'coat' | 'scrubs' | 'shirt';
+
+/**
+ * Struktur wajah khusus yang mengikuti wajah asli anggota tim. Tanpa ini hero memakai
+ * wajah chibi bulat standar. Dengan ini: kepala lonjong berahang tegas, alis tebal, mata
+ * almond agak sayu, hidung berujung bulat, bibir penuh dengan senyum lebar.
+ */
+export interface FaceDef {
+  /** 0..1: rahang menyempit ke dagu (bentuk V) */
+  jaw: number;
+  /** 0..1: wajah bagian bawah lebih panjang */
+  long: number;
+  iris: string;
+  lips: string;
+  /** skala telinga (1 = standar) */
+  ear: number;
+}
 
 export interface HeroDef {
   id: PawnId;
@@ -29,6 +48,7 @@ export interface HeroDef {
   skin: string;
   hair: string;
   hairStyle: HairStyle;
+  face?: FaceDef;
   outfit: Outfit;
   /** Kompatibilitas: berjas dokter */
   coat: boolean;
@@ -87,9 +107,10 @@ export const HEROES: HeroDef[] = [
     motto: 'Tulang patah bisa disambung, semangat jangan sampai patah.',
     color: '#f97316',
     scrub: '#e8661a',
-    skin: '#c98e62',
-    hair: '#1b1620',
-    hairStyle: 'spiky',
+    skin: '#b87c50',
+    hair: '#16110f',
+    hairStyle: 'wavy',
+    face: { jaw: 0.85, long: 0.7, iris: '#3b2417', lips: '#b0646a', ear: 1.15 },
     outfit: 'coat',
     stethoscope: true,
     prop: 'bone',

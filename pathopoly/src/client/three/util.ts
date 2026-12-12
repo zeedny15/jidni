@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-const KEEP = new Set(['position', 'normal', 'uv']);
+const KEEP = new Set(['position', 'normal', 'uv', 'color']);
 
 /** Siapkan geometri agar dapat digabung: non-indeks, atribut seragam, transformasi diterapkan */
 function prep(src: THREE.BufferGeometry, m: THREE.Matrix4) {
@@ -115,6 +115,7 @@ export function toStandardMaterials(root: THREE.Object3D, cache = new Map<THREE.
         opacity: p.opacity,
         side: p.side,
         depthWrite: p.depthWrite,
+        vertexColors: p.vertexColors,
         map: p.map,
       });
       cache.set(src, r);
