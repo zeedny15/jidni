@@ -185,6 +185,7 @@ export async function ensureFonts(specs: string[]) {
 
 export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const easeOutCubic = (x: number) => 1 - (1 - clamp01(x)) ** 3;
+export const easeInOutSine = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(x));
 export const easeInOut = (x: number) => {
   const t = clamp01(x);
   return t * t * (3 - 2 * t);

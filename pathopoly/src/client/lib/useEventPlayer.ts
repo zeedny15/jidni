@@ -113,11 +113,15 @@ export function useEventPlayer(state: GameState) {
           sfx.step();
           await wait(200);
         } else {
+          // Pion melompat satu petak demi satu petak sampai jumlah mata dadu.
+          // Jeda langkah sedikit lebih panjang dari lompatan papan 3D (0,24 dtk)
+          // supaya tiap pendaratan di petak terlihat jelas.
+          const stepMs = e.steps > 10 ? 250 : 290;
           for (let k = 1; k <= e.steps; k++) {
             const p = (((e.from + e.dir * k) % BOARD_SIZE) + BOARD_SIZE) % BOARD_SIZE;
             set((f) => ({ positions: { ...f.positions, [e.playerId]: p } }));
             sfx.step();
-            await wait(e.steps > 10 ? 105 : 150);
+            await wait(stepMs);
           }
         }
         set({ moving: null });

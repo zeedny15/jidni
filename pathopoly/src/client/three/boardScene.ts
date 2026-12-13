@@ -18,7 +18,7 @@ import { GROUPS } from '../../engine/data';
 import { heroOf } from '../lib/heroes';
 import { createHero, type HeroRig } from './hero';
 import { Palette, buildSquareModel, type ModelAnim } from './organs';
-import { canvasTexture, clamp01, easeOutBack, easeOutCubic, ensureFonts, glowTexture, roundRect } from './util';
+import { canvasTexture, clamp01, easeInOutSine, easeOutBack, easeOutCubic, ensureFonts, glowTexture, roundRect } from './util';
 
 export type Quality = 'high' | 'low';
 
@@ -525,7 +525,10 @@ interface Pawn {
   color: string;
   square: number;
   queue: { to: THREE.Vector3; square: number; dur: number; height: number; real: boolean }[];
-  hop: { from: THREE.Vector3; to: THREE.Vector3; t0: number; dur: number; height: number; real: boolean } | null;
+  /** p = kemajuan lompatan 0..1 (dihitung per frame, bukan dari jam dinding) */
+  hop: { from: THREE.Vector3; to: THREE.Vector3; p: number; dur: number; height: number; real: boolean } | null;
+  /** waktu mendarat terakhir, untuk efek pegas saat menapak */
+  landT: number;
   yaw: number;
   targetYaw: number;
   shadow: THREE.Mesh;
@@ -1103,6 +1106,9 @@ export async function createBoardScene(
   scene.add(arrow);
   let activeId: string | null = null;
   const PAWN_SCALE = 0.36;
+  /** durasi & tinggi satu lompatan per petak */
+  const HOP_DUR = 0.24;
+  const HOP_HEIGHT = 0.46;
 
   function slotFor(i: number, k: number, n: number, inside: boolean) {
     const t = TILES[i];
@@ -1146,7 +1152,7 @@ export async function createBoardScene(
       shadow.rotation.x = -Math.PI / 2;
       shadow.visible = lite || perfLevel > 0;
       scene.add(shadow);
-      pw = { id: p.id, rig, holder, color: p.color, square: -1, queue: [], hop: null, yaw: Math.PI / 4, targetYaw: Math.PI / 4, shadow };
+      pw = { id: p.id, rig, holder, color: p.color, square: -1, queue: [], hop: null, landT: -1, yaw: Math.PI / 4, targetYaw: Math.PI / 4, shadow };
       pawns.set(p.id, pw);
     }
     pw.color = p.color;
@@ -1226,12 +1232,13 @@ export async function createBoardScene(
     }
     const fwd = (((square - lastSquare) % BOARD_SIZE) + BOARD_SIZE) % BOARD_SIZE;
     const back = BOARD_SIZE - fwd;
-    if (fwd === 1 || back === 1) pw.queue.push({ to: target.clone(), square, dur: opts.reducedMotion ? 0.08 : 0.15, height: 0.34, real: true });
+    // satu petak = satu lompatan (durasi sama dengan jeda langkah di useEventPlayer)
+    if (fwd === 1 || back === 1) pw.queue.push({ to: target.clone(), square, dur: opts.reducedMotion ? 0.08 : HOP_DUR, height: HOP_HEIGHT, real: true });
     else if (back <= 3) {
       // mundur beberapa petak (kartu kesempatan)
       for (let k = 1; k <= back; k++) {
         const sq = (lastSquare - k + BOARD_SIZE) % BOARD_SIZE;
-        pw.queue.push({ to: k === back ? target.clone() : TILES[sq].pawn.clone(), square: sq, dur: 0.2, height: 0.3, real: true });
+        pw.queue.push({ to: k === back ? target.clone() : TILES[sq].pawn.clone(), square: sq, dur: HOP_DUR, height: HOP_HEIGHT * 0.85, real: true });
       }
     } else {
       // teleport/loncatan jauh
@@ -1244,28 +1251,40 @@ export async function createBoardScene(
     for (const pw of pawns.values()) {
       if (!pw.hop && pw.queue.length) {
         const next = pw.queue.shift()!;
-        // percepat bila antrean menumpuk
-        const speed = pw.queue.length > 2 ? 0.55 : 1;
-        pw.hop = { from: pw.holder.position.clone(), to: next.to, t0: t, dur: next.dur * speed, height: next.height, real: next.real };
+        // percepat hanya bila antrean benar-benar tertinggal jauh
+        const speed = pw.queue.length > 3 ? 0.6 : 1;
+        pw.hop = { from: pw.holder.position.clone(), to: next.to, p: 0, dur: next.dur * speed, height: next.height, real: next.real };
         pw.square = next.square;
         const dir = next.to.clone().sub(pw.holder.position);
         if (dir.lengthSq() > 0.0004) pw.targetYaw = Math.atan2(dir.x, dir.z);
       }
+      let sy = 1;
       if (pw.hop) {
-        const p = clamp01((t - pw.hop.t0) / pw.hop.dur);
-        pw.holder.position.lerpVectors(pw.hop.from, pw.hop.to, p < 1 ? easeOutCubic(p * 0.85 + 0.15 * p * p) : 1);
-        pw.holder.position.y = TOP + Math.sin(p * Math.PI) * pw.hop.height;
-        const squash = 1 + Math.sin(p * Math.PI) * 0.08;
-        pw.rig.root.scale.set(PAWN_SCALE / Math.sqrt(squash), PAWN_SCALE * squash, PAWN_SCALE / Math.sqrt(squash));
+        // Kemajuan per frame dibatasi agar setiap lompatan tergambar minimal 4 frame,
+        // sehingga tetap terlihat melompat walau HP sedang lambat (fps rendah).
+        pw.hop.p = Math.min(1, pw.hop.p + Math.min(dt, pw.hop.dur / 4) / pw.hop.dur);
+        const p = pw.hop.p;
+        const arc = Math.sin(p * Math.PI);
+        pw.holder.position.lerpVectors(pw.hop.from, pw.hop.to, p < 1 ? easeInOutSine(p) : 1);
+        pw.holder.position.y = TOP + arc * pw.hop.height;
+        // jongkok sebentar saat menolak, meregang di udara
+        sy = 1 + arc * 0.1 - Math.max(0, 1 - p / 0.14) * 0.12;
         if (p >= 1) {
           pw.holder.position.copy(pw.hop.to);
           pw.hop = null;
-          pw.rig.root.scale.setScalar(PAWN_SCALE);
+          if (pw.queue.length === 0 || pw.queue[0].real) pw.landT = t;
           if (!pw.queue.length) pw.targetYaw = Math.PI / 4;
         }
       } else {
         pw.holder.position.y = TOP;
       }
+      // pegas saat menapak petak
+      if (!pw.hop && pw.landT >= 0) {
+        const k = (t - pw.landT) / 0.16;
+        if (k < 1) sy = 1 - Math.sin(k * Math.PI) * 0.14;
+        else pw.landT = -1;
+      }
+      pw.rig.root.scale.set(PAWN_SCALE / Math.sqrt(sy), PAWN_SCALE * sy, PAWN_SCALE / Math.sqrt(sy));
       // putar menghadap arah
       let dy = pw.targetYaw - pw.yaw;
       while (dy > Math.PI) dy -= Math.PI * 2;

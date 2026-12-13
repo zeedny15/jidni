@@ -296,11 +296,17 @@ export function Board({ state, positions, activePlayerId, highlight, onTileClick
                 className="absolute"
                 initial={false}
                 animate={{ left: `${x}%`, top: `${y}%`, scale: active ? 1.14 : 0.94 }}
-                transition={{ type: 'spring', stiffness: walking ? 520 : 380, damping: walking ? 34 : 28, mass: 0.6 }}
+                transition={walking ? { duration: 0.24, ease: 'easeInOut' } : { type: 'spring', stiffness: 380, damping: 28, mass: 0.6 }}
                 style={{ translateX: '-50%', translateY: '-66%', zIndex: walking ? 40 : active ? 30 : 20 + k }}
               >
-                {/* lompatan kecil setiap langkah */}
-                <motion.div key={walking ? at : 'still'} initial={{ y: '0%' }} animate={walking ? { y: ['0%', '-42%', '0%'] } : { y: '0%' }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+                {/* satu lompatan setiap petak, lalu menapak dengan efek pegas */}
+                <motion.div
+                  key={walking ? at : 'still'}
+                  initial={{ y: '0%', scaleY: 1 }}
+                  animate={walking ? { y: ['0%', '-62%', '0%', '0%'], scaleY: [0.88, 1.08, 0.86, 1] } : { y: '0%', scaleY: 1 }}
+                  transition={{ duration: 0.29, times: [0, 0.42, 0.83, 1], ease: 'easeInOut' }}
+                  style={{ transformOrigin: '50% 100%' }}
+                >
                   <motion.div animate={active && !walking ? { y: [0, -3, 0] } : { y: 0 }} transition={active && !walking ? { repeat: Infinity, duration: 1.4, ease: 'easeInOut' } : {}}>
                     <div className="h-[max(18px,4.4cqw)] w-[max(18px,4.4cqw)]">
                       <HeroToken pawn={p.pawn} color={p.color} active={active} />
