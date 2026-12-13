@@ -53,7 +53,8 @@ dijelaskan juga di halaman **Cara Bermain → Catatan implementasi digital**.
 4. **Penguji** = pemain aktif berikutnya searah jarum jam (proposal: "pemain di sebelah kiri"). Pada mode
    online, penguji menilai dari perangkatnya; pada pass-and-play, perangkat diserahkan ke penguji. Tersedia
    juga mode **pilihan ganda** (opsional, dipilih saat membuat permainan): kunci benar + 3 pengecoh yang
-   diambil dari kunci kasus lain, dinilai otomatis.
+   diambil dari kunci kasus penyakit **kelompok sistem organ lain** (agar tidak ada pengecoh yang ikut
+   benar), dinilai otomatis.
 5. **Kartu kasus pada petak penyakit** adalah kartu milik penyakit itu (sesuai proposal); petak Kasus Klinis
    dan upaya keluar isolasi memakai kartu teratas tumpukan teracak, lalu kartu dikembalikan ke bawah.
 6. **Isolasi:** satu upaya keluar per giliran (lempar kembar *atau* jawab kartu). Keluar karena kembar →
@@ -75,6 +76,20 @@ dijelaskan juga di halaman **Cara Bermain → Catatan implementasi digital**.
     tergadai), dan kartu Bebas Isolasi diserahkan ke penagih; bila penagih bank, petak kembali ke bank
     tanpa gadai dan kartu kembali ke tumpukan.
 13. **Bank** dijalankan otomatis oleh aplikasi (proposal: satu pemain menjadi bank).
+
+## 3. Tambahan atas permintaan tim (di luar proposal)
+
+1. **Variasi soal kartu kasus klinis.** Jumlah kartu tetap **22, satu per penyakit** (sesuai proposal),
+   tetapi setiap kartu memiliki **5 variasi soal** bertopik penyakit yang sama:
+   - Variasi 1 = teks Tabel 2.2 proposal, tidak diubah (`CLINICAL_CASES` di `data.ts`).
+   - Variasi 2–5 = soal tambahan di [`src/engine/caseVariants.ts`](../src/engine/caseVariants.ts) —
+     **bukan dari proposal, perlu ditinjau tim**. Daftar lengkapnya untuk ditinjau ada di
+     [`VARIASI_SOAL.md`](VARIASI_SOAL.md).
+   - Setiap kali kartu dibuka (petak penyakit, petak Kasus Klinis, atau upaya keluar isolasi), variasi
+     dipilih **acak tanpa pengulangan** sampai kelima variasi keluar, lalu diacak ulang; putaran baru tidak
+     dibuka dengan soal yang baru saja keluar. Jadi pemain berikutnya yang membuka kartu yang sama
+     mendapat soal berbeda. Pemilihan dilakukan di game engine (server pada mode online) — `pickVariant`.
+   - Diuji di: data (*5 variasi per kartu*), engine (*Variasi soal kartu kasus klinis*).
 
 Bila tim PATHOPOLY menetapkan ketentuan resmi yang berbeda untuk poin-poin di atas, sebagian besar cukup
 diubah di `src/engine/data.ts` (konstanta `RULES`) atau satu fungsi di `src/engine/engine.ts`, lalu test

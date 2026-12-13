@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, Eye, Gavel, Send, UserCheck, X } from 'lucide-react';
 import type { Question } from '../../../engine/types';
-import { CLINICAL_CASES } from '../../../engine/data';
+import { caseText } from '../../../engine/data';
 import { BOARD } from '../../../engine/board';
 import { CaseFace, FlipCard } from '../Cards';
 import { canActAs, type GameController } from '../../lib/controller';
@@ -25,7 +25,7 @@ export function QuestionPanel({ c, q }: { c: GameController; q: Question }) {
   const [choice, setChoice] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [revealLocal, setRevealLocal] = useState(false);
-  const card = CLINICAL_CASES.find((x) => x.no === q.cardNo)!;
+  const card = caseText(q.cardNo, q.variant ?? 0);
 
   useEffect(() => {
     const t = setTimeout(() => setFlipped(true), 350);
@@ -64,7 +64,7 @@ export function QuestionPanel({ c, q }: { c: GameController; q: Question }) {
       <div className="rounded-xl bg-white/5 px-3 py-2 text-center text-[13px] font-medium text-brand-100 ring-1 ring-white/10">{PURPOSE[q.purpose]}</div>
 
       <FlipCard kind="clinical" flipped={flipped}>
-        <CaseFace cardNo={q.cardNo} showAnswer={showKey} />
+        <CaseFace cardNo={q.cardNo} variant={q.variant ?? 0} showAnswer={showKey} />
       </FlipCard>
 
       </div>

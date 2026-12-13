@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { Award, BookOpenCheck, ClipboardPlus, HelpCircle, Layers, Lock } from 'lucide-react';
 import { BOARD } from '../../engine/board';
-import { CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, RULES } from '../../engine/data';
+import { CASE_VARIANTS, CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, RULES, caseText } from '../../engine/data';
 import { mortgageValue, redeemCost, rentTable } from '../../engine/engine';
 import type { GameState } from '../../engine/types';
 import { OrganIcon, SquareIcon } from './Icons';
@@ -248,8 +248,9 @@ export function FlipCard({ kind, flipped, children, className = '' }: { kind: 'c
   );
 }
 
-export function CaseFace({ cardNo, showAnswer = false }: { cardNo: number; showAnswer?: boolean }) {
+export function CaseFace({ cardNo, variant = 0, showAnswer = false }: { cardNo: number; variant?: number; showAnswer?: boolean }) {
   const c = CLINICAL_CASES.find((x) => x.no === cardNo)!;
+  const t = caseText(cardNo, variant);
   const d = DISEASES.find((x) => x.id === c.diseaseId)!;
   const g = GROUPS[d.group];
   return (
@@ -269,13 +270,16 @@ export function CaseFace({ cardNo, showAnswer = false }: { cardNo: number; showA
             </span>
           )}
           <div className="text-[12px] font-bold uppercase tracking-wider text-brand-700">{c.diseaseName}</div>
+          <span className="ml-auto shrink-0 rounded-full bg-brand-100 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-brand-800" title={t.variant === 0 ? 'Soal dari Tabel 2.2 proposal' : 'Variasi soal tambahan'}>
+            Soal {t.variant + 1}/{CASE_VARIANTS}
+          </span>
         </div>
-        <p className="text-[15px] leading-relaxed text-navy-800">{c.vignette}</p>
-        <p className="rounded-xl bg-navy-900 px-4 py-3 font-display text-lg font-bold leading-snug text-white">{c.question}</p>
+        <p className="text-[15px] leading-relaxed text-navy-800">{t.vignette}</p>
+        <p className="rounded-xl bg-navy-900 px-4 py-3 font-display text-lg font-bold leading-snug text-white">{t.question}</p>
         {showAnswer && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border-2 border-dashed border-brand-500 bg-brand-50 p-3">
             <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-brand-700">Kunci jawaban</div>
-            <p className="text-[14px] font-medium leading-relaxed text-navy-900">{c.answer}</p>
+            <p className="text-[14px] font-medium leading-relaxed text-navy-900">{t.answer}</p>
           </motion.div>
         )}
       </div>

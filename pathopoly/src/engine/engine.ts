@@ -4,7 +4,7 @@
  * HANYA terjadi melalui applyAction(). Server memakai fungsi yang sama untuk
  * memvalidasi setiap tindakan pemain secara otoritatif.
  */
-import { CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, RULES, type GroupId } from './data';
+import { CASE_VARIANTS, CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, RULES, caseText, type GroupId } from './data';
 import {
   BOARD,
   BOARD_SIZE,
@@ -89,6 +89,8 @@ export function createGame(id: string, setups: PlayerSetup[], settings: Partial<
     bank: { modules: RULES.moduleTokens, certificates: RULES.certificateTokens },
     chanceDeck: shuffle(CHANCE_CARDS.map((c) => c.no), ctx.rng),
     clinicalDeck: shuffle(CLINICAL_CASES.map((c) => c.no), ctx.rng),
+    caseBags: {},
+    caseLast: {},
     stage: 'initialRoll',
     current: 0,
     turnNumber: 0,
@@ -357,11 +359,41 @@ function releaseFromIsolation(state: GameState, ctx: Ctx, p: PlayerState, how: s
   log(state, ctx, `${p.name} keluar dari Ruang Isolasi (${how}).`, 'good', p.id);
 }
 
+/**
+ * Pilih variasi soal untuk kartu `cardNo`: acak tanpa pengulangan sampai kelima variasi keluar,
+ * lalu diacak ulang (putaran baru tidak dibuka dengan variasi yang baru saja keluar).
+ */
+export function pickVariant(state: GameState, ctx: Ctx, cardNo: number): number {
+  const bags = (state.caseBags ??= {});
+  const last = (state.caseLast ??= {});
+  let bag = bags[cardNo];
+  if (!bag || bag.length === 0) {
+    bag = shuffle(
+      Array.from({ length: CASE_VARIANTS }, (_, i) => i),
+      ctx.rng,
+    );
+    if (bag.length > 1 && bag[0] === last[cardNo]) {
+      const j = 1 + Math.floor(ctx.rng() * (bag.length - 1));
+      [bag[0], bag[j]] = [bag[j], bag[0]];
+    }
+  }
+  const variant = bag.shift()!;
+  bags[cardNo] = bag;
+  last[cardNo] = variant;
+  return variant;
+}
+
+const groupOfCard = (cardNo: number) => {
+  const id = CLINICAL_CASES.find((c) => c.no === cardNo)!.diseaseId;
+  return DISEASES.find((d) => d.id === id)!.group;
+};
+
 function makeQuestion(state: GameState, ctx: Ctx, cardNo: number, purpose: QuestionPurpose, answererId: string, extra: Partial<Question> = {}): Question {
   state.questionSeq++;
   const q: Question = {
     id: state.questionSeq,
     cardNo,
+    variant: pickVariant(state, ctx, cardNo),
     purpose,
     answererId,
     examinerId: nextActiveId(state, answererId),
@@ -377,11 +409,15 @@ function makeQuestion(state: GameState, ctx: Ctx, cardNo: number, purpose: Quest
     ...extra,
   };
   if (q.mode === 'choice') {
-    const correct = CLINICAL_CASES.find((c) => c.no === cardNo)!.answer;
+    const correct = caseText(cardNo, q.variant).answer;
+    // Pengecoh: kunci jawaban penyakit dari kelompok sistem organ lain (variasi acak)
+    const group = groupOfCard(cardNo);
     const others = shuffle(
-      CLINICAL_CASES.filter((c) => c.no !== cardNo).map((c) => c.answer),
+      CLINICAL_CASES.filter((c) => c.no !== cardNo && groupOfCard(c.no) !== group),
       ctx.rng,
-    ).slice(0, 3);
+    )
+      .slice(0, 3)
+      .map((c) => caseText(c.no, Math.floor(ctx.rng() * CASE_VARIANTS)).answer);
     const options = shuffle([correct, ...others], ctx.rng);
     q.options = options;
     q.correctOption = options.indexOf(correct);
@@ -1161,8 +1197,9 @@ function judge(state: GameState, ctx: Ctx, q: Question, correct: boolean): void 
   else p.stats.wrong++;
   emit(state, { type: 'answer', playerId: p.id, correct, cardNo: q.cardNo });
   const card = CLINICAL_CASES.find((c) => c.no === q.cardNo)!;
+  const text = caseText(q.cardNo, q.variant ?? 0);
   log(state, ctx, `${p.name} menjawab ${correct ? 'BENAR' : 'SALAH'} — ${card.diseaseName}.`, correct ? 'good' : 'bad', p.id);
-  log(state, ctx, `Kunci jawaban (${card.diseaseName}): ${card.answer}`, 'learn');
+  log(state, ctx, `Kunci jawaban (${card.diseaseName}, variasi ${text.variant + 1}): ${text.answer}`, 'learn');
 }
 
 function resolveQuestion(state: GameState, ctx: Ctx, q: Question): void {
@@ -1275,6 +1312,7 @@ export function viewFor(state: GameState, viewerId: string | null): GameState {
   const v = structuredClone(state);
   v.chanceDeck = v.chanceDeck.map(() => 0);
   v.clinicalDeck = v.clinicalDeck.map(() => 0);
+  if (v.caseBags) v.caseBags = Object.fromEntries(Object.entries(v.caseBags).map(([k, bag]) => [k, bag.map(() => 0)]));
   if (v.pending?.kind === 'question') {
     const q = v.pending.q;
     if (q.result === null && (viewerId === null || viewerId === q.answererId || q.mode === 'choice')) {

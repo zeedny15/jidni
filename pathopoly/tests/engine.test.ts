@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { setup, TestRng } from './helpers';
-import { applyAction, createGame, computeRankings, diseaseRent, viewFor, wealthOf } from '../src/engine/engine';
-import { CLINICAL_CASES } from '../src/engine/data';
+import { applyAction, createGame, computeRankings, diseaseRent, pickVariant, viewFor, wealthOf } from '../src/engine/engine';
+import { CASE_VARIANTS, CLINICAL_CASES, DISEASES, caseText } from '../src/engine/data';
 
 describe('Persiapan permainan', () => {
   it('2 pemain: 1.500 koin dan semua pion di petak Mulai', () => {
@@ -132,8 +132,17 @@ describe('Petak penyakit belum dimiliki', () => {
     const pend = g.state.pending!;
     if (pend.kind !== 'question') throw new Error();
     expect(pend.q.options).toHaveLength(4);
-    const key = CLINICAL_CASES.find((c) => c.no === pend.q.cardNo)!.answer;
+    const key = caseText(pend.q.cardNo, pend.q.variant).answer;
     expect(pend.q.options![pend.q.correctOption!]).toBe(key);
+    // pengecoh diambil dari penyakit kelompok sistem organ lain
+    const keys = (no: number) => Array.from({ length: CASE_VARIANTS }, (_, v) => caseText(no, v).answer);
+    const groupOf = (no: number) => DISEASES.find((d) => d.id === CLINICAL_CASES.find((c) => c.no === no)!.diseaseId)!.group;
+    for (const [i, opt] of pend.q.options!.entries()) {
+      if (i === pend.q.correctOption) continue;
+      const src = CLINICAL_CASES.find((c) => keys(c.no).includes(opt))!;
+      expect(src.no).not.toBe(pend.q.cardNo);
+      expect(groupOf(src.no)).not.toBe(groupOf(pend.q.cardNo));
+    }
     // Kunci pilihan disembunyikan dari tampilan klien
     const v = viewFor(g.state, 'p1');
     expect(v.pending?.kind === 'question' && v.pending.q.correctOption).toBeNull();
@@ -672,5 +681,66 @@ describe('Mode permainan singkat & penentuan pemenang', () => {
     g.tick(60 * 60_000);
     g.act('p2', { type: 'RESUME' });
     expect(g.state.clock.elapsedMs).toBe(1000);
+  });
+});
+
+describe('Variasi soal kartu kasus klinis (5 variasi per kartu)', () => {
+  it('kartu yang sama memberi kelima variasi secara acak sebelum berulang, tanpa soal sama berturut-turut', () => {
+    const g = setup(2);
+    const ctx = g.ctx();
+    const seq: number[] = [];
+    for (let i = 0; i < CASE_VARIANTS * 6; i++) seq.push(pickVariant(g.state, ctx, 3));
+    for (let k = 0; k < 6; k++) {
+      const round = seq.slice(k * CASE_VARIANTS, (k + 1) * CASE_VARIANTS);
+      expect([...round].sort()).toEqual([0, 1, 2, 3, 4]);
+    }
+    for (let i = 1; i < seq.length; i++) expect(seq[i]).not.toBe(seq[i - 1]);
+    // urutan memang acak (tidak selalu 0,1,2,3,4)
+    expect(seq.slice(0, 5).join('') === '01234' && seq.slice(5, 10).join('') === '01234').toBe(false);
+  });
+
+  it('setiap kartu punya putaran variasi sendiri', () => {
+    const g = setup(2);
+    const ctx = g.ctx();
+    pickVariant(g.state, ctx, 1);
+    pickVariant(g.state, ctx, 1);
+    expect(g.state.caseBags![1]).toHaveLength(3);
+    expect(g.state.caseBags![2]).toBeUndefined();
+  });
+
+  it('pemain berikutnya yang membuka kartu penyakit yang sama mendapat soal berbeda', () => {
+    const g = setup(2);
+    g.act('p1', { type: 'ROLL' }, 1, 5); // ke 6 Asma
+    const q1 = (g.state.pending as any).q;
+    g.answer(false);
+    g.act('p1', { type: 'END_TURN' });
+    g.act('p2', { type: 'ROLL' }, 1, 5); // p2 juga ke Asma
+    const q2 = (g.state.pending as any).q;
+    expect(q2.cardNo).toBe(q1.cardNo);
+    expect(q2.variant).not.toBe(q1.variant);
+    // kunci jawaban di riwayat mengikuti variasi yang keluar
+    g.answer(true);
+    const key = caseText(q2.cardNo, q2.variant).answer;
+    expect(g.state.log.some((l) => l.text.includes(key))).toBe(true);
+  });
+
+  it('urutan variasi disembunyikan dari tampilan klien', () => {
+    const g = setup(2);
+    pickVariant(g.state, g.ctx(), 5);
+    const v = viewFor(g.state, 'p1');
+    expect(v.caseBags![5].every((x) => x === 0)).toBe(true);
+    expect(g.state.caseBags![5].some((x) => x !== 0)).toBe(true);
+  });
+
+  it('permainan tersimpan sebelum fitur variasi tetap bisa dilanjutkan', () => {
+    const g = setup(2);
+    delete (g.state as any).caseBags;
+    delete (g.state as any).caseLast;
+    g.act('p1', { type: 'ROLL' }, 1, 5);
+    const q = (g.state.pending as any).q;
+    expect(q.variant).toBeGreaterThanOrEqual(0);
+    expect(q.variant).toBeLessThan(CASE_VARIANTS);
+    g.answer(true);
+    expect(g.state.pending?.kind).toBe('buyOffer');
   });
 });

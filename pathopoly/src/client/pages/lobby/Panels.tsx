@@ -36,7 +36,7 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, type GroupId } from '../../../engine/data';
+import { CASE_VARIANTS, CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, type GroupId } from '../../../engine/data';
 import { squareOfDisease } from '../../../engine/board';
 import { CaseFace, ChanceFace, DiseaseCard, FlipCard } from '../../components/Cards';
 import { OrganIcon } from '../../components/Icons';
@@ -314,6 +314,7 @@ function CollectionPanel({ initial }: { initial: 'hero' | 'disease' | 'case' | '
 function CaseViewer({ cardNo }: { cardNo: number }) {
   const [flip, setFlip] = useState(false);
   const [reveal, setReveal] = useState(false);
+  const [variant, setVariant] = useState(0);
   useEffect(() => {
     const t = setTimeout(() => setFlip(true), 250);
     return () => clearTimeout(t);
@@ -321,8 +322,29 @@ function CaseViewer({ cardNo }: { cardNo: number }) {
   return (
     <div className="w-[560px] space-y-2">
       <FlipCard kind="clinical" flipped={flip}>
-        <CaseFace cardNo={cardNo} showAnswer={reveal} />
+        <CaseFace cardNo={cardNo} variant={variant} showAnswer={reveal} />
       </FlipCard>
+      <div className="flex items-center gap-1.5" role="tablist" aria-label="Variasi soal">
+        <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Variasi soal</span>
+        {Array.from({ length: CASE_VARIANTS }, (_, i) => (
+          <button
+            key={i}
+            role="tab"
+            aria-selected={variant === i}
+            data-testid={`case-variant-${i + 1}`}
+            onClick={() => {
+              sfx.card();
+              setVariant(i);
+              setReveal(false);
+            }}
+            className={`press grid h-9 flex-1 place-items-center rounded-lg font-game text-[14px] font-extrabold ring-1 transition-colors ${
+              variant === i ? 'bg-brand-400 text-navy-900 ring-brand-200' : 'bg-white/5 text-white ring-white/15 hover:bg-white/10'
+            }`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
       <GameButton tone={reveal ? 'ghost' : 'gold'} className="w-full" icon={<Eye size={16} />} onClick={() => setReveal((r) => !r)}>
         {reveal ? 'Sembunyikan kunci jawaban' : 'Tampilkan kunci jawaban'}
       </GameButton>
@@ -827,7 +849,7 @@ const GUIDE: { id: string; title: string; icon: React.ReactNode; body: React.Rea
       <Bullets
         items={[
           ['2–6 pemain', 'Masing-masing mendapat 1.500 koin dan satu pion di petak Mulai.'],
-          ['Kartu diacak', '22 kartu kasus klinis dan 10 kartu kesempatan ditumpuk terpisah.'],
+          ['Kartu diacak', '22 kartu kasus klinis dan 10 kartu kesempatan ditumpuk terpisah. Tiap kartu kasus punya 5 variasi soal yang keluar bergiliran secara acak.'],
           ['Urutan main', 'Semua melempar dua dadu — lemparan tertinggi memulai, lalu searah jarum jam.'],
         ]}
       />
@@ -1050,7 +1072,7 @@ function AboutPanel() {
           </div>
           <div className="hud clip-hud p-4 text-[12.5px] leading-relaxed text-slate-300">
             <Label className="mb-1">Isi satu set</Label>
-            Papan 40 petak · 22 kartu penyakit · 22 kartu kasus klinis · 10 kartu kesempatan · 6 pion · 2 dadu · 32 token Modul Pemahaman · 12 token Sertifikat Kompetensi.
+            Papan 40 petak · 22 kartu penyakit · 22 kartu kasus klinis (masing-masing 5 variasi soal) · 10 kartu kesempatan · 6 pion · 2 dadu · 32 token Modul Pemahaman · 12 token Sertifikat Kompetensi.
           </div>
         </div>
         <div className="hud clip-hud p-4 text-[12px] leading-relaxed text-slate-400" id="kredit-musik">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, RULES } from '../src/engine/data';
+import { CASE_VARIANTS, CHANCE_CARDS, CLINICAL_CASES, DISEASES, GROUPS, RULES, caseText, caseVariants } from '../src/engine/data';
 import { BOARD, groupSquares } from '../src/engine/board';
 import { rentTable } from '../src/engine/engine';
 
@@ -46,6 +46,29 @@ describe('Data sesuai proposal (Tabel 2.1–2.4)', () => {
     expect(ima.vignette).toBe('Pria 58 tahun datang dengan nyeri dada seperti tertindih lebih dari 30 menit, keringat dingin, dan EKG menunjukkan elevasi segmen ST.');
     expect(ima.question).toBe('Apa mekanisme dasarnya?');
     expect(ima.answer).toBe('Ruptur plak aterosklerotik memicu trombus yang menyumbat arteri koroner sehingga terjadi nekrosis miokard.');
+  });
+
+  it('setiap kartu kasus klinis punya 5 variasi soal; variasi 1 = teks Tabel 2.2', () => {
+    expect(CASE_VARIANTS).toBe(5);
+    const all = new Set<string>();
+    for (const c of CLINICAL_CASES) {
+      const vs = caseVariants(c.no);
+      expect(vs).toHaveLength(5);
+      expect(vs[0]).toEqual({ vignette: c.vignette, question: c.question, answer: c.answer, variant: 0 });
+      vs.forEach((t, i) => {
+        expect(t.variant).toBe(i);
+        expect(t.vignette.length).toBeGreaterThan(20);
+        expect(t.question.endsWith('?')).toBe(true);
+        expect(t.answer.length).toBeGreaterThan(20);
+        expect(all.has(t.vignette)).toBe(false);
+        expect(all.has(t.answer)).toBe(false);
+        all.add(t.vignette);
+        all.add(t.answer);
+      });
+    }
+    expect(all.size).toBe(22 * 5 * 2);
+    // nilai di luar jangkauan jatuh ke teks proposal
+    expect(caseText(1, 99).answer).toBe(CLINICAL_CASES[0].answer);
   });
 
   it('memiliki tepat 10 kartu kesempatan sesuai Tabel 2.3', () => {

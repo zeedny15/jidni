@@ -7,7 +7,10 @@
  *  - Tabel 2.4 Harga, Sewa, Modul, dan Sertifikat per Kelompok Sistem Organ
  *  - Mekanisme cara bermain (laboratorium, fasilitas, biaya, isolasi, gadai)
  * Jangan mengubah teks di file ini tanpa merujuk proposal.
+ * Pengecualian: variasi soal 2–5 kartu kasus klinis (caseVariants.ts) adalah tambahan atas
+ * permintaan tim, bukan dari proposal; variasi 1 tetap teks Tabel 2.2.
  */
+import { EXTRA_CASES, type CaseText } from './caseVariants';
 
 export type GroupId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
@@ -197,6 +200,25 @@ export const CLINICAL_CASES: ClinicalCase[] = [
     question: 'Apa penyebabnya?',
     answer: 'Defisiensi estrogen meningkatkan aktivitas osteoklas sehingga resorpsi tulang melebihi pembentukan.' },
 ];
+
+/** Jumlah variasi soal per kartu kasus klinis (variasi 1 = Tabel 2.2 proposal) */
+export const CASE_VARIANTS = 5;
+
+/**
+ * Teks soal kartu `cardNo` pada variasi `variant` (0 = Tabel 2.2 proposal, 1–4 = tambahan).
+ * Nilai di luar jangkauan jatuh ke variasi proposal.
+ */
+export function caseText(cardNo: number, variant = 0): CaseText & { variant: number } {
+  const c = CLINICAL_CASES.find((x) => x.no === cardNo)!;
+  const extra = variant > 0 ? EXTRA_CASES[c.diseaseId]?.[variant - 1] : undefined;
+  if (!extra) return { vignette: c.vignette, question: c.question, answer: c.answer, variant: 0 };
+  return { ...extra, variant };
+}
+
+/** Seluruh variasi soal satu kartu, berurutan */
+export function caseVariants(cardNo: number) {
+  return Array.from({ length: CASE_VARIANTS }, (_, i) => caseText(cardNo, i));
+}
 
 export type ChanceEffect =
   | { kind: 'collect'; amount: number }

@@ -59,6 +59,8 @@ export type QuestionPurpose = 'buy' | 'rent' | 'clinical' | 'isolation';
 export interface Question {
   id: number;
   cardNo: number;
+  /** Variasi soal 0–4 (0 = Tabel 2.2 proposal). Tidak ada pada simpanan lama → 0 */
+  variant?: number;
   purpose: QuestionPurpose;
   answererId: string;
   /** Penguji yang ditunjuk: pemain aktif berikutnya (sebelah kiri) */
@@ -155,6 +157,14 @@ export interface GameState {
   bank: { modules: number; certificates: number };
   chanceDeck: number[];
   clinicalDeck: number[];
+  /**
+   * Sisa variasi soal per kartu kasus klinis pada putaran saat ini (kunci = nomor kartu).
+   * Variasi diambil acak tanpa pengulangan sampai kelimanya keluar, lalu diacak ulang.
+   * Opsional agar permainan yang tersimpan sebelum fitur ini tetap bisa dilanjutkan.
+   */
+  caseBags?: Record<number, number[]>;
+  /** Variasi terakhir yang keluar per kartu (agar putaran baru tidak dibuka dengan soal yang sama) */
+  caseLast?: Record<number, number>;
   stage: Stage;
   current: number; // indeks pemain
   turnNumber: number;
