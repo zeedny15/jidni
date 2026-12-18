@@ -57,7 +57,7 @@ export default function Program() {
               const ex = EXERCISES[p.exerciseId]
               return (
                 <tr key={i} className="border-t border-white/10">
-                  <td className="py-2 pr-2"><button className="text-left font-semibold underline decoration-white/20 underline-offset-4" onClick={() => nav(`/gerakan/${ex.id}`)}>{ex.name}</button></td>
+                  <td className="py-2 pr-2"><button className="text-left font-semibold underline decoration-white/20 underline-offset-4" onClick={() => nav(`/gerakan/${ex.id}`)}>{ex.name}</button>{ex.extra && <span className="chip-red ml-1 !px-2 !py-0 text-[10px]">perut+</span>}</td>
                   <td className="num">{p.sets}×{p.repMin === p.repMax ? p.repMin : `${p.repMin}-${p.repMax}`}{ex.timed ? 'd' : ''}{ex.perSide ? '/s' : ''}</td>
                   <td>{p.restSec}d</td>
                   <td>{p.loadMin != null ? `${p.loadMin}-${p.loadMax}` : '—'}</td>
@@ -66,7 +66,16 @@ export default function Program() {
             })}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-mute">Beban dalam kg per tangan. d = detik, /s = per sisi.</p>
+        <p className="mt-2 text-xs text-mute">Beban dalam kg per tangan. d = detik, /s = per sisi. perut+ = latihan perut tambahan (di luar PDF).</p>
+      </Card>
+
+      <Card>
+        <h2 className="h-display mb-2 text-xl">Target sixpack</h2>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          <li>Perut dilatih di <b>4 sesi per minggu</b>: plank (Upper A, Lower B), reverse crunch + side plank (Lower A), crunch (Upper B), dead bug (Lower B).</li>
+          <li>Kualitas &gt; jumlah: gerakan pelan, perut "digulung", punggung bawah menempel lantai. Naikkan repetisi/detik bila semua set terasa mudah.</li>
+          <li className="text-mute">Jujur saja: garis sixpack terlihat terutama dari <b className="text-white">lemak tubuh rendah</b>, bukan dari banyaknya crunch. Program ini surplus kalori untuk menambah otot, jadi perut dibangun dulu; garisnya makin jelas nanti saat lemak dijaga rendah. Hasil 21 hari = fondasi, bukan sixpack instan.</li>
+        </ul>
       </Card>
 
       <Card>

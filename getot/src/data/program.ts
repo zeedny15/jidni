@@ -15,6 +15,8 @@ export interface Exercise {
   primary: string           // teks otot utama
   muscles: MuscleId[]       // otot yang disorot di 3D
   perSide?: boolean
+  extra?: boolean           // tambahan di luar PDF (latihan perut)
+  variant?: boolean
   timed?: boolean           // repetisi dalam detik (plank)
   dumbbells: 0 | 1 | 2      // jumlah dumbbell yang dipegang
   technique: [string, string, string]
@@ -162,16 +164,36 @@ export const EXERCISES: Record<string, Exercise> = {
     mistakes: ['Memutar bahu.', 'Menekuk siku.', 'Kepala maju.']
   },
   'single-leg-rdl': {
+    variant: true,
     id: 'single-leg-rdl', name: 'Single-Leg RDL', primary: 'Paha belakang, bokong, keseimbangan',
     muscles: ['hamstrings', 'glutes', 'lowerBack'], perSide: true, dumbbells: 1,
     technique: ['Berdiri satu kaki, lutut sedikit ditekuk.', 'Condongkan badan, kaki lain lurus ke belakang.', 'Kembali tegak dengan mendorong pinggul.'],
     mistakes: ['Pinggul memutar terbuka.', 'Punggung membulat.', 'Terburu-buru sehingga goyah.']
   },
   'single-leg-calf': {
+    variant: true,
     id: 'single-leg-calf', name: 'Single-Leg Calf Raise', primary: 'Betis',
     muscles: ['calves'], perSide: true, dumbbells: 1,
     technique: ['Berdiri satu kaki, pegang dinding untuk keseimbangan.', 'Naik setinggi mungkin, tahan 1 detik.', 'Turun pelan.'],
     mistakes: ['Memantul.', 'Rentang gerak pendek.', 'Bertumpu terlalu banyak pada tangan.']
+  },
+  crunch: {
+    id: 'crunch', name: 'Crunch', primary: 'Perut atas (rectus abdominis)', extra: true,
+    muscles: ['abs'], dumbbells: 0,
+    technique: ['Berbaring, lutut ditekuk, telapak kaki menapak.', 'Angkat tulang belikat dari lantai dengan "menggulung" perut, dagu sedikit ditarik.', 'Buang napas saat naik, turun pelan 2 detik.'],
+    mistakes: ['Menarik kepala/leher dengan tangan.', 'Mengayun badan sampai duduk penuh.', 'Menahan napas.']
+  },
+  'dead-bug': {
+    id: 'dead-bug', name: 'Dead Bug', primary: 'Perut dalam & core (anti-melengkung)', extra: true,
+    muscles: ['abs', 'obliques'], perSide: true, dumbbells: 0,
+    technique: ['Berbaring, lengan lurus ke atas, lutut 90° di atas pinggul.', 'Tekan punggung bawah ke lantai, lalu turunkan lengan dan kaki berlawanan perlahan.', 'Kembali ke tengah, ganti sisi.'],
+    mistakes: ['Punggung bawah terangkat dari lantai.', 'Gerakan terlalu cepat.', 'Menahan napas.']
+  },
+  'side-plank': {
+    id: 'side-plank', name: 'Side Plank', primary: 'Oblique (perut samping), core', extra: true,
+    muscles: ['obliques', 'abs'], perSide: true, timed: true, dumbbells: 0,
+    technique: ['Tumpu siku tepat di bawah bahu, kaki ditumpuk atau dilangkahkan.', 'Angkat pinggul hingga badan lurus kepala–kaki.', 'Tahan dengan perut kencang, napas normal.'],
+    mistakes: ['Pinggul turun.', 'Badan condong ke depan/belakang.', 'Bahu naik ke telinga.']
   }
 }
 
@@ -193,7 +215,8 @@ export const SESSIONS: Record<SessionId, Session> = {
       { exerciseId: 'rdl', sets: 3, repMin: 10, repMax: 10, restSec: 90, loadMin: 4, loadMax: 8 },
       { exerciseId: 'reverse-lunge', sets: 3, repMin: 8, repMax: 8, restSec: 75, loadMin: 3, loadMax: 6, note: 'per sisi' },
       { exerciseId: 'calf-raise', sets: 4, repMin: 15, repMax: 15, restSec: 45, loadMin: 6, loadMax: 10 },
-      { exerciseId: 'reverse-crunch', sets: 3, repMin: 12, repMax: 12, restSec: 45 }
+      { exerciseId: 'reverse-crunch', sets: 3, repMin: 12, repMax: 12, restSec: 45 },
+      { exerciseId: 'side-plank', sets: 2, repMin: 20, repMax: 30, restSec: 30, note: 'per sisi · tambahan perut' }
     ]
   },
   UB: {
@@ -204,7 +227,8 @@ export const SESSIONS: Record<SessionId, Session> = {
       { exerciseId: 'pullover', sets: 3, repMin: 10, repMax: 10, restSec: 60, loadMin: 4, loadMax: 6 },
       { exerciseId: 'reverse-fly', sets: 3, repMin: 12, repMax: 15, restSec: 60, loadMin: 1, loadMax: 3 },
       { exerciseId: 'concentration-curl', sets: 3, repMin: 10, repMax: 10, restSec: 60, loadMin: 3, loadMax: 4, note: 'per sisi' },
-      { exerciseId: 'shrugs', sets: 3, repMin: 12, repMax: 12, restSec: 45, loadMin: 6, loadMax: 10 }
+      { exerciseId: 'shrugs', sets: 3, repMin: 12, repMax: 12, restSec: 45, loadMin: 6, loadMax: 10 },
+      { exerciseId: 'crunch', sets: 3, repMin: 12, repMax: 15, restSec: 45, note: 'tambahan perut' }
     ]
   },
   LB: {
@@ -213,7 +237,8 @@ export const SESSIONS: Record<SessionId, Session> = {
       { exerciseId: 'reverse-lunge', sets: 3, repMin: 10, repMax: 10, restSec: 75, note: 'per sisi' },
       { exerciseId: 'single-leg-rdl', sets: 3, repMin: 8, repMax: 8, restSec: 75, note: 'per sisi' },
       { exerciseId: 'single-leg-calf', sets: 3, repMin: 12, repMax: 12, restSec: 45, note: 'per sisi' },
-      { exerciseId: 'plank', sets: 3, repMin: 45, repMax: 45, restSec: 45 }
+      { exerciseId: 'plank', sets: 3, repMin: 45, repMax: 45, restSec: 45 },
+      { exerciseId: 'dead-bug', sets: 3, repMin: 8, repMax: 8, restSec: 45, note: 'per sisi · tambahan perut' }
     ]
   },
   AR: { id: 'AR', name: 'Istirahat aktif', short: 'ISTIRAHAT AKTIF', training: false, items: [] },
@@ -268,7 +293,8 @@ export const MOVE_LIST: string[] = [
   'floor-press', 'one-arm-row', 'shoulder-press', 'lateral-raise', 'hammer-curl', 'overhead-triceps', 'plank',
   'goblet-squat', 'rdl', 'reverse-lunge', 'calf-raise', 'reverse-crunch',
   'chest-fly', 'bent-over-row', 'arnold-press', 'pullover', 'reverse-fly', 'concentration-curl', 'shrugs',
-  'single-leg-rdl', 'single-leg-calf'
+  'single-leg-rdl', 'single-leg-calf',
+  'crunch', 'dead-bug', 'side-plank'
 ]
 
 export const MUSCLE_LABEL: Record<MuscleId, string> = {

@@ -5,6 +5,7 @@
 export type V3 = [number, number, number]
 export interface Pose {
   rootX: number        // derajat
+  rootZ?: number       // guling ke samping (side plank)
   spine: number        // tekuk badan ke depan (derajat)
   shrug: number        // 0..1 bahu naik
   uL: V3; fL: V3; uR: V3; fR: V3   // lengan atas & bawah kiri/kanan
@@ -146,3 +147,19 @@ export const ANIMS: Record<string, MoveAnim> = {
   }
 }
 ANIMS['goblet-squat-tempo'] = ANIMS['goblet-squat']
+
+// Tambahan latihan perut
+ANIMS.crunch = {
+  dumbbell: 'none', floor: true,
+  a: P({ rootX: -90, ...SUPINE_LEGS, ...arms([0.25, -1, 0.1], [0.22, -1, 0.15]) }),
+  b: P({ rootX: -90, spine: 30, ...SUPINE_LEGS, ...arms([0.22, -0.8, 0.6], [0.2, -0.75, 0.62]) })
+}
+ANIMS['dead-bug'] = {
+  dumbbell: 'none', floor: true,
+  a: P({ rootX: -90, ...arms([0.12, 0, 1], [0.1, 0.05, 1]), ...legs([0.1, 0, 1], [0.08, -1, 0.02]), ftL: [0, -1, 0.3], ftR: [0, -1, 0.3] }),
+  b: P({ rootX: -90, uL: [0.15, 1, 0.25], fL: [0.12, 1, 0.2], uR: [-0.12, 0, 1], fR: [-0.1, 0.05, 1],
+    tL: [0.1, 0, 1], sL: [0.08, -1, 0.02], tR: [-0.08, -1, 0.2], sR: [-0.06, -1, 0.15], ftL: [0, -1, 0.3], ftR: [0, -0.3, 1] })
+}
+const SIDE: Partial<Pose> = { rootZ: 90, uR: [-1, 0.02, 0.05], fR: [-0.1, 0.02, 1], uL: [0.35, -1, 0.05], fL: [-0.3, -1, 0.2],
+  tL: [0.02, -1, 0], sL: [0.02, -1, 0], tR: [-0.02, -1, 0.04], sR: [-0.02, -1, 0.04] }
+ANIMS['side-plank'] = { dumbbell: 'none', floor: true, hold: true, a: P({ ...SIDE }), b: P({ ...SIDE, spine: 2 }) }

@@ -151,7 +151,7 @@ export class Mannequin {
   apply(A: Pose, B: Pose, k: number) {
     const lerp = (a: number, b: number) => a + (b - a) * k
     const deg = THREE.MathUtils.degToRad
-    this.root.rotation.set(deg(lerp(A.rootX, B.rootX)), 0, 0)
+    this.root.rotation.set(deg(lerp(A.rootX, B.rootX)), 0, deg(lerp(A.rootZ ?? 0, B.rootZ ?? 0)))
     this.spine.rotation.set(deg(lerp(A.spine, B.spine)), 0, 0)
     const shrug = lerp(A.shrug, B.shrug) * 0.05
     this.L.shoulder.position.y = 0.24 + shrug; this.R.shoulder.position.y = 0.24 + shrug
