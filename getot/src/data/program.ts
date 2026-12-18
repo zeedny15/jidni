@@ -1,0 +1,279 @@
+// Data program 21 hari. Angka set/repetisi/istirahat/beban diambil dari brief program
+// (bagian 8 prompt). Verifikasi ulang dengan PDF asli bila tersedia.
+
+export type SessionId = 'UA' | 'LA' | 'UB' | 'LB' | 'AR' | 'FR'
+export type Phase = 'Adaptasi' | 'Progresi' | 'Konsisten'
+
+export type MuscleId =
+  | 'chest' | 'frontDelt' | 'sideDelt' | 'rearDelt' | 'traps' | 'lats' | 'upperBack'
+  | 'biceps' | 'triceps' | 'forearm' | 'abs' | 'obliques' | 'lowerBack'
+  | 'glutes' | 'quads' | 'hamstrings' | 'calves'
+
+export interface Exercise {
+  id: string
+  name: string
+  primary: string           // teks otot utama
+  muscles: MuscleId[]       // otot yang disorot di 3D
+  perSide?: boolean
+  timed?: boolean           // repetisi dalam detik (plank)
+  dumbbells: 0 | 1 | 2      // jumlah dumbbell yang dipegang
+  technique: [string, string, string]
+  mistakes: [string, string, string]
+}
+
+export interface Prescription {
+  exerciseId: string
+  sets: number
+  repMin: number
+  repMax: number
+  restSec: number
+  loadMin?: number          // kg per tangan
+  loadMax?: number
+  note?: string
+}
+
+export interface Session {
+  id: SessionId
+  name: string
+  short: string
+  training: boolean
+  items: Prescription[]
+}
+
+export const EXERCISES: Record<string, Exercise> = {
+  'floor-press': {
+    id: 'floor-press', name: 'Floor Press', primary: 'Dada, triceps, bahu depan',
+    muscles: ['chest', 'triceps', 'frontDelt'], dumbbells: 2,
+    technique: ['Berbaring di lantai, lutut ditekuk, telapak kaki menapak.', 'Siku sekitar 45° dari badan, turunkan sampai lengan atas menyentuh lantai.', 'Dorong lurus ke atas sambil buang napas, jangan kunci siku keras.'],
+    mistakes: ['Siku melebar 90° sehingga bahu tertekan.', 'Memantulkan siku dari lantai.', 'Pergelangan tangan tertekuk ke belakang.']
+  },
+  'one-arm-row': {
+    id: 'one-arm-row', name: 'One Arm Row', primary: 'Punggung (lats), biceps',
+    muscles: ['lats', 'upperBack', 'biceps'], perSide: true, dumbbells: 1,
+    technique: ['Satu tangan dan lutut bertumpu (kursi/bangku), punggung datar.', 'Tarik dumbbell ke arah pinggul, siku dekat badan.', 'Turunkan pelan sampai lengan lurus dan bahu teregang.'],
+    mistakes: ['Memutar badan untuk mengangkat beban.', 'Menarik ke dada, bukan ke pinggul.', 'Punggung membungkuk/membulat.']
+  },
+  'shoulder-press': {
+    id: 'shoulder-press', name: 'Shoulder Press', primary: 'Bahu depan & samping, triceps',
+    muscles: ['frontDelt', 'sideDelt', 'triceps'], dumbbells: 2,
+    technique: ['Duduk/berdiri tegak, perut dikencangkan.', 'Dumbbell setinggi telinga, telapak menghadap depan.', 'Dorong ke atas hingga hampir lurus, turunkan terkontrol.'],
+    mistakes: ['Punggung bawah melengkung berlebihan.', 'Menurunkan terlalu cepat.', 'Kepala maju ke depan.']
+  },
+  'lateral-raise': {
+    id: 'lateral-raise', name: 'Lateral Raise', primary: 'Bahu samping',
+    muscles: ['sideDelt'], dumbbells: 2,
+    technique: ['Berdiri, siku sedikit ditekuk dan dikunci sudutnya.', 'Angkat ke samping sampai setinggi bahu.', 'Turunkan pelan 2-3 detik.'],
+    mistakes: ['Mengayun badan untuk momentum.', 'Mengangkat lebih tinggi dari bahu sambil mengangkat pundak.', 'Beban terlalu berat.']
+  },
+  'hammer-curl': {
+    id: 'hammer-curl', name: 'Hammer Curl', primary: 'Biceps, brachialis, lengan bawah',
+    muscles: ['biceps', 'forearm'], dumbbells: 2,
+    technique: ['Telapak saling berhadapan (posisi palu).', 'Siku menempel di samping badan.', 'Angkat sampai lengan bawah hampir tegak, turunkan pelan.'],
+    mistakes: ['Siku maju ke depan.', 'Mengayun punggung.', 'Tidak menurunkan sampai lurus.']
+  },
+  'overhead-triceps': {
+    id: 'overhead-triceps', name: 'Overhead Triceps Extension', primary: 'Triceps (kepala panjang)',
+    muscles: ['triceps'], dumbbells: 1,
+    technique: ['Pegang satu dumbbell dengan dua tangan di atas kepala.', 'Turunkan ke belakang kepala, siku menunjuk ke atas.', 'Luruskan siku tanpa menggerakkan lengan atas.'],
+    mistakes: ['Siku membuka lebar.', 'Punggung melengkung.', 'Gerakan setengah.']
+  },
+  plank: {
+    id: 'plank', name: 'Plank', primary: 'Perut (core)',
+    muscles: ['abs', 'obliques'], timed: true, dumbbells: 0,
+    technique: ['Tumpu siku di bawah bahu, badan lurus kepala-tumit.', 'Kencangkan perut dan bokong.', 'Bernapas normal.'],
+    mistakes: ['Pinggul turun (punggung melengkung).', 'Pinggul terlalu tinggi.', 'Menahan napas.']
+  },
+  'goblet-squat': {
+    id: 'goblet-squat', name: 'Goblet Squat', primary: 'Paha depan, bokong',
+    muscles: ['quads', 'glutes'], dumbbells: 1,
+    technique: ['Pegang satu dumbbell vertikal di depan dada.', 'Kaki selebar bahu, turun seperti duduk, dada tegak.', 'Dorong lewat tumit untuk berdiri.'],
+    mistakes: ['Lutut masuk ke dalam.', 'Tumit terangkat.', 'Punggung membungkuk.']
+  },
+  'goblet-squat-tempo': {
+    id: 'goblet-squat-tempo', name: 'Goblet Squat Tempo Lambat', primary: 'Paha depan, bokong',
+    muscles: ['quads', 'glutes'], dumbbells: 1,
+    technique: ['Sama seperti goblet squat.', 'Turun lambat 3-4 detik.', 'Naik terkontrol tanpa memantul di bawah.'],
+    mistakes: ['Mempercepat fase turun.', 'Lutut masuk ke dalam.', 'Dada jatuh ke depan.']
+  },
+  rdl: {
+    id: 'rdl', name: 'Romanian Deadlift', primary: 'Paha belakang, bokong, punggung bawah',
+    muscles: ['hamstrings', 'glutes', 'lowerBack'], dumbbells: 2,
+    technique: ['Lutut sedikit ditekuk, dumbbell di depan paha.', 'Dorong pinggul ke belakang, punggung tetap datar.', 'Turun sampai paha belakang teregang, lalu dorong pinggul maju.'],
+    mistakes: ['Punggung membulat.', 'Menekuk lutut terlalu banyak (jadi squat).', 'Dumbbell menjauh dari kaki.']
+  },
+  'reverse-lunge': {
+    id: 'reverse-lunge', name: 'Reverse Lunge', primary: 'Paha depan, bokong',
+    muscles: ['quads', 'glutes', 'hamstrings'], perSide: true, dumbbells: 2,
+    technique: ['Melangkah mundur, turunkan lutut belakang mendekati lantai.', 'Lutut depan di atas pergelangan kaki.', 'Dorong lewat tumit depan untuk kembali.'],
+    mistakes: ['Langkah terlalu pendek.', 'Badan condong jauh ke depan.', 'Lutut depan masuk ke dalam.']
+  },
+  'calf-raise': {
+    id: 'calf-raise', name: 'Standing Calf Raise', primary: 'Betis',
+    muscles: ['calves'], dumbbells: 2,
+    technique: ['Berdiri di tepi anak tangga (opsional) memegang dumbbell.', 'Naik setinggi mungkin dengan ujung kaki, tahan 1 detik.', 'Turun pelan sampai betis teregang.'],
+    mistakes: ['Memantul cepat.', 'Rentang gerak pendek.', 'Lutut menekuk.']
+  },
+  'reverse-crunch': {
+    id: 'reverse-crunch', name: 'Reverse Crunch', primary: 'Perut bawah',
+    muscles: ['abs'], dumbbells: 0,
+    technique: ['Berbaring, lutut 90°, tangan di samping.', 'Gulung pinggul ke arah dada memakai perut.', 'Turunkan pelan tanpa menyentuh lantai dengan kaki.'],
+    mistakes: ['Mengayun kaki.', 'Menekan tangan terlalu kuat.', 'Gerakan terlalu cepat.']
+  },
+  'chest-fly': {
+    id: 'chest-fly', name: 'Chest Fly', primary: 'Dada',
+    muscles: ['chest', 'frontDelt'], dumbbells: 2,
+    technique: ['Berbaring di lantai, dumbbell di atas dada, siku sedikit ditekuk.', 'Buka lengan ke samping seperti memeluk pohon.', 'Rapatkan kembali dengan menekan dada.'],
+    mistakes: ['Siku diluruskan penuh.', 'Turun terlalu dalam.', 'Menjadi gerakan press.']
+  },
+  'bent-over-row': {
+    id: 'bent-over-row', name: 'Bent Over Row', primary: 'Punggung atas & lats',
+    muscles: ['lats', 'upperBack', 'rearDelt', 'biceps'], dumbbells: 2,
+    technique: ['Hip hinge 45°, punggung datar, lutut sedikit ditekuk.', 'Tarik kedua dumbbell ke arah pinggang.', 'Rapatkan tulang belikat di atas, turunkan pelan.'],
+    mistakes: ['Punggung membulat.', 'Berdiri tegak saat menarik.', 'Menyentak beban.']
+  },
+  'arnold-press': {
+    id: 'arnold-press', name: 'Arnold Press', primary: 'Bahu (ketiga kepala), triceps',
+    muscles: ['frontDelt', 'sideDelt', 'triceps'], dumbbells: 2,
+    technique: ['Mulai di depan dada, telapak menghadap badan.', 'Putar telapak ke depan sambil mendorong ke atas.', 'Balik gerakan saat turun.'],
+    mistakes: ['Memutar terlalu cepat.', 'Punggung melengkung.', 'Beban terlalu berat.']
+  },
+  pullover: {
+    id: 'pullover', name: 'Pullover', primary: 'Lats, dada',
+    muscles: ['lats', 'chest', 'triceps'], dumbbells: 1,
+    technique: ['Berbaring, pegang satu dumbbell dengan dua tangan di atas dada.', 'Turunkan ke belakang kepala dengan siku sedikit ditekuk.', 'Tarik kembali ke atas dada.'],
+    mistakes: ['Menekuk siku berubah-ubah.', 'Punggung bawah terangkat.', 'Turun melewati batas nyaman bahu.']
+  },
+  'reverse-fly': {
+    id: 'reverse-fly', name: 'Reverse Fly', primary: 'Bahu belakang, punggung atas',
+    muscles: ['rearDelt', 'upperBack'], dumbbells: 2,
+    technique: ['Membungkuk dengan punggung datar.', 'Buka lengan ke samping, siku sedikit ditekuk.', 'Rapatkan belikat, turunkan pelan.'],
+    mistakes: ['Mengayun badan.', 'Mengangkat pundak.', 'Beban terlalu berat.']
+  },
+  'concentration-curl': {
+    id: 'concentration-curl', name: 'Concentration Curl', primary: 'Biceps',
+    muscles: ['biceps'], perSide: true, dumbbells: 1,
+    technique: ['Duduk, siku menempel di paha bagian dalam.', 'Angkat dumbbell ke arah bahu.', 'Tahan sebentar, turunkan pelan.'],
+    mistakes: ['Badan ikut mengangkat.', 'Siku lepas dari paha.', 'Tidak lurus penuh di bawah.']
+  },
+  shrugs: {
+    id: 'shrugs', name: 'Shrugs', primary: 'Trapezius atas',
+    muscles: ['traps'], dumbbells: 2,
+    technique: ['Berdiri, dumbbell di samping badan.', 'Angkat bahu lurus ke arah telinga.', 'Tahan 1 detik, turunkan pelan.'],
+    mistakes: ['Memutar bahu.', 'Menekuk siku.', 'Kepala maju.']
+  },
+  'single-leg-rdl': {
+    id: 'single-leg-rdl', name: 'Single-Leg RDL', primary: 'Paha belakang, bokong, keseimbangan',
+    muscles: ['hamstrings', 'glutes', 'lowerBack'], perSide: true, dumbbells: 1,
+    technique: ['Berdiri satu kaki, lutut sedikit ditekuk.', 'Condongkan badan, kaki lain lurus ke belakang.', 'Kembali tegak dengan mendorong pinggul.'],
+    mistakes: ['Pinggul memutar terbuka.', 'Punggung membulat.', 'Terburu-buru sehingga goyah.']
+  },
+  'single-leg-calf': {
+    id: 'single-leg-calf', name: 'Single-Leg Calf Raise', primary: 'Betis',
+    muscles: ['calves'], perSide: true, dumbbells: 1,
+    technique: ['Berdiri satu kaki, pegang dinding untuk keseimbangan.', 'Naik setinggi mungkin, tahan 1 detik.', 'Turun pelan.'],
+    mistakes: ['Memantul.', 'Rentang gerak pendek.', 'Bertumpu terlalu banyak pada tangan.']
+  }
+}
+
+export const SESSIONS: Record<SessionId, Session> = {
+  UA: {
+    id: 'UA', name: 'Upper A', short: 'UPPER A', training: true, items: [
+      { exerciseId: 'floor-press', sets: 4, repMin: 8, repMax: 10, restSec: 90, loadMin: 4, loadMax: 7 },
+      { exerciseId: 'one-arm-row', sets: 4, repMin: 8, repMax: 10, restSec: 75, loadMin: 5, loadMax: 8, note: 'per sisi' },
+      { exerciseId: 'shoulder-press', sets: 3, repMin: 8, repMax: 10, restSec: 75, loadMin: 3, loadMax: 5 },
+      { exerciseId: 'lateral-raise', sets: 3, repMin: 12, repMax: 15, restSec: 60, loadMin: 1, loadMax: 3 },
+      { exerciseId: 'hammer-curl', sets: 3, repMin: 10, repMax: 12, restSec: 60, loadMin: 3, loadMax: 5 },
+      { exerciseId: 'overhead-triceps', sets: 3, repMin: 10, repMax: 12, restSec: 60, loadMin: 3, loadMax: 5 },
+      { exerciseId: 'plank', sets: 3, repMin: 45, repMax: 45, restSec: 45 }
+    ]
+  },
+  LA: {
+    id: 'LA', name: 'Lower A', short: 'LOWER A', training: true, items: [
+      { exerciseId: 'goblet-squat', sets: 4, repMin: 10, repMax: 12, restSec: 90, loadMin: 6, loadMax: 10 },
+      { exerciseId: 'rdl', sets: 3, repMin: 10, repMax: 10, restSec: 90, loadMin: 4, loadMax: 8 },
+      { exerciseId: 'reverse-lunge', sets: 3, repMin: 8, repMax: 8, restSec: 75, loadMin: 3, loadMax: 6, note: 'per sisi' },
+      { exerciseId: 'calf-raise', sets: 4, repMin: 15, repMax: 15, restSec: 45, loadMin: 6, loadMax: 10 },
+      { exerciseId: 'reverse-crunch', sets: 3, repMin: 12, repMax: 12, restSec: 45 }
+    ]
+  },
+  UB: {
+    id: 'UB', name: 'Upper B', short: 'UPPER B', training: true, items: [
+      { exerciseId: 'chest-fly', sets: 4, repMin: 12, repMax: 12, restSec: 60, loadMin: 2, loadMax: 4 },
+      { exerciseId: 'bent-over-row', sets: 4, repMin: 10, repMax: 10, restSec: 75, loadMin: 5, loadMax: 8 },
+      { exerciseId: 'arnold-press', sets: 3, repMin: 8, repMax: 10, restSec: 75, loadMin: 3, loadMax: 4 },
+      { exerciseId: 'pullover', sets: 3, repMin: 10, repMax: 10, restSec: 60, loadMin: 4, loadMax: 6 },
+      { exerciseId: 'reverse-fly', sets: 3, repMin: 12, repMax: 15, restSec: 60, loadMin: 1, loadMax: 3 },
+      { exerciseId: 'concentration-curl', sets: 3, repMin: 10, repMax: 10, restSec: 60, loadMin: 3, loadMax: 4, note: 'per sisi' },
+      { exerciseId: 'shrugs', sets: 3, repMin: 12, repMax: 12, restSec: 45, loadMin: 6, loadMax: 10 }
+    ]
+  },
+  LB: {
+    id: 'LB', name: 'Lower B', short: 'LOWER B', training: true, items: [
+      { exerciseId: 'goblet-squat-tempo', sets: 3, repMin: 8, repMax: 8, restSec: 90 },
+      { exerciseId: 'reverse-lunge', sets: 3, repMin: 10, repMax: 10, restSec: 75, note: 'per sisi' },
+      { exerciseId: 'single-leg-rdl', sets: 3, repMin: 8, repMax: 8, restSec: 75, note: 'per sisi' },
+      { exerciseId: 'single-leg-calf', sets: 3, repMin: 12, repMax: 12, restSec: 45, note: 'per sisi' },
+      { exerciseId: 'plank', sets: 3, repMin: 45, repMax: 45, restSec: 45 }
+    ]
+  },
+  AR: { id: 'AR', name: 'Istirahat aktif', short: 'ISTIRAHAT AKTIF', training: false, items: [] },
+  FR: { id: 'FR', name: 'Istirahat penuh', short: 'ISTIRAHAT PENUH', training: false, items: [] }
+}
+
+// Senin..Minggu
+export const WEEK_PATTERN: SessionId[] = ['UA', 'LA', 'AR', 'UB', 'LB', 'AR', 'FR']
+export const PROGRAM_DAYS = 21
+
+export interface WeekRule {
+  week: 1 | 2 | 3
+  phase: Phase
+  setDelta: number
+  rir: string
+  rirMin: number
+  tempo: string
+}
+
+export const WEEK_RULES: WeekRule[] = [
+  { week: 1, phase: 'Adaptasi', setDelta: -1, rir: '3-4', rirMin: 3, tempo: 'Turun 2 detik' },
+  { week: 2, phase: 'Progresi', setDelta: 0, rir: '2', rirMin: 2, tempo: 'Turun 3 detik' },
+  { week: 3, phase: 'Konsisten', setDelta: 0, rir: '1-2', rirMin: 1, tempo: 'Turun 3 detik, tahan 1 detik' }
+]
+
+export const WARMUP = [
+  '3 menit jalan cepat / jumping jack ringan',
+  'Putar bahu dan lengan 10x',
+  '10 bodyweight squat',
+  '10 hip hinge',
+  '1 set ringan gerakan pertama'
+]
+export const COOLDOWN = '5 menit pendinginan: jalan santai + peregangan dada, punggung, paha, betis.'
+
+export const TARGETS = {
+  kcalMin: 2500, kcalMax: 2600,
+  proteinMin: 110, proteinMax: 130,
+  fatMin: 65, fatMax: 75,
+  carbMin: 350, carbMax: 370,
+  waterMinL: 2.5, waterMaxL: 3,
+  sleepMin: 7, sleepMax: 9,
+  weightGainPerWeekMin: 0.25, weightGainPerWeekMax: 0.5
+}
+
+export const sessionForDay = (day: number): Session => SESSIONS[WEEK_PATTERN[(day - 1) % 7]]
+export const weekOfDay = (day: number): 1 | 2 | 3 => Math.min(3, Math.max(1, Math.ceil(day / 7))) as 1 | 2 | 3
+export const ruleForDay = (day: number): WeekRule => WEEK_RULES[weekOfDay(day) - 1]
+export const setsForWeek = (p: Prescription, week: number) => Math.max(1, p.sets + WEEK_RULES[week - 1].setDelta)
+
+// Daftar gerakan untuk halaman Gerakan 3D (19 gerakan + 2 varian)
+export const MOVE_LIST: string[] = [
+  'floor-press', 'one-arm-row', 'shoulder-press', 'lateral-raise', 'hammer-curl', 'overhead-triceps', 'plank',
+  'goblet-squat', 'rdl', 'reverse-lunge', 'calf-raise', 'reverse-crunch',
+  'chest-fly', 'bent-over-row', 'arnold-press', 'pullover', 'reverse-fly', 'concentration-curl', 'shrugs',
+  'single-leg-rdl', 'single-leg-calf'
+]
+
+export const MUSCLE_LABEL: Record<MuscleId, string> = {
+  chest: 'Dada', frontDelt: 'Bahu depan', sideDelt: 'Bahu samping', rearDelt: 'Bahu belakang', traps: 'Trapezius',
+  lats: 'Latissimus', upperBack: 'Punggung atas', biceps: 'Biceps', triceps: 'Triceps', forearm: 'Lengan bawah',
+  abs: 'Perut', obliques: 'Oblique', lowerBack: 'Punggung bawah', glutes: 'Bokong', quads: 'Paha depan',
+  hamstrings: 'Paha belakang', calves: 'Betis'
+}

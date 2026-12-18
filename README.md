@@ -5,6 +5,8 @@ Website belajar fisiologi jantung & vaskular dengan pola:
 
 Online: https://zeedny15.github.io/jidni/
 
+> Proyek lain di repo ini: **Jidni Getot** (pelacak program 21 hari lean muscular) ada di folder [`getot/`](getot/README.md).
+
 ## Cara membuka
 - **Online:** buka link di atas (GitHub Pages dari branch `gh-pages`).
 - **Offline:** buka `index.html` langsung di browser (klik dua kali). Tidak perlu instalasi.

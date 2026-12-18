@@ -1,0 +1,60 @@
+# Jidni Getot — Capaian Harian 21 Hari Lean Muscular
+
+PWA pelacak harian (checklist makan, latihan, whey, air, tidur), mode latihan dengan timer istirahat,
+manekin 3D dengan sorotan otot, grafik progres, evaluasi fisik + foto, dan reminder kalender.
+Desain: *liquid glass* hitam–merah–putih, mobile first (iPhone).
+
+## Menjalankan
+```bash
+cd getot
+npm install
+npm run dev        # http://localhost:5173
+npm test           # uji unit (protein/kalori, progresi, ekspor/impor, .ics)
+npm run build      # hasil di dist/
+```
+
+## Deploy (HTTPS wajib untuk PWA & notifikasi)
+**Vercel (paling mudah):** vercel.com → Add New Project → impor repo `jidni` → *Root Directory* = `getot`
+→ Deploy. `vercel.json` sudah mengatur build dan cache service worker.
+
+**GitHub Pages:** aplikasi memakai path relatif + HashRouter, jadi bisa ditaruh di subfolder.
+Jalankan `npm run build`, lalu salin isi `dist/` ke folder `getot/` di branch `gh-pages`
+→ terbuka di `https://<user>.github.io/jidni/getot/`.
+
+## Pasang di iPhone (Home Screen)
+1. Buka URL di **Safari** → tombol **Bagikan** → **Tambah ke Layar Utama**.
+2. Buka **Jidni Getot** dari ikon (bukan dari Safari) — data & notifikasi terikat ke mode ini.
+
+## Reminder
+Buka **Pengaturan → Atur Reminder → MULAI PROGRAM**:
+1. **Kalender .ics** (paling andal): berkas `jidni-getot-21-hari.ics` berisi ±264 event dengan alarm
+   (bangun, makan, pra-latihan 30 menit sebelum, latihan 15 menit sebelum, whey, air, peregangan, tidur 45 menit sebelum).
+   Buat kalender baru "Jidni Getot" di app Kalender, buka berkas → *Tambah Semua* ke kalender itu.
+   Untuk menghapus semua: hapus kalender "Jidni Getot".
+2. **Notifikasi PWA**: izin diminta setelah tombol MULAI PROGRAM. Tanpa server push, notifikasi hanya
+   muncul selama aplikasi masih hidup di memori (lihat Keterbatasan).
+3. **Timer dalam aplikasi**: aktif saat menekan MULAI LATIHAN (hitung mundur, bip, layar tetap menyala).
+
+## Data & cadangan
+Semua data (checklist, set, catatan, foto) tersimpan otomatis di IndexedDB perangkat dan aplikasi meminta
+penyimpanan persisten. **Ekspor JSON tiap akhir minggu** (Pengaturan → Cadangan data) karena Safari bisa
+menghapus data situs yang lama tidak dibuka. Impor memvalidasi berkas sebelum menimpa.
+
+## Keterbatasan jujur
+- **Web Push saat aplikasi tertutup belum dibuat.** Butuh server (mis. Vercel Function + penyimpanan langganan
+  + cron + kunci VAPID sebagai env var). Andalkan kalender .ics untuk alarm.
+- **Getar** tidak didukung Safari iOS; di iPhone timer memakai bunyi bip + notifikasi.
+- **3D** memakai manekin prosedural (bukan motion-capture) karena host aset diblokir saat build; lihat `ASET_MANUAL.md`.
+- Teknik & kesalahan umum per gerakan ditulis dari panduan umum; PDF program asli tidak tersedia saat build,
+  jadi angka mengikuti brief. Cocokkan ulang dengan PDF.
+
+## Struktur
+```
+src/data/program.ts   jadwal, sesi, set/rep/istirahat/beban, aturan minggu, target nutrisi
+src/data/menu.ts      menu harian (total dihitung di kode)
+src/data/whey.ts      data label whey + takaran
+src/lib/              db (Dexie), checklist & nutrisi, progresi, backup, .ics, scheduler, device
+src/pages/            Hari Ini, Latihan, Program, Gerakan 3D, Progres, Pengaturan, Reminder
+src/three/            manekin prosedural, pose, viewer
+tests/                uji unit (vitest)
+```
