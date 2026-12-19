@@ -17,12 +17,12 @@ const items = [
 
 export default function BottomNav() {
   return (
-    <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+10px)]">
-      <ul className="glass-strong flex w-full max-w-[520px] justify-between rounded-[28px] px-1.5 py-1.5">
+    <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] land:inset-x-auto land:inset-y-0 land:left-0 land:items-center land:px-0 land:pb-0 land:pl-[calc(env(safe-area-inset-left)+10px)]">
+      <ul className="glass-strong flex w-full max-w-[520px] justify-between rounded-[28px] px-1.5 py-1.5 land:w-[84px] land:flex-col land:gap-1 land:py-2">
         {items.map(it => (
           <li key={it.to} className="flex-1">
             <NavLink to={it.to} end={it.to === '/'}
-              className={({ isActive }) => `flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10.5px] font-semibold transition ${isActive ? 'bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.15)]' : 'text-mute'}`}>
+              className={({ isActive }) => `flex min-h-[56px] land:min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10.5px] font-semibold transition ${isActive ? 'bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.15)]' : 'text-mute'}`}>
               {({ isActive }) => (<>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={isActive ? '#E10600' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{it.icon}</svg>
                 <span>{it.label}</span>

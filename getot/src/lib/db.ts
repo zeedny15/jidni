@@ -35,7 +35,8 @@ export const defaultSettings = (): Settings => ({
   glassMl: 250,
   whey: { servings: 1, waterMl: WHEY.defaultWaterMl, scoopGrams: null },
   wheyStockStart: WHEY.packGrams,
-  programStarted: false
+  programStarted: false,
+  intensity: 'intens'
 })
 
 export async function getSettings(d: GetotDB = db): Promise<Settings> {

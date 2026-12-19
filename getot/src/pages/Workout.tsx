@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { db, patchDay } from '../lib/db'
 import { useSettings } from '../lib/hooks'
 import { dateForDay, clampDay } from '../lib/dates'
-import { EXERCISES, WARMUP, COOLDOWN, ruleForDay, sessionForDay, setsForWeek, weekOfDay, type Prescription } from '../data/program'
+import { EXERCISES, WARMUP, COOLDOWN, ruleForDay, sessionForDay, planFor, weekOfDay, getIntensity, type Prescription } from '../data/program'
 import { formatLast, suggest, volumeOf } from '../lib/progression'
 import { beep, keepAwake, notify, unlockAudio, vibrate } from '../lib/device'
 import { Card, Check, Stepper } from '../components/ui'
@@ -23,6 +23,8 @@ export default function Workout() {
   const rule = ruleForDay(day)
   const date = s ? dateForDay(s.startDate, day) : ''
   const dayLog = useLiveQuery(() => db.days.get(day), [day])
+  const prevLog = useLiveQuery(() => db.days.get(day - 1), [day])
+  const lowRecovery = (dayLog?.recovery ?? prevLog?.recovery ?? 5) <= 2
   const session = useLiveQuery(() => db.sessions.get(day), [day])
   const sets = useLiveQuery(() => db.sets.where('day').equals(day).toArray(), [day]) ?? []
   const prevSets = useLiveQuery(() => db.sets.where('day').below(day).toArray(), [day]) ?? []
@@ -79,12 +81,19 @@ export default function Workout() {
   }
 
   if (phase === 'warmup') return (
-    <div className="safe-top space-y-4">
-      <TopBar title={`${ses.name} · Hari ${day}`} onBack={() => nav('/')} />
+    <div className="safe-top space-y-4 land-cols">
+      <header><TopBar title={`${ses.name} · Hari ${day}`} onBack={() => nav('/')} /></header>
       <Card>
         <p className="label">Minggu {week} · {rule.phase}</p>
         <p className="mt-1 text-sm">RIR target <b>{rule.rir}</b> · Tempo: {rule.tempo}{rule.setDelta < 0 && ' · set dikurangi 1 dari target'}</p>
+        {getIntensity() === 'intens' && <p className="mt-2 text-xs text-mute"><span className="chip-red mr-1">MODE INTENS</span>{week === 1 ? 'Set penuh sejak minggu 1.' : `+1 set di ${week === 2 ? '2' : '3'} gerakan pertama, istirahat isolasi lebih pendek.`}</p>}
       </Card>
+      {lowRecovery && (
+        <Card strong>
+          <p className="font-semibold">Pemulihan tercatat rendah (≤2)</p>
+          <p className="text-sm text-mute">Hari ini sisakan 1 repetisi lebih banyak (RIR +1) dan boleh kurangi 1 set di tiap gerakan. Memaksa saat tubuh belum pulih justru menghambat target 21 hari.</p>
+        </Card>
+      )}
       <Card>
         <h2 className="h-display mb-2 text-xl">Pemanasan 8-10 menit</h2>
         <ul className="space-y-1">
@@ -104,7 +113,7 @@ export default function Workout() {
       <Card>
         <h2 className="h-display mb-2 text-xl">Hari ini</h2>
         <ol className="space-y-1 text-sm">
-          {ses.items.map((p, i) => <li key={i} className="flex justify-between gap-2"><span>{i + 1}. {EXERCISES[p.exerciseId].name}</span><span className="text-mute">{setsForWeek(p, week)} × {repText(p)}</span></li>)}
+          {ses.items.map((p, i) => <li key={i} className="flex justify-between gap-2"><span>{i + 1}. {EXERCISES[p.exerciseId].name}</span><span className="text-mute">{planFor(p, i, week).sets} × {repText(p)}</span></li>)}
         </ol>
       </Card>
       <motion.button whileTap={{ scale: .97 }} className="btn-red h-20 w-full text-[26px] h-display tracking-wider" onClick={start}>MULAI LATIHAN</motion.button>
@@ -120,13 +129,13 @@ export default function Workout() {
       <TopBar title={`${idx + 1}/${ses.items.length} · ${ses.name}`} onBack={() => nav('/')} />
       <div className="flex gap-1" aria-hidden>
         {ses.items.map((it, i) => {
-          const done = sets.filter(x => x.exerciseId === it.exerciseId).length >= setsForWeek(it, week)
+          const done = sets.filter(x => x.exerciseId === it.exerciseId).length >= planFor(it, i, week).sets
           return <button key={i} onClick={() => setIdx(i)} className={`h-1.5 flex-1 rounded-full ${i === idx ? 'bg-white' : done ? 'bg-red' : 'bg-white/15'}`} tabIndex={-1} />
         })}
       </div>
-      <ExerciseScreen key={`${idx}-${p.exerciseId}`} p={p} day={day} week={week}
+      <ExerciseScreen key={`${idx}-${p.exerciseId}`} p={p} idx={idx} day={day} week={week}
         sets={sets.filter(x => x.exerciseId === p.exerciseId)} prev={prevSets.filter(x => x.exerciseId === p.exerciseId)}
-        onSetDone={() => setRestEnd(Date.now() + p.restSec * 1000)} />
+        onSetDone={() => setRestEnd(Date.now() + planFor(p, idx, week).restSec * 1000)} />
       <div className="grid grid-cols-2 gap-2">
         <button className="btn-glass" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>‹ Sebelumnya</button>
         {idx < ses.items.length - 1
@@ -154,10 +163,12 @@ function TopBar({ title, onBack }: { title: string; onBack: () => void }) {
   )
 }
 
-function ExerciseScreen({ p, day, week, sets, prev, onSetDone }: { p: Prescription; day: number; week: 1 | 2 | 3; sets: SetLog[]; prev: SetLog[]; onSetDone: () => void }) {
+function ExerciseScreen({ p, idx, day, week, sets, prev, onSetDone }: { p: Prescription; idx: number; day: number; week: 1 | 2 | 3; sets: SetLog[]; prev: SetLog[]; onSetDone: () => void }) {
   const ex = EXERCISES[p.exerciseId]
   const rule = ruleForDay(day)
-  const target = setsForWeek(p, week)
+  const plan = planFor(p, idx, week)
+  const target = plan.sets
+  const rirShort = rule.rir.split(' ')[0]
   // data minggu lalu: utamakan hari-7, bila tidak ada pakai sesi terakhir
   const last = useMemo(() => {
     if (!prev.length) return []
@@ -170,7 +181,7 @@ function ExerciseScreen({ p, day, week, sets, prev, onSetDone }: { p: Prescripti
   const lastSet = sets.length ? sets.reduce((a, b) => (b.setNo > a.setNo ? b : a)) : null
   const [weight, setWeight] = useState(lastSet?.weight ?? sug.load ?? p.loadMin ?? 0)
   const [reps, setReps] = useState(lastSet?.reps ?? p.repMax)
-  const [rir, setRir] = useState(lastSet?.rir ?? rule.rirMin + (week === 1 ? 0 : 0))
+  const [rir, setRir] = useState(lastSet?.rir ?? rule.rirMin)
   const [showTech, setShowTech] = useState(false)
 
   const saveSet = async () => {
@@ -181,15 +192,15 @@ function ExerciseScreen({ p, day, week, sets, prev, onSetDone }: { p: Prescripti
   }
 
   return (
-    <>
-      <Card className="!p-0 overflow-hidden">
-        <div className="relative h-[260px] w-full">
+    <div className="space-y-3 land:grid land:grid-cols-2 land:items-start land:gap-3 land:space-y-0">
+      <Card className="!p-0 overflow-hidden land:sticky land:top-3">
+        <div className="relative h-[260px] w-full land:h-[190px]">
           <Suspense fallback={<div className="grid h-full place-items-center text-mute">Memuat 3D…</div>}>
             <Viewer exerciseId={ex.id} compact />
           </Suspense>
           <div className="pointer-events-none absolute left-3 top-3 right-3 flex flex-wrap gap-1">
             {ex.perSide && <span className="chip">per sisi</span>}
-            <span className="chip">istirahat {p.restSec} dtk</span>
+            <span className="chip">istirahat {plan.restSec} dtk</span>{plan.bonus && <span className="chip-red">+1 set intens</span>}
           </div>
         </div>
         <div className="p-4">
@@ -197,13 +208,14 @@ function ExerciseScreen({ p, day, week, sets, prev, onSetDone }: { p: Prescripti
           <p className="text-sm text-mute">{ex.primary}</p>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <div className="rounded-2xl bg-white/5 p-2"><p className="label">Target</p><p className="num text-2xl">{target}×{repText(p)}</p></div>
-            <div className="rounded-2xl bg-white/5 p-2"><p className="label">RIR</p><p className="num text-2xl">{rule.rir}</p></div>
+            <div className="rounded-2xl bg-white/5 p-2"><p className="label">RIR</p><p className="num text-2xl">{rirShort}</p></div>
             <div className="rounded-2xl bg-white/5 p-2"><p className="label">Beban awal</p><p className="num text-2xl">{p.loadMin != null ? `${p.loadMin}-${p.loadMax}` : '—'}</p></div>
           </div>
           <p className="mt-2 text-xs text-mute">Tempo: {rule.tempo}{p.loadMin != null && ' · kg per tangan'}</p>
         </div>
       </Card>
 
+      <div className="space-y-3">
       <Card>
         <p className="text-sm"><span className="text-mute">Terakhir: </span>{last.length ? <b>{formatLast(last, ex.timed)}</b> : 'belum ada data'}</p>
         <p className={`mt-1 text-sm ${sug.kind === 'naik' ? 'text-white' : 'text-mute'}`}>{sug.kind === 'naik' && <span className="chip-red mr-2">NAIK</span>}{sug.text}</p>
@@ -243,7 +255,8 @@ function ExerciseScreen({ p, day, week, sets, prev, onSetDone }: { p: Prescripti
           </ul>
         )}
       </Card>
-    </>
+      </div>
+    </div>
   )
 }
 

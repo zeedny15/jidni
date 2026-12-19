@@ -13,13 +13,13 @@ export default function MoveDetail() {
   const [replay, setReplay] = useState(0)
   if (!ex) return <p className="safe-top p-6">Gerakan tidak ditemukan.</p>
   return (
-    <div className="safe-top space-y-3">
-      <div className="flex items-center gap-3">
+    <div className="safe-top space-y-3 land:grid land:grid-cols-[1.4fr_1fr] land:items-start land:gap-3 land:space-y-0">
+      <div className="flex items-center gap-3 land:col-span-2">
         <button className="btn-glass !h-12 !w-12 !p-0 text-xl" onClick={() => nav(-1)} aria-label="Kembali">‹</button>
         <h1 className="h-display flex-1 text-[28px] leading-none">{ex.name}</h1>
       </div>
-      <Card className="!p-0 overflow-hidden">
-        <div className="h-[420px]">
+      <Card className="!p-0 overflow-hidden land:row-span-2">
+        <div className="h-[420px] land:h-[68vh]">
           <Suspense fallback={<div className="grid h-full place-items-center text-mute">Memuat 3D…</div>}>
             <Viewer exerciseId={ex.id} speed={speed} replayKey={replay} />
           </Suspense>

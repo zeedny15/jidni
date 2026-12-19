@@ -1,4 +1,4 @@
-import { WEEK_RULES, type Prescription } from '../data/program'
+import { rulesFor, type Intensity, type Prescription } from '../data/program'
 import type { SetLog } from './types'
 
 export interface Suggestion { kind: 'naik' | 'tahan' | 'turun' | 'awal'; text: string; load?: number }
@@ -10,8 +10,8 @@ const round05 = (n: number) => Math.round(n * 2) / 2
  * - Semua set mencapai batas atas repetisi (dan RIR tidak di bawah target minggu) -> naik 1-2 kg/tangan.
  * - Ada set di bawah batas bawah repetisi -> tahan (atau turunkan bila >1 set gagal).
  */
-export function suggest(p: Prescription, last: SetLog[], week: 1 | 2 | 3, timed = false): Suggestion {
-  const rule = WEEK_RULES[week - 1]
+export function suggest(p: Prescription, last: SetLog[], week: 1 | 2 | 3, timed = false, intensity?: Intensity): Suggestion {
+  const rule = rulesFor(intensity)[week - 1]
   if (!last.length) {
     if (timed) return { kind: 'awal', text: `Mulai ${p.repMin} detik, fokus badan lurus.` }
     if (p.loadMin == null) return { kind: 'awal', text: 'Tanpa beban / beban ringan, fokus teknik.' }

@@ -1,7 +1,8 @@
 // Data program 21 hari. Angka set/repetisi/istirahat/beban diambil dari brief program
 // (bagian 8 prompt). Verifikasi ulang dengan PDF asli bila tersedia.
 
-export type SessionId = 'UA' | 'LA' | 'UB' | 'LB' | 'AR' | 'FR'
+export type SessionId = 'UA' | 'LA' | 'UB' | 'LB' | 'AR' | 'FR' | 'CO'
+export type Intensity = 'standar' | 'intens'
 export type Phase = 'Adaptasi' | 'Progresi' | 'Konsisten'
 
 export type MuscleId =
@@ -242,7 +243,17 @@ export const SESSIONS: Record<SessionId, Session> = {
     ]
   },
   AR: { id: 'AR', name: 'Istirahat aktif', short: 'ISTIRAHAT AKTIF', training: false, items: [] },
-  FR: { id: 'FR', name: 'Istirahat penuh', short: 'ISTIRAHAT PENUH', training: false, items: [] }
+  FR: { id: 'FR', name: 'Istirahat penuh', short: 'ISTIRAHAT PENUH', training: false, items: [] },
+  // Mode Intens: hari istirahat aktif diganti sirkuit perut ±15 menit
+  CO: {
+    id: 'CO', name: 'Core Day', short: 'CORE DAY', training: true, items: [
+      { exerciseId: 'crunch', sets: 3, repMin: 15, repMax: 20, restSec: 30 },
+      { exerciseId: 'dead-bug', sets: 3, repMin: 10, repMax: 10, restSec: 30, note: 'per sisi' },
+      { exerciseId: 'side-plank', sets: 2, repMin: 30, repMax: 40, restSec: 30, note: 'per sisi' },
+      { exerciseId: 'reverse-crunch', sets: 3, repMin: 12, repMax: 15, restSec: 30 },
+      { exerciseId: 'plank', sets: 2, repMin: 45, repMax: 60, restSec: 30 }
+    ]
+  }
 }
 
 // Senin..Minggu
@@ -264,6 +275,39 @@ export const WEEK_RULES: WeekRule[] = [
   { week: 3, phase: 'Konsisten', setDelta: 0, rir: '1-2', rirMin: 1, tempo: 'Turun 3 detik, tahan 1 detik' }
 ]
 
+// Mode Intens: tanpa pengurangan set di minggu 1, RIR lebih dekat ke gagal.
+// Gerakan compound tetap disisakan minimal 1 RIR demi keamanan punggung & bahu.
+export const WEEK_RULES_INTENS: WeekRule[] = [
+  { week: 1, phase: 'Adaptasi', setDelta: 0, rir: '2-3', rirMin: 2, tempo: 'Turun 2 detik' },
+  { week: 2, phase: 'Progresi', setDelta: 0, rir: '1-2', rirMin: 1, tempo: 'Turun 3 detik' },
+  { week: 3, phase: 'Konsisten', setDelta: 0, rir: '1 (set terakhir isolasi: 0)', rirMin: 1, tempo: 'Turun 3 detik, tahan 1 detik' }
+]
+
+let currentIntensity: Intensity = 'intens'
+export const setIntensity = (i: Intensity) => { currentIntensity = i }
+export const getIntensity = () => currentIntensity
+export const rulesFor = (i: Intensity = currentIntensity) => (i === 'intens' ? WEEK_RULES_INTENS : WEEK_RULES)
+
+export interface Plan { sets: number; restSec: number; bonus: boolean }
+/**
+ * Target set & istirahat sebuah gerakan untuk minggu tertentu.
+ * Intens: minggu 2 +1 set di 2 gerakan pertama (compound), minggu 3 +1 set di 3 gerakan pertama;
+ * istirahat gerakan isolasi (urutan ke-3 dst) dipotong 15 detik (minimal 45 detik).
+ */
+export function planFor(p: Prescription, idx: number, week: number, i: Intensity = currentIntensity): Plan {
+  const r = rulesFor(i)[week - 1]
+  let sets = p.sets + r.setDelta
+  let restSec = p.restSec
+  let bonus = false
+  if (i === 'intens') {
+    const ex = EXERCISES[p.exerciseId]
+    const nBonus = week === 2 ? 2 : week === 3 ? 3 : 0
+    if (!ex.timed && !ex.extra && idx < nBonus) { sets += 1; bonus = true }
+    if (idx >= 2 && !ex.timed && restSec > 45) restSec = Math.max(45, restSec - 15)
+  }
+  return { sets: Math.max(1, sets), restSec, bonus }
+}
+
 export const WARMUP = [
   '3 menit jalan cepat / jumping jack ringan',
   'Putar bahu dan lengan 10x',
@@ -283,10 +327,14 @@ export const TARGETS = {
   weightGainPerWeekMin: 0.25, weightGainPerWeekMax: 0.5
 }
 
-export const sessionForDay = (day: number): Session => SESSIONS[WEEK_PATTERN[(day - 1) % 7]]
+export const sessionForDay = (day: number, i: Intensity = currentIntensity): Session => {
+  const id = WEEK_PATTERN[(day - 1) % 7]
+  return SESSIONS[i === 'intens' && id === 'AR' ? 'CO' : id]
+}
 export const weekOfDay = (day: number): 1 | 2 | 3 => Math.min(3, Math.max(1, Math.ceil(day / 7))) as 1 | 2 | 3
-export const ruleForDay = (day: number): WeekRule => WEEK_RULES[weekOfDay(day) - 1]
-export const setsForWeek = (p: Prescription, week: number) => Math.max(1, p.sets + WEEK_RULES[week - 1].setDelta)
+export const ruleForDay = (day: number, i: Intensity = currentIntensity): WeekRule => rulesFor(i)[weekOfDay(day) - 1]
+/** Target set tanpa bonus compound (dipakai bila urutan gerakan tidak diketahui). */
+export const setsForWeek = (p: Prescription, week: number, i: Intensity = currentIntensity, idx = 99) => planFor(p, idx, week, i).sets
 
 // Daftar gerakan untuk halaman Gerakan 3D (19 gerakan + 2 varian)
 export const MOVE_LIST: string[] = [

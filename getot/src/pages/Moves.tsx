@@ -6,7 +6,7 @@ export default function Moves() {
   return (
     <div className="space-y-3">
       <PageHeader kicker={`${MOVE_LIST.length} gerakan`} title="Gerakan 3D" />
-      <ul className="grid grid-cols-1 gap-2">
+      <ul className="grid grid-cols-1 gap-2 land:grid-cols-2">
         {MOVE_LIST.map((id, i) => {
           const ex = EXERCISES[id]
           return (

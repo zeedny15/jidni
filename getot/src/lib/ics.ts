@@ -1,4 +1,4 @@
-import { PROGRAM_DAYS, sessionForDay, ruleForDay, setsForWeek, weekOfDay, EXERCISES } from '../data/program'
+import { PROGRAM_DAYS, sessionForDay, ruleForDay, planFor, weekOfDay, EXERCISES } from '../data/program'
 import { addDays, hmToMin, minToHm, parseISODate, pad } from './dates'
 import type { Settings } from './types'
 
@@ -20,7 +20,7 @@ export function buildReminders(s: Settings): Reminder[] {
     add('snack', hmToMin('10:30'), 'Snack pagi', 'Roti 2 lembar + selai kacang, pisang 1.')
     add('lunch', hmToMin('12:30'), 'Makan siang', 'Nasi 250 g, ayam dada 100 g, tumis sayur.')
     if (ses.training) {
-      const list = ses.items.map(p => `${EXERCISES[p.exerciseId].name} ${setsForWeek(p, wk)}x${p.repMin === p.repMax ? p.repMin : `${p.repMin}-${p.repMax}`}`).join(', ')
+      const list = ses.items.map((p, i) => `${EXERCISES[p.exerciseId].name} ${planFor(p, i, wk).sets}x${p.repMin === p.repMax ? p.repMin : `${p.repMin}-${p.repMax}`}`).join(', ')
       add('preworkout', tS - 30, 'Makan pra-latihan', 'Pisang 2. Latihan 30 menit lagi.')
       add('workout', tS, `Latihan ${ses.name}`, `Minggu ${wk} (${rule.phase}), RIR ${rule.rir}, tempo ${rule.tempo}. ${list}. Buka Jidni Getot lalu tekan MULAI LATIHAN.`, 15, Math.max(30, tE - tS))
       add('whey', tE + 30, 'Whey pasca-latihan', `${wheyTxt} + pisang 1. Protein total tetap 110-130 g/hari.`)

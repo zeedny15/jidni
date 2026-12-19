@@ -62,3 +62,11 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Landscape: halaman berisi banyak kartu disusun 2 kolom (masonry sederhana) */
+@media (orientation: landscape) and (min-width: 640px) {
+  .land-cols { column-count: 2; column-gap: 16px; }
+  .land-cols > * { break-inside: avoid; margin-top: 0 !important; margin-bottom: 16px; display: block; }
+  .land-cols > header { column-span: all; }
+  .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+}

@@ -4,6 +4,12 @@ PWA pelacak harian (checklist makan, latihan, whey, air, tidur), mode latihan de
 manekin 3D dengan sorotan otot, grafik progres, evaluasi fisik + foto, dan reminder kalender.
 Desain: *liquid glass* hitam–merah–putih, mobile first (iPhone).
 
+## Intensitas
+Default **Mode Intens** (bisa diganti ke *Standar (PDF)* di Pengaturan): set penuh sejak minggu 1,
++1 set pada 2–3 gerakan compound di minggu 2–3, RIR lebih rendah, istirahat isolasi −15 detik (min. 45),
+dan Rabu/Sabtu jadi **Core Day** (sirkuit perut ±15 menit). Bila skor pemulihan ≤2, aplikasi menyarankan RIR +1.
+Tampilan mendukung potret dan landscape (navigasi pindah ke rel kiri, isi 2 kolom).
+
 ## Menjalankan
 ```bash
 cd getot

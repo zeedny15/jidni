@@ -40,7 +40,7 @@ function TodayView({ s, day, todayDay, raw, log, logs, setSel }: { s: Settings; 
   const wTarget = waterTargetGlasses(s.glassMl)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 land-cols">
       <header className="safe-top px-1">
         <div className="flex items-center justify-between">
           <p className="h-display flex items-center gap-2 text-[15px] tracking-[.25em]"><span className="h-3 w-1.5 rounded-full bg-red shadow-[0_0_8px_rgba(225,6,0,.8)]" aria-hidden />JIDNI GETOT</p>

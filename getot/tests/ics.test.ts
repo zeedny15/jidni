@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { setIntensity } from '../src/data/program'
+setIntensity('standar') // angka di file ini mengikuti program asli
 import { buildICS, buildReminders } from '../src/lib/ics'
 import { defaultSettings } from '../src/lib/db'
 import { nearestMonday } from '../src/lib/dates'
@@ -17,6 +19,12 @@ describe('ics', () => {
     expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(r.length)
     expect(ics).toContain('DTSTART;TZID=Asia/Jakarta:20261221T063000')
     expect(ics.split('\r\n').every(l => l.length <= 75)).toBe(true)
+  })
+  it('mode intens: Core Day hari 3 punya latihan', () => {
+    setIntensity('intens')
+    const r = buildReminders(s)
+    expect(r.find(x => x.day === 3 && x.key === 'workout')?.title).toBe('Latihan Core Day')
+    setIntensity('standar')
   })
   it('berkas pembatalan', () => {
     const ics = buildICS(s, { cancel: true })

@@ -40,11 +40,11 @@ export default function Reminders() {
   }
 
   return (
-    <div className="safe-top space-y-4">
-      <div className="flex items-center gap-3">
+    <div className="safe-top space-y-4 land-cols">
+      <header className="flex items-center gap-3">
         <button className="btn-glass !h-12 !w-12 !p-0 text-xl" onClick={() => nav(-1)} aria-label="Kembali">‹</button>
         <h1 className="h-display text-[30px]">Atur Reminder</h1>
-      </div>
+      </header>
 
       {!s.programStarted ? (
         <Card strong className="text-center">

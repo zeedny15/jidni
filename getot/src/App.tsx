@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
 import Today from './pages/Today'
 import { useSettings } from './lib/hooks'
+import { setIntensity } from './data/program'
 import { startInAppReminders } from './lib/scheduler'
 
 const Workout = lazy(() => import('./pages/Workout'))
@@ -17,12 +18,13 @@ function Shell() {
   const loc = useLocation()
   const s = useSettings()
   const inWorkout = loc.pathname.startsWith('/latihan')
+  if (s) setIntensity(s.intensity)
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
   useEffect(() => { if (s?.programStarted) return startInAppReminders(s) }, [s])
   return (
     <>
       <div className="liquid-bg" aria-hidden />
-      <main className={`mx-auto w-full max-w-[520px] px-4 ${inWorkout ? 'pb-8' : 'safe-bottom'}`}>
+      <main className={`mx-auto w-full max-w-[520px] px-4 land:max-w-[1180px] land:pr-[calc(env(safe-area-inset-right)+16px)] ${inWorkout ? 'pb-8 land:pl-[calc(env(safe-area-inset-left)+16px)]' : 'safe-bottom land:pl-[calc(env(safe-area-inset-left)+108px)]'}`}>
         <Suspense fallback={<p className="safe-top p-6 text-mute">Memuat…</p>}>
           <Routes>
             <Route path="/" element={<Today />} />

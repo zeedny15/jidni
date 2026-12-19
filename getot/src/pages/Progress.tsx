@@ -76,7 +76,7 @@ export default function Progress() {
   const timed = EXERCISES[exId]?.timed
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 land-cols">
       <PageHeader kicker="Grafik & evaluasi" title="Progres" />
       <Chart title="Berat badan pagi" note={trendNote}>
         <ResponsiveContainer><LineChart data={withWeekly} margin={{ left: -18, right: 8, top: 6 }}>

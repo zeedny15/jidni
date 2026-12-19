@@ -58,9 +58,23 @@ export default function SettingsPage() {
   )
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 land-cols">
       <PageHeader kicker="Jidni Getot" title="Pengaturan" />
       {msg && <Card strong><p className="text-sm" role="status">{msg}</p></Card>}
+
+      <Card>
+        <h2 className="h-display mb-1 text-xl">Intensitas latihan</h2>
+        <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Intensitas latihan">
+          {([['intens', 'Intens'], ['standar', 'Standar (PDF)']] as const).map(([v, l]) => (
+            <button key={v} role="radio" aria-checked={s.intensity === v} onClick={() => void patchSettings({ intensity: v })}
+              className={`min-h-[48px] flex-1 rounded-2xl font-semibold ${s.intensity === v ? 'bg-white text-black' : 'bg-white/5 text-mute'}`}>{l}</button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-mute">{s.intensity === 'intens'
+          ? 'Set penuh sejak minggu 1, +1 set pada gerakan compound di minggu 2-3, RIR lebih rendah, istirahat isolasi lebih pendek, dan Core Day tiap Rabu & Sabtu. Bila skor pemulihan ≤2, aplikasi menyarankan mengurangi beban hari itu.'
+          : 'Sesuai program asli: minggu 1 dikurangi 1 set, RIR 3-4 → 2 → 1-2, Rabu & Sabtu istirahat aktif.'}</p>
+        <p className="mt-1 text-xs text-mute">Setelah mengganti intensitas, unduh ulang kalender di Atur Reminder agar jadwalnya ikut berubah.</p>
+      </Card>
 
       <Card>
         <h2 className="h-display mb-3 text-xl">Program & jam</h2>

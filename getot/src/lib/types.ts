@@ -1,4 +1,5 @@
 import type { WheySettings } from '../data/whey'
+import type { Intensity } from '../data/program'
 
 export interface Settings {
   id: 'main'
@@ -16,6 +17,7 @@ export interface Settings {
   notificationsAllowed?: boolean
   lastBackupAt?: string
   infoWheySeen?: boolean
+  intensity: Intensity
 }
 
 export type CheckId =

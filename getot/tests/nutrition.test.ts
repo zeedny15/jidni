@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { setIntensity } from '../src/data/program'
+setIntensity('standar') // angka di file ini mengikuti program asli
 import { nutritionTotals, checklistFor, streak, statusOf } from '../src/lib/checklist'
 import { defaultSettings } from '../src/lib/db'
 import { MEALS } from '../src/data/menu'

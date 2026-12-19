@@ -29,9 +29,9 @@ describe('suggest', () => {
 
 describe('aturan minggu', () => {
   it('minggu 1 dikurangi 1 set', () => {
-    expect(setsForWeek(floor, 1)).toBe(3)
-    expect(setsForWeek(floor, 2)).toBe(4)
-    expect(setsForWeek(floor, 3)).toBe(4)
+    expect(setsForWeek(floor, 1, 'standar')).toBe(3)
+    expect(setsForWeek(floor, 2, 'standar')).toBe(4)
+    expect(setsForWeek(floor, 3, 'standar')).toBe(4)
   })
 })
 

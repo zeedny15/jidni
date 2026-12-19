@@ -15,7 +15,11 @@ export default {
       display: ['Anton', 'Impact', 'sans-serif'],
       sans: ['Inter', 'system-ui', 'sans-serif']
     },
-    extend: { borderRadius: { xl2: '22px' } }
+    extend: {
+      borderRadius: { xl2: '22px' },
+      // HP/tablet diputar miring, atau layar lebar
+      screens: { land: { raw: '(orientation: landscape) and (min-width: 640px)' } }
+    }
   },
   plugins: []
 }
