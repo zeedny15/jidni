@@ -48,7 +48,11 @@ const local = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.ge
 const uidOf = (r: Reminder) => `jidni-getot-d${r.day}-${r.key}@jidni-getot`
 
 /** Kalender .ics dengan VALARM. cancel=true menghasilkan METHOD:CANCEL untuk UID yang sama. */
-export function buildICS(s: Settings, opts: { cancel?: boolean; now?: Date; tzid?: string } = {}) {
+/**
+ * fromDay: lewati hari sebelum hari ini (mis. hari yang sudah selesai dijalankan).
+ * Event yang jamnya sudah lewat dari `now` juga dilewati (kecuali berkas pembatalan).
+ */
+export function buildICS(s: Settings, opts: { cancel?: boolean; now?: Date; tzid?: string; fromDay?: number } = {}) {
   const now = opts.now ?? new Date()
   const tz = opts.tzid ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta')
   const start = parseISODate(s.startDate)
@@ -57,10 +61,12 @@ export function buildICS(s: Settings, opts: { cancel?: boolean; now?: Date; tzid
     `METHOD:${opts.cancel ? 'CANCEL' : 'PUBLISH'}`, 'X-WR-CALNAME:Jidni Getot', `X-WR-TIMEZONE:${tz}`
   ]
   for (const r of buildReminders(s)) {
+    if (!opts.cancel && opts.fromDay && r.day < opts.fromDay) continue
     const d = addDays(start, r.day - 1)
     const [h, m] = r.time.split(':').map(Number)
     // reminder tidur bisa lewat tengah malam? (jam tidur < 00:45) -> tetap di hari yang sama, cukup untuk kebutuhan ini
     d.setHours(h, m, 0, 0)
+    if (!opts.cancel && opts.now && d.getTime() < now.getTime()) continue
     const end = new Date(d.getTime() + r.durationMin * 60000)
     lines.push('BEGIN:VEVENT', `UID:${uidOf(r)}`, `DTSTAMP:${stamp(now)}`,
       `DTSTART;TZID=${tz}:${local(d)}`, `DTEND;TZID=${tz}:${local(end)}`,

@@ -10,6 +10,7 @@ import { MEALS } from '../data/menu'
 import { WHEY, wheyGrams, wheyScoops } from '../data/whey'
 import { Card, Check, Ring, Stat } from '../components/ui'
 import type { DayLog, Settings } from '../lib/types'
+import { StartTodayCard } from '../components/StartToday'
 
 export default function Today() {
   const s = useSettings()
@@ -61,6 +62,7 @@ function TodayView({ s, day, todayDay, raw, log, logs, setSel }: { s: Settings; 
         </div>
       </header>
 
+      {raw < 1 && <StartTodayCard s={s} compact />}
       {raw < 1 && (
         <Card className="text-center">
           <p className="text-sm text-mute">Program dimulai</p>

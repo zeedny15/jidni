@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate } from 'react-router-dom'
-import { patchSettings } from '../lib/db'
+import { db, patchSettings } from '../lib/db'
+import { dayProgress } from '../lib/checklist'
+import { StartTodayCard } from '../components/StartToday'
 import { useSettings } from '../lib/hooks'
 import { buildICS, buildReminders } from '../lib/ics'
 import { downloadBlob } from '../lib/backup'
 import { askNotif, isStandalone, notifPermission, notify, wakeLockSupported } from '../lib/device'
-import { formatID } from '../lib/dates'
+import { formatID, programDay } from '../lib/dates'
 import { Card } from '../components/ui'
 
 function Status({ on, label, detail }: { on: boolean; label: string; detail: string }) {
@@ -22,12 +25,17 @@ export default function Reminders() {
   const nav = useNavigate()
   const [perm, setPerm] = useState(notifPermission())
   const [msg, setMsg] = useState<string | null>(null)
+  const logs = useLiveQuery(() => db.days.toArray(), []) ?? []
   if (!s) return null
   const standalone = isStandalone()
-  const count = buildReminders(s).length
+  // reminder dimulai dari hari ini; bila checklist hari ini sudah selesai (≥80%), mulai besok
+  const todayN = programDay(s.startDate)
+  const todayDone = todayN >= 1 && dayProgress(todayN, logs.find(l => l.day === todayN), s).pct >= 0.8
+  const fromDay = Math.max(1, todayDone ? todayN + 1 : todayN)
+  const count = buildReminders(s).filter(r => r.day >= fromDay).length
 
   const downloadICS = () => {
-    downloadBlob(new Blob([buildICS(s)], { type: 'text/calendar;charset=utf-8' }), 'jidni-getot-21-hari.ics')
+    downloadBlob(new Blob([buildICS(s, { fromDay, now: new Date() })], { type: 'text/calendar;charset=utf-8' }), 'jidni-getot-21-hari.ics')
     void patchSettings({ icsGeneratedAt: new Date().toISOString() })
   }
   const start = async () => {
@@ -49,16 +57,17 @@ export default function Reminders() {
       {!s.programStarted ? (
         <Card strong className="text-center">
           <p className="label">Aba-aba seluruh program</p>
-          <p className="mt-1 text-sm">Mulai {formatID(s.startDate)} · {count} pengingat selama 21 hari. Jam bisa diubah di Pengaturan.</p>
+          <p className="mt-1 text-sm">Hari 1: {formatID(s.startDate)} · {count} pengingat mulai Hari {fromDay}. Jam bisa diubah di Pengaturan.</p>
           <button className="btn-red mt-4 h-16 w-full text-2xl h-display tracking-wider" onClick={start}>MULAI PROGRAM</button>
           <p className="mt-2 text-xs text-mute">Izin notifikasi baru diminta setelah tombol ini ditekan.</p>
         </Card>
       ) : (
         <Card strong>
           <p className="font-semibold">Program sudah dimulai{s.programStartedAt && ` (${new Date(s.programStartedAt).toLocaleDateString('id-ID')})`}.</p>
-          <p className="text-sm text-mute">Bila jam di Pengaturan berubah, hapus jadwal lama lalu unduh ulang kalender.</p>
+          <p className="text-sm text-mute">Kalender berikutnya berisi {count} pengingat mulai <b className="text-white">Hari {fromDay}</b>{todayDone && ' (hari ini sudah selesai)'}. Bila jam atau tanggal mulai berubah, hapus kalender lama lalu unduh ulang.</p>
         </Card>
       )}
+      <StartTodayCard s={s} />
       {msg && <Card><p className="text-sm" role="status">{msg}</p></Card>}
 
       <Card>

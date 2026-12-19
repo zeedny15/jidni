@@ -6,6 +6,7 @@ import { useSettings } from '../lib/hooks'
 import { exportData, importData, downloadBlob, validateBackup } from '../lib/backup'
 import { formatID, toISODate } from '../lib/dates'
 import { WHEY, wheyGrams, wheyScoops } from '../data/whey'
+import { StartTodayCard } from '../components/StartToday'
 import { Card, PageHeader } from '../components/ui'
 
 export default function SettingsPage() {
@@ -81,6 +82,7 @@ export default function SettingsPage() {
         <label className="block"><span className="label">Tanggal mulai (hari 1)</span>
           <input type="date" className="input mt-1" value={s.startDate} onChange={e => e.target.value && void patchSettings({ startDate: e.target.value })} /></label>
         <p className="mt-1 text-xs text-mute">{formatID(s.startDate)}. Default: Senin terdekat.</p>
+        <div className="mt-3"><StartTodayCard s={s} /></div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {time('wake', 'Bangun')}{time('sleep', 'Tidur')}{time('trainStart', 'Latihan mulai')}{time('trainEnd', 'Latihan selesai')}
         </div>
