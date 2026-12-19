@@ -56,6 +56,9 @@ export interface SessionLog {
   volume?: number
   durationSec?: number
   prs?: string[]
+  idx?: number          // gerakan terakhir yang dibuka (lanjut setelah aplikasi ditutup)
+  doneEx?: string[]     // gerakan yang ditandai selesai manual
+  restEnd?: number      // timer istirahat yang sedang berjalan
 }
 
 export interface Measurement {

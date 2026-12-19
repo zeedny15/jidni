@@ -23,14 +23,27 @@ export default function Workout() {
   const rule = ruleForDay(day)
   const date = s ? dateForDay(s.startDate, day) : ''
   const dayLog = useLiveQuery(() => db.days.get(day), [day])
+  const dayLoaded = useLiveQuery(() => db.days.get(day).then(() => true), [day], false)
   const prevLog = useLiveQuery(() => db.days.get(day - 1), [day])
   const lowRecovery = (dayLog?.recovery ?? prevLog?.recovery ?? 5) <= 2
   const session = useLiveQuery(() => db.sessions.get(day), [day])
   const sets = useLiveQuery(() => db.sets.where('day').equals(day).toArray(), [day]) ?? []
   const prevSets = useLiveQuery(() => db.sets.where('day').below(day).toArray(), [day]) ?? []
-  const [idx, setIdx] = useState(0)
+  const [idx, setIdxState] = useState(0)
   const [phase, setPhase] = useState<'warmup' | 'train' | 'done'>('warmup')
-  const [restEnd, setRestEnd] = useState<number | null>(null)
+  const [restEnd, setRestEndState] = useState<number | null>(null)
+  // posisi latihan disimpan ke IndexedDB supaya tidak kembali ke awal saat aplikasi ditutup/di-refresh
+  const setIdx = (i: number) => { setIdxState(i); void db.sessions.update(day, { idx: i }) }
+  const setRestEnd = (n: number | null) => { setRestEndState(n); void db.sessions.update(day, { restEnd: n ?? 0 }) }
+  const restored = useRef(false)
+  useEffect(() => {
+    if (!session || restored.current) return
+    restored.current = true
+    const firstOpen = ses.items.findIndex((it, i) => !(session.doneEx ?? []).includes(it.exerciseId) && sets.filter(x => x.exerciseId === it.exerciseId).length < planFor(it, i, week).sets)
+    const i = session.idx ?? (firstOpen < 0 ? 0 : firstOpen)
+    setIdxState(Math.min(Math.max(0, i), ses.items.length - 1))
+    if (session.restEnd && session.restEnd > Date.now()) setRestEndState(session.restEnd)
+  }, [session]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (session?.finishedAt) setPhase('done')
@@ -94,7 +107,7 @@ export default function Workout() {
           <p className="text-sm text-mute">Hari ini sisakan 1 repetisi lebih banyak (RIR +1) dan boleh kurangi 1 set di tiap gerakan. Memaksa saat tubuh belum pulih justru menghambat target 21 hari.</p>
         </Card>
       )}
-      <WarmupGuide done={WARMUP.map((_, i) => !!dayLog?.warmup?.[i])} firstMove={ses.items[0].exerciseId} day={day}
+      <WarmupGuide loaded={dayLoaded} done={WARMUP.map((_, i) => !!dayLog?.warmup?.[i])} firstMove={ses.items[0].exerciseId} day={day}
         onToggle={(i, v) => void patchDay(day, date, d => { const a = [...(d.warmup ?? [])]; a[i] = v; return { warmup: a } })}
         onStart={start} />
       <Card>
@@ -119,7 +132,7 @@ export default function Workout() {
       <TopBar title={`${idx + 1}/${ses.items.length} · ${ses.name}`} onBack={() => nav('/')} />
       <div className="flex gap-1" aria-hidden>
         {ses.items.map((it, i) => {
-          const done = sets.filter(x => x.exerciseId === it.exerciseId).length >= planFor(it, i, week).sets
+          const done = sets.filter(x => x.exerciseId === it.exerciseId).length >= planFor(it, i, week).sets || !!session?.doneEx?.includes(it.exerciseId)
           return <button key={i} onClick={() => setIdx(i)} className={`h-1.5 flex-1 rounded-full ${i === idx ? 'bg-white' : done ? 'bg-red' : 'bg-white/15'}`} tabIndex={-1} />
         })}
       </div>
@@ -127,9 +140,13 @@ export default function Workout() {
         sets={sets.filter(x => x.exerciseId === p.exerciseId)} prev={prevSets.filter(x => x.exerciseId === p.exerciseId)}
         onSetDone={() => setRestEnd(Date.now() + planFor(p, idx, week).restSec * 1000)} />
       {(() => {
-        const curDone = sets.filter(x => x.exerciseId === p.exerciseId).length >= planFor(p, idx, week).sets
+        const curDone = sets.filter(x => x.exerciseId === p.exerciseId).length >= planFor(p, idx, week).sets || !!session?.doneEx?.includes(p.exerciseId)
         const last = idx === ses.items.length - 1
-        const go = () => { setRestEnd(null); if (last) void finish(); else { setIdx(idx + 1); window.scrollTo({ top: 0, behavior: 'smooth' }) } }
+        const go = () => {
+          setRestEnd(null)
+          if (!curDone) void db.sessions.update(day, { doneEx: [...(session?.doneEx ?? []), p.exerciseId] })
+          if (last) void finish(); else { setIdx(idx + 1); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+        }
         return (
           <div className="space-y-2">
             <button className={`${curDone ? 'btn-red' : 'btn-glass'} flex min-h-[64px] w-full items-center justify-center gap-3 text-left`} onClick={go}>
@@ -150,9 +167,12 @@ export default function Workout() {
   )
 }
 
-function WarmupGuide({ done, firstMove, day, onToggle, onStart }: { done: boolean[]; firstMove: string; day: number; onToggle: (i: number, v: boolean) => void; onStart: () => void }) {
+function WarmupGuide({ loaded, done, firstMove, day, onToggle, onStart }: { loaded: boolean; done: boolean[]; firstMove: string; day: number; onToggle: (i: number, v: boolean) => void; onStart: () => void }) {
   const firstOpen = () => { const i = done.findIndex(d => !d); return i < 0 ? WARMUP.length : i }
   const [cur, setCur] = useState(firstOpen)
+  // data tersimpan dimuat async: lompat ke langkah pertama yang belum dicentang setelah termuat
+  const synced = useRef(false)
+  useEffect(() => { if (loaded && !synced.current) { synced.current = true; setCur(firstOpen()) } }, [loaded]) // eslint-disable-line react-hooks/exhaustive-deps
   const top = useRef<HTMLDivElement>(null)
   const allDone = done.every(Boolean)
   const step = WARMUP[Math.min(cur, WARMUP.length - 1)]
@@ -171,7 +191,7 @@ function WarmupGuide({ done, firstMove, day, onToggle, onStart }: { done: boolea
       <div ref={top} className="scroll-mt-3">
         {showing ? (
           <Card className="!p-0 overflow-hidden">
-            <div className="relative h-[250px] w-full land:h-[200px]">
+            <div className="relative h-[330px] w-full land:h-[min(60vh,500px)] land:min-h-[230px]">
               <Suspense fallback={<div className="grid h-full place-items-center text-mute">Memuat 3D…</div>}>
                 <Viewer exerciseId={moveId} compact day={day} />
               </Suspense>
@@ -283,7 +303,7 @@ function ExerciseScreen({ p, idx, day, week, sets, prev, onSetDone }: { p: Presc
   return (
     <div className="space-y-3 land:grid land:grid-cols-2 land:items-start land:gap-3 land:space-y-0">
       <Card className="!p-0 overflow-hidden land:sticky land:top-3">
-        <div className="relative h-[260px] w-full land:h-[190px]">
+        <div className="relative h-[340px] w-full land:h-[min(62vh,520px)] land:min-h-[230px]">
           <Suspense fallback={<div className="grid h-full place-items-center text-mute">Memuat 3D…</div>}>
             <Viewer exerciseId={ex.id} compact />
           </Suspense>

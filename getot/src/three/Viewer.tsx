@@ -100,8 +100,9 @@ export default function Viewer({ exerciseId, compact = false, speed = 1, replayK
   if (!anim) return <div className="grid h-full place-items-center text-mute">Animasi belum tersedia</div>
   const floor = !!anim.floor
   const eccentric = ruleForDay(day).week === 1 ? 2 : 3
-  const target: [number, number, number] = floor ? [0, 0.3, 0] : [0, 1.0, 0]
-  const cam: [number, number, number] = floor ? [2.3, 1.8, 1.7] : [3.0, 1.8, 4.4]
+  // kamera dibuat dekat supaya figur memenuhi bingkai (tinggi badan ±1,8 m)
+  const target: [number, number, number] = floor ? [0, 0.25, 0] : [0, 1.0, 0]
+  const cam: [number, number, number] = floor ? [1.5, 1.15, 1.1] : [1.55, 1.45, 2.75]
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: cam, fov: 44 }} gl={{ antialias: true, powerPreference: 'high-performance' }}
       aria-label={`Animasi 3D ${EXERCISES[exerciseId]?.name}`} role="img" style={{ touchAction: compact ? 'pan-y' : 'none' }}>
@@ -115,7 +116,7 @@ export default function Viewer({ exerciseId, compact = false, speed = 1, replayK
       <pointLight position={[0, 1.6, -1.6]} intensity={2.5} color="#E10600" distance={3.5} />
       <Figure key={exerciseId} exerciseId={exerciseId} speed={speed} replayKey={replayKey} eccentric={eccentric} />
       <Floor />
-      <OrbitControls target={target} enablePan={false} enableZoom={!compact} enableRotate minDistance={1.4} maxDistance={6} maxPolarAngle={Math.PI * 0.49} />
+      <OrbitControls target={target} enablePan={false} enableZoom={!compact} enableRotate minDistance={1.1} maxDistance={6} maxPolarAngle={Math.PI * 0.49} />
     </Canvas>
   )
 }
