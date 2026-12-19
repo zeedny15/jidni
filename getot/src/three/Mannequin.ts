@@ -11,6 +11,13 @@ const FWD = new THREE.Vector3(0, 0, 1)
 const v3 = (a: V3) => new THREE.Vector3(...a).normalize()
 const qFrom = (rest: THREE.Vector3, dir: V3) => new THREE.Quaternion().setFromUnitVectors(rest, v3(dir))
 
+const SLIM: Partial<Record<MuscleId, V3>> = {
+  chest: [0.9, 0.85, 0.55], abs: [0.85, 0.95, 0.55], obliques: [0.6, 0.9, 0.7],
+  frontDelt: [0.8, 0.9, 0.7], sideDelt: [0.7, 0.9, 0.8], rearDelt: [0.8, 0.9, 0.7],
+  biceps: [0.82, 0.92, 0.75], triceps: [0.82, 0.92, 0.75], forearm: [0.85, 0.95, 0.85],
+  traps: [0.8, 0.7, 0.7], lats: [0.6, 0.9, 0.7], upperBack: [0.85, 0.85, 0.6], lowerBack: [0.8, 0.9, 0.6]
+}
+
 interface Side { shoulder: THREE.Group; upper: THREE.Group; fore: THREE.Group; hand: THREE.Group; hip: THREE.Group; thigh: THREE.Group; shin: THREE.Group; foot: THREE.Group }
 
 export class Mannequin {
@@ -32,9 +39,18 @@ export class Mannequin {
   private box = new THREE.Box3()
   extras = new THREE.Group()
 
-  constructor() {
-    this.matBase = this.mat(new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.5, metalness: 0.1 }))
-    this.matMuscle = this.mat(new THREE.MeshStandardMaterial({ color: 0x4a4a4a, roughness: 0.42, metalness: 0.08 }))
+  readonly avatar: boolean
+  private matPants: THREE.MeshStandardMaterial | null = null
+  private head!: THREE.Mesh
+
+  constructor(opts: { avatar?: boolean } = {}) {
+    this.avatar = opts.avatar ?? true
+    // mode avatar: kulit sawo matang + celana panjang hitam (dari video pengguna)
+    this.matBase = this.mat(this.avatar
+      ? new THREE.MeshStandardMaterial({ color: 0xa66e52, roughness: 0.6, metalness: 0 })
+      : new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.5, metalness: 0.1 }))
+    this.matMuscle = this.avatar ? this.matBase : this.mat(new THREE.MeshStandardMaterial({ color: 0x4a4a4a, roughness: 0.42, metalness: 0.08 }))
+    if (this.avatar) this.matPants = this.mat(new THREE.MeshStandardMaterial({ color: 0x121212, roughness: 0.88 }))
     this.matHot = this.mat(new THREE.MeshStandardMaterial({ color: 0xe10600, emissive: 0xe10600, emissiveIntensity: 0.55, roughness: 0.35 }))
     this.matMetal = this.mat(new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.3, metalness: 0.85 }))
     this.matProp = this.mat(new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.8 }))
@@ -42,12 +58,12 @@ export class Mannequin {
 
     const r = this.root
     // panggul
-    this.ell(r, [0, -0.02, 0], [0.16, 0.11, 0.11])
-    this.muscle(r, 'glutes', [0.07, -0.07, -0.08], [0.075, 0.08, 0.055])
-    this.muscle(r, 'glutes', [-0.07, -0.07, -0.08], [0.075, 0.08, 0.055])
+    this.pants(this.ell(r, [0, -0.02, 0], [0.16, 0.11, 0.11]))
+    this.pants(this.muscle(r, 'glutes', [0.07, -0.07, -0.08], [0.075, 0.08, 0.055]))
+    this.pants(this.muscle(r, 'glutes', [-0.07, -0.07, -0.08], [0.075, 0.08, 0.055]))
     // perut
     this.spine.position.set(0, 0.06, 0); r.add(this.spine)
-    this.cap(this.spine, 0.12, 0.12, [0, 0.1, 0], [1.05, 1, 0.75])
+    this.cap(this.spine, 0.12, 0.12, [0, 0.1, 0], this.avatar ? [0.98, 1, 0.68] : [1.05, 1, 0.75])
     this.muscle(this.spine, 'abs', [0, 0.1, 0.075], [0.06, 0.11, 0.03])
     this.muscle(this.spine, 'obliques', [0.095, 0.08, 0.03], [0.03, 0.09, 0.05])
     this.muscle(this.spine, 'obliques', [-0.095, 0.08, 0.03], [0.03, 0.09, 0.05])
@@ -55,7 +71,7 @@ export class Mannequin {
     this.muscle(this.spine, 'lowerBack', [-0.04, 0.09, -0.075], [0.035, 0.1, 0.03])
     // dada
     this.chest.position.set(0, 0.22, 0); this.spine.add(this.chest)
-    this.cap(this.chest, 0.14, 0.16, [0, 0.12, 0], [1.3, 1, 0.78])
+    this.cap(this.chest, 0.14, 0.16, [0, 0.12, 0], this.avatar ? [1.2, 1, 0.68] : [1.3, 1, 0.78])
     for (const sx of [1, -1]) {
       this.muscle(this.chest, 'chest', [0.075 * sx, 0.17, 0.095], [0.085, 0.06, 0.04])
       this.muscle(this.chest, 'traps', [0.08 * sx, 0.27, -0.03], [0.08, 0.04, 0.05])
@@ -64,7 +80,8 @@ export class Mannequin {
     this.muscle(this.chest, 'upperBack', [0, 0.17, -0.1], [0.1, 0.08, 0.03])
     // leher & kepala
     this.cap(this.chest, 0.045, 0.06, [0, 0.31, 0])
-    this.ell(this.chest, [0, 0.44, 0.01], [0.095, 0.115, 0.105])
+    this.head = this.ell(this.chest, [0, 0.44, 0.01], [0.095, 0.115, 0.105])
+    if (this.avatar) this.buildHead()
 
     this.L = this.side(1)
     this.R = this.side(-1)
@@ -81,8 +98,61 @@ export class Mannequin {
     return this.mesh(p, this.geo(new THREE.CapsuleGeometry(radius, len, 6, 14)), this.matBase, pos, scale)
   }
   private muscle(p: THREE.Object3D, id: MuscleId, pos: V3, scale: V3) {
-    const m = this.mesh(p, this.sphere, this.matMuscle, pos, scale); m.userData.muscle = id; this.muscles.push(m); return m
+    if (this.avatar) {
+      // badan ramping: otot lebih pipih & menyatu dengan kulit, tetap terlihat saat disorot
+      const k = SLIM[id] ?? [0.85, 0.92, 0.7]
+      scale = [scale[0] * k[0], scale[1] * k[1], scale[2] * k[2]]
+      pos = [pos[0] * 0.97, pos[1], pos[2] * 0.9]
+    }
+    const m = this.mesh(p, this.sphere, this.matMuscle, pos, scale); m.userData.muscle = id; m.userData.rest = this.matMuscle; this.muscles.push(m); return m
   }
+  /** Bagian yang tertutup celana (mode avatar). */
+  private pants(m: THREE.Mesh) {
+    if (this.matPants) { m.material = this.matPants; if (m.userData.muscle) m.userData.rest = this.matPants }
+    return m
+  }
+
+  /** Kepala avatar: wajah dari foto (tekstur), rambut ikal hitam, telinga. */
+  private buildHead() {
+    const head = this.head
+    const g = head.parent!
+    const hp = head.position, hs = head.scale
+    // wajah: potongan bola di depan kepala, sedikit lebih besar agar menempel di permukaan
+    const tex = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/avatar/face.webp`)
+    tex.colorSpace = THREE.SRGBColorSpace
+    this.disposables.push(tex)
+    const faceGeo = this.geo(new THREE.SphereGeometry(1, 48, 36, Math.PI / 2 - 1.05, 2.1, 0.5, 1.68))
+    const faceMat = this.mat(new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.66, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))
+    const face = new THREE.Mesh(faceGeo, faceMat)
+    face.position.copy(hp); face.scale.set(hs.x * 1.012, hs.y * 1.012, hs.z * 1.012)
+    g.add(face)
+    // telinga
+    for (const sx of [1, -1]) this.mesh(g, this.sphere, this.matBase, [hp.x + 0.094 * sx, hp.y - 0.005, hp.z - 0.005], [0.016, 0.03, 0.022])
+    // rambut ikal: lapisan dasar (tudung) + banyak ikal kecil di atas, samping, belakang + poni
+    const hair = this.mat(new THREE.MeshStandardMaterial({ color: 0x120e0b, roughness: 0.92 }))
+    const capTop = this.geo(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, 1.05))
+    const capBack = this.geo(new THREE.SphereGeometry(1, 24, 16, Math.PI + 0.35, Math.PI - 0.7, 0.9, 0.95))
+    for (const [geo, k] of [[capTop, 1.06], [capBack, 1.05]] as const) {
+      const c = this.mesh(g, geo, hair, [hp.x, hp.y + 0.008, hp.z - 0.004], [hs.x * k, hs.y * k, hs.z * k])
+      c.material = hair
+    }
+    let seed = 11
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+    const put = (th: number, ph: number, rad: number, lift: number) => {
+      const x = Math.sin(th) * Math.cos(ph), y = Math.cos(th), z = Math.sin(th) * Math.sin(ph)
+      this.mesh(g, this.sphere, hair, [hp.x + x * hs.x * lift, hp.y + y * hs.y * lift + 0.01, hp.z + z * hs.z * lift], [rad * 1.1, rad * 0.8, rad])
+    }
+    for (let i = 0; i < 150; i++) {
+      const th = Math.acos(1 - rnd() * 1.3)
+      const ph = rnd() * Math.PI * 2
+      if (Math.sin(ph) > 0.3 && th > 0.8) continue // jangan menutup wajah
+      if (th > 1.25 && Math.sin(ph) > -0.2) continue // samping bawah dibiarkan tipis
+      put(th, ph, 0.016 + rnd() * 0.014, 1.07 + rnd() * 0.12)
+    }
+    // poni ikal jatuh di dahi
+    for (let i = 0; i < 14; i++) put(0.7 + rnd() * 0.2, Math.PI / 2 + (i - 6.5) * 0.13, 0.017 + rnd() * 0.008, 1.06)
+  }
+  private disposables: { dispose(): void }[] = []
 
   private side(sx: 1 | -1): Side {
     const shoulder = new THREE.Group(); shoulder.position.set(0.2 * sx, 0.24, 0); this.chest.add(shoulder)
@@ -102,20 +172,21 @@ export class Mannequin {
 
     const hip = new THREE.Group(); hip.position.set(0.095 * sx, -0.06, 0); this.root.add(hip)
     const thigh = new THREE.Group(); hip.add(thigh)
-    this.cap(thigh, 0.065, LT - 0.12, [0, -LT / 2, 0])
-    this.muscle(thigh, 'quads', [0, -0.2, 0.045], [0.068, 0.17, 0.052])
-    this.muscle(thigh, 'hamstrings', [0, -0.21, -0.045], [0.062, 0.16, 0.048])
+    this.pants(this.cap(thigh, 0.065, LT - 0.12, [0, -LT / 2, 0]))
+    this.pants(this.muscle(thigh, 'quads', [0, -0.2, 0.045], [0.068, 0.17, 0.052]))
+    this.pants(this.muscle(thigh, 'hamstrings', [0, -0.21, -0.045], [0.062, 0.16, 0.048]))
     const shin = new THREE.Group(); shin.position.set(0, -LT, 0); thigh.add(shin)
-    this.ell(shin, [0, 0, 0.01], [0.05, 0.05, 0.05])
-    this.cap(shin, 0.045, LS - 0.1, [0, -LS / 2, 0])
-    this.muscle(shin, 'calves', [0, -0.13, -0.035], [0.045, 0.1, 0.045])
+    this.pants(this.ell(shin, [0, 0, 0.01], [0.05, 0.05, 0.05]))
+    this.pants(this.cap(shin, 0.052, LS - 0.1, [0, -LS / 2, 0]))
+    this.pants(this.muscle(shin, 'calves', [0, -0.13, -0.035], [0.045, 0.1, 0.045]))
     const foot = new THREE.Group(); foot.position.set(0, -LS, 0); shin.add(foot)
-    this.mesh(foot, this.geo(new THREE.BoxGeometry(0.085, 0.055, 0.24)), this.matBase, [0, -0.03, 0.07])
+    if (this.avatar) this.mesh(foot, this.sphere, this.matBase, [0, -0.03, 0.06], [0.045, 0.032, 0.125])
+    else this.mesh(foot, this.geo(new THREE.BoxGeometry(0.085, 0.055, 0.24)), this.matBase, [0, -0.03, 0.07])
     return { shoulder, upper, fore, hand, hip, thigh, shin, foot }
   }
 
   setHighlight(ids: MuscleId[]) {
-    for (const m of this.muscles) m.material = ids.includes(m.userData.muscle) ? this.matHot : this.matMuscle
+    for (const m of this.muscles) m.material = ids.includes(m.userData.muscle) ? this.matHot : m.userData.rest
   }
 
   private dumbbell(vertical = false) {
@@ -194,6 +265,7 @@ export class Mannequin {
 
   dispose() {
     this.geos.forEach(g => g.dispose())
+    this.disposables.forEach(t => t.dispose())
     this.mats.forEach(m => m.dispose())
     this.root.clear()
   }

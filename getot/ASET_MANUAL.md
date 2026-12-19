@@ -22,3 +22,11 @@ dengan animasi prosedural per gerakan (`src/three/poses.ts`). Semua gerakan dita
 4. Di `src/three/Viewer.tsx`, muat GLB dengan `useGLTF` + `useAnimations` dari drei untuk id yang punya
    berkas, dan tetap pakai manekin prosedural untuk sisanya. Sorotan otot butuh model yang punya mesh/material
    otot terpisah; bila tidak ada, pertahankan manekin prosedural untuk sorotan.
+
+## Avatar pengguna (Lobby & semua gerakan)
+
+Avatar dibuat secara prosedural tanpa layanan berbayar/login: manekin yang sama diberi
+proporsi ramping, kulit sawo matang, celana hitam, rambut ikal, dan wajah dari frame video
+pengguna (`public/assets/avatar/face.webp`, dipasang atas izin pengguna). Ini perkiraan, bukan scan 3D.
+Untuk mengganti dengan model hasil scan (mis. KIRI Engine/Polycam + Mixamo), simpan GLB berkerangka
+Mixamo dan ganti pemuatnya di `src/three/Viewer.tsx`. Mode manekin abu-abu lama: `new Mannequin({ avatar: false })`.

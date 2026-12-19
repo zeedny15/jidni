@@ -62,7 +62,7 @@ export default function Workout() {
     <div className="safe-top space-y-4">
       <h1 className="h-display text-3xl">{ses.name}</h1>
       <Card><p>Hari ini tidak ada latihan beban. Lakukan peregangan atau jalan santai 20-30 menit, tidur cukup, dan penuhi protein.</p></Card>
-      <button className="btn-glass w-full" onClick={() => nav('/')}>Kembali</button>
+      <button className="btn-glass w-full" onClick={() => nav('/hari-ini')}>Kembali</button>
     </div>
   )
 
@@ -95,7 +95,7 @@ export default function Workout() {
 
   if (phase === 'warmup') return (
     <div className="safe-top space-y-4 land-cols">
-      <header><TopBar title={`${ses.name} · Hari ${day}`} onBack={() => nav('/')} /></header>
+      <header><TopBar title={`${ses.name} · Hari ${day}`} onBack={() => nav('/hari-ini')} /></header>
       <Card>
         <p className="label">Minggu {week} · {rule.phase}</p>
         <p className="mt-1 text-sm">RIR target <b>{rule.rir}</b> · Tempo: {rule.tempo}{rule.setDelta < 0 && ' · set dikurangi 1 dari target'}</p>
@@ -124,12 +124,12 @@ export default function Workout() {
     </div>
   )
 
-  if (phase === 'done') return <Summary day={day} onHome={() => nav('/')} onReopen={async () => { await db.sessions.update(day, { finishedAt: undefined }); setPhase('train') }} />
+  if (phase === 'done') return <Summary day={day} onHome={() => nav('/hari-ini')} onReopen={async () => { await db.sessions.update(day, { finishedAt: undefined }); setPhase('train') }} />
 
   const p = ses.items[idx]
   return (
     <div className="safe-top space-y-3">
-      <TopBar title={`${idx + 1}/${ses.items.length} · ${ses.name}`} onBack={() => nav('/')} />
+      <TopBar title={`${idx + 1}/${ses.items.length} · ${ses.name}`} onBack={() => nav('/hari-ini')} />
       <div className="flex gap-1" aria-hidden>
         {ses.items.map((it, i) => {
           const done = sets.filter(x => x.exerciseId === it.exerciseId).length >= planFor(it, i, week).sets || !!session?.doneEx?.includes(it.exerciseId)

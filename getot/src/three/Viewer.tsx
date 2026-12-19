@@ -13,7 +13,7 @@ const ease = (t: number) => t * t * (3 - 2 * t)
 
 function Figure({ exerciseId, speed = 1, replayKey = 0, eccentric }: { exerciseId: string; speed: number; replayKey: number; eccentric: number }) {
   const anim = ANIMS[exerciseId]
-  const ex = EXERCISES[exerciseId]
+  const ex = EXERCISES[exerciseId] as (typeof EXERCISES)[string] | undefined
   const reduced = usePrefersReducedMotion()
   const [man, setMan] = useState<Mannequin | null>(null)
   const bench = useRef<THREE.Mesh>(null)
@@ -22,7 +22,7 @@ function Figure({ exerciseId, speed = 1, replayKey = 0, eccentric }: { exerciseI
 
   useEffect(() => {
     const m = new Mannequin()
-    m.setHighlight(ex.muscles)
+    m.setHighlight(ex?.muscles ?? [])
     m.setProps(anim)
     m.apply(anim.a, anim.a, 0)
     setMan(m)
@@ -50,7 +50,7 @@ function Figure({ exerciseId, speed = 1, replayKey = 0, eccentric }: { exerciseI
 
   useFrame((_, dt) => {
     if (!man) return
-    const [holdA, up, holdB, down] = anim.fast ? [0.05, 0.45, 0.05, 0.45] : [0.5, 1.0, 0.35, eccentric]
+    const [holdA, up, holdB, down] = anim.lobby ? [2.6, 0.9, 2.2, 0.9] : anim.fast ? [0.05, 0.45, 0.05, 0.45] : [0.5, 1.0, 0.35, eccentric]
     const total = holdA + up + holdB + down
     t.current = (t.current + Math.min(dt, 0.05) * speed) % total
     const x = t.current
@@ -101,11 +101,11 @@ export default function Viewer({ exerciseId, compact = false, speed = 1, replayK
   const floor = !!anim.floor
   const eccentric = ruleForDay(day).week === 1 ? 2 : 3
   // kamera dibuat dekat supaya figur memenuhi bingkai (tinggi badan ±1,8 m)
-  const target: [number, number, number] = floor ? [0, 0.25, 0] : [0, 1.0, 0]
-  const cam: [number, number, number] = floor ? [1.5, 1.15, 1.1] : [1.55, 1.45, 2.75]
+  const target: [number, number, number] = anim.lobby ? [0, 1.12, 0] : floor ? [0, 0.25, 0] : [0, 1.0, 0]
+  const cam: [number, number, number] = anim.lobby ? [0.45, 1.35, 2.25] : floor ? [1.5, 1.15, 1.1] : [1.55, 1.45, 2.75]
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: cam, fov: 44 }} gl={{ antialias: true, powerPreference: 'high-performance' }}
-      aria-label={`Animasi 3D ${EXERCISES[exerciseId]?.name}`} role="img" style={{ touchAction: compact ? 'pan-y' : 'none' }}>
+      aria-label={`Animasi 3D ${EXERCISES[exerciseId]?.name ?? 'avatar'}`} role="img" style={{ touchAction: compact ? 'pan-y' : 'none' }}>
       <color attach="background" args={['#0A0A0A']} />
       <fog attach="fog" args={['#0A0A0A', 4, 9]} />
       <ambientLight intensity={0.55} />

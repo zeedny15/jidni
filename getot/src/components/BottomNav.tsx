@@ -8,7 +8,7 @@ const I = {
   settings: <><circle cx="12" cy="12" r="3" /><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.4l2 1.2M17.8 15.4l2 1.2M4.2 16.6l2-1.2M17.8 8.6l2-1.2" /></>
 }
 const items = [
-  { to: '/', label: 'Hari Ini', icon: I.today },
+  { to: '/hari-ini', label: 'Hari Ini', icon: I.today },
   { to: '/program', label: 'Program', icon: I.program },
   { to: '/gerakan', label: 'Gerakan 3D', icon: I.moves },
   { to: '/progres', label: 'Progres', icon: I.progress },
@@ -21,7 +21,7 @@ export default function BottomNav() {
       <ul className="glass-strong flex w-full max-w-[520px] justify-between rounded-[28px] px-1.5 py-1.5 land:w-[84px] land:flex-col land:gap-1 land:py-2">
         {items.map(it => (
           <li key={it.to} className="flex-1">
-            <NavLink to={it.to} end={it.to === '/'}
+            <NavLink to={it.to} end
               className={({ isActive }) => `flex min-h-[56px] land:min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10.5px] font-semibold transition ${isActive ? 'bg-white/10 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.15)]' : 'text-mute'}`}>
               {({ isActive }) => (<>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={isActive ? '#E10600' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{it.icon}</svg>

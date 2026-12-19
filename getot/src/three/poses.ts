@@ -36,9 +36,16 @@ export interface MoveAnim {
   floor?: boolean          // pose di lantai (kamera rendah)
   hold?: boolean           // gerakan statis (plank)
   fast?: boolean           // gerakan pemanasan berirama (siklus cepat)
+  lobby?: boolean          // pose lobby (tahan lama, kamera dekat)
 }
 
 export const ANIMS: Record<string, MoveAnim> = {
+  // lobby: berdiri santai → pose double biceps
+  lobby: {
+    dumbbell: 'none', lobby: true,
+    a: P({ ...arms([0.2, -1, 0.02], [0.16, -1, 0.1]) }),
+    b: P({ shrug: 0.2, ...arms([1, 0.12, 0.12], [-0.25, 1, 0.2]) })
+  },
   'warm-jumping-jack': {
     dumbbell: 'none', fast: true,
     a: P({}),

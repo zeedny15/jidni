@@ -32,7 +32,7 @@ export default function Program() {
             const label = st === 'selesai' ? 'selesai' : st === 'sebagian' ? 'sebagian' : past ? 'terlewat' : 'belum'
             const ses = sessionForDay(d)
             return (
-              <button key={d} onClick={() => ses.training ? nav(`/latihan/${d}`) : nav('/')} aria-label={`Hari ${d}, ${ses.name}, ${label}`}
+              <button key={d} onClick={() => ses.training ? nav(`/latihan/${d}`) : nav('/hari-ini')} aria-label={`Hari ${d}, ${ses.name}, ${label}`}
                 className={`flex aspect-[3/4] flex-col items-center justify-center rounded-2xl border text-center transition ${d === today.raw ? 'border-white' : 'border-white/10'} ${st === 'selesai' ? 'bg-red/90' : 'bg-white/[.04]'}`}>
                 <span className="num text-lg leading-none">{d}</span>
                 <span className="mt-0.5 text-[8.5px] font-semibold leading-tight">{SHORT[ses.id]}</span>
