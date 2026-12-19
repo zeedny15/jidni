@@ -50,7 +50,7 @@ function Figure({ exerciseId, speed = 1, replayKey = 0, eccentric }: { exerciseI
 
   useFrame((_, dt) => {
     if (!man) return
-    const holdA = 0.5, up = 1.0, holdB = 0.35, down = eccentric
+    const [holdA, up, holdB, down] = anim.fast ? [0.05, 0.45, 0.05, 0.45] : [0.5, 1.0, 0.35, eccentric]
     const total = holdA + up + holdB + down
     t.current = (t.current + Math.min(dt, 0.05) * speed) % total
     const x = t.current

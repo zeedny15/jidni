@@ -35,9 +35,30 @@ export interface MoveAnim {
   bench?: 'seat' | 'support'
   floor?: boolean          // pose di lantai (kamera rendah)
   hold?: boolean           // gerakan statis (plank)
+  fast?: boolean           // gerakan pemanasan berirama (siklus cepat)
 }
 
 export const ANIMS: Record<string, MoveAnim> = {
+  'warm-jumping-jack': {
+    dumbbell: 'none', fast: true,
+    a: P({}),
+    b: P({ ...arms([0.75, 0.66, 0.05], [0.35, 1, 0.05]), ...legs([0.3, -1, 0.02], [0.12, -1, 0]), ftL: [0.35, -0.05, 1], ftR: [-0.35, -0.05, 1] })
+  },
+  'warm-arm-circles': {
+    dumbbell: 'none', fast: true,
+    a: P({ ...arms([1, -0.25, 0.35], [1, -0.2, 0.35]) }),
+    b: P({ ...arms([1, 0.3, -0.3], [1, 0.35, -0.3]) })
+  },
+  'warm-bw-squat': {
+    dumbbell: 'none',
+    a: P({ ...arms([0.12, -0.1, 1], [0.1, -0.05, 1]), ...legs([0.18, -1, 0.02], [0.18, -1, 0]), ftL: [0.3, -0.05, 1], ftR: [-0.3, -0.05, 1] }),
+    b: P({ spine: 28, ...arms([0.12, 0.15, 1], [0.1, 0.2, 1]), ...legs([0.32, -0.25, 0.9], [0.12, -0.95, -0.32]), ftL: [0.3, -0.05, 1], ftR: [-0.3, -0.05, 1] })
+  },
+  'warm-hip-hinge': {
+    dumbbell: 'none',
+    a: P({ ...arms([0.08, -1, 0.14], [0.06, -1, 0.14]) }),
+    b: P({ spine: 70, ...arms([0.06, -1, 0.02], [0.05, -1, 0]), ...legs([0.07, -1, 0.22], [0.05, -1, -0.06]) })
+  },
   'floor-press': {
     dumbbell: 'both', floor: true,
     a: P({ rootX: -90, ...SUPINE_LEGS, ...arms([0.75, -0.35, -0.05], [0.05, 0, 1]) }),

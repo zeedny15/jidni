@@ -31,10 +31,10 @@ export function Ring({ pct, size = 112, stroke = 10, children }: { pct: number; 
   )
 }
 
-export function Check({ on, label }: { on: boolean; label?: string }) {
+export function Check({ on, label, small }: { on: boolean; label?: string; small?: boolean }) {
   return (
     <span aria-hidden={!label} aria-label={label}
-      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border transition ${on ? 'border-red bg-red shadow-[0_0_12px_rgba(225,6,0,.6)]' : 'border-white/30 bg-white/5'}`}>
+      className={`grid ${small ? 'h-5 w-5' : 'h-7 w-7'} shrink-0 place-items-center rounded-full border transition ${on ? 'border-red bg-red shadow-[0_0_12px_rgba(225,6,0,.6)]' : 'border-white/30 bg-white/5'}`}>
       {on && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>}
     </span>
   )

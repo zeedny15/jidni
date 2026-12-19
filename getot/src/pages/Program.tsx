@@ -104,7 +104,7 @@ export default function Program() {
 
       <Card>
         <h2 className="h-display mb-2 text-xl">Pemanasan & pendinginan</h2>
-        <ul className="list-disc space-y-1 pl-5 text-sm">{WARMUP.map(w => <li key={w}>{w}</li>)}</ul>
+        <ul className="list-disc space-y-1 pl-5 text-sm">{WARMUP.map(w => <li key={w.label}>{w.label}</li>)}</ul>
         <p className="mt-2 text-sm text-mute">{COOLDOWN}</p>
       </Card>
 

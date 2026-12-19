@@ -94,26 +94,16 @@ export default function Workout() {
           <p className="text-sm text-mute">Hari ini sisakan 1 repetisi lebih banyak (RIR +1) dan boleh kurangi 1 set di tiap gerakan. Memaksa saat tubuh belum pulih justru menghambat target 21 hari.</p>
         </Card>
       )}
-      <Card>
-        <h2 className="h-display mb-2 text-xl">Pemanasan 8-10 menit</h2>
-        <ul className="space-y-1">
-          {WARMUP.map((w, i) => {
-            const on = !!dayLog?.warmup?.[i]
-            return (
-              <li key={w}>
-                <button className="flex min-h-[48px] w-full items-center gap-3 text-left" aria-pressed={on}
-                  onClick={() => void patchDay(day, date, d => { const a = [...(d.warmup ?? [])]; a[i] = !a[i]; return { warmup: a } })}>
-                  <Check on={on} /><span>{w}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </Card>
+      <WarmupGuide done={WARMUP.map((_, i) => !!dayLog?.warmup?.[i])} firstMove={ses.items[0].exerciseId} day={day}
+        onToggle={(i, v) => void patchDay(day, date, d => { const a = [...(d.warmup ?? [])]; a[i] = v; return { warmup: a } })}
+        onStart={start} />
       <Card>
         <h2 className="h-display mb-2 text-xl">Hari ini</h2>
         <ol className="space-y-1 text-sm">
-          {ses.items.map((p, i) => <li key={i} className="flex justify-between gap-2"><span>{i + 1}. {EXERCISES[p.exerciseId].name}</span><span className="text-mute">{planFor(p, i, week).sets} × {repText(p)}</span></li>)}
+          {ses.items.map((p, i) => {
+            const ok = sets.filter(x => x.exerciseId === p.exerciseId).length >= planFor(p, i, week).sets
+            return <li key={i} className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><Check on={ok} small />{i + 1}. {EXERCISES[p.exerciseId].name}</span><span className="text-mute">{planFor(p, i, week).sets} × {repText(p)}</span></li>
+          })}
         </ol>
       </Card>
       <motion.button whileTap={{ scale: .97 }} className="btn-red h-20 w-full text-[26px] h-display tracking-wider" onClick={start}>MULAI LATIHAN</motion.button>
@@ -136,14 +126,113 @@ export default function Workout() {
       <ExerciseScreen key={`${idx}-${p.exerciseId}`} p={p} idx={idx} day={day} week={week}
         sets={sets.filter(x => x.exerciseId === p.exerciseId)} prev={prevSets.filter(x => x.exerciseId === p.exerciseId)}
         onSetDone={() => setRestEnd(Date.now() + planFor(p, idx, week).restSec * 1000)} />
-      <div className="grid grid-cols-2 gap-2">
-        <button className="btn-glass" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>‹ Sebelumnya</button>
-        {idx < ses.items.length - 1
-          ? <button className="btn-glass" onClick={() => setIdx(idx + 1)}>Berikutnya ›</button>
-          : <button className="btn-red" onClick={finish}>Selesai sesi</button>}
-      </div>
+      {(() => {
+        const curDone = sets.filter(x => x.exerciseId === p.exerciseId).length >= planFor(p, idx, week).sets
+        const last = idx === ses.items.length - 1
+        const go = () => { setRestEnd(null); if (last) void finish(); else { setIdx(idx + 1); window.scrollTo({ top: 0, behavior: 'smooth' }) } }
+        return (
+          <div className="space-y-2">
+            <button className={`${curDone ? 'btn-red' : 'btn-glass'} flex min-h-[64px] w-full items-center justify-center gap-3 text-left`} onClick={go}>
+              <Check on={curDone} />
+              <span className="font-semibold">{last ? 'Selesai sesi' : `${curDone ? 'Gerakan selesai' : 'Tandai selesai'} · lanjut ke ${EXERCISES[ses.items[idx + 1].exerciseId].name}`}</span>
+            </button>
+            {!curDone && <p className="px-1 text-center text-xs text-mute">Centang otomatis menyala merah setelah target set tercapai.</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <button className="btn-glass" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>‹ Sebelumnya</button>
+              <button className="btn-glass" disabled={last} onClick={() => setIdx(idx + 1)}>Lewati ›</button>
+            </div>
+          </div>
+        )
+      })()}
       <p className="px-1 text-xs text-mute">{COOLDOWN}</p>
       <AnimatePresence>{restEnd && <RestTimer end={restEnd} setEnd={setRestEnd} />}</AnimatePresence>
+    </div>
+  )
+}
+
+function WarmupGuide({ done, firstMove, day, onToggle, onStart }: { done: boolean[]; firstMove: string; day: number; onToggle: (i: number, v: boolean) => void; onStart: () => void }) {
+  const firstOpen = () => { const i = done.findIndex(d => !d); return i < 0 ? WARMUP.length : i }
+  const [cur, setCur] = useState(firstOpen)
+  const top = useRef<HTMLDivElement>(null)
+  const allDone = done.every(Boolean)
+  const step = WARMUP[Math.min(cur, WARMUP.length - 1)]
+  const moveId = step.moveId ?? firstMove
+  const select = (i: number) => { setCur(i); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  const next = () => {
+    onToggle(cur, true)
+    const after = done.map((d, i) => d || i === cur)
+    const n = after.findIndex((d, i) => !d && i > cur)
+    const n2 = n >= 0 ? n : after.findIndex(d => !d)
+    select(n2 >= 0 ? n2 : WARMUP.length)
+  }
+  const showing = cur < WARMUP.length
+  return (
+    <>
+      <div ref={top} className="scroll-mt-3">
+        {showing ? (
+          <Card className="!p-0 overflow-hidden">
+            <div className="relative h-[250px] w-full land:h-[200px]">
+              <Suspense fallback={<div className="grid h-full place-items-center text-mute">Memuat 3D…</div>}>
+                <Viewer exerciseId={moveId} compact day={day} />
+              </Suspense>
+              <div className="pointer-events-none absolute left-3 right-3 top-3 flex flex-wrap gap-1">
+                <span className="chip-red">PEMANASAN {cur + 1}/{WARMUP.length}</span>
+                <span className="chip">animasi pengganti</span>
+              </div>
+            </div>
+            <div className="p-4">
+              <p className="label">{step.moveId ? EXERCISES[moveId].name : `Set ringan · ${EXERCISES[moveId].name}`}</p>
+              <h2 className="h-display text-[26px] leading-tight">{step.label}</h2>
+              <ol className="mt-2 space-y-1 text-sm">
+                {step.cues.map((c, i) => <li key={c} className="flex gap-2"><span className="num text-red">{i + 1}</span><span>{c}</span></li>)}
+              </ol>
+              {step.timerSec && <WarmTimer key={cur} sec={step.timerSec} />}
+              <button className="btn-red mt-4 flex min-h-[60px] w-full items-center justify-center gap-3" onClick={next}>
+                <Check on={done[cur]} />
+                <span className="font-semibold">{cur === WARMUP.length - 1 ? 'Selesai, siap latihan' : `Selesai · lanjut ke langkah ${cur + 2}`}</span>
+              </button>
+            </div>
+          </Card>
+        ) : (
+          <Card strong>
+            <p className="label">Pemanasan</p>
+            <h2 className="h-display text-[28px]">{allDone ? 'Semua langkah selesai 🔥' : 'Langkah tersisa'}</h2>
+            <p className="text-sm text-mute">{allDone ? 'Badan sudah panas. Tekan MULAI LATIHAN untuk gerakan pertama.' : 'Ketuk langkah yang belum dicentang untuk melihat visualnya.'}</p>
+            {allDone && <button className="btn-red mt-3 h-14 w-full h-display text-xl tracking-wider" onClick={onStart}>MULAI LATIHAN</button>}
+          </Card>
+        )}
+      </div>
+      <Card>
+        <h2 className="h-display mb-2 text-xl">Pemanasan 8-10 menit</h2>
+        <ul className="space-y-1">
+          {WARMUP.map((w, i) => (
+            <li key={w.label} className={`flex items-center gap-1 rounded-2xl ${i === cur ? 'bg-white/[.06]' : ''}`}>
+              <button className="grid h-12 w-12 shrink-0 place-items-center" aria-pressed={done[i]} aria-label={`Centang: ${w.label}`} onClick={() => onToggle(i, !done[i])}><Check on={done[i]} /></button>
+              <button className="flex min-h-[48px] flex-1 items-center justify-between gap-2 pr-3 text-left" onClick={() => select(i)} aria-current={i === cur ? 'step' : undefined}>
+                <span className={done[i] ? 'text-mute line-through decoration-red' : ''}>{w.label}</span>
+                <span className="text-xs text-mute">{i === cur ? 'dilihat' : 'lihat ›'}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </>
+  )
+}
+
+function WarmTimer({ sec }: { sec: number }) {
+  const [end, setEnd] = useState<number | null>(null)
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { if (!end) return; const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t) }, [end])
+  const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : sec
+  const fired = useRef(false)
+  useEffect(() => { if (end && left === 0 && !fired.current) { fired.current = true; beep(3, 990); vibrate([300, 120, 300]) } }, [left, end])
+  return (
+    <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/5 p-2 pl-4" role="timer" aria-live="polite">
+      <span className="num flex-1 text-3xl">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
+      {end && left > 0
+        ? <button className="btn-glass !h-12" onClick={() => setEnd(null)}>Reset</button>
+        : <button className="btn-glass !h-12" onClick={() => { unlockAudio(); fired.current = false; setNow(Date.now()); setEnd(Date.now() + sec * 1000) }}>{left === 0 ? 'Ulang' : 'Mulai timer'}</button>}
     </div>
   )
 }

@@ -18,6 +18,7 @@ export interface Exercise {
   perSide?: boolean
   extra?: boolean           // tambahan di luar PDF (latihan perut)
   variant?: boolean
+  warmup?: boolean          // gerakan pemanasan (tidak dicatat sebagai set)
   timed?: boolean           // repetisi dalam detik (plank)
   dumbbells: 0 | 1 | 2      // jumlah dumbbell yang dipegang
   technique: [string, string, string]
@@ -190,6 +191,30 @@ export const EXERCISES: Record<string, Exercise> = {
     technique: ['Berbaring, lengan lurus ke atas, lutut 90° di atas pinggul.', 'Tekan punggung bawah ke lantai, lalu turunkan lengan dan kaki berlawanan perlahan.', 'Kembali ke tengah, ganti sisi.'],
     mistakes: ['Punggung bawah terangkat dari lantai.', 'Gerakan terlalu cepat.', 'Menahan napas.']
   },
+  'warm-jumping-jack': {
+    id: 'warm-jumping-jack', name: 'Jumping Jack / Jalan Cepat', primary: 'Pemanasan seluruh tubuh', warmup: true,
+    muscles: ['calves', 'quads', 'sideDelt'], dumbbells: 0,
+    technique: ['Mendarat lembut di ujung kaki.', 'Tangan naik saat kaki membuka.', 'Napas teratur, intensitas ringan.'],
+    mistakes: ['Mendarat dengan tumit keras.', 'Terlalu cepat sampai ngos-ngosan.', 'Lutut terkunci lurus.']
+  },
+  'warm-arm-circles': {
+    id: 'warm-arm-circles', name: 'Putar Bahu & Lengan', primary: 'Bahu (depan, samping, belakang)', warmup: true,
+    muscles: ['frontDelt', 'sideDelt', 'rearDelt'], dumbbells: 0,
+    technique: ['Lengan lurus setinggi bahu.', 'Lingkaran kecil lalu besar.', '10x ke depan, 10x ke belakang.'],
+    mistakes: ['Bahu naik ke telinga.', 'Gerakan menyentak.', 'Lengan turun di bawah bahu.']
+  },
+  'warm-bw-squat': {
+    id: 'warm-bw-squat', name: 'Bodyweight Squat', primary: 'Paha depan, bokong', warmup: true,
+    muscles: ['quads', 'glutes'], dumbbells: 0,
+    technique: ['Kaki selebar bahu.', 'Turun sampai paha sejajar lantai.', 'Dorong lewat tumit.'],
+    mistakes: ['Tumit terangkat.', 'Lutut jatuh ke dalam.', 'Punggung membungkuk.']
+  },
+  'warm-hip-hinge': {
+    id: 'warm-hip-hinge', name: 'Hip Hinge', primary: 'Paha belakang, bokong, punggung bawah', warmup: true,
+    muscles: ['hamstrings', 'glutes', 'lowerBack'], dumbbells: 0,
+    technique: ['Pinggul didorong ke belakang.', 'Punggung lurus netral.', 'Remas bokong saat naik.'],
+    mistakes: ['Membungkuk dari punggung.', 'Lutut ditekuk terlalu banyak (jadi squat).', 'Kepala mendongak.']
+  },
   'side-plank': {
     id: 'side-plank', name: 'Side Plank', primary: 'Oblique (perut samping), core', extra: true,
     muscles: ['obliques', 'abs'], perSide: true, timed: true, dumbbells: 0,
@@ -308,12 +333,24 @@ export function planFor(p: Prescription, idx: number, week: number, i: Intensity
   return { sets: Math.max(1, sets), restSec, bonus }
 }
 
-export const WARMUP = [
-  '3 menit jalan cepat / jumping jack ringan',
-  'Putar bahu dan lengan 10x',
-  '10 bodyweight squat',
-  '10 hip hinge',
-  '1 set ringan gerakan pertama'
+export interface WarmupStep {
+  label: string
+  /** id gerakan untuk visual 3D; null = pakai gerakan pertama sesi hari ini */
+  moveId: string | null
+  cues: string[]
+  timerSec?: number
+}
+export const WARMUP: WarmupStep[] = [
+  { label: '3 menit jalan cepat / jumping jack ringan', moveId: 'warm-jumping-jack', timerSec: 180,
+    cues: ['Lompat kecil, buka kaki selebar bahu sambil angkat tangan ke atas kepala.', 'Mendarat lembut di ujung kaki, lutut sedikit ditekuk.', 'Kalau mau lebih pelan: jalan cepat di tempat sambil ayun lengan.'] },
+  { label: 'Putar bahu dan lengan 10x', moveId: 'warm-arm-circles',
+    cues: ['Rentangkan kedua lengan lurus ke samping setinggi bahu.', 'Buat lingkaran kecil, lalu makin besar: 10x ke depan.', 'Lanjut 10x ke belakang. Bahu tetap turun, jauh dari telinga.'] },
+  { label: '10 bodyweight squat', moveId: 'warm-bw-squat',
+    cues: ['Kaki selebar bahu, ujung kaki sedikit keluar, lengan lurus ke depan untuk keseimbangan.', 'Duduk ke belakang dan ke bawah sampai paha sejajar lantai.', 'Dorong lantai lewat tumit untuk berdiri. Punggung tetap tegak.'] },
+  { label: '10 hip hinge', moveId: 'warm-hip-hinge',
+    cues: ['Berdiri, lutut sedikit ditekuk, tangan di depan paha.', 'Dorong pinggul ke belakang sampai paha belakang terasa tertarik, punggung lurus.', 'Remas bokong untuk kembali berdiri tegak.'] },
+  { label: '1 set ringan gerakan pertama', moveId: null,
+    cues: ['Pakai ±50% beban kerja (atau tanpa beban).', 'Lakukan 8-10 repetisi pelan dan rapi.', 'Tujuannya melatih pola gerak, bukan capek.'] }
 ]
 export const COOLDOWN = '5 menit pendinginan: jalan santai + peregangan dada, punggung, paha, betis.'
 
