@@ -18,6 +18,7 @@ export interface Settings {
   lastBackupAt?: string
   infoWheySeen?: boolean
   intensity: Intensity
+  voiceReply?: boolean       // Tanya Gizi menjawab dengan suara
 }
 
 export type CheckId =
@@ -35,7 +36,26 @@ export interface DayLog {
   proteinManual?: number | null
   recovery?: number | null  // 1-5
   notes?: string
+  foods?: FoodEntry[]       // makanan yang dilaporkan lewat Tanya Gizi
+  chat?: ChatMsg[]          // percakapan Tanya Gizi hari itu
 }
+
+/** Slot makan: id menu, atau null untuk camilan tambahan di luar menu. */
+export type FoodSlot = 'breakfast' | 'snack' | 'lunch' | 'preworkout' | 'postworkout' | 'dinner' | null
+
+export interface FoodEntry {
+  id: string                // unik per entri
+  foodId: string
+  label: string             // mis. "Telur dadar 2 butir"
+  qty: number               // jumlah unit
+  kcal: number
+  protein: number
+  slot: FoodSlot
+  ts: number
+  group: number             // entri dari satu laporan (untuk "hapus yang terakhir")
+}
+
+export interface ChatMsg { role: 'me' | 'ai'; text: string; ts: number }
 
 export interface SetLog {
   id?: number

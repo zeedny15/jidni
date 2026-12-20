@@ -47,7 +47,7 @@ export default function Progress() {
   const daily = days.map(d => ({
     day: d.day, label: `H${d.day}`,
     weight: d.weightAm ?? null,
-    protein: d.proteinManual ?? (nutritionTotals(d.day, d.checks, s.whey).protein || null),
+    protein: d.proteinManual ?? (nutritionTotals(d.day, d.checks, s.whey, d.foods).protein || null),
     sleep: d.sleepHours ?? null,
     recovery: d.recovery ?? null
   }))

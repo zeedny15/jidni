@@ -14,6 +14,7 @@ const Progress = lazy(() => import('./pages/Progress'))
 const SettingsPage = lazy(() => import('./pages/Settings'))
 const Reminders = lazy(() => import('./pages/Reminders'))
 const Lobby = lazy(() => import('./pages/Lobby'))
+const Ask = lazy(() => import('./pages/Ask'))
 
 function Shell() {
   const loc = useLocation()
@@ -38,6 +39,7 @@ function Shell() {
             <Route path="/progres" element={<Progress />} />
             <Route path="/pengaturan" element={<SettingsPage />} />
             <Route path="/reminder" element={<Reminders />} />
+            <Route path="/tanya" element={<Ask />} />
             <Route path="*" element={<Today />} />
           </Routes>
         </Suspense>

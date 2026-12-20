@@ -53,6 +53,7 @@ export default function Lobby() {
         {ses.training && started && !finished && (
           <Link to={`/latihan/${day}`} className="btn-glass w-full">Langsung ke latihan {ses.name} ›</Link>
         )}
+        <Link to="/tanya" className="btn-glass w-full">🎙️ Tanya Gizi (suara) ›</Link>
       </section>
     </div>
   )

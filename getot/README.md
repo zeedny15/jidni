@@ -41,6 +41,19 @@ Buka **Pengaturan → Atur Reminder → MULAI PROGRAM**:
    muncul selama aplikasi masih hidup di memori (lihat Keterbatasan).
 3. **Timer dalam aplikasi**: aktif saat menekan MULAI LATIHAN (hitung mundur, bip, layar tetap menyala).
 
+## Tanya Gizi (suara)
+
+Menu **Tanya Gizi** (ikon mikrofon di menu bawah): lapor makanan atau tanya boleh/tidak, dengan suara atau ketikan.
+
+- Contoh: "pagi aku udah makan nasi, ayam 15 suap, dan 2 telur" (dicatat, sarapan tercentang),
+  "siang boleh makan mie instan plus telur?" (dinilai, tidak dicatat), "sisa protein berapa", "saran makan", "hapus yang terakhir".
+- Makanan di luar daftar: "catat 250 kkal 12 gram protein" (angka dari label).
+- Semua berjalan di HP, tanpa server dan tanpa AI berbayar: kalimat dipahami dengan aturan sederhana
+  (`src/lib/assistant.ts`) dan daftar makanan Indonesia (`src/data/foods.ts`, angka perkiraan TKPI + menu program).
+- Suara memakai pengenal suara dan pembaca teks bawaan browser. Di iPhone pengenal suara butuh internet dan izin
+  Mikrofon + Pengenalan Ucapan. Bila tidak tersedia, ketik saja atau pakai ikon mikrofon di keyboard iPhone.
+- Laporan makanan menggantikan menu untuk waktu makan itu saat menghitung total kalori/protein (tidak dihitung dua kali).
+
 ## Data & cadangan
 Semua data (checklist, set, catatan, foto) tersimpan otomatis di IndexedDB perangkat dan aplikasi meminta
 penyimpanan persisten. **Ekspor JSON tiap akhir minggu** (Pengaturan → Cadangan data) karena Safari bisa

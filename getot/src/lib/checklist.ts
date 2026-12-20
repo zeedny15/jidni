@@ -1,7 +1,7 @@
 import { MEALS, type MealId } from '../data/menu'
 import { sessionForDay } from '../data/program'
 import { wheyMacros, type WheySettings } from '../data/whey'
-import type { CheckId, DayLog, Settings } from './types'
+import type { CheckId, DayLog, Settings, FoodEntry } from './types'
 import { dotTime, hmToMin, minToHm } from './dates'
 
 export interface CheckItem { id: CheckId; label: string; time?: string; sub?: string; meal?: MealId }
@@ -47,20 +47,28 @@ export function dayProgress(day: number, log: DayLog | undefined, s: Settings) {
 export type DayStatus = 'selesai' | 'sebagian' | 'kosong'
 export const statusOf = (pct: number): DayStatus => (pct >= 0.8 ? 'selesai' : pct > 0 ? 'sebagian' : 'kosong')
 
-/** Total kalori & protein dari item makanan yang dicentang + whey. */
-export function nutritionTotals(day: number, checks: DayLog['checks'], whey: WheySettings) {
+/**
+ * Total kalori & protein hari itu.
+ * - Item menu yang dicentang dihitung dari menu program.
+ * - Bila untuk satu waktu makan ada laporan makanan (Tanya Gizi), laporan itu yang dihitung, bukan menunya.
+ * - Whey dari laporan menggantikan whey dari checklist (tidak dihitung dua kali).
+ */
+export function nutritionTotals(day: number, checks: DayLog['checks'], whey: WheySettings, foods: FoodEntry[] = []) {
   const training = sessionForDay(day).training
+  const logged = new Set(foods.map(f => f.slot).filter(Boolean))
+  const wheyLogged = foods.some(f => f.foodId === 'whey')
   let kcal = 0, protein = 0
-  const add = (id: MealId) => MEALS[id].foods.forEach(f => { kcal += f.kcal; protein += f.protein })
+  const add = (id: MealId) => { if (logged.has(id)) return; MEALS[id].foods.forEach(f => { kcal += f.kcal; protein += f.protein }) }
   if (checks.breakfast) add('breakfast')
   if (checks.snack) add('snack')
   if (checks.lunch) add('lunch')
   if (training && checks.preworkout) add('preworkout')
   if (checks.whey) {
-    const w = wheyMacros(whey); kcal += w.kcal; protein += w.protein
+    if (!wheyLogged) { const w = wheyMacros(whey); kcal += w.kcal; protein += w.protein }
     if (training) add('postworkout')
   }
   if (checks.dinner) add('dinner')
+  for (const f of foods) { kcal += f.kcal; protein += f.protein }
   return { kcal: Math.round(kcal), protein: Math.round(protein * 10) / 10 }
 }
 

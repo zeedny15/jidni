@@ -30,7 +30,7 @@ function TodayView({ s, day, todayDay, raw, log, logs, setSel }: { s: Settings; 
   const date = dateForDay(s.startDate, day)
   const items = checklistFor(day, s)
   const prog = dayProgress(day, log, s)
-  const nut = nutritionTotals(day, log?.checks ?? {}, s.whey)
+  const nut = nutritionTotals(day, log?.checks ?? {}, s.whey, log?.foods)
   const pctByDay = useMemo(() => Object.fromEntries(logs.map(l => [l.day, dayProgress(l.day, l, s).pct])), [logs, s])
   const str = streak(Math.min(PROGRAM_DAYS, Math.max(1, raw)), pctByDay)
   const [open, setOpen] = useState<string | null>(null)
@@ -87,8 +87,25 @@ function TodayView({ s, day, todayDay, raw, log, logs, setSel }: { s: Settings; 
           <Stat label="Kalori" value={nut.kcal.toLocaleString('id-ID')} unit="kkal" />
           <Stat label="Protein" value={nut.protein.toLocaleString('id-ID')} unit="g" />
           <p className="col-span-2 text-xs text-mute">Target {TARGETS.kcalMin.toLocaleString('id-ID')}-{TARGETS.kcalMax.toLocaleString('id-ID')} kkal · protein {TARGETS.proteinMin}-{TARGETS.proteinMax} g</p>
+          <Link to="/tanya" className="btn-glass col-span-2 !h-11 text-sm">🎙️ Lapor / tanya makanan</Link>
         </div>
       </Card>
+
+      {(log?.foods?.length ?? 0) > 0 && (
+        <Card>
+          <div className="mb-2 flex items-center justify-between"><p className="label">Makanan yang kamu laporkan</p><Link to="/tanya" className="text-xs text-mute underline">Tanya Gizi</Link></div>
+          <ul className="space-y-1.5 text-sm">
+            {log!.foods!.map(f => (
+              <li key={f.id} className="flex items-center justify-between gap-2">
+                <span className="min-w-0 flex-1">{f.label}<span className="text-mute"> · {f.kcal.toLocaleString('id-ID')} kkal · {f.protein.toLocaleString('id-ID')} g</span></span>
+                <button className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/5 text-mute" aria-label={`Hapus ${f.label}`}
+                  onClick={() => patchDay(day, date, d => ({ foods: (d.foods ?? []).filter(x => x.id !== f.id) }))}>×</button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-mute">Untuk waktu makan yang kamu laporkan, angka di atas memakai laporanmu, bukan menu program.</p>
+        </Card>
+      )}
 
       <Card>
         <div className="mb-2 flex items-center justify-between"><p className="label">21 hari</p><p className="label">titik merah = selesai (≥80%)</p></div>
