@@ -76,7 +76,7 @@ describe('answer', () => {
     const log = { ...empty(), checks: { breakfast: true, snack: true, lunch: true, preworkout: true, dinner: true } }
     const r = answer('habis latihan boleh minum whey sama elemen dan 3 telur?', ctx(18, log))
     expect(r.text).toMatch(/^(Jangan dulu|Mending jangan dulu)/)
-    expect(r.text).toMatch(/Risikonya: kelebihan protein/)
+    expect(r.text).toMatch(/Risiko kelebihan protein/)
     expect(r.speech).not.toMatch(/[✋⚠️]/u)
   })
   it('air putih menambah gelas', () => {
@@ -133,5 +133,14 @@ describe('pengetahuan umum & perbandingan', () => {
   })
   it('yang benar-benar tidak dikenal ditandai unknown', () => {
     expect(answer('siapa presiden pertama indonesia', ctx(13)).kind).toBe('unknown')
+  })
+})
+
+describe('risiko dengan angka sendiri', () => {
+  it('"proteinnya 175 itu kan lebih, resikonya apa" → topik + angka hari ini', () => {
+    const r = answer('kan udah makan total 140 ya proteinnya 175 itu kan lebih terus resikonya apa ya', ctx(20))
+    expect(r.kind).toBe('topic')
+    expect(r.text.split('\n')[0]).toMatch(/^Protein kamu hari ini/)
+    expect(r.text).toMatch(/Ginjal/)
   })
 })

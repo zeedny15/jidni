@@ -254,10 +254,10 @@ const items = (hits: FoodHit[]) => hits.filter(h => !h.food.water)
 const sumOf = (hits: FoodHit[]) => ({ kcal: hits.reduce((a, h) => a + h.kcal, 0), protein: hits.reduce((a, h) => a + h.protein, 0) })
 
 const RISK = {
-  pHigh: 'Risikonya: kelebihan protein nggak bikin otot tumbuh lebih cepat. Sisanya dipakai jadi energi, atau disimpan jadi lemak kalau kalorimu juga lebih. Ginjal kerja lebih keras (pada orang sehat umumnya aman, asal minum air lebih banyak), dan perut bisa kembung.',
-  pLow: 'Kalau protein kurang terus, pemulihan otot jadi lambat, badan lebih pegal, dan beban latihan susah naik. Ototnya juga jadi susah nambah.',
-  kHigh: 'Kalori yang lebih jauh dari target bikin berat naik lebih cepat dari 0,5 kg per minggu, dan kelebihannya cenderung jadi lemak, bukan otot.',
-  kLow: 'Kalau kalori kurang, berat badan susah naik dan tenaga buat latihan bisa drop.'
+  pHigh: 'Risiko kelebihan protein: nggak bikin otot tumbuh lebih cepat. Sisanya dipakai jadi energi, atau disimpan jadi lemak kalau kalorimu juga lebih. Ginjal kerja lebih keras (pada orang sehat umumnya aman, asal minum air lebih banyak), dan perut bisa kembung.',
+  pLow: 'Risiko kurang protein: pemulihan otot jadi lambat, badan lebih pegal, dan beban latihan susah naik. Ototnya juga jadi susah nambah.',
+  kHigh: 'Risiko kelebihan kalori: bikin berat naik lebih cepat dari 0,5 kg per minggu, dan kelebihannya cenderung jadi lemak, bukan otot.',
+  kLow: 'Risiko kurang kalori: berat badan susah naik dan tenaga buat latihan bisa drop.'
 }
 
 function proteinLine(ctx: AskCtx, p: number, prefix = 'Protein kamu') {
@@ -450,7 +450,11 @@ export function answer(raw: string, ctx: AskCtx): Reply {
   const topic = findTopic(text)
   const topicPart = (): Reply => {
     const t = totalsOf(ctx)
-    return { text: topic!.text, speech: say(topic!.text.split('\n')[0]), chart: topic!.chart ? { p: t.protein, k: t.kcal } : undefined, kind: 'topic' }
+    if (!topic!.chart) return { text: topic!.text, speech: say(topic!.text.split('\n')[0]), kind: 'topic' }
+    // mulai dari angka dia hari ini, baru penjelasan umum
+    const head = topic!.id.startsWith('kalori') ? kcalLine(t.kcal) : proteinLine(ctx, t.protein, 'Protein kamu hari ini')
+    const body = topic!.text
+    return { text: `${head}\n${body}`, speech: say(`${head} ${body.split('\n')[0]}`), chart: { p: t.protein, k: t.kcal }, kind: 'topic' }
   }
   if (topic && STRONG_RE.test(text)) return topicPart()
   if (COMPARE_RE.test(text) && SPLIT_RE.test(` ${text} `)) {

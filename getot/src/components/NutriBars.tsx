@@ -17,13 +17,19 @@ function Bar({ label, unit, now, add = 0, min, max, floor }: { label: string; un
         <span className="font-semibold text-white">{label}</span>
         <span className="text-mute">target {fmt(min)}-{fmt(max)} {unit}</span>
       </div>
-      <div className="relative mt-1.5 h-3.5 rounded-[4px] bg-white/[.07]">
-        <div className="absolute -inset-y-[3px] rounded-[4px] border border-white/45 bg-white/[.08]" style={{ left: `${x(min)}%`, width: `${x(max) - x(min)}%` }} title={`Target ${fmt(min)}-${fmt(max)} ${unit}`} />
-        <div className="absolute inset-y-0 left-0 rounded-[4px] bg-red shadow-[0_0_8px_rgba(225,6,0,.5)]" style={{ width: `${x(now)}%` }} title={`Sudah ${fmt(now)} ${unit}`} />
+      <div className="relative mt-2 h-3 rounded-[4px] bg-white/[.08]">
+        {/* isi merah sampai batas atas target; kelebihan di atas target diarsir */}
+        <div className="absolute inset-y-0 left-0 rounded-[4px] bg-red" style={{ width: `${x(Math.min(now, max))}%` }} title={`Sudah ${fmt(now)} ${unit}`} />
+        {now > max && (
+          <div className="absolute inset-y-0 rounded-r-[4px]" title={`Lewat ${fmt(now - max)} ${unit}`}
+            style={{ left: `${x(max)}%`, width: `${x(now) - x(max)}%`, background: 'repeating-linear-gradient(135deg, #E10600 0 3px, #5a0200 3px 6px)' }} />
+        )}
         {add > 0 && (
           <div className="absolute inset-y-0 rounded-[4px]" title={`+${fmt(add)} ${unit} kalau dimakan`}
-            style={{ left: `calc(${x(now)}% + 2px)`, width: `max(4px, calc(${addW}% - 2px))`, background: 'repeating-linear-gradient(135deg, #E10600 0 4px, rgba(225,6,0,.35) 4px 8px)' }} />
+            style={{ left: `calc(${x(now)}% + 2px)`, width: `max(4px, calc(${addW}% - 2px))`, background: 'repeating-linear-gradient(135deg, rgba(255,255,255,.85) 0 3px, rgba(255,255,255,.2) 3px 6px)' }} />
         )}
+        {/* pita target: dua garis tipis putih di batas bawah & atas */}
+        {[min, max].map(v => <span key={v} aria-hidden className="absolute -inset-y-1 w-[2px] rounded bg-white" style={{ left: `calc(${x(v)}% - 1px)` }} />)}
       </div>
       <p className="mt-1.5 text-[12.5px] leading-snug">
         <span className="font-semibold">{fmt(now)} {unit} sudah</span>

@@ -43,7 +43,12 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
   const chat: ChatMsg[] = log?.chat ?? []
   const nut = nutritionTotals(day, log?.checks ?? {}, s.whey, log?.foods)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [chat.length, pending, chat[chat.length - 1]?.ts])
+  useEffect(() => {
+    // jawaban baru: gulir ke awal gelembungnya, supaya kalimat pertama (Boleh / Jangan) langsung terbaca
+    const all = document.querySelectorAll<HTMLElement>('[data-msg]'); const last = all[all.length - 1]
+    if (!pending && last?.dataset.msg === 'ai') last.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    else endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [chat.length, pending, chat[chat.length - 1]?.ts])
   useEffect(() => () => { stopRef.current?.(); stopSpeaking() }, [])
 
   async function send(raw: string) {
@@ -107,7 +112,9 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
   const pct = (v: number, max: number) => `${Math.min(100, Math.round((v / max) * 100))}%`
 
   return (
-    <div className="pb-[280px] land:pb-[160px]">
+    <div className="pb-[290px] land:pb-[170px]">
+      {/* penutup status bar iPhone, supaya chat tidak terlihat di belakang jam & Dynamic Island */}
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[calc(env(safe-area-inset-top)+14px)]" style={{ background: 'linear-gradient(to bottom, #0A0A0A 75%, rgba(10,10,10,0))' }} />
       <header className="safe-top mb-3 px-1">
         <div className="flex items-end justify-between gap-3">
           <div>
@@ -155,19 +162,9 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
           </div>
         )}
         {chat.map((m, i) => (
-          <div key={m.ts + '-' + i} className={`flex ${m.role === 'me' ? 'justify-end' : 'justify-start'}`}>
+          <div key={m.ts + '-' + i} data-msg={m.role} className={`flex scroll-mt-[calc(env(safe-area-inset-top)+20px)] ${m.role === 'me' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[86%] px-4 py-3 text-[14.5px] leading-relaxed ${m.role === 'me' ? 'rounded-[22px] rounded-br-md border border-red/60 bg-red/15' : 'glass rounded-[22px] rounded-bl-md'}`}>
-              {m.role === 'ai' && m.chart ? (() => {
-                // jawaban dulu (Boleh / Jangan dulu), langsung grafik, baru penjelasan
-                const i = m.text.indexOf('\n')
-                const head = i < 0 ? m.text : m.text.slice(0, i)
-                const rest = i < 0 ? '' : m.text.slice(i + 1)
-                return <>
-                  <p className="whitespace-pre-wrap font-semibold">{head}</p>
-                  <NutriBars c={m.chart} />
-                  {rest && <p className="mt-2 whitespace-pre-wrap">{rest}</p>}
-                </>
-              })() : <p className="whitespace-pre-wrap">{m.text}</p>}
+              {m.role === 'ai' ? <AiBody m={m} /> : <p className="whitespace-pre-wrap">{m.text}</p>}
               {m.role === 'ai' && (ttsSupported() || m.ai) && (
                 <div className="mt-2 flex items-center gap-3 text-xs text-mute">
                   {ttsSupported() && <button className="min-h-[32px] underline-offset-2 hover:underline" onClick={() => { unlockSpeech(); speak(m.speech ?? m.text) }}>🔊 Putar suara</button>}
@@ -186,7 +183,9 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
         <div ref={endRef} />
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pt-8 pb-[calc(env(safe-area-inset-bottom)+86px)] land:pb-[calc(env(safe-area-inset-bottom)+10px)] land:pl-[calc(env(safe-area-inset-left)+108px)]" style={{ background: 'linear-gradient(to top, rgba(10,10,10,.97) 78%, rgba(10,10,10,0))' }}>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center bg-[#0A0A0A] px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+88px)] land:pb-[calc(env(safe-area-inset-bottom)+10px)] land:pl-[calc(env(safe-area-inset-left)+108px)]">
+        {/* garis pudar di atas dock; dock sendiri gelap penuh sampai bawah layar (termasuk di belakang menu) */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-8 h-8" style={{ background: 'linear-gradient(to top, #0A0A0A, rgba(10,10,10,0))' }} />
         <div className="glass-strong w-full max-w-[520px] rounded-[26px] p-2 land:max-w-[1060px]">
           {err && <p role="alert" className="px-2 pb-2 text-xs text-white">{err}</p>}
           <div className="no-scrollbar mb-2 flex gap-2 overflow-x-auto px-1">
@@ -209,6 +208,50 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
           </form>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Isi gelembung asisten: jawaban (tebal) → grafik → penjelasan, dengan risiko di kotak tersendiri. */
+function AiBody({ m }: { m: ChatMsg }) {
+  const lines = m.text.split('\n').map(l => l.trim()).filter(Boolean)
+  const [head, ...rest] = lines
+  // grafik sudah menunjukkan angka kalori, jadi baris kalori tidak diulang
+  const body = m.chart ? rest.filter(l => !/^Kalori [\d.,]+ kkal/.test(l)) : rest
+  const blocks: Array<{ t: 'p' | 'li' | 'risk' | 'note' | 'rest'; text: string }> = body.map(l =>
+    /^Risiko\b/.test(l) ? { t: 'risk', text: l }
+      : /^[•\-] /.test(l) ? { t: 'li', text: l.replace(/^[•\-] /, '') }
+        : /^Sisa menu hari ini:/.test(l) ? { t: 'rest', text: l.replace(/^Sisa menu hari ini:\s*/, '') }
+          : /^\(.*\)$/.test(l) ? { t: 'note', text: l.slice(1, -1) }
+            : { t: 'p', text: l })
+  return (
+    <div>
+      <p className="text-[15.5px] font-semibold leading-snug">{head}</p>
+      {m.chart && <NutriBars c={m.chart} />}
+      {blocks.length > 0 && (
+        <div className="mt-2.5 space-y-2">
+          {blocks.map((b, i) => {
+            if (b.t === 'risk') {
+              const [k, ...v] = b.text.split(':')
+              return (
+                <div key={i} className="rounded-xl border-l-[3px] border-red bg-red/[.08] px-3 py-2 text-[13.5px] leading-relaxed">
+                  <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-white">⚠ {k}</p>
+                  <p className="mt-0.5 text-white/90">{(t => t.charAt(0).toUpperCase() + t.slice(1))(v.join(':').trim())}</p>
+                </div>
+              )
+            }
+            if (b.t === 'li') return <p key={i} className="relative pl-4 text-[14px] leading-relaxed before:absolute before:left-0 before:top-[.62em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-red">{b.text}</p>
+            if (b.t === 'rest') return (
+              <div key={i} className="rounded-xl border border-white/10 px-3 py-2 text-[12.5px] leading-relaxed text-mute">
+                <p className="text-[11px] font-semibold uppercase tracking-[.12em] text-white/80">Sisa menu hari ini</p>
+                <p className="mt-0.5">{b.text}</p>
+              </div>
+            )
+            if (b.t === 'note') return <p key={i} className="text-[12.5px] italic text-mute">{b.text}</p>
+            return <p key={i} className="text-[14px] leading-relaxed">{b.text}</p>
+          })}
+        </div>
+      )}
     </div>
   )
 }

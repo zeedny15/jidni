@@ -10,7 +10,7 @@ const T = TARGETS
 export const TOPICS: Topic[] = [
   {
     id: 'protein-lebih', chart: true,
-    re: /(kelebihan|kebanyakan|berlebih|over|lewat|terlalu banyak).{0,25}protein|protein.{0,25}(kelebihan|kebanyakan|berlebih|lewat|terlalu banyak)/,
+    re: /(kelebihan|kebanyakan|berlebih|over|lewat|terlalu banyak).{0,25}protein|protein.{0,40}(kelebihan|kebanyakan|berlebih|lewat|terlalu banyak|\blebih\b)/,
     text: `Sesekali lewat dikit nggak apa-apa kok. 🙂
 Tapi kalau tiap hari jauh di atas ${T.proteinMax} g, ini risikonya:
 • Otot nggak tumbuh lebih cepat. Tubuh cuma bisa pakai sekitar 1,6-2,2 g per kg berat badan, buat kamu kira-kira 90-125 g.
@@ -33,7 +33,7 @@ Cara ngejar cepat: telur, dada ayam, ikan, tempe, tahu, susu, atau 1 saji whey (
   },
   {
     id: 'kalori-lebih', chart: true,
-    re: /(kelebihan|kebanyakan|berlebih|over|lewat|surplus besar|terlalu banyak).{0,25}(kalori|kkal|makan)|(kalori|kkal).{0,25}(kelebihan|berlebih|lewat|kebanyakan)|kenapa.{0,20}(kalori|kkal).{0,20}lebih/,
+    re: /(kelebihan|kebanyakan|berlebih|over|lewat|surplus besar|terlalu banyak).{0,25}(kalori|kkal|makan)|(kalori|kkal).{0,40}(kelebihan|berlebih|lewat|kebanyakan|\blebih\b)|kenapa.{0,20}(kalori|kkal).{0,20}lebih/,
     text: `Kelebihan ${'100-300'} kkal sesekali itu aman, malah bantu otot tumbuh. 🙂
 Yang jadi masalah kalau tiap hari jauh di atas ${T.kcalMax.toLocaleString('id-ID')} kkal:
 • Berat naik lebih cepat dari ${T.weightGainPerWeekMax.toLocaleString('id-ID')} kg per minggu, dan kelebihannya cenderung jadi lemak, bukan otot. Tubuh cuma bisa bangun otot pelan-pelan.
