@@ -55,7 +55,11 @@ export interface FoodEntry {
   group: number             // entri dari satu laporan (untuk "hapus yang terakhir")
 }
 
-export interface ChatMsg { role: 'me' | 'ai'; text: string; ts: number }
+export interface ChatMsg {
+  role: 'me' | 'ai'; text: string; ts: number
+  speech?: string                                   // versi singkat untuk dibacakan
+  chart?: { p: number; k: number; addP?: number; addK?: number }
+}
 
 export interface SetLog {
   id?: number

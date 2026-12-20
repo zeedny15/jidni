@@ -5,8 +5,9 @@ import { useSettings, useToday } from '../lib/hooks'
 import { answer, HELP_TEXT } from '../lib/assistant'
 import { nutritionTotals } from '../lib/checklist'
 import { TARGETS } from '../data/program'
-import { listen, speak, srSupported, stopSpeaking, ttsSupported, unlockSpeech } from '../lib/voice'
+import { hasNaturalVoice, listen, speak, srSupported, stopSpeaking, ttsSupported, unlockSpeech } from '../lib/voice'
 import type { ChatMsg, DayLog, Settings } from '../lib/types'
+import NutriBars from '../components/NutriBars'
 
 const EXAMPLES = [
   'Pagi aku udah makan nasi, ayam 15 suap, dan 2 telur',
@@ -33,6 +34,7 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
   const [listening, setListening] = useState(false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState('')
   const stopRef = useRef<(() => void) | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -40,13 +42,13 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
   const chat: ChatMsg[] = log?.chat ?? []
   const nut = nutritionTotals(day, log?.checks ?? {}, s.whey, log?.foods)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [chat.length])
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [chat.length, pending, chat[chat.length - 1]?.ts])
   useEffect(() => () => { stopRef.current?.(); stopSpeaking() }, [])
 
   async function send(raw: string) {
     const msg = raw.trim()
     if (!msg || busy) return
-    setBusy(true); setErr(''); setText('')
+    setBusy(true); setErr(''); setText(''); setPending(msg)
     try {
       const cur = await db.days.get(day)
       const r = answer(msg, { day, log: cur, settings: s, now: new Date() })
@@ -58,11 +60,12 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
         const checks = { ...d.checks }
         r.checks?.forEach(c => { checks[c] = true })
         const water = Math.min(20, (d.water ?? 0) + (r.waterAdd ?? 0))
-        const chat = [...(d.chat ?? []), { role: 'me' as const, text: msg, ts }, { role: 'ai' as const, text: r.text, ts: ts + 1 }].slice(-80)
+        const chat: ChatMsg[] = [...(d.chat ?? []), { role: 'me' as const, text: msg, ts },
+          { role: 'ai' as const, text: r.text, speech: r.speech, chart: r.chart, ts: ts + 1 }].slice(-80)
         return { foods, checks, water, chat }
       })
-      if (voiceOn) speak(r.text)
-    } finally { setBusy(false) }
+      if (voiceOn) speak(r.speech)
+    } finally { setBusy(false); setPending('') }
   }
 
   function toggleMic() {
@@ -87,7 +90,7 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
   const pct = (v: number, max: number) => `${Math.min(100, Math.round((v / max) * 100))}%`
 
   return (
-    <div className="pb-[190px] land:pb-[120px]">
+    <div className="pb-[280px] land:pb-[160px]">
       <header className="safe-top mb-3 px-1">
         <div className="flex items-end justify-between gap-3">
           <div>
@@ -123,6 +126,9 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
           <div className="glass p-4 text-sm leading-relaxed">
             <p className="mb-2 font-semibold">Lapor makananmu atau tanya boleh/tidak. Tekan tombol mikrofon merah lalu bicara.</p>
             <p className="text-mute">{HELP_TEXT}</p>
+            {voiceOn && !hasNaturalVoice() && (
+              <p className="mt-2 text-xs text-mute">Biar suaranya lebih natural: buka Pengaturan iPhone → Aksesibilitas → Konten Lisan → Suara → Indonesia, lalu unduh suara versi Ditingkatkan (Enhanced).</p>
+            )}
             <div className="mt-3 flex flex-col gap-2">
               {EXAMPLES.map(e => <button key={e} className="btn-glass !h-auto !justify-start !py-2.5 !px-4 text-left text-[13px]" onClick={() => void send(e)}>“{e}”</button>)}
             </div>
@@ -131,13 +137,29 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
         {chat.map((m, i) => (
           <div key={m.ts + '-' + i} className={`flex ${m.role === 'me' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[86%] px-4 py-3 text-[14.5px] leading-relaxed ${m.role === 'me' ? 'rounded-[22px] rounded-br-md border border-red/60 bg-red/15' : 'glass rounded-[22px] rounded-bl-md'}`}>
-              <p className="whitespace-pre-wrap">{m.text}</p>
+              {m.role === 'ai' && m.chart ? (() => {
+                // jawaban dulu (Boleh / Jangan dulu), langsung grafik, baru penjelasan
+                const i = m.text.indexOf('\n')
+                const head = i < 0 ? m.text : m.text.slice(0, i)
+                const rest = i < 0 ? '' : m.text.slice(i + 1)
+                return <>
+                  <p className="whitespace-pre-wrap font-semibold">{head}</p>
+                  <NutriBars c={m.chart} />
+                  {rest && <p className="mt-2 whitespace-pre-wrap">{rest}</p>}
+                </>
+              })() : <p className="whitespace-pre-wrap">{m.text}</p>}
               {m.role === 'ai' && ttsSupported() && (
-                <button className="mt-1.5 text-xs text-mute underline-offset-2 hover:underline" onClick={() => { unlockSpeech(); speak(m.text) }}>🔊 Putar suara</button>
+                <button className="mt-2 min-h-[32px] text-xs text-mute underline-offset-2 hover:underline" onClick={() => { unlockSpeech(); speak(m.speech ?? m.text) }}>🔊 Putar suara</button>
               )}
             </div>
           </div>
         ))}
+        {pending && (
+          <>
+            <div className="flex justify-end"><div className="max-w-[86%] rounded-[22px] rounded-br-md border border-red/60 bg-red/15 px-4 py-3 text-[14.5px]">{pending}</div></div>
+            <div className="flex justify-start"><div className="glass rounded-[22px] rounded-bl-md px-4 py-3 text-mute" aria-label="Sedang menjawab">• • •</div></div>
+          </>
+        )}
         <div ref={endRef} />
       </section>
 

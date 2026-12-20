@@ -65,28 +65,39 @@ export const spoken = (t: string) => t
   .replace(/(\d)\s*g\b/g, '$1 gram')
   .replace(/(\d)\s*ml\b/g, '$1 mililiter')
   .replace(/L-Men/g, 'El Men')
+  .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '')
   .replace(/[;:]/g, ',')
   .replace(/[()]/g, ', ')
 
 let voice: SpeechSynthesisVoice | undefined
+const NATURAL = /enhanced|premium|ditingkatkan|natural|neural|siri/i
 const pickVoice = () => {
   if (!ttsSupported()) return
-  const vs = speechSynthesis.getVoices()
-  voice = vs.find(v => v.lang.toLowerCase() === 'id-id') ?? vs.find(v => v.lang.toLowerCase().startsWith('id'))
+  const id = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().replace('_', '-').startsWith('id'))
+  voice = id.find(v => NATURAL.test(v.name)) ?? id.find(v => /damayanti/i.test(v.name)) ?? id[0]
 }
 if (ttsSupported()) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice) }
 
 export const hasIndonesianVoice = () => { pickVoice(); return !!voice }
+export const hasNaturalVoice = () => { pickVoice(); return !!voice && NATURAL.test(voice.name) }
 
-/** Bacakan jawaban. Panggilan pertama sebaiknya berasal dari ketukan (aturan iOS). */
+/**
+ * Bacakan jawaban dengan intonasi hidup: dipecah per kalimat, nada naik di kalimat seru/tanya
+ * dan sedikit berganti antarkalimat supaya tidak datar.
+ */
 export function speak(text: string) {
   if (!ttsSupported() || !text) return
   if (!voice) pickVoice()
-  const u = new SpeechSynthesisUtterance(spoken(text))
-  u.lang = 'id-ID'; if (voice) u.voice = voice
-  u.rate = 1.03
+  const sentences = spoken(text).match(/[^.!?]+[.!?]*/g)?.map(x => x.trim()).filter(Boolean) ?? [spoken(text)]
   speechSynthesis.cancel()
-  speechSynthesis.speak(u)
+  sentences.forEach((t, i) => {
+    const u = new SpeechSynthesisUtterance(t)
+    u.lang = 'id-ID'; if (voice) u.voice = voice
+    const end = t.slice(-1)
+    u.pitch = end === '!' ? 1.28 : end === '?' ? 1.2 : i % 2 ? 1.08 : 1.16
+    u.rate = end === '!' ? 1.1 : 1.04
+    speechSynthesis.speak(u)
+  })
 }
 
 export const stopSpeaking = () => { if (ttsSupported()) speechSynthesis.cancel() }

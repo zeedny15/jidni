@@ -6,7 +6,7 @@ import type { DayLog } from '../src/lib/types'
 const settings = { trainStart: '17:00', trainEnd: '18:00', whey: { servings: 1 as const, waterMl: 250, scoopGrams: null }, glassMl: 250 }
 const at = (h: number, m = 0) => new Date(2026, 11, 20, h, m)
 // hari 2 = Lower A (hari latihan)
-const ctx = (h: number, log?: DayLog): AskCtx => ({ day: 2, log, settings, now: at(h) })
+const ctx = (h: number, log?: DayLog): AskCtx => ({ day: 2, log, settings, now: at(h), rand: () => 0 })
 const empty = (): DayLog => ({ day: 2, date: '2026-12-20', checks: {}, water: 0, warmup: [] })
 
 describe('normalize & findFoods', () => {
@@ -41,6 +41,15 @@ describe('slotOf', () => {
 })
 
 describe('answer', () => {
+  it('pertanyaan selalu dibuka dengan jawaban langsung', () => {
+    for (const q of ['boleh makan nasi goreng?', 'boleh minum es teh?', 'pengen martabak manis boleh gak']) {
+      expect(answer(q, ctx(13, empty())).text).toMatch(/^(Boleh|Jangan dulu|Mending jangan dulu)/)
+    }
+  })
+  it('malam hari kurang protein: risiko kekurangan disebut', () => {
+    const r = answer('sisa protein berapa', ctx(21, { ...empty(), checks: { breakfast: true } }))
+    expect(r.text).toMatch(/pemulihan otot jadi lambat/)
+  })
   it('laporan sarapan dicatat, dicentang, dan menggantikan menu sarapan', () => {
     const r = answer('Pagi aku udah makan nasi, ayam 15 suap, dan 2 telur', ctx(14, empty()))
     expect(r.log?.map(f => f.foodId)).toEqual(['nasi', 'ayam', 'telur'])
@@ -54,17 +63,21 @@ describe('answer', () => {
     expect(r.log).toBeUndefined()
     expect(r.text).toMatch(/^Boleh/)
     expect(r.text).toMatch(/Natriumnya tinggi/)
+    expect(r.chart?.addP).toBeCloseTo(14.5)
   })
   it('laporan lalu pertanyaan dalam satu kalimat', () => {
     const r = answer('tadi pagi makan nasi ayam telur, terus siang boleh makan bakso?', ctx(11, empty()))
     expect(r.log?.map(f => f.foodId)).toEqual(['nasi', 'ayam', 'telur'])
-    expect(r.text).toMatch(/dicatat untuk sarapan/)
+    expect(r.text).toMatch(/udah aku catat/)
+    expect(r.text).toMatch(/Sarapan:/)
     expect(r.text).toMatch(/Boleh/)
   })
   it('peringatan bila protein lewat target', () => {
     const log = { ...empty(), checks: { breakfast: true, snack: true, lunch: true, preworkout: true, dinner: true } }
     const r = answer('habis latihan boleh minum whey sama elemen dan 3 telur?', ctx(18, log))
-    expect(r.text).toMatch(/di atas target 130 g/)
+    expect(r.text).toMatch(/^(Jangan dulu|Mending jangan dulu)/)
+    expect(r.text).toMatch(/Risikonya: kelebihan protein/)
+    expect(r.speech).not.toMatch(/[✋⚠️]/u)
   })
   it('air putih menambah gelas', () => {
     const r = answer('aku udah minum air putih 2 gelas', ctx(10, empty()))
@@ -83,7 +96,9 @@ describe('answer', () => {
     expect(r.undoGroup).toBe(first.log![0].group)
   })
   it('sisa target dan saran', () => {
-    expect(answer('sisa protein berapa?', ctx(15, empty())).text).toMatch(/Hari ini sudah sekitar/)
+    const st = answer('sisa protein berapa?', ctx(15, empty()))
+    expect(st.text).toMatch(/^Protein kamu hari ini 0 g\. Kurang 110 g lagi/)
+    expect(st.chart).toEqual({ p: 0, k: 0 })
     expect(answer('saran makan malam dong', ctx(18, empty())).text).toMatch(/makan malam/)
   })
 })
