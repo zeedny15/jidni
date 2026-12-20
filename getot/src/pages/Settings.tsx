@@ -8,6 +8,7 @@ import { formatID, toISODate } from '../lib/dates'
 import { WHEY, wheyGrams, wheyScoops } from '../data/whey'
 import { StartTodayCard } from '../components/StartToday'
 import { Card, PageHeader } from '../components/ui'
+import { getAiKey, setAiKey, testAI, AiError } from '../lib/ai'
 
 export default function SettingsPage() {
   const s = useSettings()
@@ -121,6 +122,8 @@ export default function SettingsPage() {
         <p className="mt-3 text-xs text-mute">Jangan menambah whey berlebihan: target protein total tetap 110-130 g/hari dan whey hanya pelengkap. Bila perut tidak nyaman, pakai ½ saji. Cek izin edar BPOM di cekbpom.pom.go.id.</p>
       </Card>
 
+      <AiCard />
+
       <Card>
         <h2 className="h-display mb-1 text-xl">Cadangan data</h2>
         <p className="text-sm text-mute">Data tersimpan di perangkat ini (IndexedDB). Safari bisa menghapus data situs yang lama tidak dibuka, jadi <b className="text-white">ekspor cadangan setiap akhir minggu</b>.</p>
@@ -142,5 +145,38 @@ export default function SettingsPage() {
         </ul>
       </Card>
     </div>
+  )
+}
+
+function AiCard() {
+  const [key, setKey] = useState(getAiKey())
+  const [state, setState] = useState<string>(getAiKey() ? 'Tersimpan di HP ini.' : '')
+  const [busy, setBusy] = useState(false)
+  async function save() {
+    setAiKey(key)
+    if (!key.trim()) { setState('Asisten AI dimatikan.'); return }
+    setBusy(true); setState('Mengecek…')
+    try { setState(`Tersambung ✓ (model ${await testAI()}). Coba tanya apa saja di Tanya Gizi.`) }
+    catch (e) { setState(e instanceof AiError ? e.message : 'Gagal mengecek.') }
+    finally { setBusy(false) }
+  }
+  return (
+    <Card>
+      <h2 className="h-display mb-1 text-xl">Asisten AI (opsional)</h2>
+      <p className="text-sm text-mute">Tanpa ini, Tanya Gizi tetap jalan offline untuk catat makanan dan pertanyaan umum yang sudah dikenal. Dengan AI, pertanyaan <b className="text-white">apa pun</b> bisa dijawab.</p>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-mute">
+        <li>Buka <b className="text-white">aistudio.google.com/apikey</b> di Safari, masuk dengan akun Google (sekali saja).</li>
+        <li>Ketuk <b className="text-white">Create API key</b>, salin kuncinya.</li>
+        <li>Tempel di bawah, lalu ketuk Simpan.</li>
+      </ol>
+      <label className="mt-3 block"><span className="label">API key Gemini</span>
+        <input className="input mt-1" type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="AIza…" value={key} onChange={e => setKey(e.target.value)} /></label>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button className="btn-red" disabled={busy} onClick={() => void save()}>Simpan & cek</button>
+        <button className="btn-glass" disabled={busy} onClick={() => { setKey(''); setAiKey(''); setState('Asisten AI dimatikan.') }}>Hapus key</button>
+      </div>
+      {state && <p className="mt-2 text-sm" role="status">{state}</p>}
+      <p className="mt-3 text-xs text-mute">Gratis selama dalam kuota harian Google untuk akun gratis (cukup untuk tanya-tanya pribadi). Key hanya disimpan di HP ini, tidak ikut ekspor JSON. Pertanyaanmu dan ringkasan makan hari ini dikirim ke Google untuk dijawab. Butuh internet; tanpa internet otomatis pakai jawaban offline.</p>
+    </Card>
   )
 }

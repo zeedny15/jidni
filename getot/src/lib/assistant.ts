@@ -7,6 +7,7 @@ import { sessionForDay, TARGETS } from '../data/program'
 import { nutritionTotals } from './checklist'
 import { hmToMin } from './dates'
 import type { CheckId, DayLog, FoodEntry, FoodSlot, Settings } from './types'
+import { COMPARE_RE, findTopic, SPLIT_RE } from './knowledge'
 
 export interface AskCtx {
   day: number
@@ -29,6 +30,8 @@ export interface Reply {
   checks?: CheckId[]
   waterAdd?: number
   undoGroup?: number
+  /** Jenis jawaban. topic/unknown/help boleh diserahkan ke asisten AI bila tersambung. */
+  kind?: 'food' | 'status' | 'suggest' | 'compare' | 'topic' | 'unknown' | 'help' | 'undo'
 }
 
 const fmt = (n: number) => Math.round(n).toLocaleString('id-ID')
@@ -386,16 +389,53 @@ function answerSuggest(ctx: AskCtx): Part {
   return { text: lines.join('\n'), speech: say(lines.slice(0, 2).join(' ')), chart: { p: t.protein, k: t.kcal } }
 }
 
+function answerCompare(sides: FoodHit[][], ctx: AskCtx): Part {
+  const before = totalsOf(ctx)
+  const opts = sides.map(h => {
+    const v = sumOf(h)
+    const flags = h.filter(x => x.food.fried || x.food.salty || x.food.sweet).length
+    return { hits: h, name: h.map(x => x.label).join(' + '), ...v, dens: v.kcal ? v.protein / v.kcal * 100 : 0, flags }
+  })
+  const pNeed = TARGETS.proteinMin - before.protein
+  const kRoom = TARGETS.kcalMax - before.kcal
+  const score = (o: typeof opts[number]) => {
+    let s = o.dens * 2 - o.flags * 3
+    if (pNeed > 0) s += Math.min(o.protein, pNeed) * 0.6          // masih butuh protein: yang proteinnya banyak menang
+    else s -= Math.max(0, before.protein + o.protein - TARGETS.proteinMax) * 0.5
+    if (kRoom < o.kcal) s -= (o.kcal - Math.max(kRoom, 0)) / 40     // kalori mepet: yang ringan menang
+    else if (before.kcal < TARGETS.kcalMin) s += Math.min(o.kcal, TARGETS.kcalMin - before.kcal) / 150
+    return s
+  }
+  const ranked = [...opts].sort((a, b) => score(b) - score(a))
+  const win = ranked[0], lose = ranked[1]
+  const why: string[] = []
+  if (pNeed > 0 && win.protein > lose.protein + 2) why.push(`proteinnya lebih banyak (${fmt1(win.protein)} g vs ${fmt1(lose.protein)} g), dan kamu masih kurang ${fmt(pNeed)} g hari ini`)
+  else if (win.dens > lose.dens + 1) why.push(`proteinnya lebih padat per kalori`)
+  if (kRoom < lose.kcal && win.kcal < lose.kcal) why.push(`kalorinya lebih ringan (${fmt(win.kcal)} vs ${fmt(lose.kcal)} kkal), pas buat sisa jatah kalorimu`)
+  else if (before.kcal < TARGETS.kcalMin && win.kcal > lose.kcal + 50) why.push(`kalorinya lebih banyak, bantu kejar target ${fmt(TARGETS.kcalMin)} kkal`)
+  if (lose.flags > win.flags) why.push(`lebih sehat, karena ${lose.name.toLowerCase()} digoreng, asin, atau manis`)
+  if (!why.length) why.push('nilai gizinya sedikit lebih pas buat target kamu hari ini')
+  const head = pick(ctx, [`Mending ${win.name}! ✅`, `Pilih ${win.name} aja! 👍`])
+  const lines = [head, `Soalnya ${why.join(', dan ')}.`,
+    ...opts.map(o => `• ${o.name}: ${fmt(o.kcal)} kkal, ${fmt1(o.protein)} g protein${o.flags ? ' (goreng/asin/manis)' : ''}`)]
+  if (Math.abs(score(win) - score(lose)) < 2) lines.push('Bedanya tipis kok, jadi yang mana pun masih oke. 😄')
+  const after = before.protein + win.protein
+  lines.push(proteinLine(ctx, after, `Kalau pilih ${win.name.toLowerCase()}, protein kamu jadi`))
+  if (after > TARGETS.proteinMax) lines.push(RISK.pHigh)
+  return { text: lines.join('\n'), speech: say(`${head} Soalnya ${why[0]}.`), chart: { p: before.protein, k: before.kcal, addP: win.protein, addK: win.kcal } }
+}
+
 export const HELP_TEXT = 'Kamu bisa lapor makanan, misalnya: "pagi aku udah makan nasi, ayam 15 suap, dan 2 telur". ' +
   'Atau tanya: "siang boleh makan mie instan plus telur?". Bisa juga: "sisa protein berapa", "saran makan malam", atau "hapus yang terakhir". ' +
   'Makanan yang belum dikenal bisa dicatat dengan angka dari labelnya, misalnya "catat 250 kkal 12 gram protein".'
 
-const plain = (t: string): Reply => ({ text: t, speech: say(t) })
+const plain = (t: string, kind?: Reply['kind']): Reply => ({ text: t, speech: say(t), kind })
+const STRONG_RE = /(risiko|resiko|bahaya|efek samping|efeknya|dampak|akibat|kelebihan|kekurangan|kebanyakan|kenapa|mengapa)/
 
 /** Jawab satu pesan. Fungsi murni: tidak menyentuh database. */
 export function answer(raw: string, ctx: AskCtx): Reply {
   const text = normalize(raw)
-  if (!text) return plain(HELP_TEXT)
+  if (!text) return plain(HELP_TEXT, 'help')
   const hasQ = raw.includes('?') || Q_RE.test(text)
 
   if (UNDO_RE.test(text)) {
@@ -403,7 +443,19 @@ export function answer(raw: string, ctx: AskCtx): Reply {
     if (!foods.length) return plain('Belum ada catatan makanan hari ini yang bisa dihapus. 🙂')
     const g = foods[foods.length - 1].group
     const gone = foods.filter(f => f.group === g)
-    return { ...plain(`Oke, udah aku hapus: ${gone.map(f => f.label).join(', ')}. 🗑️ Centang di checklist nggak aku ubah ya.`), undoGroup: g }
+    return { ...plain(`Oke, udah aku hapus: ${gone.map(f => f.label).join(', ')}. 🗑️ Centang di checklist nggak aku ubah ya.`, 'undo'), undoGroup: g }
+  }
+
+  // Pertanyaan umum (risiko, kenapa, perbandingan) didahulukan sebelum menebak laporan makan.
+  const topic = findTopic(text)
+  const topicPart = (): Reply => {
+    const t = totalsOf(ctx)
+    return { text: topic!.text, speech: say(topic!.text.split('\n')[0]), chart: topic!.chart ? { p: t.protein, k: t.kcal } : undefined, kind: 'topic' }
+  }
+  if (topic && STRONG_RE.test(text)) return topicPart()
+  if (COMPARE_RE.test(text) && SPLIT_RE.test(` ${text} `)) {
+    const sides = ` ${text} `.split(SPLIT_RE).map(x => findFoods(x, ctx).filter(h => !h.food.water)).filter(h => h.length)
+    if (sides.length >= 2) return { ...answerCompare(sides.slice(0, 2), ctx), kind: 'compare' }
   }
 
   const parts = clauses(text)
@@ -419,11 +471,13 @@ export function answer(raw: string, ctx: AskCtx): Reply {
       const check = slot ? CHECK_OF[slot] : undefined
       return { ...reportPart(ctx, [{ slot, hits: [custom] }], 0, log), log, checks: check ? [check] : [] }
     }
-    if (SUGGEST_RE.test(text)) return answerSuggest(ctx)
-    if (STATUS_RE.test(text) || /\b(protein|kalori)\b/.test(text)) return answerStatus(ctx)
-    if (HELP_RE.test(text)) return plain(HELP_TEXT)
-    return plain('Hmm, makanannya belum aku kenal nih. 🤔 Coba sebut namanya lebih jelas, misalnya nasi, ayam, telur, tempe, mie instan, atau whey. ' +
-      'Kalau nggak ada di daftar, sebut angka dari labelnya: "catat 250 kkal 12 gram protein".')
+    if (SUGGEST_RE.test(text)) return { ...answerSuggest(ctx), kind: 'suggest' }
+    if (STATUS_RE.test(text)) return { ...answerStatus(ctx), kind: 'status' }
+    if (topic) return topicPart()
+    if (/\b(protein|kalori)\b/.test(text)) return { ...answerStatus(ctx), kind: 'status' }
+    if (HELP_RE.test(text)) return plain(HELP_TEXT, 'help')
+    return plain('Hmm, yang ini belum ada di pengetahuanku yang offline. 🤔 Kalau soal makanan, sebut namanya lebih jelas, misalnya nasi, ayam, telur, tempe, mie instan, atau whey. ' +
+      'Biar bisa jawab pertanyaan apa pun, sambungkan Asisten AI gratis di Pengaturan ya.', 'unknown')
   }
 
   const group = Date.now()
@@ -465,7 +519,7 @@ export function answer(raw: string, ctx: AskCtx): Reply {
   const chart = [...out].reverse().find(p => p.chart)?.chart
   return {
     text: out.map(p => p.text).join('\n\n'), speech: out.map(p => p.speech).join(' '), chart,
-    log: logged.length ? logged : undefined, checks: [...checks], waterAdd: waterAdd || undefined
+    log: logged.length ? logged : undefined, checks: [...checks], waterAdd: waterAdd || undefined, kind: 'food'
   }
 }
 

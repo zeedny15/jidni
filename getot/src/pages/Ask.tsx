@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, patchDay, patchSettings } from '../lib/db'
 import { useSettings, useToday } from '../lib/hooks'
-import { answer, HELP_TEXT } from '../lib/assistant'
+import { answer, HELP_TEXT, type Reply } from '../lib/assistant'
+import { AiError, aiReady, askAI, getAiKey } from '../lib/ai'
 import { nutritionTotals } from '../lib/checklist'
 import { TARGETS } from '../data/program'
 import { hasNaturalVoice, listen, speak, srSupported, stopSpeaking, ttsSupported, unlockSpeech } from '../lib/voice'
@@ -51,7 +52,23 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
     setBusy(true); setErr(''); setText(''); setPending(msg)
     try {
       const cur = await db.days.get(day)
-      const r = answer(msg, { day, log: cur, settings: s, now: new Date() })
+      const ctx = { day, log: cur, settings: s, now: new Date() }
+      const r: Reply = answer(msg, ctx)
+      let viaAi = false
+      // Pertanyaan umum diserahkan ke asisten AI kalau tersambung; urusan catat makanan tetap di HP.
+      if ((r.kind === 'topic' || r.kind === 'unknown') && aiReady()) {
+        try {
+          const t = await askAI(msg, ctx, cur?.chat ?? [])
+          r.text = t; r.speech = t.split('\n').slice(0, 3).join(' '); viaAi = true
+          if (!r.chart && /protein|kalori|kkal|makan|gizi/i.test(msg + t)) {
+            const tot = nutritionTotals(day, cur?.checks ?? {}, s.whey, cur?.foods ?? [])
+            r.chart = { p: tot.protein, k: tot.kcal }
+          }
+        } catch (e) {
+          const note = e instanceof AiError ? e.message : 'Asisten AI lagi nggak bisa dihubungi.'
+          r.text = `${r.text}\n\n(${note})`
+        }
+      }
       const ts = Date.now()
       await patchDay(day, date, d => {
         let foods = d.foods ?? []
@@ -61,7 +78,7 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
         r.checks?.forEach(c => { checks[c] = true })
         const water = Math.min(20, (d.water ?? 0) + (r.waterAdd ?? 0))
         const chat: ChatMsg[] = [...(d.chat ?? []), { role: 'me' as const, text: msg, ts },
-          { role: 'ai' as const, text: r.text, speech: r.speech, chart: r.chart, ts: ts + 1 }].slice(-80)
+          { role: 'ai' as const, text: r.text, speech: r.speech, chart: r.chart, ai: viaAi || undefined, ts: ts + 1 }].slice(-80)
         return { foods, checks, water, chat }
       })
       if (voiceOn) speak(r.speech)
@@ -125,7 +142,10 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
         {chat.length === 0 && (
           <div className="glass p-4 text-sm leading-relaxed">
             <p className="mb-2 font-semibold">Lapor makananmu atau tanya boleh/tidak. Tekan tombol mikrofon merah lalu bicara.</p>
-            <p className="text-mute">{HELP_TEXT}</p>
+            <p className="text-mute">{HELP_TEXT} Bisa juga tanya hal umum: risiko kelebihan protein, kenapa kalori lewat target, mending A atau B, tidur, pegal, suplemen.</p>
+            <p className="mt-2 text-xs text-mute">{getAiKey()
+              ? 'Asisten AI (Gemini) tersambung: pertanyaan apa pun di luar catat makanan dijawab AI.'
+              : 'Pertanyaan umum dijawab dari pengetahuan offline. Biar bisa jawab apa saja, sambungkan Asisten AI gratis di Pengaturan.'}</p>
             {voiceOn && !hasNaturalVoice() && (
               <p className="mt-2 text-xs text-mute">Biar suaranya lebih natural: buka Pengaturan iPhone → Aksesibilitas → Konten Lisan → Suara → Indonesia, lalu unduh suara versi Ditingkatkan (Enhanced).</p>
             )}
@@ -148,8 +168,11 @@ function AskView({ s, day, date, log }: { s: Settings; day: number; date: string
                   {rest && <p className="mt-2 whitespace-pre-wrap">{rest}</p>}
                 </>
               })() : <p className="whitespace-pre-wrap">{m.text}</p>}
-              {m.role === 'ai' && ttsSupported() && (
-                <button className="mt-2 min-h-[32px] text-xs text-mute underline-offset-2 hover:underline" onClick={() => { unlockSpeech(); speak(m.speech ?? m.text) }}>🔊 Putar suara</button>
+              {m.role === 'ai' && (ttsSupported() || m.ai) && (
+                <div className="mt-2 flex items-center gap-3 text-xs text-mute">
+                  {ttsSupported() && <button className="min-h-[32px] underline-offset-2 hover:underline" onClick={() => { unlockSpeech(); speak(m.speech ?? m.text) }}>🔊 Putar suara</button>}
+                  {m.ai && <span className="rounded-full border border-white/15 px-2 py-0.5 text-[10px] tracking-wide">AI · Gemini</span>}
+                </div>
               )}
             </div>
           </div>

@@ -58,6 +58,7 @@ export interface FoodEntry {
 export interface ChatMsg {
   role: 'me' | 'ai'; text: string; ts: number
   speech?: string                                   // versi singkat untuk dibacakan
+  ai?: boolean                                      // dijawab asisten AI (Gemini)
   chart?: { p: number; k: number; addP?: number; addK?: number }
 }
 

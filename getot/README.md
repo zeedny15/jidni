@@ -54,6 +54,12 @@ Menu **Tanya Gizi** (ikon mikrofon di menu bawah): lapor makanan atau tanya bole
   Mikrofon + Pengenalan Ucapan. Bila tidak tersedia, ketik saja atau pakai ikon mikrofon di keyboard iPhone.
 - Laporan makanan menggantikan menu untuk waktu makan itu saat menghitung total kalori/protein (tidak dihitung dua kali).
 
+
+### Asisten AI (opsional, Gemini)
+Tanpa internet, Tanya Gizi menjawab dari pengetahuan offline (`src/lib/knowledge.ts`): catat makanan, risiko kelebihan/kekurangan protein & kalori, "mending A atau B", tidur, pegal, suplemen, kardio, dll.
+Untuk pertanyaan apa pun, sambungkan Google Gemini di **Pengaturan → Asisten AI**: buat API key gratis di aistudio.google.com/apikey lalu tempel.
+Key hanya disimpan di `localStorage` HP itu, tidak ikut ekspor JSON, dan tidak ada di repo. Catat makanan tetap diproses di HP; hanya pertanyaan umum yang dikirim ke Google beserta ringkasan makan hari itu.
+
 ## Data & cadangan
 Semua data (checklist, set, catatan, foto) tersimpan otomatis di IndexedDB perangkat dan aplikasi meminta
 penyimpanan persisten. **Ekspor JSON tiap akhir minggu** (Pengaturan → Cadangan data) karena Safari bisa

@@ -102,3 +102,36 @@ describe('answer', () => {
     expect(answer('saran makan malam dong', ctx(18, empty())).text).toMatch(/makan malam/)
   })
 })
+
+describe('pengetahuan umum & perbandingan', () => {
+  it('risiko kelebihan kalori dijawab sebagai topik, dengan grafik', () => {
+    const r = answer('kalau kelebihan kalori target itu kenapa?', ctx(13))
+    expect(r.kind).toBe('topic')
+    expect(r.text).toMatch(/lemak/)
+    expect(r.chart).toBeDefined()
+  })
+  it('risiko kelebihan protein tidak dianggap laporan makan', () => {
+    const r = answer('resiko kelebihan protein apa aja?', ctx(13))
+    expect(r.kind).toBe('topic')
+    expect(r.log).toBeUndefined()
+    expect(r.text).toMatch(/Ginjal/)
+  })
+  it('sisa protein tetap rekap, bukan topik', () => {
+    expect(answer('sisa protein berapa?', ctx(13)).kind).toBe('status')
+  })
+  it('mending A atau B memilih satu dan menjelaskan', () => {
+    const r = answer('mending makan tempe goreng atau dada ayam?', ctx(13))
+    expect(r.kind).toBe('compare')
+    expect(r.text).toMatch(/^(Mending|Pilih) Ayam/i)
+    expect(r.log).toBeUndefined()
+    expect(r.chart?.addP).toBeGreaterThan(20)
+  })
+  it('pertanyaan umum lain: tidur, pegal, kreatin', () => {
+    expect(answer('kalau kurang tidur ngaruh gak ke otot?', ctx(13)).text).toMatch(/Tidur/)
+    expect(answer('badan pegal boleh latihan?', ctx(13)).text).toMatch(/^Pegal/)
+    expect(answer('kreatin aman gak?', ctx(13)).text).toMatch(/^Boleh/)
+  })
+  it('yang benar-benar tidak dikenal ditandai unknown', () => {
+    expect(answer('siapa presiden pertama indonesia', ctx(13)).kind).toBe('unknown')
+  })
+})
