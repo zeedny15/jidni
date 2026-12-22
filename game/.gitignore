@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-publik/
 
 # Foto orang tidak boleh ikut ke repo publik
 assets/refs/

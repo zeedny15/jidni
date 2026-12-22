@@ -15,7 +15,7 @@ npm install
 npm run dev      # buka alamat yang tampil di terminal
 ```
 
-Versi jadi: `npm run build`, lalu `npm run preview`. Isi folder `dist/` bisa ditaruh di hosting statis mana pun.
+Versi jadi: `npm run build`, lalu `npm run preview`. Untuk situs publik pakai `npm run build:publik`: hasilnya di `dist-publik/`, tanpa model dan foto teman.
 
 Model dan foto karakter **tidak ada di repo ini** karena repo ini publik. Tanpa folder `public/orang/` game tetap jalan, tetapi tokohnya memakai manekin. Dengan folder itu, halaman `/perbandingan.html` menampilkan foto asli di samping model 3D-nya.
 
