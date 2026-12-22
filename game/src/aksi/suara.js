@@ -7,4 +7,40 @@ export class Suara {
   runtuh(besar, jarak) { if (!this.siap) return; const k = Math.min(1.3, .4 + besar) / (1 + jarak * .01); this.bising(4.5, 260, 45, 1.2 * k); this.nada(48, 24, 4, .5 * k); for (let i = 0; i < 16; i++) this.bising(.18, 1800, 220, .28 * k, .3 + Math.random() * 3); }
   lempar() { if (this.siap) this.bising(.28, 500, 2200, .22, .12, 'bandpass'); }
   laser(nyala) { if (!this.siap) return; const c = this.c; if (nyala && !this.l) { const g = c.createGain(), a = c.createOscillator(), b = c.createOscillator(), n = c.createBufferSource(), f = c.createBiquadFilter(); a.type = 'sawtooth'; a.frequency.value = 92; b.type = 'square'; b.frequency.value = 187; n.buffer = this.derau; n.loop = true; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.12, c.currentTime + .05); a.connect(f); b.connect(f); n.connect(f); f.connect(g).connect(this.keluar); a.start(); b.start(); n.start(); this.nada(900, 240, .18, .12, 'sawtooth'); this.l = { g, s: [a, b, n] }; } else if (!nyala && this.l) { const l = this.l; this.l = null; l.g.gain.linearRampToValueAtTime(0, c.currentTime + .09); l.s.forEach((x) => x.stop(c.currentTime + .12)); } }
+  // ---------- pertempuran ----------
+  jauh(d, k = .05) { return 1 / (1 + d * k); }
+  tebas(k = 1) { if (!this.siap) return; this.bising(.20, 900, 4200, .30 * k, 0, 'bandpass'); this.nada(340, 150, .22, .07 * k, 'sawtooth'); }
+  kenaPedang(k = 1) { if (!this.siap) return; this.bising(.12, 6000, 900, .42 * k); this.nada(1500, 420, .16, .10 * k, 'square'); this.nada(120, 50, .16, .4 * k); }
+  tembak(k = 1) { if (!this.siap) return; this.nada(1250, 190, .13, .16 * k, 'sawtooth'); this.bising(.07, 5200, 900, .22 * k); }
+  tembakMusuh(d = 0) { if (!this.siap) return; const k = this.jauh(d); this.nada(620, 110, .17, .16 * k, 'square'); this.bising(.08, 3000, 600, .2 * k); }
+  busur(k = 1) { if (!this.siap) return; this.nada(210 + k * 90, 90, .16, .22, 'triangle'); this.bising(.30, 3200, 700, .20, .01, 'bandpass'); }
+  roket(d = 0) { if (!this.siap) return; const k = this.jauh(d, .06); this.bising(.9, 700, 2400, .5 * k, 0, 'bandpass'); this.bising(.22, 2600, 200, .7 * k); this.nada(130, 46, .3, .45 * k); }
+  petir(d = 0) { if (!this.siap) return; const k = this.jauh(d, .03), t = min_(.5, d / 340); this.bising(.10, 9000, 2600, .8 * k, t, 'highpass'); this.bising(1.5, 1500, 70, .75 * k, t + .02); this.nada(75, 28, 1.1, .5 * k, 'sine', t); }
+  ayunBerat(k = 1) { if (this.siap) this.bising(.36, 240, 1100, .45 * k, .06, 'bandpass'); }
+  hantam(d = 0) { if (!this.siap) return; const k = this.jauh(d); this.nada(95, 30, .55, .9 * k); this.bising(.6, 900, 80, .7 * k); }
+  langkahBerat(d = 0) { if (!this.siap) return; const k = this.jauh(d); this.nada(62, 26, .38, .75 * k); this.bising(.30, 420, 60, .45 * k); }
+  gigit() { if (!this.siap) return; this.bising(.12, 2600, 500, .45); this.nada(260, 90, .14, .2, 'sawtooth'); }
+  kena() { if (!this.siap || this.tk > this.c.currentTime) return; this.tk = this.c.currentTime + .12; this.nada(170, 60, .18, .45, 'triangle'); this.bising(.10, 1500, 250, .4); }
+  pecahEs() { if (!this.siap) return; for (let i = 0; i < 7; i++) this.nada(1800 + Math.random() * 2600, 900 + Math.random() * 900, .12 + Math.random() * .16, .05, 'triangle', Math.random() * .12); this.bising(.28, 8000, 2200, .30, 0, 'highpass'); }
+  es() { if (!this.siap) return; this.bising(.9, 6500, 1400, .34, 0, 'bandpass'); for (let i = 0; i < 9; i++) this.nada(1300 + i * 210, 2100 + i * 160, .14, .03, 'sine', .12 + i * .045); }
+  semburan(dur) { if (!this.siap) return; this.bising(dur + .3, 900, 260, .75); this.bising(dur, 2600, 900, .30, 0, 'bandpass'); }
+  perisai() { if (!this.siap) return; this.nada(220, 660, .45, .18); this.nada(331, 990, .5, .12, 'triangle', .03); }
+  teleport() { if (!this.siap) return; this.nada(300, 2200, .14, .16); this.nada(2200, 240, .22, .13, 'sine', .12); this.bising(.25, 1200, 6000, .25, 0, 'bandpass'); }
+  cepat() { if (!this.siap) return; this.nada(120, 980, .4, .16, 'sawtooth'); this.bising(.5, 500, 5000, .28, 0, 'bandpass'); }
+  raksasa() { if (!this.siap) return; this.nada(46, 92, 1.4, .8); this.nada(70, 140, 1.4, .3, 'sawtooth'); this.bising(1.5, 160, 900, .7); }
+  armor() { if (!this.siap) return; for (let i = 0; i < 6; i++) { this.nada(900 - i * 60, 300, .10, .14, 'square', i * .12); this.bising(.06, 5000, 1500, .30, i * .12); } this.nada(180, 520, .6, .16, 'triangle', .7); }
+  jurus(k = 1) { if (!this.siap) return; this.nada(98, 196, .9, .4 * k, 'sawtooth'); this.nada(147, 294, .9, .26 * k, 'triangle'); this.bising(.9, 300, 3600, .4 * k, 0, 'bandpass'); }
+  angin(dur) { if (!this.siap) return; this.bising(dur, 380, 620, .85, 0, 'bandpass'); this.bising(dur, 1100, 500, .3, .2, 'bandpass'); }
+  gelombang(k = 1) { if (!this.siap) return; this.nada(120, 22, 1.5, 1.0 * k); this.bising(1.3, 1800, 60, 1 * k); }
+  lubang(dur) { if (!this.siap) return; this.nada(52, 34, dur, .7); this.nada(78, 150, dur, .2, 'sawtooth'); this.bising(dur, 200, 900, .5, 0, 'bandpass'); }
+  isiDaya(dur) { if (!this.siap) return; this.nada(130, 780, dur, .3, 'triangle'); this.nada(196, 1170, dur, .14); }
+  pedang() { if (!this.siap) return; for (let i = 0; i < 8; i++) this.nada(1400 + i * 130, 1700 + i * 130, .35, .035, 'triangle', i * .06); }
+  desing(k = 1) { if (this.siap) this.bising(.16, 5200, 1400, .22 * k, 0, 'bandpass'); }
+  gerbang() { if (!this.siap) return; this.nada(70, 130, .8, .3, 'sawtooth'); this.bising(.9, 260, 1300, .35, 0, 'bandpass'); }
+  kristal() { if (!this.siap) return; [784, 988, 1175, 1568].forEach((f, i) => this.nada(f, f, .32, .11, 'triangle', i * .075)); }
+  capaian() { if (!this.siap) return; [523, 659, 784].forEach((f, i) => this.nada(f, f, .3, .10, 'triangle', i * .09)); }
+  menang() { if (!this.siap) return; [392, 523, 659, 784, 1047].forEach((f, i) => { this.nada(f, f, .7, .16, 'triangle', i * .14); this.nada(f / 2, f / 2, .7, .10, 'sine', i * .14); }); }
+  pingsan() { if (!this.siap) return; this.nada(330, 82, .8, .24, 'triangle'); }
+  bangkit() { if (!this.siap) return; this.nada(262, 523, .4, .14, 'triangle'); }
 }
+const min_ = Math.min;

@@ -4,18 +4,21 @@ export class Masukan {
     this.t = new Set(); this.baru = new Set(); this.lihat = { x: 0, y: 0 }; this.gulir = 0; this.stik = { x: 0, y: 0 }; this.sentuh = matchMedia('(pointer: coarse)').matches; this.mati = false; this.kiri = this.kanan = false; this.kunci = false;
     addEventListener('keydown', (e) => { if (e.target.closest?.('input,textarea')) return; if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) this.baru.add(e.code); this.t.add(e.code); });
     addEventListener('keyup', (e) => this.t.delete(e.code)); addEventListener('blur', () => { this.t.clear(); this.kiri = this.kanan = false; });
-    // tombol tetikus hanya dipakai menyerang setelah tetikus terkunci di layar permainan
-    addEventListener('mousedown', (e) => { if (document.pointerLockElement !== kanvas) return; if (e.button === 0) this.kiri = true; if (e.button === 2) this.kanan = true; }); addEventListener('mouseup', (e) => { if (e.button === 0) this.kiri = false; if (e.button === 2) this.kanan = false; }); document.addEventListener('pointerlockchange', () => { this.kunci = document.pointerLockElement === kanvas; if (!this.kunci) this.kiri = this.kanan = false; });
+    // tombol tetikus dipakai menyerang setelah tetikus terkunci; bila peramban menolak mengunci, tetikus dipakai apa adanya
+    this.bebas = false; document.addEventListener('pointerlockerror', () => { this.bebas = true; });
+    addEventListener('mousedown', (e) => { if (document.pointerLockElement !== kanvas && !(this.bebas && e.target === kanvas)) return; if (e.button === 0) this.kiri = true; if (e.button === 2) this.kanan = true; }); addEventListener('mouseup', (e) => { if (e.button === 0) this.kiri = false; if (e.button === 2) this.kanan = false; }); document.addEventListener('pointerlockchange', () => { this.kunci = document.pointerLockElement === kanvas; if (this.kunci) this.bebas = false; else this.kiri = this.kanan = false; });
     let seret = null;
-    kanvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { if (document.pointerLockElement !== kanvas) { try { kanvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* peramban menolak */ } } } if (seret === null) { seret = e.pointerId; this.px = e.clientX; this.py = e.clientY; } });
+    kanvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { if (document.pointerLockElement !== kanvas) { try { kanvas.requestPointerLock?.()?.catch?.(() => { this.bebas = true; }); } catch { this.bebas = true; } } } if (seret === null) { seret = e.pointerId; this.px = e.clientX; this.py = e.clientY; } });
     addEventListener('pointermove', (e) => {
       if (document.pointerLockElement === kanvas) { this.lihat.x += e.movementX; this.lihat.y += e.movementY; return; }
+      if (this.bebas && e.pointerType === 'mouse' && e.target === kanvas) { this.lihat.x += e.movementX; this.lihat.y += e.movementY; return; }
       if (e.pointerId !== seret) return; const k = e.pointerType === 'mouse' ? 1 : 1.7; this.lihat.x += (e.clientX - this.px) * k; this.lihat.y += (e.clientY - this.py) * k; this.px = e.clientX; this.py = e.clientY;
     });
     const lepas = (e) => { if (e.pointerId === seret) seret = null; }; addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas);
     kanvas.addEventListener('wheel', (e) => { this.gulir += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false }); kanvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
-  laser() { return !this.mati && (this.kiri || this.t.has('KeyQ') || !!this.sLaser); }
+  laser() { return !this.mati && (this.t.has('KeyQ') || (this.senjata ?? 'laser') === 'laser' && (this.kiri || !!this.sSerang)); }
+  serang() { return !this.mati && this.senjata !== 'laser' && (this.kiri || !!this.sSerang); }
   bom() { return !this.mati && (this.kanan || this.t.has('KeyE') || !!this.sBom); }
   tekan(k) { return this.baru.has(k); }
   tahan(...k) { return !this.mati && k.some((q) => this.t.has(q)); }

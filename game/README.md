@@ -2,8 +2,8 @@
 
 Game 3D open-world di kampus UPN "Veteran" Jawa Timur, Surabaya. Buatan penggemar, bukan situs resmi kampus. Dibuat dengan Three.js, Rapier, dan Vite.
 
-**Yang sudah ada:** peta kampus saat matahari terbenam, tujuh karakter 3D, laser mata, bom, dan kerusakan (kawah, lubang dinding, kebakaran, pohon tumbang, gedung runtuh).
-**Yang belum:** teman AI yang ikut bertarung, senjata dan kekuatan lain, musuh, misi, dan siklus siang-malam.
+**Yang sudah ada:** peta kampus saat matahari terbenam, tujuh karakter 3D yang bertarung bersama, enam senjata, delapan kekuatan, satu jurus khas per tokoh, mode raksasa dan armor, lima jenis musuh fiksi, misi, dan kerusakan (kawah, lubang dinding, kebakaran, pohon tumbang, gedung runtuh).
+**Yang belum:** siklus siang-malam.
 
 ## Menjalankan
 
@@ -26,9 +26,15 @@ Model dan foto karakter **tidak ada di repo ini** karena repo ini publik. Tanpa 
 | W A S D | berjalan |
 | Shift | lari, atau terbang cepat |
 | Spasi | lompat, atau naik saat terbang |
-| Klik kiri, Q | laser mata, tahan untuk terus menembak |
+| Klik kiri | senjata aktif, tahan untuk terus menyerang (busur: tahan lalu lepas) |
+| Tab, ` | berganti senjata: laser mata, pedang energi, blaster, busur, palu petir, peluncur roket |
+| Q | laser mata, dengan senjata apa pun |
 | Klik kanan, E | bom, tahan lebih lama supaya ledakannya besar |
 | 1 sampai 7 | berganti tokoh |
+| Z, X, V | es, api, perisai |
+| T, G | teleport ke titik bidik, super cepat |
+| B | jurus khas tokoh |
+| U, I | mode raksasa, mode armor |
 | F | terbang atau mendarat |
 | C | turun saat terbang |
 | R | memulihkan kampus yang rusak |
@@ -37,7 +43,15 @@ Model dan foto karakter **tidak ada di repo ini** karena repo ini publik. Tanpa 
 | L | tampilkan atau sembunyikan label |
 | H | bantuan |
 
-Di layar sentuh: lingkaran kiri untuk berjalan, geser layar untuk melihat, tombol kanan untuk aksi.
+Di layar sentuh: lingkaran kiri untuk berjalan, geser layar untuk melihat, tombol kanan untuk aksi (geser jari di tombol Serang untuk membidik), dan deretan bawah untuk kekuatan.
+
+## Misi
+
+1. Datangi 19 gedung bernama di kampus.
+2. Kumpulkan 24 kristal wimaya: satu di depan tiap gedung dan lima di atap gedung tertinggi. Kristal memulihkan nyawa dan energi.
+3. Setelah 12 kristal, bos Raksasa Karat muncul di Lapangan Menara Wimaya.
+
+Kemajuan misi tersimpan di peramban. Tombol untuk mengulang dari awal dan mematikan musuh ada di jendela Kontrol (H, atau Menu di ponsel). Serangan geng tidak melukai sesama anggota.
 
 ## Peta
 
@@ -52,7 +66,7 @@ Di layar sentuh: lingkaran kiri untuk berjalan, geser layar untuk melihat, tombo
 | --- | --- |
 | `src/dunia/` | gedung, tanah, pohon, langit, bahan |
 | `src/inti/` | cahaya, efek layar, fisika, kamera, masukan, karakter |
-| `src/aksi/` | laser, bom, partikel, api, kawah, runtuhan, suara |
+| `src/aksi/` | pertempuran: senjata, kekuatan, musuh, misi, laser, bom, api, kawah, runtuhan, suara |
 | `src/ui/` | HUD, peta, label |
 
 ## Sumber data

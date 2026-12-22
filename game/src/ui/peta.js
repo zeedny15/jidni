@@ -20,8 +20,10 @@ export function gambarDasar(K, s) {
 }
 export class Minimap {
   constructor(el, dasar) { this.c = el.querySelector('canvas'); this.g = this.c.getContext('2d'); this.u = el.querySelector('span'); this.d = dasar; }
-  gambar(x, y, yaw, hadap, radius) {
+  gambar(x, y, yaw, hadap, radius, tanda = []) {
     const { g, c, d } = this, R = c.width / 2, k = R / (radius * d.s), [px, py] = d.P([x, y]); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2c1e18'; g.fillRect(0, 0, c.width, c.height); g.translate(R, R); g.rotate(yaw); g.scale(k, k); g.drawImage(d.kanvas, -px, -py);
+    // penanda: [x, y, warna, ukuran, bentuk, menempel di tepi]
+    const C = Math.cos(yaw), S = Math.sin(yaw), q = R / radius; for (const [tx, ty, w, u, b, tepi] of tanda) { const a = (tx - x) * q, e = -(ty - y) * q; let sx = a * C - e * S, sy = a * S + e * C; const l = Math.hypot(sx, sy), M = R - 26; if (l > M) { if (!tepi) continue; sx *= M / l; sy *= M / l; } g.setTransform(1, 0, 0, 1, R + sx, R + sy); g.beginPath(); if (b === 'wajik') { g.moveTo(0, -u * 1.35); g.lineTo(u, 0); g.lineTo(0, u * 1.35); g.lineTo(-u, 0); g.closePath(); } else g.arc(0, 0, u, 0, 7); g.fillStyle = w; g.strokeStyle = '#241713'; g.lineWidth = 4; g.stroke(); g.fill(); }
     g.setTransform(1, 0, 0, 1, R, R); g.rotate(yaw - hadap + Math.PI); g.fillStyle = '#241713'; g.beginPath(); g.moveTo(0, -25); g.lineTo(17, 19); g.lineTo(0, 10); g.lineTo(-17, 19); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, -18); g.lineTo(11, 13); g.lineTo(0, 6); g.lineTo(-11, 13); g.fill();
     const r = this.c.clientWidth / 2 - 4; this.u.style.transform = `translate(${Math.sin(yaw) * r}px, ${-Math.cos(yaw) * r}px)`;
   }
@@ -35,10 +37,11 @@ export class PetaBesar {
     this.c.onclick = (e) => { const r = this.c.getBoundingClientRect(), k = this.c.width / r.width, [x, y] = [(e.clientX - r.left) * k / this.sk + this.kotak[0], this.kotak[3] - (e.clientY - r.top) * k / this.sk]; dlg.close(); pergi(null, x, y); };
   }
   buka(p) { this.dlg.showModal(); this.gambar(p); }
-  gambar({ x, y, hadap }) {
+  gambar({ x, y, hadap, tanda = [] }) {
     const [x0, y0, x1, y1] = this.kotak, c = this.c, g = this.g, W = 1900, s = this.sk = W / (x1 - x0); c.width = W; c.height = (y1 - y0) * s; const [px, py] = this.d.P([x0, y1]); g.drawImage(this.d.kanvas, px, py, (x1 - x0) * this.d.s, (y1 - y0) * this.d.s, 0, 0, c.width, c.height);
     const P = (a, b) => [(a - x0) * s, (y1 - b) * s]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     for (const b of this.K.gedung) { if (!b.dalam || (!b.nama && b.luas < 140)) continue; const [a, q] = P(...pusat(b)); g.font = b.nama ? '700 23px "Barlow Condensed", sans-serif' : '600 18px "Barlow Condensed", sans-serif'; const t = b.nama ? b.nama.replace(/ \((?!GKB).*\)/, '') : `#${b.id}`, kata = t.split(' '), baris = []; for (const w of kata) { if (baris.length && (baris.at(-1) + ' ' + w).length <= 15) baris[baris.length - 1] += ' ' + w; else baris.push(w); } baris.forEach((w, i) => { const yy = q + (i - (baris.length - 1) / 2) * 22; g.strokeStyle = 'rgba(36,23,19,.9)'; g.lineWidth = 6; g.strokeText(w, a, yy); g.fillStyle = '#fff6e2'; g.fillText(w, a, yy); }); }
+    for (const [tx, ty, w, u, b] of tanda) { const [e, f] = P(tx, ty), z = u * 1.1; g.beginPath(); if (b === 'wajik') { g.moveTo(e, f - z * 1.35); g.lineTo(e + z, f); g.lineTo(e, f + z * 1.35); g.lineTo(e - z, f); g.closePath(); } else g.arc(e, f, z, 0, 7); g.fillStyle = w; g.strokeStyle = '#241713'; g.lineWidth = 4; g.stroke(); g.fill(); }
     const [a, q] = P(x, y); g.save(); g.translate(a, q); g.rotate(Math.PI - hadap); g.fillStyle = '#241713'; g.beginPath(); g.moveTo(0, -24); g.lineTo(17, 18); g.lineTo(0, 9); g.lineTo(-17, 18); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, -17); g.lineTo(11, 12); g.lineTo(0, 5); g.lineTo(-11, 12); g.fill(); g.restore();
   }
 }
