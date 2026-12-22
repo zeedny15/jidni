@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# PDF materi dan model mentah tidak ikut ke repo (repo ini publik).
+# Ambil PDF dari folder Drive, dan model lewat scripts/unduh_model.sh.
+materi/
+aset-mentah/
+__pycache__/
+# Sementara: menunggu izin pemilik, karena repo ini publik dan isinya teks lengkap PDF.
+# Dapat dibuat ulang kapan saja dengan scripts/ekstrak_pdf.py.
+src/content/
