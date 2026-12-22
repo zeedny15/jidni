@@ -1,0 +1,655 @@
+{
+"xray": {
+"normal-pa": {
+"file": "b0f1684d1ee90dc09deef015e29dae_jumbo.jpeg",
+"w": 1024,
+"h": 1024,
+"src": [
+1024,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/covid-19-pneumonia-86?lang=us",
+"view": "PA",
+"age": 25,
+"sex": "F"
+},
+"normal-lateral": {
+"file": "a8ef731d274b273f1526d8d0ffbe3b_jumbo.jpeg",
+"w": 1024,
+"h": 1024,
+"src": [
+1024,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/covid-19-pneumonia-86?lang=us",
+"view": "L",
+"age": 25,
+"sex": "F"
+},
+"normal-pa-2": {
+"file": "2c35005f.jpg",
+"w": 1600,
+"h": 1600,
+"src": [
+2000,
+2000
+],
+"license": "CC BY 3.0",
+"url": "https://github.com/ml-workgroup/covid-19-image-repository",
+"view": "PA",
+"age": null,
+"sex": "F"
+},
+"pneumonia-rul-pa": {
+"file": "right-upper-lobe-pneumonia-9-PA.jpg",
+"w": 1484,
+"h": 1600,
+"src": [
+2834,
+3056
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/right-upper-lobe-pneumonia-9",
+"view": "PA",
+"age": 75,
+"sex": "M"
+},
+"pneumonia-rul-lateral": {
+"file": "right-upper-lobe-pneumonia-9-L.jpg",
+"w": 1583,
+"h": 1600,
+"src": [
+2906,
+2938
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/right-upper-lobe-pneumonia-9",
+"view": "L",
+"age": 75,
+"sex": "M"
+},
+"pneumonia-rml-pa": {
+"file": "1538fbfe9d0872739b00f5a51e4fdc_jumbo.jpeg",
+"w": 1016,
+"h": 1024,
+"src": [
+1016,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/right-middle-lobe-pneumonia?lang=us",
+"view": "PA",
+"age": 70,
+"sex": "F"
+},
+"pneumonia-rml-lateral": {
+"file": "49eca411aa2d4ccd73df21a209a551_jumbo.jpeg",
+"w": 803,
+"h": 1024,
+"src": [
+803,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/right-middle-lobe-pneumonia?lang=us",
+"view": "L",
+"age": 70,
+"sex": "F"
+},
+"tb-pa": {
+"file": "b2f42e0cdfcbe32f189eb467b05e24_jumbo.jpg",
+"w": 892,
+"h": 1024,
+"src": [
+892,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/tuberculosis-left-upper-lobe-3?lang=us",
+"view": "PA",
+"age": 25,
+"sex": "F"
+},
+"tb-lateral": {
+"file": "ca21ce8053252fb93cbbe0f7729ce3_jumbo.jpg",
+"w": 892,
+"h": 1024,
+"src": [
+892,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/tuberculosis-left-upper-lobe-3?lang=us",
+"view": "L",
+"age": 25,
+"sex": "F"
+},
+"tb-milier": {
+"file": "d815245ec98b5f0efc73b89daef72c_jumbo.jpg",
+"w": 1024,
+"h": 1024,
+"src": [
+1024,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/miliary-tuberculosis-2?lang=us",
+"view": "PA",
+"age": 40,
+"sex": "F"
+},
+"efusi-pa": {
+"file": "parapneumonic-effusion-1-PA.png",
+"w": 1600,
+"h": 1356,
+"src": [
+3000,
+2542
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/parapneumonic-effusion-1",
+"view": "PA",
+"age": 45,
+"sex": "M"
+},
+"efusi-lateral": {
+"file": "parapneumonic-effusion-1-L.png",
+"w": 1312,
+"h": 1600,
+"src": [
+2217,
+2703
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/parapneumonic-effusion-1",
+"view": "L",
+"age": 45,
+"sex": "M"
+},
+"efusi-masif": {
+"file": "000012.jpg",
+"w": 890,
+"h": 768,
+"src": [
+890,
+768
+],
+"license": "CC BY-NC-SA 4.0",
+"url": "https://www.eurorad.org/case/10096",
+"view": "AP",
+"age": 21,
+"sex": "F"
+},
+"pneumotoraks-ap": {
+"file": "post-intubuation-pneumomediastium-and-pneumothorax-background-covid-19-pneumonia-day7.jpg",
+"w": 1600,
+"h": 1489,
+"src": [
+2412,
+2244
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/post-intubuation-pneumomediastium-and-pneumothorax-background-covid-19-pneumonia",
+"view": "AP",
+"age": 65,
+"sex": "M"
+},
+"hidropneumotoraks-pa": {
+"file": "000010.jpg",
+"w": 427,
+"h": 461,
+"src": [
+427,
+461
+],
+"license": "CC BY-NC-SA 4.0",
+"url": "https://www.eurorad.org/case/12749",
+"view": "PA",
+"age": 28,
+"sex": "M"
+},
+"hidropneumotoraks-lateral": {
+"file": "000009.jpg",
+"w": 440,
+"h": 584,
+"src": [
+440,
+584
+],
+"license": "CC BY-NC-SA 4.0",
+"url": "https://www.eurorad.org/case/12749",
+"view": "L",
+"age": 28,
+"sex": "M"
+},
+"atelektasis-pa": {
+"file": "4e74cbafeab0bfd317a93e1aace6cf_jumbo.jpg",
+"w": 997,
+"h": 1024,
+"src": [
+997,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/left-lower-lobe-pneumonia-2?lang=us",
+"view": "PA",
+"age": 50,
+"sex": "F"
+},
+"atelektasis-lateral": {
+"file": "e0e3a6526a3fecadfca2be13242798_jumbo.jpg",
+"w": 774,
+"h": 1024,
+"src": [
+774,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/left-lower-lobe-pneumonia-2?lang=us",
+"view": "L",
+"age": 50,
+"sex": "F"
+},
+"edema-ap": {
+"file": "078d2e0b3e4fec1d603efb0e818c31_jumbo.jpeg",
+"w": 1024,
+"h": 750,
+"src": [
+1024,
+750
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/covid-19-pneumonia-mimicking-chf?lang=us",
+"view": "AP Supine",
+"age": 70,
+"sex": null
+},
+"edema-ap-2": {
+"file": "article_river_1a00a3c07ea311eab70491c6fb93d336-figure-2.png",
+"w": 1600,
+"h": 1112,
+"src": [
+2000,
+1390
+],
+"license": "CC BY-NC-SA 4.0",
+"url": "https://www.cureus.com/articles/30976-corona-virus-disease-2019-covid-19-presenting-as-acute-st-elevation-myocardial-infarction",
+"view": "AP Supine",
+"age": 61,
+"sex": "F"
+},
+"kardiomegali-ap": {
+"file": "16654_1_1.png",
+"w": 1600,
+"h": 1449,
+"src": [
+2200,
+1992
+],
+"license": "CC BY-NC-SA 4.0",
+"url": "https://www.eurorad.org/case/16654",
+"view": "AP",
+"age": 56,
+"sex": "M"
+},
+"ild-ap": {
+"file": "3392dc7d262e28423caca517f98c2e_jumbo.jpeg",
+"w": 977,
+"h": 1024,
+"src": [
+977,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/desquamative-interstitial-pneumonia?lang=us",
+"view": "AP",
+"age": 30,
+"sex": "M"
+},
+"ild-lateral": {
+"file": "83cfee622ebe92fd5c14ce5b4da35e_jumbo.jpeg",
+"w": 782,
+"h": 1024,
+"src": [
+782,
+1024
+],
+"license": "CC BY-NC-SA",
+"url": "https://radiopaedia.org/cases/desquamative-interstitial-pneumonia?lang=us",
+"view": "L",
+"age": 30,
+"sex": "M"
+},
+"ards-ap": {
+"file": "ARDSSevere.png",
+"w": 790,
+"h": 631,
+"src": [
+790,
+631
+],
+"license": "CC BY-SA",
+"url": "https://en.wikipedia.org/wiki/File:ARDSSevere.png",
+"view": "PA",
+"age": null,
+"sex": null
+},
+"ards-sebelum": {
+"file": "000001-6.jpg",
+"w": 400,
+"h": 425,
+"src": [
+400,
+425
+],
+"license": "CC BY-NC-SA 4.0",
+"url": "https://www.eurorad.org/case/1189",
+"view": "AP",
+"age": 28,
+"sex": "M"
+},
+"ards-sesudah": {
+"file": "000002-4.jpg",
+"w": 400,
+"h": 425,
+"src": [
+400,
+425
+],
+"license": "CC BY-NC-SA 4.0",
+"url": "https://www.eurorad.org/case/1189",
+"view": "AP Supine",
+"age": 28,
+"sex": "M"
+}
+},
+"ct": {
+"ct-normal": {
+"series": "a0b04a49-d57e-4932-a62c-e3e87daa793a",
+"pid": "200937",
+"year": 0,
+"n": 40,
+"size": 512,
+"mm": 0.8125,
+"th": 1.0,
+"dz": 1.0,
+"kernel": "B80f",
+"kvp": "120",
+"nk": 14,
+"kh": 295,
+"zs": [
+0.0,
+-6.0,
+-12.0,
+-18.0,
+-25.0,
+-31.0,
+-37.0,
+-43.0,
+-49.0,
+-55.0,
+-61.0,
+-67.0,
+-74.0,
+-80.0,
+-86.0,
+-92.0,
+-98.0,
+-104.0,
+-110.0,
+-116.0,
+-123.0,
+-129.0,
+-135.0,
+-141.0,
+-147.0,
+-153.0,
+-159.0,
+-165.0,
+-172.0,
+-178.0,
+-184.0,
+-190.0,
+-196.0,
+-202.0,
+-208.0,
+-214.0,
+-221.0,
+-227.0,
+-233.0,
+-239.0
+],
+"kb": 4068
+},
+"ct-emfisema": {
+"series": "23458267-e17c-4a45-b8ca-2663d57ca318",
+"pid": "126120",
+"year": 2,
+"n": 40,
+"size": 512,
+"mm": 0.6836,
+"th": 2.0,
+"dz": 2.0,
+"kernel": "B50f",
+"kvp": "120",
+"nk": 14,
+"kh": 351,
+"zs": [
+0.0,
+-6.0,
+-12.0,
+-18.0,
+-24.0,
+-30.0,
+-36.0,
+-42.0,
+-48.0,
+-54.0,
+-62.0,
+-68.0,
+-74.0,
+-80.0,
+-86.0,
+-92.0,
+-98.0,
+-104.0,
+-110.0,
+-116.0,
+-122.0,
+-128.0,
+-134.0,
+-140.0,
+-146.0,
+-152.0,
+-158.0,
+-164.0,
+-170.0,
+-176.0,
+-184.0,
+-190.0,
+-196.0,
+-202.0,
+-208.0,
+-214.0,
+-220.0,
+-226.0,
+-232.0,
+-238.0
+],
+"kb": 2502
+},
+"ct-fibrosis": {
+"series": "9558108c-eefe-4688-a4ee-6d83cebb5ea4",
+"pid": "123696",
+"year": 1,
+"n": 40,
+"size": 512,
+"mm": 0.625,
+"th": 2.0,
+"dz": 2.0,
+"kernel": "FC51",
+"kvp": "120",
+"nk": 14,
+"kh": 371,
+"zs": [
+0.0,
+-6.0,
+-12.0,
+-18.0,
+-24.0,
+-30.0,
+-36.0,
+-42.0,
+-48.0,
+-54.0,
+-58.0,
+-64.0,
+-70.0,
+-76.0,
+-82.0,
+-88.0,
+-94.0,
+-100.0,
+-106.0,
+-112.0,
+-118.0,
+-124.0,
+-130.0,
+-136.0,
+-142.0,
+-148.0,
+-154.0,
+-160.0,
+-166.0,
+-172.0,
+-176.0,
+-182.0,
+-188.0,
+-194.0,
+-200.0,
+-206.0,
+-212.0,
+-218.0,
+-224.0,
+-228.0
+],
+"kb": 3513
+},
+"ct-massa": {
+"series": "ffb692be-14f5-4aa5-8b56-3b87da0af9fd",
+"pid": "204909",
+"year": 0,
+"n": 40,
+"size": 512,
+"mm": 0.6836,
+"th": 2.0,
+"dz": 1.8,
+"kernel": "C",
+"kvp": "120",
+"nk": 14,
+"kh": 379,
+"zs": [
+0.0,
+-7.2,
+-12.6,
+-19.8,
+-27.0,
+-32.4,
+-39.6,
+-46.8,
+-52.2,
+-59.4,
+-66.6,
+-72.0,
+-79.2,
+-86.4,
+-91.8,
+-99.0,
+-106.2,
+-111.6,
+-118.8,
+-126.0,
+-131.4,
+-138.6,
+-145.8,
+-151.2,
+-158.4,
+-165.6,
+-171.0,
+-178.2,
+-185.4,
+-190.8,
+-198.0,
+-205.2,
+-210.6,
+-217.8,
+-225.0,
+-230.4,
+-237.6,
+-244.8,
+-250.2,
+-257.4
+],
+"kb": 577
+},
+"ct-efusi": {
+"series": "6e3d3ef3-b942-4320-a094-13701c8ee768",
+"pid": "120011",
+"year": 0,
+"n": 40,
+"size": 512,
+"mm": 0.625,
+"th": 2.5,
+"dz": 2.5,
+"kernel": "STANDARD",
+"kvp": "120",
+"nk": 14,
+"kh": 352,
+"zs": [
+0.0,
+-5.0,
+-10.0,
+-17.5,
+-22.5,
+-27.5,
+-32.5,
+-40.0,
+-45.0,
+-50.0,
+-55.0,
+-62.5,
+-67.5,
+-72.5,
+-77.5,
+-82.5,
+-90.0,
+-95.0,
+-100.0,
+-105.0,
+-112.5,
+-117.5,
+-122.5,
+-127.5,
+-135.0,
+-140.0,
+-145.0,
+-150.0,
+-155.0,
+-162.5,
+-167.5,
+-172.5,
+-177.5,
+-185.0,
+-190.0,
+-195.0,
+-200.0,
+-207.5,
+-212.5,
+-217.5
+],
+"kb": 1002
+}
+}
+}
