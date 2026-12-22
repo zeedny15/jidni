@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStore } from 'zustand';
-import { NAMA_FASE, type Garis } from '../three/inti';
+import { NAMA_FASE, ruasDi, type Garis } from '../three/inti';
 import { Panggung, type OpsiPanggung } from '../three/Panggung';
 import { webglAda } from '../three/kualitas';
-import type { TokoAdegan } from '../three/keadaan';
+import { hitung, type TokoAdegan } from '../three/keadaan';
 import { useLebar } from '../lib/ukuran';
 import { Ikon } from './Ikon';
 import { Asal, Kaya } from './Kaya';
@@ -13,9 +13,9 @@ function peta(g: Garis) {
   const ada = g.batas.map(([a, b]) => Math.max(0, b - a)), n = ada.filter((x) => x > 0).length, min = n > 1 ? 0.24 : 1, tot = ada.reduce((a, b) => a + b, 0) || 1; let w = ada.map((x) => (x > 0 ? Math.max(min, x / tot) : 0)); const j = w.reduce((a, b) => a + b, 0); w = w.map((x) => x / j); const m = [0, w[0], w[0] + w[1]];
   return { w, keX: (t: number) => { for (let i = 2; i >= 0; i--) if (w[i] && t >= g.batas[i][0] - 1e-6) return m[i] + (w[i] * Math.min(1, (t - g.batas[i][0]) / (ada[i] || 1))); return 0; }, keT: (x: number) => { for (let i = 2; i >= 0; i--) if (w[i] && x >= m[i] - 1e-9) return g.batas[i][0] + ((x - m[i]) / w[i]) * ada[i]; return 0; } };
 }
-export interface PropPemutar { toko: TokoAdegan; deskripsi: string; namaFase?: readonly string[]; opsi?: OpsiPanggung; /** lapisan tambahan di atas panggung (grafik, penggeser) */ lapis?: ReactNode; /** gambar diam bila WebGL tidak ada */ gambar?: string; kepala?: ReactNode; sembunyikanTeks?: boolean; pintas?: boolean }
+export interface PropPemutar { toko: TokoAdegan; deskripsi: string; namaFase?: readonly string[]; opsi?: OpsiPanggung; /** lapisan tambahan di atas panggung (grafik, penggeser) */ lapis?: ReactNode; /** gambar diam bila WebGL tidak ada */ gambar?: string; kepala?: ReactNode; sembunyikanTeks?: boolean; pintas?: boolean; /** isi tambahan di bawah kendali (dipakai di HP) */ bawah?: ReactNode; tanpaJalur?: boolean }
 
-export function Pemutar({ toko, deskripsi, namaFase = NAMA_FASE, opsi, lapis, gambar, kepala, sembunyikanTeks, pintas = true }: PropPemutar) {
+export function Pemutar({ toko, deskripsi, namaFase = NAMA_FASE, opsi, lapis, gambar, kepala, sembunyikanTeks, pintas = true, bawah, tanpaJalur }: PropPemutar) {
   const garis = useStore(toko, (s) => s.garis), ruas = useStore(toko, (s) => s.ruas), jenis = useStore(toko, (s) => s.jenis), r = garis.ruas[Math.min(ruas, garis.ruas.length - 1)], lebar = useLebar(), tiga = useMemo(webglAda, []);
   const dok = useRef<HTMLDivElement>(null), [tinggi, aturTinggi] = useState(0), melayang = lebar > 820;
   useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __toko: TokoAdegan }).__toko = toko; }, [toko]);
@@ -26,7 +26,7 @@ export function Pemutar({ toko, deskripsi, namaFase = NAMA_FASE, opsi, lapis, ga
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, [toko, pintas]);
   // tanpa WebGL waktu dijalankan di sini supaya teks tetap berganti
-  useEffect(() => { if (tiga) return; const j = setInterval(() => { const q = toko.getState(); if (!q.main) return; const t = q.t + 0.1 * q.laju; if (q.henti !== null && t >= q.henti) toko.aksi.ke(q.henti, { main: false }); else if (t >= q.garis.total) toko.aksi.ke(q.garis.total - 0.01, { main: false }); else toko.aksi.ke(t); }, 100); return () => clearInterval(j); }, [tiga, toko]);
+  useEffect(() => { if (tiga) return; const j = setInterval(() => { const q = toko.getState(); if (!q.main) { hitung(toko, ruasDi(q.garis, q.t), q.t, 0); return; } const t = q.t + 0.1 * q.laju; hitung(toko, ruasDi(q.garis, t), t, 0.1 * q.laju); if (q.henti !== null && t >= q.henti) toko.aksi.ke(q.henti, { main: false }); else if (t >= q.garis.total) toko.aksi.ke(q.garis.total - 0.01, { main: false }); else toko.aksi.ke(t); }, 100); return () => clearInterval(j); }, [tiga, toko]);
   const o = useMemo<OpsiPanggung>(() => ({ ...opsi, ruang: { kiri: opsi?.ruang?.kiri ?? 0, kanan: opsi?.ruang?.kanan ?? 0, bawah: melayang ? tinggi + 22 : 0 } }), [opsi, melayang, tinggi]);
   return (
     <section className="pemutar" aria-label="Animasi 3D">
@@ -37,9 +37,9 @@ export function Pemutar({ toko, deskripsi, namaFase = NAMA_FASE, opsi, lapis, ga
       </div>
       <div className="dok kaca" ref={dok}>
         {!sembunyikanTeks && <div className="dok-teks" aria-live="polite" key={ruas + garis.ruas[0].teks.judul}><p className="dok-atas"><span>{r.teks.atas}</span><b>{r.i + 1}/{garis.ruas.length}</b></p><h3>{r.teks.judul}</h3><p className="dok-isi"><Kaya t={r.teks.teks} /> <Asal s={r.teks.src} /></p></div>}
-        <Jalur toko={toko} garis={garis} nama={namaFase} />
+        {!tanpaJalur && <Jalur toko={toko} garis={garis} nama={namaFase} />}
         <Kendali toko={toko} />
-      </div>
+      </div>{bawah}
     </section>
   );
 }

@@ -31,16 +31,16 @@ export function bagi(t: string, m: number): string[] {
 }
 const durasi = (t: string) => Math.min(17, Math.max(6.2, polos(t).split(/\s+/).length / 2.7 + 2));
 const kecil = (s: string) => { const w = s.split(' ')[0]; return /[A-Z0-9₂/].*[A-Z0-9₂/]|^[A-Z]{2}/.test(w) ? s : s[0].toLowerCase() + s.slice(1); };
-const jadi = (n: N, t: Teks, fase: Fase): Langkah => ({ set: n.s, p: n.p ?? {}, dari: n.dari, kam: n.k, label: n.l ?? [], fase, dur: n.d ?? durasi(t.teks), trans: n.tr ?? 3, teks: { ...t, judul: n.j ?? t.judul } });
+export const keLangkah = (n: N, t: Teks, fase: Fase): Langkah => ({ set: n.s, p: n.p ?? {}, dari: n.dari, kam: n.k, label: n.l ?? [], fase, dur: n.d ?? durasi(t.teks), trans: n.tr ?? 3, teks: { ...t, judul: n.j ?? t.judul } });
 
 export function langkahUtama(q: Naskah, isi: Penyakit, fis: HalFisiologi[]): Langkah[] {
-  const o: Langkah[] = []; q.normal.forEach((n) => { const t = teks(n.t!, isi, fis); o.push(jadi(n, { ...t, atas: 'Saat sehat' }, 0)); });
-  q.sakit.forEach((n, i) => { const t = teks(n.t!, isi, fis), l = jadi(n, t, 1), s = i ? o[o.length - 1].teks.judul : ''; l.teks.atas = s && s !== l.teks.judul ? `Karena ${kecil(s)}, maka` : i ? 'Akibatnya' : 'Awal mulanya'; o.push(l); });
-  q.terapi.forEach((n) => o.push(jadi(n, teks(n.t!, isi, fis), 2))); return o;
+  const o: Langkah[] = []; q.normal.forEach((n) => { const t = teks(n.t!, isi, fis); o.push(keLangkah(n, { ...t, atas: 'Saat sehat' }, 0)); });
+  q.sakit.forEach((n, i) => { const t = teks(n.t!, isi, fis), l = keLangkah(n, t, 1), s = i ? o[o.length - 1].teks.judul : ''; l.teks.atas = s && s !== l.teks.judul ? `Karena ${kecil(s)}, maka` : i ? 'Akibatnya' : 'Awal mulanya'; o.push(l); });
+  q.terapi.forEach((n) => o.push(keLangkah(n, teks(n.t!, isi, fis), 2))); return o;
 }
 const LANGKAH_OBAT = ['Masalahnya', 'Obat bekerja', 'Hasilnya'];
 export function langkahObat(q: N[], i: number, isi: Penyakit, fis: HalFisiologi[]): Langkah[] {
-  const b = isi.tab.obat.baris[i], bg = bagi(b.alasan, q.length); return q.map((n, k) => { const fase = (k === 0 && q.length > 1 ? 0 : k === q.length - 1 ? 2 : 1) as Fase; const t: Teks = n.t ? teks(n.t, isi, fis) : { judul: '', teks: bg[k], src: b.src }; return jadi(n, { ...t, judul: n.j ?? LANGKAH_OBAT[fase], atas: polos(b.obat) }, fase); });
+  const b = isi.tab.obat.baris[i], bg = bagi(b.alasan, q.length); return q.map((n, k) => { const fase = (k === 0 && q.length > 1 ? 0 : k === q.length - 1 ? 2 : 1) as Fase; const t: Teks = n.t ? teks(n.t, isi, fis) : { judul: '', teks: bg[k], src: b.src }; return keLangkah(n, { ...t, judul: n.j ?? LANGKAH_OBAT[fase], atas: polos(b.obat) }, fase); });
 }
 
 const berkas = import.meta.glob<{ default: Record<string, Naskah> }>('./modul*.ts');

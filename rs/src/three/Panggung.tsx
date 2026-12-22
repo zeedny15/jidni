@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { useStore } from 'zustand';
 import type { OrbitControls as Kendali3 } from 'three-stdlib';
 import { buatSet } from '../set/daftar';
-import { halus, keadaan, ruasDi, type Kam, type SetAdegan } from './inti';
-import type { TokoAdegan } from './keadaan';
+import { halus, ruasDi, type Kam, type SetAdegan } from './inti';
+import { hitung, type TokoAdegan } from './keadaan';
 import { dengarProgres, siapkanTekstur, studio } from './pemuat';
 import { hpKah, useMutu } from './kualitas';
 import { LapisLabel, type PelukisLabel } from './Label';
@@ -75,7 +75,7 @@ function Mesin({ toko, label, tirai, opsi }: { toko: TokoAdegan; label: RefObjec
     const r = ruasDi(st.garis, t); if (r.set !== r0.set) { const h2 = ambil(r.set); if (!h2.siap) { toko.setState({ t, ruas: r.i, siap: false }); return; } }
     const hh = ambil(r.set), s = hh.set; if (aktif.current !== hh) { pasang(hh); kamA.current.ada = false; }
     if (!st.siap || t !== st.t || r.i !== st.ruas) toko.setState({ t, ruas: r.i, siap: true });
-    const { p, w } = keadaan(r, t, d); for (const k in st.ubah) p[k] = st.ubah[k];
+    const { p, w } = hitung(toko, r, t, d);
     s.perbarui(p, w); s.tampilkan(st.tembus, st.sembunyi); if (import.meta.env.DEV) (window as unknown as { __set: SetAdegan }).__set = s;
     // bidang potong
     const pt = s.u.uPotong.value; if (st.potong.nyala) { const a = st.potong.sumbu, b = s.batasPotong; pt.set(a === 0 ? 1 : 0, a === 1 ? 1 : 0, a === 2 ? 1 : 0, b[a][0] + (b[a][1] - b[a][0]) * st.potong.nilai); } else pt.set(s.potongBawaan.x, s.potongBawaan.y, s.potongBawaan.z, s.potongBawaan.w);

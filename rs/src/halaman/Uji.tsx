@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { siapkanTekstur } from '../three/pemuat';
 import { buatSet, muatAwal } from '../set/daftar';
+import { ADEGAN, ceritaFis } from '../naskah/fisiologi';
 import { cerita } from '../naskah/alat';
 import { indeks } from '../lib/isi';
 import type { SetAdegan } from '../three/inti';
@@ -18,9 +19,11 @@ function Isi({ f, g }: { f: Foto; g: Garis }) {
 async function cek(id?: string[]) {
   const gl = new THREE.WebGLRenderer(); siapkanTekstur(gl); const g: string[] = [], set = new Map<string, Promise<SetAdegan>>(); let n = 0, k = 0;
   const muat = (x: string) => { let p = set.get(x); if (!p) { p = buatSet(x).then(async (o) => { await o.muat(0); return o; }); set.set(x, p); } return p; };
-  for (const d of id ?? indeks.penyakit.map((x) => x.id)) { try { const c = await cerita(d), t = c.isi.tab; if (c.klip.length !== t.obat.baris.length) g.push(`${d}: ${c.klip.length} klip untuk ${t.obat.baris.length} obat`);
+  const ruas = async (nm: string, gr: Garis) => { for (const r of gr.ruas) { n++; if (r.dur < 100) k += r.dur; const s = await muat(r.set), w = `${nm}/${r.i} ${r.set}`; if (typeof r.kam === 'string' && r.kam && !s.kamera[r.kam]) g.push(`${w}: kamera ${r.kam}`); for (const l of r.label) if (!s.jangkar[l]) g.push(`${w}: label ${l}`); for (const x of Object.keys({ ...r.dari, ...r.p })) if (!(x in s.awal)) g.push(`${w}: param ${x}`); if (!r.teks.teks) g.push(`${w}: teks kosong`); } };
+  if (!id || id.includes('fisiologi')) for (const a of ADEGAN) { try { const c = await ceritaFis(a.no); await ruas(`fis${a.no}`, c.utama); for (let i = 0; i < c.coba.length; i++) await ruas(`fis${a.no}/coba${i}`, c.coba[i]); } catch (e) { g.push(`fis${a.no}: ${(e as Error).message}`); } }
+  for (const d of (id ?? indeks.penyakit.map((x) => x.id)).filter((x) => x !== 'fisiologi')) { try { const c = await cerita(d), t = c.isi.tab; if (c.klip.length !== t.obat.baris.length) g.push(`${d}: ${c.klip.length} klip untuk ${t.obat.baris.length} obat`);
     const pakai = new Set(c.naskah.sakit.flatMap((x) => x.t!.split('+'))); t.patofisiologi.langkah.forEach((l) => { if (!pakai.has(`L${l.no}`)) g.push(`${d}: langkah L${l.no} tidak dianimasikan`); });
-    for (const [nm, gr] of [['utama', c.utama], ...c.klip.map((x, i) => [`obat${i}`, x] as const)] as const) for (const r of gr.ruas) { n++; k += r.dur; const s = await muat(r.set), w = `${d}/${nm}/${r.i} ${r.set}`; if (typeof r.kam === 'string' && r.kam && !s.kamera[r.kam]) g.push(`${w}: kamera ${r.kam}`); for (const l of r.label) if (!s.jangkar[l]) g.push(`${w}: label ${l}`); for (const x of Object.keys({ ...r.dari, ...r.p })) if (!(x in s.awal)) g.push(`${w}: param ${x}`); if (!r.teks.teks) g.push(`${w}: teks kosong`); } } catch (e) { g.push(`${d}: ${(e as Error).message}`); } }
+    await ruas(`${d}/utama`, c.utama); for (let i = 0; i < c.klip.length; i++) await ruas(`${d}/obat${i}`, c.klip[i]); } catch (e) { g.push(`${d}: ${(e as Error).message}`); } }
   gl.dispose(); return { bidikan: n, menit: Math.round(k / 60), galat: g };
 }
 export default function Uji() {
