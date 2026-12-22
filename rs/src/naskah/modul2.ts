@@ -55,7 +55,7 @@ export default {
   bronkiolitis: {
     normal: [{ s: 'bronkiolus', dari: { tali: 1, udara: 1 }, k: 'potong', l: ['epitel', 'otot', 'lumen'], t: 'F2.2.2', j: 'Bronkiolus yang terbuka' }, alveolusSehat()],
     sakit: [
-      { s: 'dada', dari: { iga: 0, paru: 0.3, kepala: 1, udara: 1, saluran: 0.7, pembuluh: 0.15, jantung: 0.3 }, k: 'depan', l: ['hidung', 'trakea', 'bronkiolus'], t: 'L1', d: 8 },
+      { s: 'dada', dari: { iga: 0, paru: 0.3, kepala: 1, udara: 1, saluran: 0.7, pembuluh: 0.15, jantung: 0.3 }, k: 'penuh', l: ['hidung', 'trakea', 'bronkiolus'], t: 'L1', d: 8 },
       { s: 'epitel', dari: { virus: 0.8 }, p: { rusak: 0.85, silia: 0.15 }, k: 'blok', l: ['virus', 'selLepas', 'siliaMati'], t: 'L2', d: 8, tr: 5 },
       { s: 'bronkiolus', dari: { tali: 1, udara: 1 }, p: { ...bayi, sumbat: 0.75 }, k: 'potong', l: ['selMati', 'mukosa', 'lendir', 'otot'], t: 'L3', d: 9, tr: 6 },
       { s: 'bronkiolus', dari: { ...bayi, udara: 1, laju: 1.5 }, p: { kolapsEksp: 1, jebak: 1 }, k: 'samping', l: ['udaraTerjebak', 'dinding', 'lendir'], t: 'L4+P1.0-1', tr: 4 },

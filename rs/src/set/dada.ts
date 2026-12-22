@@ -11,6 +11,7 @@ interface Jalur { simpul: [number, number, number, number][]; induk: number[]; u
 const D = JENIS, v = new THREE.Vector3(), w2 = new THREE.Vector3();
 
 /** Dada manusia: paru, jalan napas, iga, diafragma, jantung, pembuluh. Semua bentuk dari model anatomi. */
+const WL = new THREE.Color();
 export class SetDada extends SetAdegan {
   latar = 'terang' as const; jenis = 'Model anatomi' as const;
   awal: Param = {
@@ -137,9 +138,9 @@ export class SetDada extends SetAdegan {
   private tinggiCair(c: number) { return -1.15 + c * 1.95; }
   /** daerah meradang di paru: [x,y,z,r] */
   static LESI: Record<string, { t: [number, number, number, number]; w: V3 }[]> = {
-    lobar: [{ t: [-0.95, -0.4, -0.3, 0.78], w: [0.56, 0.12, 0.14] }, { t: [-0.85, -0.8, -0.2, 0.62], w: [0.6, 0.16, 0.15] }],
-    luas: [{ t: [-0.8, -0.5, 0.1, 0.8], w: [0.6, 0.16, 0.18] }, { t: [0.9, -0.5, 0.1, 0.8], w: [0.6, 0.16, 0.18] }, { t: [-0.6, 0.35, 0.25, 0.6], w: [0.6, 0.16, 0.18] }, { t: [0.7, 0.4, 0.25, 0.6], w: [0.6, 0.16, 0.18] }],
-    hilus: [{ t: [-0.42, 0.1, 0.42, 0.62], w: [0.75, 0.32, 0.36] }, { t: [0.55, 0.1, 0.42, 0.62], w: [0.75, 0.32, 0.36] }],
+    lobar: [{ t: [-0.95, -0.4, -0.2, 0.85], w: [0.56, 0.12, 0.14] }, { t: [-0.85, -0.8, -0.2, 0.62], w: [0.6, 0.16, 0.15] }],
+    luas: [{ t: [-0.8, -0.5, 0.1, 0.8], w: [0.64, 0.22, 0.24] }, { t: [0.9, -0.5, 0.1, 0.8], w: [0.64, 0.22, 0.24] }, { t: [-0.6, 0.35, 0.25, 0.6], w: [0.64, 0.22, 0.24] }, { t: [0.7, 0.4, 0.25, 0.6], w: [0.64, 0.22, 0.24] }],
+    hilus: [{ t: [-0.42, 0.1, 0.42, 0.62], w: [0.72, 0.34, 0.4] }, { t: [0.55, 0.1, 0.42, 0.62], w: [0.72, 0.34, 0.4] }],
     apeks: [{ t: [0.55, 0.8, 0.0, 0.34], w: [0.72, 0.62, 0.36] }],
     segmen: [{ t: [-0.62, 0.35, -0.6, 0.42], w: [0.62, 0.5, 0.22] }, { t: [-0.6, -0.55, -0.6, 0.42], w: [0.62, 0.5, 0.22] }],
   };
@@ -155,7 +156,7 @@ export class SetDada extends SetAdegan {
     if (p.tb > 0 && !this.tb.paru.length) void this.muatTb();
     // lesi
     const jenis = ['lobar', 'luas', 'hilus', 'apeks', 'segmen'] as const, dft = SetDada.LESI[jenis[klem(Math.round(p.jenisLesi ?? 0), 0, 4)]];
-    for (let i = 0; i < 8; i++) { const d = dft[i]; if (d) { u.uBercak.value[i].set(...d.t); u.uBercakW.value[i].set(d.w[0], d.w[1], d.w[2], p.lesi); } else u.uBercakW.value[i].w = 0; }
+    for (let i = 0; i < 8; i++) { const d = dft[i]; if (d) { u.uBercak.value[i].set(...d.t); const c = WL.setRGB(d.w[0], d.w[1], d.w[2], THREE.SRGBColorSpace); u.uBercakW.value[i].set(c.r, c.g, c.b, p.lesi); } else u.uBercakW.value[i].w = 0; }
     // jantung berdenyut
     const dn = Math.pow(Math.max(0, Math.sin(w.t * Math.PI * p.detak)), 3) * p.pompa; const pj = this.jantungG, sx = 1 - dn * 0.055 + p.bendung * 0.03, sy = 1 - dn * 0.035 + p.bendung * 0.03; pj.scale.set(sx, sy, sx); pj.position.set(0.2 * (1 - sx), -0.35 * (1 - sy), 0.35 * (1 - sx));
     this.vena.color.set(WARNA.arteri).lerp(new THREE.Color('#7a1030'), p.bendung * 0.6); this.vena.emissive.set('#ff3040'); this.vena.emissiveIntensity = p.bendung * 0.25;

@@ -60,7 +60,7 @@ export function jaringan(u: UniformAdegan, o: OpsiBahan): Bahan {
         float cJ = dot(vec3(txJ.z,tyJ.z,tzJ.z),blJ); float lesiJ = 0.;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb = mix(diffuseColor.rgb, uWarna2, uCampur*smoothstep(.2,.8,cJ));
-        ${o.bercak ? `for(int i=0;i<8;i++){ float dJ = distance(vPo,uBercak[i].xyz) + (cJ-.5)*.22; float wJ = smoothstep(uBercak[i].w, uBercak[i].w*.55, dJ)*uBercakW[i].a; diffuseColor.rgb = mix(diffuseColor.rgb,uBercakW[i].rgb,wJ); lesiJ = max(lesiJ,wJ); }` : ''}
+        ${o.bercak ? `for(int i=0;i<8;i++){ float dJ = distance(vPo,uBercak[i].xyz) + (cJ-.5)*.22; float wJ = (1. - smoothstep(uBercak[i].w*.6, uBercak[i].w, dJ))*uBercakW[i].a; diffuseColor.rgb = mix(diffuseColor.rgb,uBercakW[i].rgb,wJ); lesiJ = max(lesiJ,wJ); }` : ''}
         ${o.fsWarna ?? ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec2 a = txJ.xy*2.-1., b = tyJ.xy*2.-1., c = tzJ.xy*2.-1.;

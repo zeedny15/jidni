@@ -23,13 +23,13 @@ export default {
     ],
     terapi: [
       { s: 'alveolus', dari: { ...ards, kolaps: 0.95, peep: 0 }, p: { peep: 1, isi: 0.35 }, k: 'gugus', l: ['peep', 'alveolus', 'darahKaya'], t: 'O0', tr: 5 },
-      { s: 'dada', dari: { iga: 0, kepala: 1, lesi: 0.8, jenisLesi: 1, rebah: 1, napas: 0.5 }, p: { rebah: -1, lesi: 0.4 }, k: 'rebah', l: ['posterior', 'jantung', 'trakea'], t: 'O1', tr: 6 },
+      { s: 'dada', dari: { iga: 0, kepala: 1, lesi: 0.8, jenisLesi: 1, rebah: 1, napas: 0.5, diafragma: 0 }, p: { rebah: -1, lesi: 0.4 }, k: 'rebah', l: ['posterior', 'jantung', 'trakea'], t: 'O1', tr: 6 },
       { s: 'alveolus', dari: { ...ards, peep: 0.4, tegang: 1.4, laju: 1 }, p: { tegang: 0.1, napas: 0.45 }, k: 'gugus', l: ['teregang', 'sehat', 'kolaps'], t: 'P2', j: 'Volume kecil melindungi baby lung', tr: 6 },
       { s: 'membran', dari: { sitokin: 1, neutro: 0.8, bocor: 1, protein: 0.8, cairan: 0.6, hialin: 0.6, tipe2: 0.2, surfaktan: 0.1 }, p: { sitokin: 0.05, neutro: 0.1, bocor: 0, protein: 0.1, cairan: 0.05, hialin: 0.05, tipe2: 1, surfaktan: 1 }, k: 'depan', l: ['tipe2', 'surfaktan', 'kapiler'], t: 'P0.2', j: 'Sel tipe II tumbuh lagi', tr: 7 },
     ],
     obat: [
       [{ s: 'alveolus', dari: { ...ards, kolaps: 0.95 }, k: 'gugus', l: ['kolaps', 'darahTetap'] }, { s: 'alveolus', p: { peep: 1, isi: 0.35 }, k: 'gugus', l: ['peep', 'alveolus', 'darahKaya'], tr: 5 }],
-      [{ s: 'dada', dari: { iga: 0, kepala: 1, lesi: 0.9, jenisLesi: 1, rebah: 1, napas: 0.5 }, k: 'rebah', l: ['posterior', 'jantung'] }, { s: 'dada', p: { rebah: -1, lesi: 0.35 }, k: 'rebah', l: ['posterior', 'jantung', 'trakea'], tr: 6 }],
+      [{ s: 'dada', dari: { iga: 0, kepala: 1, lesi: 0.9, jenisLesi: 1, rebah: 1, napas: 0.5, diafragma: 0 }, k: 'rebah', l: ['posterior', 'jantung'] }, { s: 'dada', p: { rebah: -1, lesi: 0.35 }, k: 'rebah', l: ['posterior', 'jantung', 'trakea'], tr: 6 }],
       steroid({ s: 'membran', dari: { sitokin: 1, neutro: 0.8, bocor: 1, protein: 0.8, cairan: 0.6 }, p: { sitokin: 0.05, neutro: 0.15, bocor: 0, protein: 0.1, cairan: 0.15 }, k: 'depan', l: ['kapiler', 'endotel', 'sitokin'], tr: 5 }),
       [{ s: 'membran', dari: { kuman: 1, makro: 1, sitokin: 0.9, neutro: 0.8 }, k: 'depan', l: ['kuman', 'sitokin', 'makrofag'] }, bakteriPecah(), { s: 'membran', dari: { kuman: 1, makro: 1, sitokin: 0.9, neutro: 0.8 }, p: { kuman: 0, sitokin: 0.05, neutro: 0.1 }, k: 'depan', l: ['makrofag', 'kapiler'], tr: 5 }],
       alfa1({ s: 'jantung', dari: { darah: 0.6, pompa: 0.8 }, p: { darah: 1, pompa: 1 }, k: 'kiri', l: ['aorta', 'ventrikelKiri'], j: 'Aliran ke organ kembali', tr: 4 }, { radius: 1.25, bocor: 0.7, bengkak: 0.6, merah: 0.6, darah: 0.5 }),
@@ -44,7 +44,7 @@ export default {
       { s: 'membran', p: { cairan: 0.9, protein: 0.1, pecah: 0.6 }, k: 'depan', l: ['cairan', 'tekanan', 'kapiler'], t: 'L4', d: 8, tr: 6 },
       { s: 'alveolus', dari: { ...banjir, isi: 0.15, busa: 0 }, p: { ...banjir, erit: 0.4 }, k: 'dekatKanan', l: ['busa', 'cairan', 'kapiler'], t: 'P0.2-3', j: 'Cairan bercampur udara menjadi busa', tr: 6 },
       { s: 'alveolus', p: { udara: 0.3 }, k: 'gugus', l: ['darahMiskin', 'darahTetap', 'cairan'], t: 'L5', d: 8 },
-      { s: 'dada', dari: { iga: 0, kepala: 1, bendung: 0.4, rebah: 0, lesi: 0.3, jenisLesi: 2, pompa: 0.5 }, p: { rebah: 1, bendung: 1, lesi: 1 }, k: 'rebah', l: ['paruKi', 'jantung', 'trakea'], t: 'P1.0', j: 'Berbaring membuat paru makin penuh', tr: 6 },
+      { s: 'dada', dari: { iga: 0, kepala: 1, bendung: 0.4, rebah: 0, lesi: 0.3, jenisLesi: 2, pompa: 0.5, diafragma: 0 }, p: { rebah: 1, bendung: 1, lesi: 1 }, k: 'rebah', l: ['paruKi', 'jantung', 'trakea'], t: 'P1.0', j: 'Berbaring membuat paru makin penuh', tr: 6 },
     ],
     terapi: [
       { s: 'dada', dari: { iga: 0, kepala: 1, bendung: 1, rebah: 1, lesi: 1, jenisLesi: 2, pompa: 0.5 }, p: { rebah: 0, bendung: 0.6, lesi: 0.8 }, k: 'depan', l: ['paruKa', 'jantung', 'paruKi'], t: 'P1.1', j: 'Duduk dulu', tr: 5 },
@@ -74,12 +74,12 @@ export default {
     ],
     terapi: [
       { s: 'kanal', dari: { jenis: 1, ion: 1, blok: 0 }, p: { blok: 1, ion: 0.1 }, k: 'depan', l: ['kanalNa', 'natrium', 'obat'], t: 'O1', tr: 4 },
-      { s: 'dada', dari: { ...efusi, iga: 1, jarum: 0 }, p: { jarum: 1 }, k: 'tusuk', l: ['jarum', 'iga', 'cairan'], t: 'O0.0', j: 'Torakosentesis di tepi atas iga', tr: 5 },
+      { s: 'dada', dari: { ...efusi, iga: 1, jarum: 0 }, p: { jarum: 1 }, k: 'tusuk', l: ['jarum', 'iga'], t: 'O0.0', j: 'Torakosentesis di tepi atas iga', tr: 5 },
       { s: 'dada', dari: { ...efusi, iga: 0, jarum: 1 }, p: { cairKi: 0.12, kolapsKi: 0.08, geser: 0, napas: 1, udara: 1 }, k: 'depan', l: ['cairan', 'paruKi', 'trakea', 'mediastinum'], t: 'K', j: 'Cairan keluar, paru mengembang', tr: 8, d: 12 },
     ],
     obat: [
       [{ s: 'dada', dari: { ...efusi, iga: 0, jarum: 0 }, p: { jarum: 1 }, k: 'depan', l: ['cairan', 'paruKi', 'trakea'], tr: 3 }, { s: 'dada', p: { cairKi: 0.12, kolapsKi: 0.08, geser: 0, napas: 1, udara: 1 }, k: 'depan', l: ['paruKi', 'trakea', 'cairan'], tr: 7, d: 10 }],
-      [{ s: 'kanal', dari: { jenis: 1, ion: 1, blok: 0 }, p: { blok: 1, ion: 0.1 }, k: 'depan', l: ['kanalNa', 'natrium', 'obat'], tr: 5 }, { s: 'dada', dari: { ...efusi, iga: 1, jarum: 0 }, p: { jarum: 1 }, k: 'tusuk', l: ['jarum', 'iga', 'cairan'], tr: 4 }],
+      [{ s: 'kanal', dari: { jenis: 1, ion: 1, blok: 0 }, p: { blok: 1, ion: 0.1 }, k: 'depan', l: ['kanalNa', 'natrium', 'obat'], tr: 5 }, { s: 'dada', dari: { ...efusi, iga: 1, jarum: 0 }, p: { jarum: 1 }, k: 'tusuk', l: ['jarum', 'iga'], tr: 4 }],
       [{ s: 'dada', dari: { ...efusi, iga: 0 }, k: 'depan', l: ['cairan', 'paruKi'] }, { s: 'bakteri', dari: { lilin: 1, mikolat: 1, arabino: 1, obat: 0, sasaran: 0 }, p: { obat: 1, mikolat: 0, arabino: 0.15, dinding: 0.6 }, k: 'dekat', l: ['mikolat', 'arabino', 'obat'], tr: 6 }, { s: 'dada', dari: { ...efusi, iga: 0 }, p: { cairKi: 0.1, kolapsKi: 0.05, geser: 0, napas: 1 }, k: 'depan', l: ['paruKi', 'cairan', 'trakea'], tr: 7 }],
       [{ s: 'granuloma', dari: { abses: 1, basil: 0, kaseosa: 0, limfo: 0.3 }, k: 'depan', l: ['abses', 'kapsul'] }, { s: 'dada', dari: { ...efusi, iga: 0.6, jarum: 0 }, p: { jarum: 1, cairKi: 0.3, kolapsKi: 0.3, geser: -0.2 }, k: 'depan', l: ['cairan', 'paruKi'], tr: 6 }, bakteriPecah(['obat', 'air', 'pecah'])],
       furosemid({ s: 'dada', dari: { iga: 0, kepala: 1, cairKi: 0.5, kolapsKi: 0.35 }, p: { cairKi: 0.05, kolapsKi: 0 }, k: 'depan', l: ['cairan', 'paruKi'], tr: 6 }),
@@ -88,7 +88,7 @@ export default {
     normal: [membranSehat, alveolusSehat],
     sakit: [
       { s: 'virus', dari: { jenis: 1, reseptor: 2, tempel: 0 }, p: { tempel: 1 }, k: 'tempel', l: ['spike', 'ace2', 'membran'], t: 'L1', d: 8, tr: 5 },
-      { s: 'dada', dari: { iga: 0, kepala: 1, paru: 0.3, udara: 1, saluran: 0.8, pembuluh: 0.15, jantung: 0.3 }, k: 'depan', l: ['hidung', 'alveolus', 'trakea'], t: 'P0.0-1', j: 'Reseptornya ada di paru bagian dalam' },
+      { s: 'dada', dari: { iga: 0, kepala: 1, paru: 0.3, udara: 1, saluran: 0.8, pembuluh: 0.15, jantung: 0.3 }, k: 'penuh', l: ['hidung', 'alveolus', 'trakea'], t: 'P0.0-1', j: 'Reseptornya ada di paru bagian dalam' },
       { s: 'membran', dari: { virus: 0, ace: 1 }, p: { virus: 1 }, k: 'tipe2', l: ['virus', 'tipe2', 'surfaktan'], t: 'L2', d: 8, tr: 5 },
       { s: 'membran', p: { makro: 1, sitokin: 1, neutro: 0.8, virus: 0.35, merah: 0.6 }, k: 'depan', l: ['makrofag', 'sitokin', 'neutrofil', 'virus'], t: 'L3+P1.2', tr: 6 },
       { s: 'membran', p: { hialin: 1, tebal: 0.8, cairan: 0.6, bocor: 1, protein: 0.8, tipe2: 0.05, surfaktan: 0.1 }, k: 'serong', l: ['hialin', 'cairan', 'tipe2Mati'], t: 'L4', d: 9, tr: 6 },
@@ -106,7 +106,7 @@ export default {
       [{ s: 'pembuluh', dari: { beku: 0, merah: 0.6, sitokin: 0.6 }, p: { beku: 1 }, k: 'depan', l: ['bekuan', 'darah', 'sitokin'], tr: 5 }, { s: 'enzim', dari: { jenis: 4, kerja: 1, hambat: 0 }, p: { hambat: 1 }, k: 'depan', l: ['enzim4', 'obat4', 'hasil4'], tr: 4 }, { s: 'pembuluh', dari: { beku: 0.35, merah: 0.4 }, p: { beku: 0, obat: 1 }, k: 'depan', l: ['darah', 'endotel', 'obat'], tr: 5 }],
     ] },
   'flu-burung': {
-    normal: [{ s: 'dada', dari: { iga: 0, kepala: 1, paru: 0.3, udara: 1, saluran: 0.8, pembuluh: 0.15, jantung: 0.3 }, k: 'depan', l: ['hidung', 'trakea', 'alveolus'], t: 'F2.0.1', j: 'Dari hidung sampai alveolus' }, alveolusSehat],
+    normal: [{ s: 'dada', dari: { iga: 0, kepala: 1, paru: 0.3, udara: 1, saluran: 0.8, pembuluh: 0.15, jantung: 0.3 }, k: 'penuh', l: ['hidung', 'trakea', 'alveolus'], t: 'F2.0.1', j: 'Dari hidung sampai alveolus' }, alveolusSehat],
     sakit: [
       { s: 'dada', dari: { iga: 0, kepala: 1, paru: 0.3, udara: 1, saluran: 0.8, pembuluh: 0.15, jantung: 0.3 }, k: 'penuh', l: ['hidung', 'trakea', 'alveolus'], t: 'L1', d: 8 },
       { s: 'virus', dari: { jenis: 0, reseptor: 0, tempel: 0, gagal: 0 }, p: { gagal: 1 }, k: 'tempel', l: ['sialat26', 'hema', 'membran'], t: 'P0.0-1', j: 'Di hidung: reseptor alfa-2,6 tidak cocok', tr: 6 },

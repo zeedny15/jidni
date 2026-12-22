@@ -19,21 +19,21 @@ vec3 medanDada(vec3 p, float jenis){
     vec3 h = mix(vec3(${HILUS_KA.join(',')}), vec3(${HILUS_KI.join(',')}), ki);
     float kol = mix(uKolaps.x,uKolaps.y,ki), cai = mix(uKolaps.z,uKolaps.w,ki);
     float w = jenis < 2.5 ? 1. : smoothstep(.22,.6,abs(p.x));
-    float k = 1. - w*(.58*kol + .5*cai*smoothstep(1.1,-.5,p.y));
-    p = h + (p-h)*k; p.y += w*cai*.3*smoothstep(.9,-.3,p.y);
+    float k = 1. - w*(.58*kol + .5*cai*(1.-smoothstep(-.5,1.1,p.y)));
+    p = h + (p-h)*k; p.y += w*cai*.3*(1.-smoothstep(-.3,.9,p.y));
   }
   float s = mix(max(uNapas.x, uNapas.w*1.3), uNapas.x, ki) + uNapas.y*1.5;
-  float bawah = smoothstep(.7,-.6,p.y);
+  float bawah = (1.-smoothstep(-.6,.7,p.y));
   float rr = length(vec2(p.x/1.3,(p.z+.05)/.95));
   float tgh = 1. - smoothstep(.5,1.,rr);
   float sisi = smoothstep(.1,.95,abs(p.x)), dpn = smoothstep(-.75,.75,p.z);
-  float iga = smoothstep(1.35,.2,p.y)*smoothstep(-2.1,-.7,p.y);
+  float iga = (1.-smoothstep(.2,1.35,p.y))*smoothstep(-2.1,-.7,p.y);
   vec3 q = p;
   q.y -= s*.27*bawah*(.12+.88*tgh)*(jenis < .5 ? 0. : 1.);
   q.x += s*.052*sign(p.x)*sisi*iga;
   q.z += s*.075*dpn*iga;
   q.y += s*.05*dpn*(1.-tgh)*iga;
-  if(jenis > 1.5) q.x += uNapas.z*.42*exp(-p.x*p.x*1.4)*smoothstep(1.75,.7,p.y)*smoothstep(-1.2,-.3,p.y);
+  if(jenis > 1.5) q.x += uNapas.z*.42*exp(-p.x*p.x*1.4)*(1.-smoothstep(.7,1.75,p.y))*smoothstep(-1.2,-.3,p.y);
   return q;
 }`;
 
