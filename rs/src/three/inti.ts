@@ -45,7 +45,7 @@ export abstract class SetAdegan {
 export type Fase = 0 | 1 | 2;
 export const NAMA_FASE = ['Normal', 'Sakit', 'Setelah terapi'] as const;
 export interface Sumber { pdf: string; hal: number }
-export interface Teks { judul: string; teks: string; src?: Sumber }
+export interface Teks { judul: string; teks: string; src?: Sumber; /** kalimat penyambung di atas judul */ atas?: string }
 export interface Langkah { set: string; p: Param; /** keadaan awal bila tidak menyambung */ dari?: Param; kam: string | Kam; label: string[]; fase: Fase; dur: number; trans: number; teks: Teks }
 export interface Ruas extends Langkah { i: number; t0: number; t1: number; pA: Param; pB: Param; fase0: number; alir0: number; sambung: boolean }
 export interface Garis { ruas: Ruas[]; total: number; batas: [number, number][] }
@@ -63,7 +63,7 @@ const faseDi = (r: Ruas, tl: number) => r.fase0 + LAJU * jumlahDi(r, 'laju', tl)
 export function susunGaris(langkah: Langkah[], awal: (set: string) => Param): Garis {
   const ruas: Ruas[] = [], akhir: Record<string, Param> = {}; let t = 0, fase = 0, alir = 0;
   langkah.forEach((l, i) => {
-    const dasar = akhir[l.set] ?? awal(l.set), sambung = i > 0 && langkah[i - 1].set === l.set && !l.dari;
+    const lalu = akhir[l.set] ?? awal(l.set), bawaan = awal(l.set), dasar = l.dari ? { ...bawaan, ...Object.fromEntries(['iga', 'kulit', 'kepala', 'tulang'].filter((k) => k in lalu).map((k) => [k, lalu[k]])) } : lalu, sambung = i > 0 && langkah[i - 1].set === l.set && !l.dari;
     const pA = { ...dasar, ...l.dari }, pB = { ...dasar, ...l.dari, ...l.p }; akhir[l.set] = pB;
     const r: Ruas = { ...l, i, t0: t, t1: t + l.dur, pA, pB, fase0: fase, alir0: alir, sambung }; fase = faseDi(r, l.dur); alir = alirDi(r, l.dur); t += l.dur; ruas.push(r);
   });

@@ -10,7 +10,7 @@ export const JENIS = { dinding: 0, diafragma: 1, paru: 2, saluran: 3, tengah: 4,
 export const HILUS_KA = [-0.36, 0.22, -0.12], HILUS_KI = [0.4, 0.2, -0.12];
 
 export const GLSL_MEDAN = /* glsl */ `
-uniform vec4 uNapas;  // x inspirasi, y hiperinflasi, z geser mediastinum, w napas paradoks (tidak dipakai)
+uniform vec4 uNapas;  // x inspirasi, y hiperinflasi, z geser mediastinum, w udara terjebak di paru kanan
 uniform vec4 uKolaps; // x kolaps kanan, y kolaps kiri, z tekanan cairan kanan, w tekanan cairan kiri
 vec3 medanDada(vec3 p, float jenis){
   if(jenis > 4.5) return p;
@@ -22,7 +22,7 @@ vec3 medanDada(vec3 p, float jenis){
     float k = 1. - w*(.58*kol + .5*cai*smoothstep(1.1,-.5,p.y));
     p = h + (p-h)*k; p.y += w*cai*.3*smoothstep(.9,-.3,p.y);
   }
-  float s = uNapas.x + uNapas.y*1.5;
+  float s = mix(max(uNapas.x, uNapas.w*1.3), uNapas.x, ki) + uNapas.y*1.5;
   float bawah = smoothstep(.7,-.6,p.y);
   float rr = length(vec2(p.x/1.3,(p.z+.05)/.95));
   float tgh = 1. - smoothstep(.5,1.,rr);
@@ -49,7 +49,7 @@ export function medanDada(v: Vector3, jenis: number, u: UniformMedan): Vector3 {
     const k = 1 - w * (0.58 * kol + 0.5 * cai * ss(1.1, -0.5, y));
     x = hx + (x - hx) * k; y = hy + (y - hy) * k; z = hz + (z - hz) * k; y += w * cai * 0.3 * ss(0.9, -0.3, y);
   }
-  const s = N.x + N.y * 1.5, bawah = ss(0.7, -0.6, y), rr = Math.hypot(x / 1.3, (z + 0.05) / 0.95), tgh = 1 - ss(0.5, 1, rr);
+  const s = Math.max(N.x, N.w * 1.3) * (1 - ki) + N.x * ki + N.y * 1.5, bawah = ss(0.7, -0.6, y), rr = Math.hypot(x / 1.3, (z + 0.05) / 0.95), tgh = 1 - ss(0.5, 1, rr);
   const sisi = ss(0.1, 0.95, Math.abs(x)), dpn = ss(-0.75, 0.75, z), iga = ss(1.35, 0.2, y) * ss(-2.1, -0.7, y);
   let qx = x, qy = y, qz = z;
   if (jenis >= 0.5) qy -= s * 0.27 * bawah * (0.12 + 0.88 * tgh);

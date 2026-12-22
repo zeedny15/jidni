@@ -6,7 +6,7 @@ import { lebur, permukaan } from '../three/jaring';
 import type { Tingkat } from '../three/kualitas';
 import { Butir, SetIlustrasi, V, acak, giliran, klem, mix, pusing, ss, tabung, type V3 } from './alat';
 
-const R = 0.5, TEBAL = 0.075, POTONG = 0.1;
+const R = 0.468, TEBAL = 0.1, POTONG = 0.1;
 /** pusat alveolus: enam di bidang irisan, tiga di belakang */
 const PUSAT: V3[] = [...Array.from({ length: 6 }, (_, i) => { const a = ((132 + i * 55.2) * Math.PI) / 180; return [Math.cos(a) * 1.13, Math.sin(a) * 1.13 - 0.25, 0] as V3; }), [-0.62, 0.05, -0.98], [0.62, 0.05, -0.98], [0, -0.95, -0.92]];
 /** urutan alveolus yang sakit bila `luas` bertambah */
@@ -21,11 +21,11 @@ export class SetAlveolus extends SetIlustrasi {
   private cair!: THREE.Mesh[]; private muka!: Butir; private hial!: THREE.Mesh[]; private dinding!: THREE.Mesh; private kap!: THREE.Mesh; private jalur!: THREE.CatmullRomCurve3; private eri!: Butir; private o2!: Butir; private co2!: Butir; private neu!: Butir; private merahSel!: Butir; private kum!: Butir; private mak!: Butir; private vir!: Butir; private obt!: Butir; private sur!: Butir; private gelem!: Butir; private bekuan!: THREE.Mesh; private lendir!: THREE.Mesh; private otot!: THREE.Mesh[]; private kena = new Float32Array(JD); private skal = new Float32Array(JD).fill(1); private oks = new Float32Array(65);
   private sdf(emf: boolean) {
     const luar = (x: number, y: number, z: number) => { let d = Math.hypot(x, y + 0.25, z + 0.35) - 0.8; for (const c of PUSAT) d = lebur(d, Math.hypot(x - c[0], y - c[1], z - c[2]) - (R + TEBAL), 0.16); const pipa = Math.max(Math.hypot(x, z) - 0.36, Math.abs(y - 1.35) - 0.85); return lebur(d, pipa, 0.2); };
-    const dalam = (x: number, y: number, z: number) => { let d = Math.hypot(x, y + 0.25, z + 0.28) - 0.7; for (const [i, c] of PUSAT.entries()) { const r = emf ? (i % 2 ? 0.51 : 0.57) : R; const q = Math.hypot(x - c[0], y - c[1], z - c[2]) - r; d = emf ? lebur(d, q, 0.2) : Math.min(d, q); } return Math.min(d, lebur(Math.hypot(x, y + 0.25, z + 0.28) - 0.7, Math.max(Math.hypot(x, z) - 0.25, Math.abs(y - 1.3) - 1.2), 0.45)); };
+    const dalam = (x: number, y: number, z: number) => { let d = Math.hypot(x, y + 0.25, z + 0.28) - 0.7; for (const [i, c] of PUSAT.entries()) { const r = emf ? (i % 2 ? 0.52 : 0.6) : R; const q = Math.hypot(x - c[0], y - c[1], z - c[2]) - r; d = emf ? lebur(d, q, 0.32) : Math.min(d, q); } return Math.min(d, lebur(Math.hypot(x, y + 0.25, z + 0.28) - 0.7, Math.max(Math.hypot(x, z) - 0.25, Math.abs(y - 1.3) - 1.2), 0.45)); };
     return (x: number, y: number, z: number) => Math.max(emf ? luar(x, y, z) - 0.09 : luar(x, y, z), -dalam(x, y, z));
   }
   async muat(t: Tingkat) {
-    this.tingkat = t; const h = [0.078, 0.058, 0.046][t]; this.potongBawaan.set(0, 0, 1, POTONG); this.batasPotong = [[-1.8, 1.9], [-1.9, 2.3], [-1.6, 0.9]];
+    this.tingkat = t; const h = [0.062, 0.05, 0.04][t]; this.potongBawaan.set(0, 0, 1, POTONG); this.batasPotong = [[-1.8, 1.9], [-1.9, 2.3], [-1.6, 0.9]];
     const vsA = `uniform float uAlv[${JD}]; uniform vec3 uPus[${JD}]; uniform float uNap; vec3 alvJ(vec3 p){ vec3 q = p; float tot = 0.; vec3 g = vec3(0.); for(int i=0;i<${JD};i++){ vec3 d = p-uPus[i]; float w = 1.-smoothstep(${(R - 0.02).toFixed(2)},${(R + 0.24).toFixed(2)},length(d)); g += d*(uAlv[i]-1.)*w; tot += w; } q += g/max(1.,tot); q.y += .25; q *= 1.+uNap*vec3(.075,.06,.075)*smoothstep(1.6,.6,p.y); q.y -= .25; return q; }`;
     const dg = permukaan(this.sdf(false), [-1.95, -2.2, -1.75], [1.95, 2.35, 0.75], h), eg = permukaan(this.sdf(true), [-1.95, -2.2, -1.75], [1.95, 2.35, 0.75], h * 1.15);
     const od = { warna: '#dd9c90', warna2: '#c47671', kasar: 0.42, basah: 0.6, detail: 'd_mukosa' as const, skala: 1.9, kuat: 0.35, sss: '#ff7a68', kuatSss: 0.28, dalam: '#d98478', uniform: this.uS, vsAwal: vsA, vs: 'transformed = alvJ(transformed);' };
@@ -65,7 +65,7 @@ export class SetAlveolus extends SetIlustrasi {
     // isi alveolus
     const wc = new THREE.Color(['#d9b56a', '#eab0a4', '#d7a24a', '#c4606a'][Math.round(p.jenisCair)] ?? '#d9b56a'); this.opas('cairan', p.isi > 0.01 ? 0.92 : 0);
     for (let i = 0; i < JD; i++) {
-      const f = p.isi * this.kena[i], m = this.cair[i], s = this.skal[i], ty = mix(-R, R * 1.02, f) + Math.sin(w.t * 1.2 + i) * 0.008 * (f > 0.02 && f < 0.97 ? 1 : 0); this.di(i, 0, 0, 0, v); m.position.copy(v); m.scale.setScalar(s); (m.userData.uni as { uTinggi: { value: number } }).uTinggi.value = f > 0.01 ? ty : -9; const b = m.material as THREE.MeshPhysicalMaterial; b.color.copy(wc); (uniBahan(b).uDalam.value as THREE.Color).copy(wc).multiplyScalar(0.92);
+      const f = p.isi * this.kena[i], m = this.cair[i], s = this.skal[i], ty = mix(-R, R * 1.02, f) + Math.sin(w.t * 1.2 + i) * 0.008 * (f > 0.02 && f < 0.97 ? 1 : 0); this.di(i, 0, 0, 0, v); m.position.copy(v); m.scale.setScalar(s * 0.975 * (1 + this.uS.uNap.value * 0.065)); (m.userData.uni as { uTinggi: { value: number } }).uTinggi.value = f > 0.01 ? ty : -9; const b = m.material as THREE.MeshPhysicalMaterial; b.color.copy(wc); (uniBahan(b).uDalam.value as THREE.Color).copy(wc).multiplyScalar(0.92);
       const rr = Math.sqrt(Math.max(0, (R * 0.985) ** 2 - ty * ty)) * s; if (f > 0.02 && f < 0.985) this.muka.taruh(i, v.x, v.y + ty * s, v.z, rr); else this.muka.mati(i);
       const hh = this.hial[i]; hh.position.copy(v); hh.scale.setScalar(s * (p.hialin * this.kena[i] > 0.02 ? 1 : 0.0001)); }
     this.muka.beres(); this.opas('hialin', p.hialin > 0.02 ? klem(p.hialin * 1.4) : 0);

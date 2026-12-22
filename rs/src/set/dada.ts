@@ -16,12 +16,12 @@ export class SetDada extends SetAdegan {
   awal: Param = {
     napas: 1, laju: 1, kembang: 0, kolapsKa: 0, kolapsKi: 0, cairKa: 0, cairKi: 0, geser: 0,
     paru: 1, iga: 0, otot: 0, diafragma: 1, jantung: 1, pembuluh: 1, saluran: 1, rawan: 1, kulit: 0, tulang: 0, kepala: 0,
-    udara: 0, co2: 0, bagiUdara: 0.5, bendung: 0, pompa: 1, detak: 1.1, rebah: 0, benda: -1, isiMulut: 0, jarum: 0, lesi: 0, lesiMerah: 0, tb: 0, warnaParu: 0, bocor: 0, tahan: 0, hentak: 0, cacatNapasKa: 0,
+    udara: 0, co2: 0, bagiUdara: 0.5, bendung: 0, pompa: 1, detak: 1.1, rebah: 0, benda: -1, isiMulut: 0, jarum: 0, lesi: 0, jenisLesi: 0, lesiMerah: 0, tb: 0, warnaParu: 0, bocor: 0, tahan: 0, hentak: 0, cacatNapasKa: 0,
   };
   kamera: Record<string, Kam> = {
     depan: { p: [0.5, 0.6, 7.6], k: [0.03, 0.12, 0], f: 30 }, beranda: { p: [1.5, 0.95, 8.6], k: [0.03, 0.42, 0], f: 30 }, serong: { p: [4.2, 1.2, 6.2], k: [0, 0.05, 0], f: 30 }, samping: { p: [7.4, 0.5, 0.6], k: [0, 0, 0], f: 30 },
     belakang: { p: [-1.6, 0.9, -7.4], k: [0, 0, 0], f: 30 }, karina: { p: [0.35, 0.85, 3.6], k: [0, 0.38, 0], f: 30 }, basal: { p: [0.6, -0.3, 6.2], k: [0, -0.42, 0], f: 30 }, apeks: { p: [2.1, 1.4, 4.1], k: [0.62, 0.45, 0], f: 28 },
-    kanan: { p: [-1.6, 0.5, 5.0], k: [-0.4, 0.1, 0], f: 30 }, kiri: { p: [1.9, 0.4, 5.2], k: [0.5, 0.0, 0], f: 30 }, jantung: { p: [1.0, 0.3, 4.4], k: [0.12, -0.1, 0.1], f: 28 }, dekatBronkusKanan: { p: [-1.4, 0.7, 2.7], k: [-0.28, 0.3, -0.05], f: 30 },
+    lateralKa: { p: [-6.4, 0.5, 3.0], k: [-0.15, 0.1, 0], f: 30 }, kanan: { p: [-1.6, 0.5, 5.0], k: [-0.4, 0.1, 0], f: 30 }, kiri: { p: [1.9, 0.4, 5.2], k: [0.5, 0.0, 0], f: 30 }, jantung: { p: [1.0, 0.3, 4.4], k: [0.12, -0.1, 0.1], f: 28 }, dekatBronkusKanan: { p: [-1.4, 0.7, 2.7], k: [-0.28, 0.3, -0.05], f: 30 },
     bawahDiafragma: { p: [2.2, -1.9, 6.6], k: [0, -0.35, 0], f: 30 }, tusuk: { p: [4.2, 0.1, -4.4], k: [0.75, -0.25, -0.45], f: 26 }, penuh: { p: [0.6, 1.0, 11.5], k: [0, 0.95, 0], f: 30 }, rebah: { p: [7.5, 2.6, 5.4], k: [0, 0, 0], f: 30 },
   };
   private geo: string[] = []; private lod = 1; private jalur!: Jalur; private lintasan: { ujung: number; titik: THREE.Vector3[]; panjang: number[]; total: number }[] = [];
@@ -126,7 +126,7 @@ export class SetDada extends SetAdegan {
     j('faring', 'Faring', di(0.05, 2.25, 0.4, D.tetap)); j('laring', 'Laring', di(0.13, 1.62, 0.55, D.tetap)); j('trakea', 'Trakea', di(0.02, 0.95, 0.36, D.saluran)); j('karina', 'Karina', di(-0.03, 0.42, -0.02, D.saluran));
     j('bronkus', 'Bronkus', di(-0.3, 0.36, 0.0, D.saluran)); j('bronkusKa', 'Bronkus kanan: lebih lebar, pendek, tegak', di(-0.24, 0.37, 0.02, D.saluran)); j('bronkusKi', 'Bronkus kiri', di(0.28, 0.24, -0.02, D.saluran));
     j('bronkiolus', 'Bronkiolus', di(-0.72, -0.06, 0.45, D.paru)); j('alveolus', 'Alveolus', di(0.98, -0.42, 0.42, D.paru)); j('pleura', 'Pleura', di(1.14, 0.18, 0.42, D.paru)); j('pembuluh', 'Pembuluh paru', di(0.33, 0.27, 0.2, D.tengah));
-    j('paruKa', 'Paru kanan', di(-0.8, 0.35, 0.72, D.paru)); j('paruKi', 'Paru kiri', di(0.85, 0.35, 0.72, D.paru)); j('jantung', 'Jantung', di(0.35, -0.35, 0.8, D.tengah)); j('diafragma', 'Diafragma', di(-0.62, -0.62, 0.62, D.diafragma)); j('diafragmaKi', 'Diafragma', di(0.72, -0.72, 0.5, D.diafragma));
+    j('paruKa', 'Paru kanan', di(-0.8, 0.35, 0.72, D.paru)); j('paruKi', 'Paru kiri', di(0.85, 0.35, 0.72, D.paru)); j('jantung', 'Jantung', di(0.35, -0.35, 0.8, D.tengah)); j('diafragma', 'Diafragma', di(0.22, -0.5, 0.66, D.diafragma)); j('diafragmaKi', 'Diafragma', di(0.72, -0.72, 0.5, D.diafragma));
     j('iga', 'Iga', di(-1.2, -0.45, 0.25, D.dinding)); j('interkostal', 'Interkostal eksterna', di(-1.12, 0.12, 0.35, D.dinding)); j('sternum', 'Sternum', di(0, 0.2, 1.02, D.dinding)); j('apeks', 'Apeks paru', di(0.55, 0.98, 0.02, D.paru)); j('apeksKa', 'Apeks paru', di(-0.55, 0.98, 0.02, D.paru)); j('hilus', 'Kelenjar hilus', di(0.36, 0.24, 0.05, D.paru));
     j('lobusBawahKa', 'Lobus bawah kanan', di(-0.85, -0.45, 0.2, D.paru)); j('venaPulmonalis', 'Vena pulmonalis', di(0.36, 0.05, -0.12, D.tengah)); j('atriumKiri', 'Atrium kiri', di(0.05, 0.0, -0.1, D.tengah)); j('ventrikelKiri', 'Ventrikel kiri', di(0.62, -0.45, 0.55, D.tengah));
     j('cairan', 'Cairan pleura', (o) => { const ki = this.pakai.cairKi > this.pakai.cairKa, c = ki ? this.pakai.cairKi : this.pakai.cairKa; o.set(ki ? 1.18 : -1.1, Math.max(-0.9, this.tinggiCair(c) - 0.25), 0.35); medanDada(o, D.dinding, this.u); this.dg.localToWorld(o); return c > 0.05; });
@@ -137,9 +137,9 @@ export class SetDada extends SetAdegan {
   private tinggiCair(c: number) { return -1.15 + c * 1.95; }
   /** daerah meradang di paru: [x,y,z,r] */
   static LESI: Record<string, { t: [number, number, number, number]; w: V3 }[]> = {
-    lobar: [{ t: [-0.75, -0.35, -0.25, 0.62], w: [0.62, 0.2, 0.2] }, { t: [-0.8, -0.75, -0.3, 0.5], w: [0.66, 0.24, 0.2] }],
-    luas: [{ t: [-0.8, -0.5, -0.3, 0.75], w: [0.6, 0.16, 0.18] }, { t: [0.85, -0.5, -0.3, 0.75], w: [0.6, 0.16, 0.18] }, { t: [-0.7, 0.2, -0.55, 0.55], w: [0.6, 0.16, 0.18] }, { t: [0.75, 0.25, -0.5, 0.55], w: [0.6, 0.16, 0.18] }],
-    hilus: [{ t: [-0.42, 0.18, -0.05, 0.6], w: [0.75, 0.32, 0.36] }, { t: [0.46, 0.16, -0.05, 0.6], w: [0.75, 0.32, 0.36] }],
+    lobar: [{ t: [-0.95, -0.4, -0.3, 0.78], w: [0.56, 0.12, 0.14] }, { t: [-0.85, -0.8, -0.2, 0.62], w: [0.6, 0.16, 0.15] }],
+    luas: [{ t: [-0.8, -0.5, 0.1, 0.8], w: [0.6, 0.16, 0.18] }, { t: [0.9, -0.5, 0.1, 0.8], w: [0.6, 0.16, 0.18] }, { t: [-0.6, 0.35, 0.25, 0.6], w: [0.6, 0.16, 0.18] }, { t: [0.7, 0.4, 0.25, 0.6], w: [0.6, 0.16, 0.18] }],
+    hilus: [{ t: [-0.42, 0.1, 0.42, 0.62], w: [0.75, 0.32, 0.36] }, { t: [0.55, 0.1, 0.42, 0.62], w: [0.75, 0.32, 0.36] }],
     apeks: [{ t: [0.55, 0.8, 0.0, 0.34], w: [0.72, 0.62, 0.36] }],
     segmen: [{ t: [-0.62, 0.35, -0.6, 0.42], w: [0.62, 0.5, 0.22] }, { t: [-0.6, -0.55, -0.6, 0.42], w: [0.62, 0.5, 0.22] }],
   };
@@ -147,7 +147,7 @@ export class SetDada extends SetAdegan {
     this.pakai = p; const u = this.u; u.uWaktu.value = w.t;
     let n = gelombangNapas(w.fase) * p.napas; if (p.tahan > 0) n = n * (1 - p.tahan) + p.tahan * p.napas * 0.5;
     if (p.hentak > 0) { const h = Math.pow(Math.max(0, Math.sin(w.tl * 3.1)), 6); n -= h * 1.1 * p.hentak; }
-    u.uNapas.value.set(n, p.kembang, p.geser, 0); u.uKolaps.value.set(p.kolapsKa, p.kolapsKi, p.cairKa, p.cairKi);
+    u.uNapas.value.set(n, p.kembang, p.geser, p.cacatNapasKa); u.uKolaps.value.set(p.kolapsKa, p.kolapsKi, p.cairKa, p.cairKi);
     // sikap tubuh: 0 tegak, 1 telentang, -1 tengkurap
     this.dg.rotation.set(-p.rebah * Math.PI * 0.5, 0, 0);
     for (const [id, k] of [['paru_ka', 'paru'], ['paru_ki', 'paru'], ['iga_ka', 'iga'], ['iga_ki', 'iga'], ['sternum', 'iga'], ['tulang', 'tulang'], ['otot', 'otot'], ['diafragma', 'diafragma'], ['jantung', 'jantung'], ['pembuluh', 'pembuluh'], ['saluran', 'saluran'], ['rawan', 'rawan'], ['laring', 'rawan'], ['kulit', 'kulit'], ['faring', 'kepala']] as const) this.opas(id, p[k]);
@@ -173,7 +173,6 @@ export class SetDada extends SetAdegan {
       if (i / N > p.udara) { this.udara.mati(i); this.karbon.mati(i); continue; }
       const jl = Math.floor(acak(i, 7) * this.lintasan.length), a = acak(i, 9); let s = s0 * 1.25 - a * 0.42 + 0.02; // rombongan udara maju lalu mundur
       const l = this.lintasan[jl], ujungX = l.titik[l.titik.length - 1].x, kol = ujungX < 0 ? p.kolapsKa : p.kolapsKi; if (kol > 0.5) s = Math.min(s, 0.45);
-      if (p.benda >= 0.55 && p.cacatNapasKa > 0.5 && ujungX < 0) s = Math.min(s, 0.5);
       if (s <= 0.01) { this.udara.mati(i); this.karbon.mati(i); continue; }
       this.diLintasan(jl, Math.min(1, s), v); const r = 0.045 * (1 - s * 0.7); v.x += (acak(i, 1) - 0.5) * r; v.y += (acak(i, 2) - 0.5) * r; v.z += (acak(i, 3) - 0.5) * r;
       medanDada(v, D.saluran, this.u); const uk = 0.014, co = !masuk && acak(i, 5) < 0.55 + p.co2;

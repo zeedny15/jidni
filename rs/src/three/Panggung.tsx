@@ -27,7 +27,7 @@ export interface OpsiPanggung { /** ruang tepi (px) yang tertutup panel: label d
 
 function Mesin({ toko, label, tirai, opsi }: { toko: TokoAdegan; label: RefObject<PelukisLabel | null>; tirai: RefObject<HTMLDivElement | null>; opsi: OpsiPanggung }) {
   const { gl, scene, camera, invalidate, size, controls } = useThree(); const kendali = controls as unknown as Kendali3 | null;
-  const kumpulan = useRef(new Map<string, Hidup>()), aktif = useRef<Hidup | null>(null), hidup = useRef(true), kamA = useRef({ p: new THREE.Vector3(), k: new THREE.Vector3(), f: 30, ada: false }), pantau = useRef({ n: 0, j: 0, tunda: 0 }), luncur = useRef(0);
+  const kumpulan = useRef(new Map<string, Hidup>()), aktif = useRef<Hidup | null>(null), hidup = useRef(true), kamA = useRef({ p: new THREE.Vector3(), k: new THREE.Vector3(), f: 30, ada: false }), pantau = useRef({ n: 0, j: 0, tunda: 0 }), luncur = useRef(0), ruangKini = useRef({ kiri: 0, kanan: 0, bawah: 0, awal: true });
   const bahanLatar = useMemo(() => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: latarSiap.terang[0].clone() }, b: { value: latarSiap.terang[1].clone() } }, vertexShader: 'varying vec2 v; void main(){ v = position.xy; gl_Position = vec4(position.xy,1.,1.); }', fragmentShader: 'varying vec2 v; uniform vec3 a,b; void main(){ float d = smoothstep(.1,1.45,length(v*vec2(.95,1.)-vec2(0.,.12))); d += (fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012; gl_FragColor = vec4(mix(a,b,d),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }' }), []);
 
   const ambil = (nama: string): Hidup => {
@@ -88,7 +88,7 @@ function Mesin({ toko, label, tirai, opsi }: { toko: TokoAdegan; label: RefObjec
       const f = fA + (fB - fA) * e; if (Math.abs(cam.fov - f) > 0.01) { cam.fov = f; cam.updateProjectionMatrix(); } cam.lookAt(kendali?.target ?? k); kendali?.update();
     } else kendali?.update();
     const kk = opsi.kunciKamera?.current; if (kk && opsi.kunciKamera && kendali) { if (kk.oleh !== opsi.nama && kk.oleh) { cam.position.copy(kk.p); kendali.target.copy(kk.k); cam.lookAt(kk.k); } else { kk.p.copy(cam.position); kk.k.copy(kendali.target); } }
-    const rg = opsi.ruang ?? { kiri: 0, kanan: 0, bawah: 0 }, ox = (rg.kanan - rg.kiri) / 2, oy = rg.bawah / 2; if (ox || oy) cam.setViewOffset(size.width, size.height, ox, oy, size.width, size.height); else if (cam.view?.enabled) cam.clearViewOffset();
+    const tj = opsi.ruang ?? { kiri: 0, kanan: 0, bawah: 0 }, rg = ruangKini.current; { const q = rg.awal ? 1 : Math.min(1, dt0 * 5); rg.awal = false; for (const x of ['kiri', 'kanan', 'bawah'] as const) { rg[x] += (tj[x] - rg[x]) * q; if (Math.abs(tj[x] - rg[x]) < 0.5) rg[x] = tj[x]; else invalidate(); } } const ox = (rg.kanan - rg.kiri) / 2, oy = rg.bawah / 2; if (ox || oy) cam.setViewOffset(size.width, size.height, ox, oy, size.width, size.height); else if (cam.view?.enabled) cam.clearViewOffset();
     // tirai lembut saat pindah set
     if (tirai.current) { const dekat = (x: number) => 1 - Math.min(1, Math.abs(t - x) / 0.42); let o = 0; if (!r.sambung && r.i > 0) o = Math.max(o, dekat(r.t0)); const n = st.garis.ruas[r.i + 1]; if (n && !n.sambung) o = Math.max(o, dekat(r.t1)); tirai.current.style.opacity = String(st.main || o < 0.99 ? o : 0); }
     label.current?.lukis(s, r, p, w, cam, size.width, size.height, st.label, rg); opsi.tiap?.(s, cam, gl);
