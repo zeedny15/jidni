@@ -1,0 +1,46 @@
+1:"/jidni/respira/_next/static/chunks/0d1si0zc7-1vr.js"
+2:"/jidni/respira/_next/static/chunks/0wbkr5wn2ri5u.js"
+3:"/jidni/respira/_next/static/chunks/3rqmg29nf_lrn.js"
+4:"/jidni/respira/_next/static/chunks/1msczs6lphmkw.js"
+5:"LoadingBoundaryProvider"
+6:I[39756,["$1","$2","$3","$4"],"$5"]
+7:"/jidni/respira/_next/static/chunks/3hbzh1263u174.js"
+8:I[82504,["$1","$2","$3","$4","$7"],"LungLoader"]
+9:"$Sreact.fragment"
+a:I[49749,["$1","$2","$3","$4"],"Shell"]
+b:I[39756,["$1","$2","$3","$4"],"default"]
+c:"/jidni/respira/_next/static/chunks/1t9hqz678d7tu.js"
+d:I[58298,["$1","$2","$3","$4","$c"],"default"]
+e:I[37457,["$1","$2","$3","$4"],"default"]
+f:I[19455,["$1","$2","$3","$4"],"Button"]
+10:I[22016,["$1","$2","$3","$4"],""]
+14:"/jidni/respira/_next/static/chunks/217zesfj9ctrj.js"
+15:"/jidni/respira/_next/static/chunks/0rcvz9b66-cdu.js"
+16:"/jidni/respira/_next/static/chunks/1lujod-54oqsw.js"
+17:"/jidni/respira/_next/static/chunks/05eqq62a_1gaa.js"
+18:"/jidni/respira/_next/static/chunks/1xie5wgyl1woh.js"
+19:"/jidni/respira/_next/static/chunks/2k-jf52wc_jwb.js"
+1a:"/jidni/respira/_next/static/chunks/3_lj8yhwny41m.js"
+1b:"/jidni/respira/_next/static/chunks/0f3mgr_-sh0_e.js"
+1c:"/jidni/respira/_next/static/chunks/1l5okyj2u0nch.js"
+1d:"/jidni/respira/_next/static/chunks/1_8cks8c5b_i_.js"
+1e:"/jidni/respira/_next/static/chunks/3mekym6oopcw7.js"
+1f:I[82913,["$1","$2","$3","$4","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c","$1d","$1e"],"LabPage"]
+20:I[78278,["$1","$2","$3","$4","$14","$15","$16","$17","$18","$19","$1a","$1b","$1c","$1d","$1e"],"GasLab"]
+21:I[97367,["$1","$2","$3","$4"],"OutletBoundary"]
+22:"$Sreact.suspense"
+24:"ViewportBoundary"
+25:I[97367,["$1","$2","$3","$4"],"$24"]
+27:"MetadataBoundary"
+28:I[97367,["$1","$2","$3","$4"],"$27"]
+2a:I[68027,["$1","$2","$3","$4"],"default",1]
+:HL["/jidni/respira/_next/static/chunks/2r4y379ccrylv.css","style"]
+:HC["/",""]
+12:X
+13:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$9","c",{"children":[["$","$L1f",null,{"module":"pertukaran-gas","children":["$","$L20",null,{}]}],[["$","script","script-0",{"src":"/jidni/respira/_next/static/chunks/217zesfj9ctrj.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/jidni/respira/_next/static/chunks/0rcvz9b66-cdu.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/jidni/respira/_next/static/chunks/1lujod-54oqsw.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/jidni/respira/_next/static/chunks/05eqq62a_1gaa.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/jidni/respira/_next/static/chunks/1xie5wgyl1woh.js","async":true,"nonce":"$undefined"}],["$","script","script-5",{"src":"/jidni/respira/_next/static/chunks/2k-jf52wc_jwb.js","async":true,"nonce":"$undefined"}],["$","script","script-6",{"src":"/jidni/respira/_next/static/chunks/3_lj8yhwny41m.js","async":true,"nonce":"$undefined"}],["$","script","script-7",{"src":"/jidni/respira/_next/static/chunks/0f3mgr_-sh0_e.js","async":true,"nonce":"$undefined"}],["$","script","script-8",{"src":"/jidni/respira/_next/static/chunks/1l5okyj2u0nch.js","async":true,"nonce":"$undefined"}],["$","script","script-9",{"src":"/jidni/respira/_next/static/chunks/1_8cks8c5b_i_.js","async":true,"nonce":"$undefined"}],["$","script","script-10",{"src":"/jidni/respira/_next/static/chunks/3mekym6oopcw7.js","async":true,"nonce":"$undefined"}]],["$","$L21",null,{"children":["$","$22",null,{"name":"Next.MetadataOutlet","children":"$@23"}]}]]}],"p":false,"v":null}}]]
+11:[["children",{"s":"pertukaran-gas","h":512,"d":{"r":["$","$9","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Le",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$12"},"c":"$Q13"}]]
+0:{"P":null,"c":["","pertukaran-gas",""],"q":"","i":false,"t":{"t":{"s":"","h":532,"d":{"r":["$","$L6",null,{"loading":[["$","div","l",{"className":"h-[70dvh]","children":["$","$L8",null,{}]}],[],[["$","script","script-0",{"src":"/jidni/respira/_next/static/chunks/3hbzh1263u174.js","async":true,"nonce":"$undefined"}]]],"children":["$","$9","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/jidni/respira/_next/static/chunks/2r4y379ccrylv.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/jidni/respira/_next/static/chunks/0d1si0zc7-1vr.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/jidni/respira/_next/static/chunks/0wbkr5wn2ri5u.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/jidni/respira/_next/static/chunks/3rqmg29nf_lrn.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/jidni/respira/_next/static/chunks/1msczs6lphmkw.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"id","data-theme":"dark","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"try{var s=JSON.parse(localStorage.getItem(\"respira-v1\")||\"{}\").state||{};var d=document.documentElement;d.dataset.theme=s.theme||\"dark\";d.dataset.motion=s.motion||\"full\"}catch(e){}"}}]}],["$","body",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$d","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/jidni/respira/_next/static/chunks/1t9hqz678d7tu.js","async":true,"nonce":"$undefined"}]],"template":["$","$Le",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"mx-auto grid min-h-[60dvh] max-w-xl content-center px-5","children":[["$","h1",null,{"className":"text-3xl","children":"Halaman tidak ditemukan"}],["$","p",null,{"className":"mt-3 text-ink-2","children":"Tautan ini salah atau halamannya sudah dipindahkan. Gunakan pencarian di atas, atau kembali ke dasbor."}],["$","$Lf",null,{"asChild":true,"variant":"primary","className":"mt-6 w-fit","children":["$","$L10",null,{"href":"/","children":"Ke dasbor"}]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}]]}]}],"p":false,"v":null},"c":"$Q11"},"h":{"r":["$","$9","h",{"children":[null,["$","$L25",null,{"children":"$L26"}],["$","$L28",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$22",null,{"name":"Next.Metadata","children":"$L29"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$2a",[["$","link","0",{"rel":"stylesheet","href":"/jidni/respira/_next/static/chunks/2r4y379ccrylv.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"etAH2wc7ult3n2VUa9IcC"}
+12:C
+26:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#07111f"}]]
+23:null
+29:[["$","title","0",{"children":"Laboratorium Pertukaran Gas · RESPIRA"}],["$","meta","1",{"name":"description","content":"Belajar sistem respirasi lewat anatomi 3D, simulator fisiologi dan ventilator, rekaman suara paru, radiologi, histopatologi, dan farmakologi. Berbahasa Indonesia."}],["$","meta","2",{"name":"application-name","content":"RESPIRA"}]]
