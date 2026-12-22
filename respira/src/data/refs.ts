@@ -20,6 +20,8 @@ export const REFS: Ref[] = [
   { id: "berlin", kind: "Pedoman", year: 2012, text: "ARDS Definition Task Force. Acute respiratory distress syndrome: the Berlin definition. JAMA. 2012;307:2526-33.", url: pm("22797452") },
   { id: "atsards", kind: "Pedoman", year: 2024, text: "Qadir N, dkk. An update on management of adult patients with ARDS. American Thoracic Society clinical practice guideline. Am J Respir Crit Care Med. 2024;209:24-36.", url: pm("38032683") },
   { id: "esicm", kind: "Pedoman", year: 2023, text: "Grasselli G, dkk. ESICM guidelines on acute respiratory distress syndrome. Intensive Care Med. 2023;49:727-59.", url: pm("37326646") },
+  { id: "niv17", kind: "Pedoman", year: 2017, text: "Rochwerg B, dkk. Official ERS/ATS clinical practice guidelines: noninvasive ventilation for acute respiratory failure. Eur Respir J. 2017;50:1602426.", url: pm("28860265") },
+  { id: "yangtobin", kind: "Artikel", year: 1991, text: "Yang KL, Tobin MJ. A prospective study of indexes predicting the outcome of trials of weaning from mechanical ventilation. N Engl J Med. 1991;324:1445-50.", url: pm("2023603") },
   { id: "ardsnet", kind: "Artikel", year: 2000, text: "ARDS Network. Ventilation with lower tidal volumes as compared with traditional tidal volumes for ARDS. N Engl J Med. 2000;342:1301-8.", url: pm("10793162") },
   { id: "amato", kind: "Artikel", year: 2015, text: "Amato MBP, dkk. Driving pressure and survival in the acute respiratory distress syndrome. N Engl J Med. 2015;372:747-55.", url: pm("25693014") },
   { id: "ipf", kind: "Pedoman", year: 2022, text: "Raghu G, dkk. Idiopathic pulmonary fibrosis (an update) and progressive pulmonary fibrosis in adults. ATS/ERS/JRS/ALAT. Am J Respir Crit Care Med. 2022;205:e18-e47.", url: pm("35486072") },

@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
-export const gas: Lesson = {
-  id: "pertukaran-gas", module: "pertukaran-gas", title: "Difusi, transpor gas, dan V/Q", minutes: 24,
+export const gas: Omit<Lesson, "minutes"> = {
+  id: "pertukaran-gas", module: "pertukaran-gas", title: "Difusi, transpor gas, dan V/Q",
   objectives: ["Menghitung tekanan parsial O₂ alveolar", "Menjelaskan hukum Fick dan faktor yang membatasi difusi", "Membaca kurva disosiasi oksihemoglobin dan efek Bohr", "Menjelaskan transpor CO₂ dan efek Haldane", "Membedakan V/Q rendah, V/Q tinggi, pintas, dan ruang rugi", "Menyebutkan lima penyebab hipoksemia"],
   intro: ["Gas berpindah karena perbedaan tekanan parsial. Tidak ada pompa O₂ di alveolus. Yang ada hanyalah luas permukaan sekitar 70 sampai 130 m², dinding setipis 0,3–0,6 mikrometer, dan darah yang selalu diperbarui.", "Difusi jarang menjadi masalah utama saat istirahat. Penyebab hipoksemia tersering justru ketidakcocokan antara udara dan darah: sebagian alveolus mendapat darah tetapi kurang udara, sebagian lain sebaliknya."],
   concepts: [
@@ -19,7 +19,7 @@ export const gas: Lesson = {
     { table: { cap: "Rentang V/Q", head: ["Keadaan", "V/Q", "Gas alveolus", "Contoh"], rows: [["Pintas (*shunt*)", "0", "Mendekati darah vena", "Pneumonia, ARDS, atelektasis"], ["V/Q rendah", "< 0,8", "PO₂ turun, PCO₂ sedikit naik", "Asma, PPOK"], ["Normal", "± 0,8", "PO₂ 100, PCO₂ 40", "Paru sehat"], ["V/Q tinggi", "> 0,8", "PO₂ naik, PCO₂ turun", "Apeks paru, emfisema"], ["Ruang rugi alveolar", "Tak hingga", "Mendekati udara inspirasi", "Emboli paru"]] } },
   ],
   mechanism: [
-    { flow: ["Udara mengisi alveolus", "O₂ larut dan menembus membran", "O₂ masuk plasma lalu eritrosit", "Hemoglobin mengikat O₂", "CO₂ berdifusi balik ke alveolus", "CO₂ keluar saat ekspirasi"], cap: "Enam langkah yang dapat Anda putar di laboratorium" },
+    { flow: ["Udara mengisi alveolus", "O₂ larut dan menembus membran", "O₂ masuk plasma lalu eritrosit", "Hemoglobin mengikat O₂", "CO₂ berdifusi balik ke alveolus", "CO₂ keluar saat ekspirasi"], cap: "Urutan pertukaran gas, dapat diputar per langkah di laboratorium" },
     { p: "Eritrosit berada di kapiler sekitar 0,75 detik, dan keseimbangan O₂ tercapai dalam 0,25 detik. Cadangan ini membuat gangguan difusi baru tampak saat latihan, ketika waktu transit memendek." },
     { formula: { name: "Persamaan pintas", eq: "Q̇s ÷ Q̇t = (CcO₂ − CaO₂) ÷ (CcO₂ − CvO₂)", where: ["CcO₂: kandungan O₂ kapiler akhir", "CaO₂: arteri", "CvO₂: vena campuran"], note: "Normal di bawah 5%." } },
     { formula: { name: "Ruang rugi fisiologis (Bohr-Enghoff)", eq: "VD ÷ VT = (PaCO₂ − PĒCO₂) ÷ PaCO₂", where: ["PĒCO₂: tekanan CO₂ rata-rata udara ekspirasi"], note: "Normal sekitar 0,2–0,35. Ruang rugi fisiologis adalah gabungan ruang rugi anatomis dan alveolar." } },
@@ -33,8 +33,8 @@ export const gas: Lesson = {
   takeaways: ["Difusi ditentukan luas, tebal, kelarutan, dan beda tekanan.", "Kandungan O₂ lebih ditentukan hemoglobin dan saturasi daripada PaO₂.", "V/Q tidak seimbang adalah penyebab hipoksemia tersering.", "Pintas tidak membaik dengan O₂ tambahan karena darahnya tidak bertemu udara.", "Gradien A-a memisahkan hipoventilasi murni dari penyakit paru."],
   refs: ["west", "guyton", "westpath", "sever", "westzone"],
 };
-export const ventilator: Lesson = {
-  id: "ventilasi-mekanik", module: "ventilator", title: "Dasar ventilasi mekanik", minutes: 24,
+export const ventilator: Omit<Lesson, "minutes"> = {
+  id: "ventilasi-mekanik", module: "ventilator", title: "Dasar ventilasi mekanik",
   objectives: ["Menjelaskan persamaan gerak sistem pernapasan", "Membedakan tekanan puncak, plateau, dan *driving pressure*", "Membandingkan VC, PC, SIMV, PSV, CPAP, dan BiPAP", "Mengenali auto-PEEP dari kurva aliran", "Menjelaskan prinsip ventilasi protektif paru pada ARDS"],
   intro: ["Ventilator membantu atau menggantikan kerja otot napas dengan mendorong udara bertekanan positif. Alat ini tidak menyembuhkan paru. Tugasnya adalah memberi waktu, sambil mencegah kerusakan tambahan.", "Semua layar ventilator menampilkan tiga hal yang sama: tekanan, aliran, dan volume terhadap waktu. Bila Anda memahami hubungan ketiganya, sebagian besar masalah dapat dikenali dari bentuk gelombang sebelum membaca angka."],
   concepts: [

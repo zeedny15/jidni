@@ -31,7 +31,7 @@ export function Progress() {
       <p className="mt-3 max-w-[64ch] text-ink-2">Progres dihitung dari kegiatan yang Anda tuntaskan, misalnya membuka semua label preparat atau mencapai target ventilator. Angka ini tidak mengukur penguasaan materi.</p>
       {!hyd ? <Skeleton className="mt-8 h-72" /> : <>
         <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-          <Panel className="flex flex-col p-5"><p className="text-sm text-ink-2">Kegiatan selesai</p><p className="mt-1 font-display text-5xl font-bold">{all.n}<span className="text-xl font-medium text-ink-3"> dari {all.of}</span></p><p className="mt-3 text-sm text-ink-2">{Object.keys(structures).length} struktur anatomi sudah dijelajahi.</p>{sg && <Button asChild variant="primary" className="mt-auto w-fit max-w-full"><Link href={sg.a.href}><span className="truncate">{all.n ? "Lanjut" : "Mulai"}: {sg.a.label}</span><ArrowRight /></Link></Button>}</Panel>
+          <Panel className="flex flex-col p-5"><p className="text-sm text-ink-2">Kegiatan selesai</p><p className="mt-1 font-display text-5xl font-bold">{all.n}<span className="text-xl font-medium text-ink-3"> dari {all.of}</span></p><p className="mt-3 text-sm text-ink-2">{Object.keys(structures).length} struktur anatomi sudah dijelajahi.</p><div className="min-h-4 flex-1" />{sg && <Button asChild variant="primary" className="w-fit max-w-full"><Link href={sg.a.href}><span className="truncate">{all.n ? "Lanjut" : "Mulai"}: {sg.a.label}</span><ArrowRight /></Link></Button>}</Panel>
           <Panel className="p-5"><Daily done={done} /></Panel>
         </div>
         <section aria-labelledby="h-mod" className="mt-12"><h2 id="h-mod" className="text-2xl">Per modul</h2>

@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
-export const histopatologi: Lesson = {
-  id: "jaringan-paru", module: "histopatologi", title: "Histologi dan patologi jaringan paru", minutes: 22,
+export const histopatologi: Omit<Lesson, "minutes"> = {
+  id: "jaringan-paru", module: "histopatologi", title: "Histologi dan patologi jaringan paru",
   objectives: ["Membedakan trakea, bronkus, bronkiolus, dan alveolus secara mikroskopis", "Menyebutkan sel penyusun dinding alveolus dan fungsinya", "Mengenali pola jejas: radang jalan napas, destruksi septum, eksudat, granuloma, fibrosis, dan neoplasma", "Menjelaskan perubahan morfologi menurut waktu pada pneumonia dan ARDS", "Menghubungkan pola jaringan dengan gambaran klinis dan radiologi"],
   intro: ["Jaringan paru punya cara terbatas untuk bereaksi. Jalan napas dapat menebal, menghasilkan mukus, atau kehilangan otot polos. Alveolus dapat terisi, robek, atau digantikan jaringan ikat. Karena jumlah pola ini sedikit, cara terbaik belajar histopatologi adalah mengenali polanya lebih dulu, baru menyebut penyakitnya.", "Mulailah selalu dari pembesaran kecil. Tentukan ruang udaranya masih terbuka atau tidak, lalu lihat dindingnya, baru periksa selnya."],
   concepts: [
@@ -29,8 +29,8 @@ export const histopatologi: Lesson = {
   takeaways: ["Baca pola dulu, baru nama penyakit.", "Kartilago menandai bronkus, dan bronkiolus tidak memilikinya.", "Emfisema merusak septum tanpa fibrosis yang nyata.", "Granuloma kaseosa sangat mendukung TB, tetapi tetap perlu bukti kuman.", "Membran hialin adalah tanda utama fase eksudatif ARDS."],
   refs: ["robbins", "junqueira", "whotumor", "ipf"],
 };
-export const farmakologi: Lesson = {
-  id: "obat-respirasi", module: "farmakologi", title: "Farmakologi sistem respirasi", minutes: 24,
+export const farmakologi: Omit<Lesson, "minutes"> = {
+  id: "obat-respirasi", module: "farmakologi", title: "Farmakologi sistem respirasi",
   objectives: ["Mengelompokkan obat respirasi menurut sasaran kerjanya", "Menjelaskan jalur Gs-cAMP dan Gq-IP₃ pada otot polos bronkus", "Membedakan obat pelega dan pengendali", "Menjelaskan prinsip pemberian lewat inhalasi", "Menyebutkan efek samping utama dan cara mengurangi risikonya"],
   intro: ["Tonus bronkus ditentukan tarik-menarik dua jalur. Asetilkolin dan leukotrien menaikkan Ca²⁺ melalui Gq, sedangkan adrenalin dan agonis β₂ menaikkan cAMP melalui Gs. Sebagian besar bronkodilator bekerja di salah satu jalur itu.", "Namun melebarkan bronkus tidak sama dengan mengobati asma. Pada asma, sumber masalahnya adalah peradangan. Itulah alasan kortikosteroid inhalasi menjadi inti terapi dan pemakaian pelega saja tidak lagi dianjurkan."],
   concepts: [

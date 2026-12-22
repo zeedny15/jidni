@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
-export const anatomi: Lesson = {
-  id: "anatomi-respirasi", module: "anatomi", title: "Anatomi sistem respirasi", minutes: 22,
+export const anatomi: Omit<Lesson, "minutes"> = {
+  id: "anatomi-respirasi", module: "anatomi", title: "Anatomi sistem respirasi",
   objectives: ["Menyebutkan bagian saluran napas atas dan bawah beserta fungsinya", "Membandingkan paru kanan dan kiri: lobus, fissura, segmen, dan hilus", "Menjelaskan lapisan pleura dan garis refleksinya terhadap iga", "Menjelaskan kerja diafragma dan otot interkostal beserta persarafannya", "Menghubungkan letak anatomi dengan aspirasi, torakosentesis, dan auskultasi"],
   intro: ["Sistem respirasi membawa udara dari hidung ke sekitar 480 juta alveolus, lalu mempertemukannya dengan darah melalui dinding setebal kurang dari satu mikrometer. Hampir setiap bentuk di sepanjang jalur itu punya alasan mekanis: konka memperlambat udara agar hangat dan lembap, cincin trakea mencegah saluran kolaps, dan percabangan yang terus menerus memperluas penampang sampai udara nyaris berhenti di alveolus.", "Memahami letak dan hubungan struktur ini membuat klinik lebih masuk akal. Benda asing lebih sering jatuh ke kanan, efusi berkumpul di sudut kostofrenikus, dan jarum torakosentesis masuk di tepi atas iga. Semua itu dapat dijelaskan dari anatominya."],
   concepts: [
@@ -33,8 +33,8 @@ export const anatomi: Lesson = {
   takeaways: ["Zona konduksi mengalirkan udara, zona respirasi menukar gas. Batasnya di bronkiolus terminalis.", "Paru kanan punya tiga lobus dan bronkus utama yang lebih tegak.", "Pleura parietal peka nyeri, pleura viseral tidak.", "Segmen bronkopulmoner adalah satuan bedah: arteri di tengah, vena di tepi.", "Diafragma dipersarafi C3–C5 dan menghasilkan sebagian besar volume napas tenang."],
   refs: ["gray", "moore", "ochs", "guyton", "bp3d"],
 };
-export const fisiologi: Lesson = {
-  id: "mekanika-napas", module: "fisiologi", title: "Mekanika dan ventilasi paru", minutes: 24,
+export const fisiologi: Omit<Lesson, "minutes"> = {
+  id: "mekanika-napas", module: "fisiologi", title: "Mekanika dan ventilasi paru",
   objectives: ["Menyebutkan empat volume dan empat kapasitas paru beserta nilai rujukannya", "Menghitung ventilasi semenit dan ventilasi alveolar", "Menjelaskan compliance, elastic recoil, surfaktan, dan resistensi", "Membandingkan pola obstruktif dan restriktif pada spirometri", "Menjelaskan bagaimana napas diatur oleh batang otak dan kemoreseptor"],
   intro: ["Bernapas adalah kerja mekanis. Otot harus meregangkan paru dan dinding dada, sekaligus mendorong udara melewati saluran yang sempit. Beban pertama disebut beban elastis dan ditentukan oleh compliance. Beban kedua disebut beban resistif dan ditentukan oleh diameter jalan napas.", "Hampir semua penyakit paru yang memengaruhi mekanika dapat dipahami dari dua beban itu. Fibrosis menaikkan beban elastis, asma menaikkan beban resistif, dan emfisema mengubah keduanya sekaligus."],
   concepts: [

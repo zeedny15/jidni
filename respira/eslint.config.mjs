@@ -11,6 +11,7 @@ const config = [
     files: ["src/components/three/**", "src/components/labs/**"],
     rules: { "react-hooks/immutability": "off", "react-hooks/refs": "off", "react-hooks/purity": "off", "react-hooks/preserve-manual-memoization": "off" },
   },
+  { files: ["**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } }, // skrip uji peramban berformat CommonJS
   { ignores: [".next/**", "out/**", "next-env.d.ts", "node_modules/**"] },
 ];
 export default config;

@@ -1,6 +1,6 @@
 import type { Lesson } from "../types";
-export const suara: Lesson = {
-  id: "auskultasi-paru", module: "suara-paru", title: "Auskultasi dan suara paru", minutes: 18,
+export const suara: Omit<Lesson, "minutes"> = {
+  id: "auskultasi-paru", module: "suara-paru", title: "Auskultasi dan suara paru",
   objectives: ["Menjelaskan asal bunyi napas normal", "Membedakan bunyi kontinu dan diskontinu", "Mengenali wheezing, ronki, ronki basah halus, ronki basah kasar, stridor, dan gesekan pleura", "Menghubungkan fase dan letak bunyi dengan kemungkinan kelainan", "Melakukan auskultasi dengan urutan yang benar"],
   intro: ["Bunyi paru berasal dari aliran turbulen dan getaran dinding saluran, lalu disaring oleh jaringan paru dan dinding dada. Paru yang berisi udara meredam nada tinggi. Paru yang padat justru menghantarkannya dengan baik. Prinsip sederhana ini menjelaskan mengapa suara bronkial terdengar di perifer pada pneumonia dan mengapa efusi membuat suara melemah.", "Kemampuan mengenali suara tumbuh dari latihan mendengar, bukan dari menghafal definisi. Gunakan pelajaran ini sebagai kerangka, lalu dengarkan rekamannya di laboratorium."],
   concepts: [
@@ -28,8 +28,8 @@ export const suara: Lesson = {
   takeaways: ["Tentukan dulu: kontinu atau diskontinu, lalu fase, nada, dan letaknya.", "Wheezing berasal dari dinding yang bergetar, ronki basah dari jalan napas yang membuka mendadak.", "Suara bronkial di perifer berarti jaringan padat dengan bronkus terbuka.", "Selalu bandingkan sisi kanan dan kiri.", "*Silent chest* pada asma adalah kegawatan."],
   refs: ["bohadana", "pasterkamp", "hflung", "westpath"],
 };
-export const radiologi: Lesson = {
-  id: "foto-toraks", module: "radiologi", title: "Membaca foto toraks", minutes: 22,
+export const radiologi: Omit<Lesson, "minutes"> = {
+  id: "foto-toraks", module: "radiologi", title: "Membaca foto toraks",
   objectives: ["Menilai kelayakan foto sebelum menafsirkan", "Menerapkan pembacaan ABCDE secara urut", "Mengenali pola konsolidasi, efusi, pneumotoraks, atelektasis, dan edema", "Menjelaskan tanda siluet dan manfaatnya untuk menentukan lobus", "Menjelaskan kapan CT memberi informasi tambahan"],
   intro: ["Foto toraks adalah bayangan dua dimensi dari struktur tiga dimensi. Sinar-X melemah berbeda pada udara, lemak, jaringan lunak, dan tulang. Dua struktur hanya tampak terpisah bila kepadatannya berbeda dan berkas sinar menyinggung batasnya.", "Kesalahan paling sering bukan karena tidak tahu, melainkan karena berhenti mencari setelah menemukan satu kelainan. Urutan baca yang tetap melindungi Anda dari kesalahan itu."],
   concepts: [
@@ -47,7 +47,7 @@ export const radiologi: Lesson = {
   ],
   mechanism: [
     { h: "Ke mana trakea bergeser" },
-    { flow: ["Satu hemitoraks putih", "Lihat trakea", "Tertarik ke sisi putih: atelektasis atau pascapneumonektomi", "Terdorong menjauh: efusi besar", "Tetap di tengah: konsolidasi luas atau gabungan"], cap: "Membaca hemitoraks putih" },
+    { table: { cap: "Membaca satu hemitoraks putih dari posisi trakea", head: ["Posisi trakea", "Pikirkan"], rows: [["Tertarik ke sisi putih", "Atelektasis atau pascapneumonektomi"], ["Terdorong menjauhi sisi putih", "Efusi besar"], ["Tetap di tengah", "Konsolidasi luas, atau gabungan efusi dan kolaps"]] } },
     { p: "Cairan pleura berkumpul di tempat terendah. Pada posisi tegak, sekitar 200–300 mL dibutuhkan untuk menumpulkan sudut kostofrenikus di foto PA, sedangkan foto lateral sudah peka sekitar 50 mL. Pada foto telentang cairan menyebar ke belakang dan hanya tampak sebagai kabut merata." },
   ],
   structures: [{ label: "Karina", href: "/anatomi?s=karina" }, { label: "Hilus", href: "/anatomi?s=hilus" }, { label: "Fissura horizontalis", href: "/anatomi?s=fissura-horizontalis" }, { label: "Lobus medius", href: "/anatomi?s=lobus-medius" }, { label: "Rangka toraks", href: "/anatomi?s=rangka-toraks" }],
