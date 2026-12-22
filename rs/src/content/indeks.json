@@ -1,0 +1,364 @@
+{
+ "modul": [
+  {
+   "no": 1,
+   "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+   "judul": "Infeksi Saluran Napas Atas",
+   "pengantar": {
+    "teks": "Kelima penyakit ini sama-sama diawali nyeri tenggorok atau batuk pilek. **Karena** awalnya mirip, kuncinya adalah membedakan mana yang sembuh sendiri, mana yang butuh antibiotik, dan mana yang bisa menutup jalan napas.",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 1
+    }
+   },
+   "peringatan": {
+    "teks": "Dosis di sini untuk belajar. Sebelum dipakai ke pasien, cek ulang alergi, fungsi ginjal, kehamilan, berat badan, dan panduan terbaru.",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 1
+    }
+   }
+  },
+  {
+   "no": 2,
+   "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+   "judul": "Infeksi Saluran Napas Bawah",
+   "pengantar": {
+    "teks": "Kelima penyakit ini sama-sama bergejala **batuk**. Yang membedakan adalah letak radangnya. Makin dalam letaknya, dari bronkus ke bronkiolus lalu ke alveolus, makin besar gangguan oksigennya.",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 1
+    }
+   },
+   "peringatan": {
+    "teks": "Dosis di sini untuk belajar. Sebelum dipakai ke pasien, cek ulang alergi, fungsi ginjal, kehamilan, berat badan, dan panduan terbaru.",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 1
+    }
+   }
+  },
+  {
+   "no": 3,
+   "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+   "judul": "Obstruksi dan Aspirasi",
+   "pengantar": {
+    "teks": "Pada kelima keadaan ini **udara terhalang**. Pada asma dan PPOK penghalangnya adalah dinding bronkus sendiri, sedangkan pada aspirasi penghalangnya datang dari luar. Karena sebabnya berbeda, cara membukanya juga berbeda.",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 1
+    }
+   },
+   "peringatan": {
+    "teks": "Dosis di sini untuk belajar. Sebelum dipakai ke pasien, cek ulang alergi, fungsi ginjal, kehamilan, berat badan, dan panduan terbaru.",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 1
+    }
+   }
+  },
+  {
+   "no": 4,
+   "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+   "judul": "Gagal Napas dan Infeksi Berat",
+   "pengantar": {
+    "teks": "Pada kelima penyakit ini **oksigen gagal masuk ke darah**, karena alveolus terisi cairan atau paru tertekan dari luar. Semuanya level 3B. Tugasmu mengenali cepat, menstabilkan, lalu merujuk dengan aman.",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 1
+    }
+   },
+   "peringatan": {
+    "teks": "Dosis di sini untuk belajar. Sebelum dipakai ke pasien, cek ulang alergi, fungsi ginjal, kehamilan, berat badan, dan panduan terbaru.",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 1
+    }
+   }
+  }
+ ],
+ "penyakit": [
+  {
+   "id": "influenza",
+   "nama": "Influenza",
+   "skdi": "4A",
+   "modul": 1,
+   "urut": 1,
+   "hal": [
+    2,
+    7
+   ],
+   "ringkas": "Influenza bukan sekadar pilek biasa"
+  },
+  {
+   "id": "faringitis",
+   "nama": "Faringitis akut",
+   "skdi": "4A",
+   "modul": 1,
+   "urut": 2,
+   "hal": [
+    8,
+    13
+   ],
+   "ringkas": "Faringitis adalah radang tenggorok, dan kebanyakan karena virus"
+  },
+  {
+   "id": "tonsilitis",
+   "nama": "Tonsilitis",
+   "skdi": "4A",
+   "modul": 1,
+   "urut": 3,
+   "hal": [
+    14,
+    19
+   ],
+   "ringkas": "Tonsilitis adalah radang pada tonsil sebagai penjaga gerbang"
+  },
+  {
+   "id": "laringitis",
+   "nama": "Laringitis akut",
+   "skdi": "4A",
+   "modul": 1,
+   "urut": 4,
+   "hal": [
+    20,
+    25
+   ],
+   "ringkas": "Laringitis membuat suara serak karena pita suara bengkak"
+  },
+  {
+   "id": "difteri",
+   "nama": "Difteri",
+   "skdi": "3B",
+   "modul": 1,
+   "urut": 5,
+   "hal": [
+    26,
+    31
+   ],
+   "ringkas": "Difteri membunuh lewat selaput dan racunnya"
+  },
+  {
+   "id": "bronkitis",
+   "nama": "Bronkitis akut",
+   "skdi": "4A",
+   "modul": 2,
+   "urut": 1,
+   "hal": [
+    2,
+    7
+   ],
+   "ringkas": "Bronkitis akut adalah radang bronkus yang sembuh sendiri"
+  },
+  {
+   "id": "pertusis",
+   "nama": "Pertusis",
+   "skdi": "4A",
+   "modul": 2,
+   "urut": 2,
+   "hal": [
+    8,
+    13
+   ],
+   "ringkas": "Pertusis adalah batuk seratus hari akibat toksin"
+  },
+  {
+   "id": "bronkiolitis",
+   "nama": "Bronkiolitis akut",
+   "skdi": "3B",
+   "modul": 2,
+   "urut": 3,
+   "hal": [
+    14,
+    19
+   ],
+   "ringkas": "Bronkiolitis menyumbat saluran napas terkecil pada bayi"
+  },
+  {
+   "id": "pneumonia",
+   "nama": "Pneumonia dan bronkopneumonia",
+   "skdi": "4A",
+   "modul": 2,
+   "urut": 4,
+   "hal": [
+    20,
+    25
+   ],
+   "ringkas": "Pneumonia mengisi alveolus dengan cairan radang"
+  },
+  {
+   "id": "tb-paru",
+   "nama": "Tuberkulosis paru",
+   "skdi": "4A",
+   "modul": 2,
+   "urut": 5,
+   "hal": [
+    26,
+    31
+   ],
+   "ringkas": "TB adalah infeksi lama yang bertahan di dalam granuloma"
+  },
+  {
+   "id": "asma",
+   "nama": "Asma bronkial",
+   "skdi": "4A",
+   "modul": 3,
+   "urut": 1,
+   "hal": [
+    2,
+    7
+   ],
+   "ringkas": "Asma adalah saluran napas yang terlalu peka"
+  },
+  {
+   "id": "status-asmatikus",
+   "nama": "Status asmatikus",
+   "skdi": "3B",
+   "modul": 3,
+   "urut": 2,
+   "hal": [
+    8,
+    13
+   ],
+   "ringkas": "Status asmatikus adalah serangan yang tidak menyerah pada pelega"
+  },
+  {
+   "id": "ppok",
+   "nama": "PPOK eksaserbasi akut",
+   "skdi": "3B",
+   "modul": 3,
+   "urut": 3,
+   "hal": [
+    14,
+    19
+   ],
+   "ringkas": "Eksaserbasi adalah perburukan cepat pada paru yang sudah rusak"
+  },
+  {
+   "id": "aspirasi-benda-asing",
+   "nama": "Aspirasi benda asing",
+   "skdi": "3B",
+   "modul": 3,
+   "urut": 4,
+   "hal": [
+    20,
+    25
+   ],
+   "ringkas": "Aspirasi adalah masuknya benda atau cairan ke saluran napas"
+  },
+  {
+   "id": "pneumonia-aspirasi",
+   "nama": "Pneumonia aspirasi",
+   "skdi": "3B",
+   "modul": 3,
+   "urut": 5,
+   "hal": [
+    26,
+    31
+   ],
+   "ringkas": "Pneumonia aspirasi berasal dari isi mulut yang turun ke paru"
+  },
+  {
+   "id": "ards",
+   "nama": "ARDS",
+   "skdi": "3B",
+   "modul": 4,
+   "urut": 1,
+   "hal": [
+    2,
+    7
+   ],
+   "ringkas": "ARDS adalah paru yang banjir karena kapilernya bocor"
+  },
+  {
+   "id": "edema-paru",
+   "nama": "Edema paru akut",
+   "skdi": "3B",
+   "modul": 4,
+   "urut": 2,
+   "hal": [
+    8,
+    13
+   ],
+   "ringkas": "Edema paru kardiogenik adalah air yang terdorong dari kapiler"
+  },
+  {
+   "id": "efusi-pleura",
+   "nama": "Efusi pleura masif",
+   "skdi": "3B",
+   "modul": 4,
+   "urut": 3,
+   "hal": [
+    14,
+    19
+   ],
+   "ringkas": "Efusi masif adalah cairan yang menekan paru dari luar"
+  },
+  {
+   "id": "sars",
+   "nama": "SARS",
+   "skdi": "3B",
+   "modul": 4,
+   "urut": 4,
+   "hal": [
+    20,
+    25
+   ],
+   "ringkas": "SARS adalah pneumonia berat akibat virus korona SARS-CoV-1"
+  },
+  {
+   "id": "flu-burung",
+   "nama": "Flu burung",
+   "skdi": "3B",
+   "modul": 4,
+   "urut": 5,
+   "hal": [
+    26,
+    31
+   ],
+   "ringkas": "Flu burung jarang menular ke manusia, tetapi sangat mematikan"
+  }
+ ],
+ "fisiologi": [
+  {
+   "no": 1,
+   "judul": "Fisiologi Pernapasan"
+  },
+  {
+   "no": 2,
+   "judul": "Udara dibersihkan dulu sebelum sampai ke paru"
+  },
+  {
+   "no": 3,
+   "judul": "Di ujung cabang ada alveolus, tempat gas ditukar"
+  },
+  {
+   "no": 4,
+   "judul": "Udara masuk karena dada membesar"
+  },
+  {
+   "no": 5,
+   "judul": "Pleura menjaga paru tetap mengembang"
+  },
+  {
+   "no": 6,
+   "judul": "Tidak semua udara yang masuk ikut ditukar"
+  },
+  {
+   "no": 7,
+   "judul": "O₂ masuk dan CO₂ keluar karena beda tekanan"
+  },
+  {
+   "no": 8,
+   "judul": "Hemoglobin mengikat O₂ di paru dan melepasnya di jaringan"
+  },
+  {
+   "no": 9,
+   "judul": "CO₂ pulang ke paru dalam bentuk bikarbonat"
+  },
+  {
+   "no": 10,
+   "judul": "Otak mengatur napas, terutama lewat CO₂"
+  }
+ ]
+}

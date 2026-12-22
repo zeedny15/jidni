@@ -1,0 +1,564 @@
+{
+ "id": "bronkitis",
+ "nama": "Bronkitis akut",
+ "skdi": "4A",
+ "modul": 2,
+ "urut": 1,
+ "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+ "hal": [
+  2,
+  7
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Bronkitis akut adalah radang bronkus yang sembuh sendiri",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 2
+   },
+   "paragraf": [
+    {
+     "teks": "Bronkitis akut adalah peradangan mukosa **trakea dan bronkus** yang ditandai batuk, dengan atau tanpa dahak, dan berlangsung **kurang dari 3 minggu**. Kuncinya, radang berhenti di saluran napas besar dan **tidak mencapai alveolus**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Lebih dari 90% disebabkan **virus**, terutama rhinovirus, influenza, parainfluenza, adenovirus, dan RSV. Biasanya didahului batuk pilek beberapa hari.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Bakteri jarang menjadi penyebab. Yang perlu diingat adalah Mycoplasma pneumoniae, Chlamydophila pneumoniae, dan Bordetella pertussis.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Asap rokok, polusi, dan debu memperberat **karena** merusak silia, sehingga lendir lebih sulit dibersihkan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 2
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Bronkus meradang, tetapi alveolus tetap bersih. **Itulah yang membedakan bronkitis dari pneumonia.**",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 2
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Radang mengenai trakea dan bronkus, bukan jaringan paru",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 2
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila batuk menonjol tetapi tanda vital normal",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 3
+   },
+   "paragraf": [
+    {
+     "teks": "Pasien datang dengan batuk sebagai keluhan utama. Batuknya bertahan rata-rata **2–3 minggu**, jauh lebih lama daripada perkiraan pasien, **sehingga** banyak yang datang karena khawatir.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 3
+     }
+    },
+    {
+     "teks": "Tugasmu menyingkirkan pneumonia. Bila tidak ada takikardia (>100), takipnea (>24), demam (>38 °C), dan kelainan fokal di paru, kemungkinan pneumonia sangat kecil. **Dahak hijau bukan tanda infeksi bakteri**, karena warnanya berasal dari enzim neutrofil.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 3
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Batuk 5 hari sampai 3 minggu, didahului ISPA",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Dahak bening, kuning, atau hijau",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Kadang nyeri dada saat batuk atau mengi",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Keadaan umum baik, tanda vital normal",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Ronki kasar yang **berubah setelah batuk**, kadang mengi",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Tidak rutin, diagnosisnya klinis",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Rontgen bila tanda vital abnormal, ronki fokal, atau lansia bingung",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Sesak, SpO₂ <94%, nyeri dada pleuritik, batuk darah",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Batuk ≥2 minggu di Indonesia: **periksa TB**",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk setelah ISPA + tanda vital normal + tidak ada kelainan fokal = bronkitis akut.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 3
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Epitel bersilia dan kelenjar mukus, bagian yang meradang",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 3
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Mukosa bengkak dan lendir berlebih memicu batuk panjang",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 4
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Virus masuk",
+     "teks": "Virus menginfeksi epitel trakea dan bronkus.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Epitel lepas",
+     "teks": "Sel mati dan terkelupas, membran basal terbuka.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Radang",
+     "teks": "Pembuluh melebar, dinding bronkus bengkak.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Lendir naik",
+     "teks": "Sel goblet dan kelenjar membuat mukus berlebih.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Batuk",
+     "teks": "Ujung saraf terbuka, bronkus jadi hiperresponsif.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Batuk adalah cara tubuh mengganti silia yang rusak. **Karena** silia tidak mampu menyapu lendir, dahak menumpuk dan harus dikeluarkan dengan tenaga. Jadi batuk berdahak sebenarnya berguna dan tidak selalu perlu ditekan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Mengapa batuknya lama? Virus biasanya hilang dalam seminggu, tetapi epitel butuh 2–3 minggu untuk tumbuh lagi. Selama itu, ujung saraf tetap terbuka, **maka** udara dingin atau debu sedikit saja memicu batuk.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Sebagian pasien juga mengalami penyempitan bronkus sementara. **Itu sebabnya** kadang terdengar mengi, padahal pasien tidak menderita asma.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk lama terjadi karena **epitel belum pulih**, bukan karena kuman masih ada. Antibiotik tidak mempercepatnya.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 4
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Atas: bronkus normal. Bawah: bronkus meradang dengan lendir tebal dan sel radang",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 4
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Obat dipilih dari jenis batuknya",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 5
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Batuk kering yang mengganggu tidur",
+     "obat": "Dekstrometorfan",
+     "alasan": "**Menekan pusat batuk** di medula, sehingga pasien bisa istirahat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Dahak kental dan sulit keluar",
+     "obat": "Guaifenesin atau ambroksol",
+     "alasan": "Guaifenesin menambah cairan pada dahak, sedangkan ambroksol membuat lendir lebih encer. Akibatnya dahak **lebih mudah dibatukkan**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Dada berat disertai mengi",
+     "obat": "Salbutamol (bronkodilator)",
+     "alasan": "Mengi berarti otot bronkus menyempit. Salbutamol merangsang reseptor **beta-2**, sehingga otot kendur, saluran napas melebar, dan napas terasa lega.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Demam dan badan pegal",
+     "obat": "Parasetamol",
+     "alasan": "**Menurunkan prostaglandin** penyebab demam dan nyeri.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Pasien meminta antibiotik",
+     "obat": "Tidak diberikan",
+     "alasan": "Antibiotik menyerang bagian yang hanya dimiliki bakteri. Karena penyebabnya virus, **tidak ada yang bisa diserang**, dan pasien hanya mendapat efek sampingnya.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 5
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk **kering** ditekan, batuk **berdahak** diencerkan, dan **mengi** diberi bronkodilator. Jangan menekan batuk yang banyak dahaknya.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 5
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Redakan gejala, jangan buru-buru memberi antibiotik",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 6
+   },
+   "pengantar": [
+    {
+     "teks": "Karena hampir semua kasus karena virus, terapinya simptomatik. Edukasi justru bagian terpenting. Bila pasien tahu batuknya bisa **2–3 minggu**, ia tidak akan meminta antibiotik yang tidak diperlukan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 6
+     }
+    }
+   ],
+   "kepala": [
+    "Obat",
+    "Dewasa",
+    "Anak",
+    "Kapan dan catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Parasetamol",
+      "500–1.000 mg tiap 6–8 jam, maks 4 g/hari",
+      "10–15 mg/kg tiap 4–6 jam",
+      "Demam dan nyeri"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Dekstrometorfan",
+      "15 mg 2–3×/hari",
+      "Tidak untuk ≤6 tahun",
+      "Batuk **kering** yang mengganggu tidur. Hindari bila dahak banyak"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Guaifenesin (GG)",
+      "200–400 mg tiap 4 jam, maks 2,4 g/hari",
+      "6–11 tahun: 100–200 mg tiap 4 jam",
+      "Pengencer dahak, minum banyak air"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Ambroksol",
+      "30 mg 2–3×/hari",
+      "6–12 tahun: 15 mg 2–3×/hari",
+      "Alternatif pengencer dahak"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Salbutamol inhalasi",
+      "100 mcg/semprot, 2 semprot tiap 4–6 jam bila perlu",
+      "Sama, dengan spacer",
+      "**Hanya bila ada mengi**"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Madu",
+      "1 sendok makan",
+      "½–1 sendok teh, usia **>1 tahun**",
+      "Meredakan batuk malam. Bayi dilarang karena risiko botulisme"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 6
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Antibiotik hanya bila curiga **pertusis**, pneumonia, atau pasien rentan yang memburuk. PPK 2014 menyebut eritromisin 3×500 mg bila ada tanda infeksi bakteri.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 6
+    }
+   },
+   "acuan": "Acuan dosis: PPK Kemenkes, MSF Clinical Guidelines, label obat"
+  },
+  "penanganan": {
+   "judul": "Singkirkan pneumonia, beri edukasi, lalu tentukan waktu kontrol",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 7
+   },
+   "urutan": [
+    {
+     "teks": "Ukur nadi, frekuensi napas, suhu, dan SpO₂, lalu dengarkan paru.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Bila semua normal, tidak perlu rontgen dan tidak perlu antibiotik.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Beri terapi simptomatik sesuai jenis batuknya: kering atau berdahak.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Jelaskan bahwa batuk bisa bertahan 2–3 minggu walau sudah sembuh.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Anjurkan berhenti merokok dan menghindari asap.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Kontrol bila demam >3 hari, sesak, dahak berdarah, atau batuk **>3 minggu**. Pikirkan TB, asma, refluks, atau pertusis.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Sesak, SpO₂ <94%, curiga pneumonia, batuk darah, lansia dengan penyakit jantung atau paru yang memburuk.",
+      "src": {
+       "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+       "hal": 7
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Pneumonia",
+     "alasan": "Lendir dan kuman turun ke alveolus, terutama pada lansia dan perokok",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Batuk pascainfeksi",
+     "alasan": "Saraf batuk masih peka 3–8 minggu, akan membaik sendiri",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Eksaserbasi asma/PPOK",
+     "alasan": "Radang baru memperberat bronkus yang sudah sakit",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Bronkitis kronik",
+     "alasan": "Bukan komplikasi langsung. Disebut kronik bila batuk berdahak ≥3 bulan per tahun selama 2 tahun",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk dengan **tanda vital normal** boleh ditenangkan. Batuk dengan **tanda vital abnormal** harus dicari pneumonianya.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 7
+    }
+   }
+  }
+ }
+}

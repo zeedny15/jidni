@@ -1,0 +1,34 @@
+import { useEffect, useMemo, useState } from 'react';
+import { indeks } from '../lib/isi';
+import { LOKASI, type IdLokasi } from '../lib/lokasi';
+import { taut } from '../lib/rute';
+import { useLebar } from '../lib/ukuran';
+import { SetDada } from '../set/dada';
+import { Panggung } from '../three/Panggung';
+import { susunGaris, type Kam, type Langkah } from '../three/inti';
+import { buatAdegan } from '../three/keadaan';
+import { kurangiGerak, webglAda } from '../three/kualitas';
+
+const nama = (id: string) => indeks.penyakit.find((p) => p.id === id)!.nama;
+const garis = (kam: string | Kam, dari?: string | Kam) => {
+  const p = { iga: 0.0, kepala: 1, kulit: 1, tulang: 0, napas: 1, laju: 0.8, udara: 0, otot: 0 }, l = (k: string | Kam, dur: number): Langkah => ({ set: 'dada', p, dari: p, kam: k, label: LOKASI.map((x) => x.id), fase: 0, dur, trans: 1.6, teks: { judul: '', teks: '' } });
+  const a = dari ? [l(dari, 0.01), { ...l(kam, 3600), dari: undefined }] : [l(kam, 3600)]; return susunGaris(a, () => new SetDada().awal);
+};
+export default function Beranda() {
+  const lebar = useLebar(), [pilih, aturPilih] = useState<IdLokasi | null>(null), tiga = webglAda();
+  const toko = useMemo(() => buatAdegan(garis('beranda'), { main: !kurangiGerak() }), []);
+  useEffect(() => { const l = LOKASI.find((x) => x.id === pilih), s = toko.getState(); const kam = l ? (l.kam as unknown as Kam) : 'beranda', lama = s.garis.ruas[s.garis.ruas.length - 1].kam; if (kam === lama) return; toko.setState({ garis: garis(kam, lama), t: 0.02, ruas: 1, bebas: false }); }, [pilih, toko]);
+  const klik = (id: string) => { const m: Record<string, IdLokasi> = { faring: 'faring', laring: 'laring', saluran: 'bronkus', rawan: 'trakea', paru_ka: 'alveolus', paru_ki: 'alveolus', pembuluh: 'pembuluh', jantung: 'pembuluh' }; if (m[id]) aturPilih(m[id]); };
+  const opsi = useMemo(() => ({ saatKlik: klik, saatLabel: (id: string) => aturPilih(id as IdLokasi), zoom: false, ruang: lebar > 1100 ? { kiri: 400, kanan: 340, bawah: 0 } : lebar > 820 ? { kiri: 310, kanan: 290, bawah: 0 } : undefined }), [lebar]);
+  return (
+    <>
+      <section className="beranda-atas" aria-label="Dada 3D">
+        <div className="pembuka"><h1>Lihat kenapa napas bisa sakit.</h1><p>Klik satu bagian jalan napas, lalu putar animasinya. Kamu akan melihat dari mana gejalanya datang dan apa yang dikerjakan obatnya.</p>
+          <div className="baris-tbl"><a className="tbl utama" href={taut('fisiologi')}>Mulai dari fisiologi</a><a className="tbl" href={taut('daftar')}>20 penyakit</a></div></div>
+        {tiga && <Panggung toko={toko} opsi={opsi} deskripsi="Dada manusia 3D yang bernapas pelan, dengan paru, trakea, jantung, dan diafragma" />}
+        <div className="lokasi kaca"><h2>Pilih lokasinya</h2><ul className="lok-daftar">{LOKASI.map((l) => <li key={l.id}><button aria-expanded={pilih === l.id} onClick={() => aturPilih(pilih === l.id ? null : l.id)}>{l.nama}<span>{l.p.length}</span></button>
+          {pilih === l.id && <div className="lok-isi"><p>{l.ket}</p>{l.p.map((p) => <a key={p} href={taut(`penyakit/${p}`)}>{nama(p)}</a>)}</div>}</li>)}</ul></div>
+      </section>
+    </>
+  );
+}

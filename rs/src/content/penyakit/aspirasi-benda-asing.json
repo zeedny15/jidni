@@ -1,0 +1,590 @@
+{
+ "id": "aspirasi-benda-asing",
+ "nama": "Aspirasi benda asing",
+ "skdi": "3B",
+ "modul": 3,
+ "urut": 4,
+ "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+ "hal": [
+  20,
+  25
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Aspirasi adalah masuknya benda atau cairan ke saluran napas",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 20
+   },
+   "paragraf": [
+    {
+     "teks": "Aspirasi adalah masuknya **benda asing, makanan, atau cairan** melewati pita suara ke saluran napas bawah. Bagian ini membahas **sumbatan oleh benda asing**. Akibat infeksinya dibahas di penyakit berikutnya.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Paling sering terjadi pada **anak 1–3 tahun**. Mereka suka memasukkan benda ke mulut, belum punya geraham, dan menelan sambil bermain. Kacang adalah benda yang paling sering ditemukan.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Pada dewasa, risikonya naik bila refleks menelan terganggu: stroke, mabuk, penurunan kesadaran, gigi palsu, dan usia lanjut.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Benda lebih sering masuk ke **bronkus kanan**, karena lebih lebar, pendek, dan tegak.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 20
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Letak benda menentukan gejala. Di laring bisa mematikan dalam menit, di bronkus bisa **tidak bergejala berminggu-minggu**.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 20
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Spesimen asli: potongan daging menyumbat laring",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Biji jagung tersangkut di bronkus",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 20
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila batuk atau sesak muncul mendadak saat makan",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 21
+   },
+   "paragraf": [
+    {
+     "teks": "Kata kuncinya **mendadak**. Anak yang tadinya sehat tiba-tiba tersedak, batuk hebat, atau membiru. Setelah itu bisa muncul **masa tenang** tanpa gejala, **karena** benda sudah menetap dan refleks batuk melemah. Masa ini sering menipu.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 21
+     }
+    },
+    {
+     "teks": "Bila terlewat, anak datang lagi dengan mengi satu sisi atau pneumonia berulang di tempat yang sama. **Jadi** selalu tanyakan riwayat tersedak, dan tetap curiga walau rontgen normal, sebab sebagian besar makanan tidak terlihat di rontgen.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 21
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Tersedak, batuk mendadak saat makan atau bermain",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Suara hilang atau serak, sempat membiru",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Pneumonia berulang di lokasi yang sama",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Laring/trakea: stridor. Bronkus: **mengi satu sisi**",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Suara napas satu sisi menurun",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Rontgen inspirasi dan ekspirasi: udara terjebak satu sisi",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "**Bronkoskopi** adalah pemastian sekaligus terapi",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "**Tidak bisa bicara, batuk, atau menangis** = sumbatan total",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Tangan memegang leher, sianosis, pingsan",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Riwayat tersedak + mengi atau suara napas menurun **satu sisi**. Riwayat yang jelas sudah cukup untuk bronkoskopi.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 21
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Bronkus utama kanan lebih lebar dan tegak, tempat benda asing paling sering tersangkut",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 21
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Letak dan jenis sumbatan menentukan akibatnya",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 22
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Gagal menutup",
+     "teks": "Epiglotis dan pita suara tidak menutup tepat waktu.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Tersangkut",
+     "teks": "Benda kecil lolos ke bronkus, biasanya kanan.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Sumbatan parsial",
+     "teks": "Udara masuk tetapi sulit keluar: paru mengembang.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Sumbatan total",
+     "teks": "Udara di belakangnya diserap: paru kolaps.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Infeksi",
+     "teks": "Lendir tertahan, kuman tumbuh, jaringan rusak.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Sumbatan sebagian bekerja seperti **katup satu arah**. Saat inspirasi bronkus melebar, sehingga udara lewat di samping benda. Saat ekspirasi bronkus menyempit dan menjepit benda, **maka** udara terjebak. Di rontgen ekspirasi, paru yang sakit tetap hitam dan mediastinum terdorong ke sisi sehat.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "teks": "Bila sumbatan total, sisa udara diserap ke darah dan paru mengempis. **Akibatnya**, mediastinum justru tertarik ke sisi sakit.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "teks": "Bahan organik seperti kacang lebih berbahaya daripada plastik. Minyaknya mengiritasi dan benda bisa mengembang karena menyerap air, **sehingga** radang dan sumbatannya bertambah dari hari ke hari.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Sumbatan total di laring atau trakea memberi waktu **hanya beberapa menit**. Tindakan tangan lebih penting daripada alat.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 22
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Bronkus kanan lebih tegak, jalur termudah bagi benda asing",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 22
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Tekanan udara mengeluarkan benda, obat hanya membantu",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 23
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Tidak bisa bicara atau batuk",
+     "obat": "Pukulan punggung dan hentakan perut",
+     "alasan": "Hentakan mendorong diafragma ke atas, sehingga udara di paru **menyembur seperti batuk buatan** dan mendorong benda keluar.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Masih bisa bernapas tetapi sesak",
+     "obat": "Oksigen",
+     "alasan": "Udara yang lewat hanya sedikit. Dengan oksigen tinggi, **setiap tarikan napas membawa lebih banyak oksigen** sampai benda dikeluarkan.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Stridor karena laring bengkak",
+     "obat": "Epinefrin nebulisasi",
+     "alasan": "**Menyempitkan pembuluh mukosa** sehingga bengkak mengempis dan celah napas melebar. Bendanya sendiri tetap ada.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Mengi karena bronkus teriritasi",
+     "obat": "Salbutamol",
+     "alasan": "**Melemaskan otot bronkus** di sekitar benda, sehingga sesak berkurang sementara. Ini tidak menggantikan bronkoskopi.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Demam dan infiltrat di belakang sumbatan",
+     "obat": "Amoksisilin-klavulanat",
+     "alasan": "Lendir yang tertahan ditumbuhi kuman mulut. Obat ini **membunuh kuman aerob dan anaerob**, tetapi bendanya tetap harus diambil.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 23
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Obat hanya **membeli waktu**. Yang menyembuhkan adalah keluarnya benda.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 23
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Tindakan mengalahkan obat: pukul punggung dan hentakan perut",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 24
+   },
+   "pengantar": [
+    {
+     "teks": "Bila pasien **masih bisa batuk kuat, biarkan batuk** dan awasi, karena batuk lebih efektif daripada tindakan apa pun. Bila batuk lemah atau hilang, segera bertindak. Panduan AHA 2025 memulai dengan **5 pukulan punggung**, lalu 5 hentakan.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    }
+   ],
+   "kepala": [
+    "Keadaan atau obat",
+    "Tindakan dan dosis",
+    "Catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Dewasa dan anak >1 tahun, sadar",
+      "**5 pukulan punggung** di antara tulang belikat, lalu **5 hentakan perut** (Heimlich), bergantian",
+      "Hamil atau sangat gemuk: ganti dengan hentakan **dada**"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Bayi <1 tahun, sadar",
+      "5 pukulan punggung (kepala lebih rendah), lalu 5 hentakan dada dengan pangkal satu telapak tangan",
+      "**Jangan** hentakan perut: risiko cedera hati"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Tidak sadar",
+      "Mulai **RJP 30:2**. Lihat mulut sebelum memberi napas, ambil hanya bila benda terlihat",
+      "Jangan menyapu mulut membabi buta"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Oksigen",
+      "Masker non-rebreathing 10–15 L/menit",
+      "Untuk sumbatan parsial sambil merujuk"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Epinefrin 1:1.000 nebulisasi",
+      "0,5 mL/kg, maks 5 mL",
+      "Bila stridor akibat edema laring, **bukan** untuk melepas benda"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Salbutamol nebulisasi",
+      "Dewasa 2,5–5 mg · Anak <5 tahun 2,5 mg",
+      "Hanya bila mengi menonjol. Jangan menunda bronkoskopi"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Amoksisilin-klavulanat",
+      "Dewasa 875/125 mg 2×/hari · Anak 40–45 mg/kg/hari (amoksisilin) dibagi 2",
+      "**Hanya bila sudah ada pneumonia**, bukan pencegahan"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 24
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Tidak ada obat yang bisa mengeluarkan benda asing. **Terapi pastinya bronkoskopi**, jadi puasakan pasien dan rujuk.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 24
+    }
+   },
+   "acuan": "Acuan dosis: AHA 2025 (sumbatan jalan napas), MSF Clinical Guidelines"
+  },
+  "penanganan": {
+   "judul": "Tentukan: masih bisa batuk atau tidak?",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 25
+   },
+   "urutan": [
+    {
+     "teks": "Tanya \"tersedak?\". Bila pasien bisa menjawab atau batuk, sumbatannya sebagian.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Batuk efektif: dorong terus batuk, beri oksigen, dan jangan dipukul.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Batuk tidak efektif: pukulan punggung dan hentakan sampai benda keluar atau pasien tidak sadar.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Tidak sadar: RJP dan panggil bantuan. Tenaga terlatih dapat memakai laringoskop dan forsep Magill.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Bila semua gagal dan sumbatan di laring: **krikotirotomi**.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Pasien stabil: puasakan, posisi nyaman, lalu rujuk untuk bronkoskopi.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Setelah benda keluar, tetap periksa sisa benda dan cedera akibat hentakan.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "**Semua** kecurigaan aspirasi benda asing, walau gejala sudah hilang dan rontgen normal.",
+      "src": {
+       "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+       "hal": 25
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Asfiksia",
+     "alasan": "Sumbatan total menghentikan oksigen ke otak dalam 4–6 menit",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Atelektasis",
+     "alasan": "Udara di belakang sumbatan diserap habis",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Pneumonia, abses",
+     "alasan": "Lendir tertahan menjadi tempat tumbuh kuman",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Bronkiektasis",
+     "alasan": "Radang lama merusak dinding bronkus secara permanen",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Pneumotoraks",
+     "alasan": "Tekanan tinggi di belakang katup satu arah",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 25
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pencegahan paling ampuh: jangan beri **kacang utuh, permen keras, dan anggur utuh** pada anak di bawah 4 tahun, dan biasakan makan sambil duduk.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 25
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,590 @@
+{
+ "id": "flu-burung",
+ "nama": "Flu burung",
+ "skdi": "3B",
+ "modul": 4,
+ "urut": 5,
+ "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+ "hal": [
+  26,
+  31
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Flu burung jarang menular ke manusia, tetapi sangat mematikan",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 26
+   },
+   "paragraf": [
+    {
+     "teks": "Flu burung adalah infeksi pada manusia oleh **virus influenza A dari unggas**. Yang paling penting adalah **A(H5N1)**, disusul H7N9 dan H5N6.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 26
+     }
+    },
+    {
+     "teks": "Manusia tertular dari **kontak dengan unggas sakit atau mati**, kotorannya, atau pasar unggas hidup. Belakangan, H5N1 juga ditemukan pada sapi perah. Penularan antarmanusia masih sangat jarang.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 26
+     }
+    },
+    {
+     "teks": "Indonesia pernah menjadi salah satu negara dengan kasus terbanyak sejak 2005, sekitar 200 kasus dengan kematian **lebih dari 80%**. Secara global, sekitar separuh kasus H5N1 yang dilaporkan meninggal.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 26
+     }
+    },
+    {
+     "teks": "Masa inkubasinya umumnya **3–5 hari**, bisa sampai 10 hari.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 26
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Kekhawatiran terbesarnya adalah **mutasi**. Bila virus ini belajar menular antarmanusia, dunia bisa menghadapi pandemi baru.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 26
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Virus H5N1 (keemasan) di dalam biakan sel (hijau), mikroskop elektron",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 26
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila flu berat muncul setelah kontak unggas",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 27
+   },
+   "paragraf": [
+    {
+     "teks": "Gejala awalnya seperti influenza: demam tinggi, batuk, dan nyeri otot. Bedanya, dalam beberapa hari langsung berkembang menjadi **pneumonia berat**. Sebagian kasus, terutama dari sapi perah, hanya berupa **konjungtivitis**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 27
+     }
+    },
+    {
+     "teks": "Satu pertanyaan yang menentukan: **\"Apakah dalam 10 hari terakhir ada kontak dengan unggas sakit atau mati?\"** Tanyakan kepada setiap pasien pneumonia berat, karena mereka jarang menceritakannya sendiri.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 27
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Demam ≥38 °C, batuk, sesak, nyeri otot",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Diare, muntah, mata merah, kadang mimisan",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "**Kontak unggas**, pasar unggas, atau kasus dalam 10 hari",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Napas cepat, ronki, SpO₂ turun cepat",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Mata merah, kadang gangguan kesadaran",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "**RT-PCR H5** dari usap tenggorok, hidung, mata, dan sekret bawah",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Tes cepat influenza negatif **tidak** menyingkirkan. Leukopenia, limfopenia, trombositopenia",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Sesak, SpO₂ <92%, bingung, syok, perdarahan",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Rontgen memburuk dalam hitungan hari",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Demam + gejala napas + **kontak unggas dalam 10 hari** = suspek. Beri oseltamivir sekarang.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 27
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "H1N1 mengenai saluran napas atas dan mudah menular. H5N1 mengenai paru dan lebih mematikan",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 27
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Reseptor yang dalam membuat virus sulit menular tetapi merusak paru",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 28
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Terhirup",
+     "teks": "Partikel dari unggas masuk ke saluran napas.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Menempel",
+     "teks": "H5 menyukai reseptor **alfa-2,3** di alveolus dan bronkiolus.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Berkembang",
+     "teks": "Virus memperbanyak diri di sel tipe II, kadang menyebar ke luar paru.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Badai sitokin",
+     "teks": "TNF, IL-6, dan interferon melonjak.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 5,
+     "judul": "ARDS",
+     "teks": "Alveolus rusak, gagal multiorgan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Kuncinya ada pada **asam sialat**. Flu manusia menempel pada tipe alfa-2,6 yang banyak di hidung dan tenggorok, sehingga mudah keluar saat batuk. Flu burung menempel pada tipe **alfa-2,3** yang banyak di paru bagian dalam. **Akibatnya**, virus sulit masuk dan sulit menular, tetapi begitu masuk langsung menyebabkan pneumonia.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "teks": "Virus H5N1 yang sangat patogen punya hemaglutinin yang bisa diaktifkan oleh enzim di **banyak organ**. **Maka** virus bisa menyebar ke usus, darah, dan otak, tidak hanya paru.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "teks": "Kerusakan berat terjadi karena sitokin dilepas berlebihan. Karena virus terus berkembang lama, antivirus tetap berguna **walau diberikan terlambat**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Jauh dari hidung, maka sulit menular. Dekat dengan alveolus, maka **sangat mematikan**.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 28
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Alveolus normal, lokasi reseptor alfa-2,3 yang disukai H5N1",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 28
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Virus dikunci secepatnya, paru dijaga tetap bekerja",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 29
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Flu berat setelah kontak unggas",
+     "obat": "Oseltamivir",
+     "alasan": "H5N1 tetap butuh neuraminidase untuk keluar dari sel. Oseltamivir **mengunci enzim itu**, sehingga penyebaran di paru melambat.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Pasien rawat inap atau imun rendah",
+     "obat": "Tambahan baloksavir",
+     "alasan": "Baloksavir memblokir **enzim penyalin gen virus**. Karena sasarannya berbeda, kombinasi ini menyulitkan virus menjadi kebal.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Kontak erat yang belum sakit",
+     "obat": "Oseltamivir 2×/hari",
+     "alasan": "Obat sudah ada di tubuh **sebelum virus sempat banyak**, sehingga infeksi bisa dicegah atau menjadi ringan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Demam lagi atau dahak purulen",
+     "obat": "Seftriakson + azitromisin",
+     "alasan": "Epitel yang rusak mudah ditumbuhi bakteri. Keduanya **membunuh kuman sekunder**, bukan virusnya.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Sesak cepat memburuk",
+     "obat": "Oksigen dan ventilasi protektif",
+     "alasan": "Oksigen menjaga pasokan organ. Bila ventilator dibutuhkan, **volume kecil** mencegah paru yang sakit teregang berlebihan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 29
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Oseltamivir tidak membunuh virus, tetapi **menghentikan penyebarannya**. Karena itu makin cepat makin baik.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 29
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Oseltamivir diberikan sekarang, tanpa menunggu hasil tes",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 30
+   },
+   "pengantar": [
+    {
+     "teks": "Setiap jam berharga. CDC menganjurkan oseltamivir **sesegera mungkin** untuk semua kasus suspek, probable, atau terkonfirmasi, termasuk bila sudah lewat 48 jam. Untuk pasien berat, terapi dapat diperpanjang, misalnya **10 hari**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    }
+   ],
+   "kepala": [
+    "Terapi",
+    "Dosis",
+    "Catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Oseltamivir, dewasa",
+      "**75 mg 2×/hari, 5 hari**. Pasien berat: pertimbangkan 10 hari",
+      "Lewat pipa nasogastrik bila diintubasi. CrCl 31–60: 30 mg 2×/hari"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Oseltamivir, anak ≥1 tahun",
+      "≤15 kg: 30 mg · >15–23 kg: 45 mg · >23–40 kg: 60 mg · >40 kg: 75 mg, semua 2×/hari",
+      "Usia <1 tahun: 3 mg/kg 2×/hari"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Kombinasi antivirus",
+      "Oseltamivir + baloksavir",
+      "Dapat dipertimbangkan pada pasien rawat inap atau imun rendah"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Profilaksis kontak",
+      "Oseltamivir **2×/hari** (dosis terapi), 5 hari. 10 hari bila paparan terus berlangsung",
+      "Berbeda dari flu musiman yang 1×/hari"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Antibiotik",
+      "Seftriakson 1–2 g IV/hari + azitromisin 500 mg/hari",
+      "Bila curiga infeksi bakteri sekunder"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Oksigen dan ventilasi",
+      "Target SpO₂ ≥94%. Bila ARDS: volume tidal 6 mL/kg",
+      "Rujuk ke ICU isolasi"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Kortikosteroid",
+      "**Tidak rutin**",
+      "Bisa memperlama virus. Hanya untuk indikasi lain, misalnya syok refrakter"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 30
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Dosis pencegahan flu burung adalah **2×/hari**, sama dengan dosis terapi. Ini sering tertukar dengan flu musiman.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 30
+    }
+   },
+   "acuan": "Acuan dosis: CDC (novel influenza A), WHO"
+  },
+  "penanganan": {
+   "judul": "Obati dan isolasi pada kontak pertama",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 31
+   },
+   "urutan": [
+    {
+     "teks": "Masker untuk pasien, **isolasi**, dan APD lengkap dengan N95 serta pelindung mata.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Beri dosis pertama oseltamivir segera.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Ambil spesimen untuk RT-PCR H5, jangan menunda terapi.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Beri oksigen, cairan, dan pantau ketat.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "**Lapor dinas kesehatan dalam 24 jam** dan koordinasi dengan dinas peternakan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Rujuk ke rumah sakit rujukan flu burung.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Pantau kontak erat 10 hari dan beri profilaksis.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Edukasi: jangan menyentuh unggas mati, masak unggas dan telur sampai matang, cuci tangan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "**Semua** kasus suspek, setelah dosis pertama oseltamivir dan dengan pemberitahuan ke rumah sakit rujukan.",
+      "src": {
+       "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+       "hal": 31
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "ARDS",
+     "alasan": "Virus dan sitokin merusak alveolus. Penyebab kematian utama",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "Gagal multiorgan",
+     "alasan": "Virus menyebar, ditambah hipoksia dan syok",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "Ensefalitis",
+     "alasan": "Virus dapat mencapai otak",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "Perdarahan",
+     "alasan": "Trombosit rendah dan DIC",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "Infeksi bakteri sekunder",
+     "alasan": "Epitel rusak dan pertahanan paru hilang",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 31
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pada setiap pneumonia berat, tanyakan **unggas**. Satu pertanyaan ini bisa menyelamatkan pasien dan menghentikan wabah.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 31
+    }
+   }
+  }
+ }
+}

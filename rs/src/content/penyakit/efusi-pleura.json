@@ -1,0 +1,594 @@
+{
+ "id": "efusi-pleura",
+ "nama": "Efusi pleura masif",
+ "skdi": "3B",
+ "modul": 4,
+ "urut": 3,
+ "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+ "hal": [
+  14,
+  19
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Efusi masif adalah cairan yang menekan paru dari luar",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 14
+   },
+   "paragraf": [
+    {
+     "teks": "Efusi pleura adalah penumpukan cairan di **rongga pleura**. Normalnya hanya ada sekitar 10–20 mL untuk pelumas. Disebut **masif** bila mengisi hampir seluruh satu sisi dada dan biasanya **mendorong mediastinum** ke sisi sehat.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Cairannya dibagi dua. **Transudat** keluar karena gangguan tekanan, misalnya gagal jantung, sirosis, dan sindrom nefrotik. **Eksudat** keluar karena pleura sakit, misalnya **TB, keganasan, dan pneumonia**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Di Indonesia, dua penyebab yang harus selalu dipikirkan adalah **TB pada usia muda** dan **keganasan pada usia lanjut**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Cairan juga bisa berupa nanah (**empiema**), darah (**hemotoraks**), atau limfe (**kilotoraks**).",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 14
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Levelnya berbeda: efusi biasa SKDI 2, tetapi **efusi masif 3B** karena kamu harus mampu mengurangi tekanannya.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 14
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Efusi masif kiri: satu sisi dada putih seluruhnya, mediastinum terdorong ke kanan",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 14
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila satu sisi dada tertinggal dan pekak",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 15
+   },
+   "paragraf": [
+    {
+     "teks": "Sesak bertambah perlahan sesuai jumlah cairan, sering disertai nyeri dada tajam yang justru **berkurang saat cairan bertambah**, karena kedua lapis pleura tidak lagi bergesekan. Pasien nyaman berbaring ke **sisi yang sakit**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 15
+     }
+    },
+    {
+     "teks": "Pemeriksaan fisiknya sangat khas. Bandingkan dengan pneumonia: keduanya pekak, tetapi pada efusi **fremitus menurun**, sedangkan pada pneumonia meningkat. Mediastinum yang **tertarik** ke sisi sakit berarti kolaps paru, bukan efusi.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 15
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Sesak progresif, nyeri dada, batuk kering",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Demam dan keringat malam (TB), berat badan turun (kanker)",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Riwayat gagal jantung, sirosis, penyakit ginjal, trauma",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Gerak dada tertinggal, **pekak**, fremitus menurun",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Suara napas hilang, trakea terdorong ke sisi sehat",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Rontgen: sudut kostofrenikus tumpul (>200 mL), opak satu sisi",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "**USG** untuk menuntun pungsi. Cairan: protein, LDH, sel, glukosa, ADA, sitologi, kultur",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Sesak saat istirahat, SpO₂ <90%, hipotensi",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Setelah trauma: pikirkan **hemotoraks**",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Sesak + satu sisi dada tertinggal + pekak + suara napas hilang + trakea terdorong.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 15
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Cairan menekan paru dari luar sehingga tidak bisa mengembang",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 15
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Cairan masuk lebih cepat daripada yang diserap",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 16
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Seimbang",
+     "teks": "Cairan pleura dibuat dan diserap limfe terus-menerus.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Terganggu",
+     "teks": "Tekanan naik, protein turun, pleura radang, atau limfe tersumbat.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Menumpuk",
+     "teks": "Cairan mengisi bagian terbawah lebih dulu.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Paru tertekan",
+     "teks": "Alveolus kolaps, volume paru turun.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Masif",
+     "teks": "Mediastinum terdorong, darah balik ke jantung berkurang.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Pada **transudat** pleuranya sehat. Cairan terdorong keluar karena tekanan hidrostatik naik (gagal jantung) atau albumin rendah (sirosis, nefrotik). **Karena** pleuranya sehat, protein dan LDH-nya rendah.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "teks": "Pada **eksudat** pleura meradang atau disusupi tumor. Kapilernya bocor sehingga protein dan sel ikut keluar. Pada TB, sebagian besar terjadi karena **reaksi hipersensitivitas**, jadi kumannya sedikit dan BTA cairan sering negatif, tetapi **ADA**-nya tinggi.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "teks": "**Kriteria Light** menyebut eksudat bila memenuhi satu saja: protein cairan/serum >0,5, LDH cairan/serum >0,6, atau LDH cairan >2/3 batas atas normal serum.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Sesaknya karena **paru tertekan**, sehingga oksigen saja tidak cukup. Cairannya harus dikeluarkan.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 16
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Rongga pleura di antara pleura parietal dan viseral, tempat cairan menumpuk",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 16
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Cairan dikeluarkan, sumbernya dihentikan",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 17
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Sesak karena paru tertekan",
+     "obat": "Torakosentesis",
+     "alasan": "Mengeluarkan cairan berarti **melepas tekanan dari luar**, sehingga paru mengembang lagi. Cairannya sekaligus diperiksa untuk mencari penyebab.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Nyeri saat ditusuk jarum",
+     "obat": "Lidokain",
+     "alasan": "**Memblokir kanal natrium** di saraf, sehingga sinyal nyeri tidak berjalan. Pleura parietal harus ikut dibius karena sangat peka.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Efusi akibat TB",
+     "obat": "OAT 2RHZE/4RH",
+     "alasan": "Cairan terbentuk karena reaksi terhadap kuman TB. Bila **kumannya dibunuh**, reaksinya reda dan cairan tidak terbentuk lagi.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Nanah di rongga pleura",
+     "obat": "Selang dada + seftriakson dan metronidazol",
+     "alasan": "Obat sulit menembus kantong nanah. Karena itu **nanah dialirkan dulu**, lalu antibiotik membunuh kuman aerob dan anaerob yang tersisa.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Efusi akibat gagal jantung",
+     "obat": "Furosemid",
+     "alasan": "**Membuang garam dan air** lewat urin, sehingga tekanan pembuluh turun dan cairan pleura diserap kembali.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 17
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pungsi menghilangkan **sesaknya**, obat menghilangkan **penyebabnya**. Tanpa mengobati penyebab, cairan akan kembali.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 17
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Keluarkan cairannya, lalu obati penyebabnya",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 18
+   },
+   "pengantar": [
+    {
+     "teks": "Pungsi pleura (**torakosentesis**) menolong sekaligus menegakkan diagnosis. Tusuk **di tepi atas iga**, karena pembuluh dan saraf berjalan di tepi bawah. Batasi **1–1,5 liter** sekali pungsi, dan hentikan bila pasien batuk atau nyeri dada.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    }
+   ],
+   "kepala": [
+    "Keadaan",
+    "Dosis atau tindakan",
+    "Catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Oksigen",
+      "Target SpO₂ ≥94%",
+      "Sambil menyiapkan pungsi"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Lidokain 2% (anestesi lokal)",
+      "Infiltrasi 5–10 mL, maks **4,5 mg/kg** (≤300 mg)",
+      "Bius sampai pleura parietal, aspirasi dulu sebelum menyuntik"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Torakosentesis",
+      "Maks 1–1,5 L sekali, dituntun USG",
+      "Sela iga 7–9 garis skapula atau aksila posterior, pasien duduk"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Selang dada (WSD)",
+      "Sela iga 4–5, depan garis aksila media",
+      "Untuk **empiema, hemotoraks**, atau pH cairan <7,2"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Bila TB",
+      "OAT 2RHZE/4RH sesuai berat badan",
+      "Sama seperti TB paru, 6 bulan"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Bila empiema",
+      "Seftriakson 2 g IV/hari + metronidazol 500 mg IV tiap 8 jam",
+      "2–6 minggu, wajib disertai drainase"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Bila gagal jantung",
+      "Furosemid 20–40 mg IV",
+      "Pungsi hanya bila sangat sesak"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Bila keganasan",
+      "Pleurodesis atau kateter menetap",
+      "Oleh spesialis, untuk mencegah kambuh"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 18
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Lidokain 2% berisi **20 mg/mL**. Untuk pasien 50 kg, batasnya 225 mg atau sekitar 11 mL.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 18
+    }
+   },
+   "acuan": "Acuan dosis: BTS (penyakit pleura), ATS/IDSA 2019, label lidokain"
+  },
+  "penanganan": {
+   "judul": "Kurangi sesak, kirim cairan, rujuk untuk penyebab",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 19
+   },
+   "urutan": [
+    {
+     "teks": "Dudukkan, beri oksigen, dan pastikan sisi yang sakit lewat pemeriksaan dan rontgen.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Cek risiko perdarahan. Jelaskan tindakan dan minta persetujuan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Lakukan torakosentesis steril, lebih aman dengan USG.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Catat warna: jernih kekuningan (transudat), keruh (infeksi), merah (kanker, trauma, TB), putih susu (kilotoraks).",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Kirim cairan bersama sampel darah untuk menghitung **kriteria Light**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Rontgen setelah tindakan bila sesak, batuk, atau nyeri baru.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Rujuk untuk mencari penyebab dan drainase lanjutan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Semua efusi masif setelah sesak berkurang, serta empiema, hemotoraks, curiga keganasan, dan cairan yang cepat terbentuk lagi.",
+      "src": {
+       "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+       "hal": 19
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Edema paru reekspansi",
+     "alasan": "Paru yang lama kolaps mengembang terlalu cepat, kapilernya bocor. Alasan dibatasi 1,5 L",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Pneumotoraks",
+     "alasan": "Jarum mengenai paru",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Perdarahan",
+     "alasan": "Arteri interkostal tertusuk bila masuk di tepi bawah iga",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Empiema, penebalan pleura",
+     "alasan": "Fibrin menetap dan mengurung paru",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Gangguan jantung",
+     "alasan": "Mediastinum terdorong, darah balik ke jantung berkurang",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 19
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Satu sisi dada **putih seluruhnya**: lihat trakea. Terdorong menjauh = efusi masif. Tertarik mendekat = kolaps paru. Jangan menusuk paru yang kolaps.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 19
+    }
+   }
+  }
+ }
+}

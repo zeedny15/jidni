@@ -1,0 +1,586 @@
+{
+ "id": "pneumonia",
+ "nama": "Pneumonia dan bronkopneumonia",
+ "skdi": "4A",
+ "modul": 2,
+ "urut": 4,
+ "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+ "hal": [
+  20,
+  25
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Pneumonia mengisi alveolus dengan cairan radang",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 20
+   },
+   "paragraf": [
+    {
+     "teks": "Pneumonia adalah infeksi akut **parenkim paru** yang membuat alveolus terisi cairan, sel radang, dan kuman. **Karena** alveolus adalah tempat pertukaran gas, pasien bisa kekurangan oksigen.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Berdasarkan sebarannya, **pneumonia lobaris** memenuhi satu lobus, sedangkan **bronkopneumonia** berupa bercak-bercak di sekitar bronkiolus. Bronkopneumonia lebih sering pada anak dan lansia.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Penyebab tersering pada semua usia adalah **Streptococcus pneumoniae**. Setelah itu H. influenzae, kuman atipik seperti Mycoplasma, dan virus. Pada bayi, virus terutama RSV lebih dominan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Bila didapat di masyarakat disebut **CAP**. Bila muncul ≥48 jam setelah dirawat disebut **HAP**, dan kumannya lebih kebal.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 20
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Bronkitis berhenti di saluran napas, pneumonia sampai ke **alveolus**. Karena itu pneumonia bisa membuat hipoksia dan harus diobati.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 20
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Pneumonia lobaris di lobus tengah kanan (panah)",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 20
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila batuk demam disertai napas cepat",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 21
+   },
+   "paragraf": [
+    {
+     "teks": "Pada dewasa, ceritanya demam, batuk berdahak, dan nyeri dada saat menarik napas. Pada lansia, gejalanya bisa hanya **bingung atau tidak mau makan**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 21
+     }
+    },
+    {
+     "teks": "Pada anak, tanda paling berguna adalah **napas cepat**. Batasnya: ≥60×/menit (usia <2 bulan), ≥50 (2–11 bulan), dan ≥40 (1–5 tahun). Hitung selama 1 menit penuh saat anak tenang.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 21
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Demam, batuk, dahak purulen atau berkarat",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Sesak, nyeri dada pleuritik",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Usia lanjut, merokok, diabetes, PPOK, sulit menelan",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Napas cepat, retraksi, SpO₂ turun",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Redup, fremitus meningkat, **ronki basah halus**, napas bronkial",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Rontgen toraks: infiltrat, konsolidasi, air bronchogram",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Darah lengkap, ureum. Kultur dahak dan darah bila berat",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Dewasa: hitung **CURB-65**",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Anak: tidak bisa minum, sianosis, SpO₂ <90%, kejang, retraksi berat",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk + demam + napas cepat + ronki setempat. Rontgen dengan infiltrat baru memastikannya.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 21
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Streptococcus pneumoniae",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 21
+     }
+    },
+    {
+     "teks": ", penyebab tersering",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 21
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Alveolus terisi eksudat sehingga darah lewat tanpa oksigen",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 22
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Kuman turun",
+     "teks": "Mikroaspirasi dari orofaring saat pertahanan melemah.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Makrofag kalah",
+     "teks": "Sitokin dilepas dan neutrofil dipanggil ke alveolus.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Kapiler bocor",
+     "teks": "Plasma, fibrin, dan sel darah masuk ke alveolus.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Konsolidasi",
+     "teks": "Udara digantikan eksudat, paru menjadi padat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Shunt",
+     "teks": "Darah melewati alveolus tanpa udara, PaO₂ turun.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Semua temuan bisa dijelaskan dari alveolus yang padat. Jaringan padat menghantarkan getaran lebih baik, **maka** fremitus meningkat dan terdengar napas bronkial. Udara diganti cairan, **maka** perkusi redup. Alveolus yang lengket terbuka mendadak saat inspirasi, **maka** terdengar ronki halus.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "teks": "Pada pneumonia lobaris, perubahannya berurutan: **kongesti** (1–2 hari), **hepatisasi merah** (eritrosit dan fibrin), **hepatisasi kelabu** (eritrosit hancur, tersisa neutrofil), lalu **resolusi** saat makrofag membersihkan sisa.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "teks": "Darah yang melewati alveolus padat tidak mendapat oksigen. Ini disebut **shunt**. **Itulah sebabnya** pada kasus berat, oksigen biasa hanya sedikit menolong.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Paru padat di rontgen, redup saat diperkusi, dan ronki saat didengar adalah **satu kejadian yang sama**: alveolus terisi cairan radang.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 22
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Alveolus normal berisi udara. Pada pneumonia, ruang putih ini terisi eksudat",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 22
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Kuman dibunuh, oksigen dijaga, demam diturunkan",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 23
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Kasus ringan, dugaan utama pneumokokus",
+     "obat": "Amoksisilin",
+     "alasan": "**Merusak dinding sel bakteri** sehingga kuman pecah. Dosisnya dibuat tinggi supaya tetap mengalahkan pneumokokus yang mulai kebal.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Rawat inap atau punya komorbid",
+     "obat": "Ampisilin-sulbaktam atau seftriakson",
+     "alasan": "Keduanya merusak dinding sel, tetapi **jangkauan kumannya lebih luas**. Diberikan lewat vena supaya kadarnya cepat tinggi.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Kemungkinan kuman atipik",
+     "obat": "Azitromisin",
+     "alasan": "Mycoplasma tidak punya dinding sel, jadi kebal terhadap amoksisilin. Azitromisin bekerja di **ribosom**, sehingga celah ini tertutup.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Anak dengan pneumonia berat",
+     "obat": "Tambahan gentamisin",
+     "alasan": "Gentamisin membunuh **bakteri Gram negatif** lewat ribosom 30S. Digabung ampisilin yang membuka dinding sel, kerjanya saling menguatkan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Sesak dan SpO₂ turun",
+     "obat": "Oksigen",
+     "alasan": "Alveolus terisi eksudat. Oksigen **menaikkan difusi di alveolus yang masih sehat** sambil menunggu antibiotik bekerja.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 23
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Beta-laktam menyerang **dinding sel**, azitromisin menyerang **ribosom**. Digabung agar kuman tipikal dan atipikal sama-sama terkena.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 23
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Pilih antibiotik berdasarkan berat dan tempat rawat",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 24
+   },
+   "pengantar": [
+    {
+     "teks": "**CURB-65** (1 poin tiap butir): Confusion, Ureum >7 mmol/L (setara ureum >42 mg/dL), Respirasi ≥30, tekanan darah (Blood pressure) <90/≤60, usia ≥65. Skor **0–1 rawat jalan, 2 rawat inap, ≥3 berat**. Antibiotik diberikan segera, minimal 5 hari dan pasien sudah stabil.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 24
+     }
+    }
+   ],
+   "kepala": [
+    "Kondisi",
+    "Pilihan dan dosis",
+    "Catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Dewasa, rawat jalan, tanpa komorbid",
+      "**Amoksisilin 1 g 3×/hari**, atau doksisiklin 100 mg 2×/hari",
+      "Azitromisin 500 mg lalu 250 mg/hari hanya bila resistansi lokal rendah"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Dewasa, rawat jalan, ada komorbid",
+      "Amoksisilin-klavulanat 625 mg 3×/hari atau 875/125 mg 2×/hari, **ditambah** azitromisin 500 mg hari 1 lalu 250 mg/hari",
+      "Atau levofloksasin 750 mg 1×/hari. Singkirkan TB dulu, karena bisa menyamarkannya"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Dewasa, rawat inap",
+      "Ampisilin-sulbaktam 1,5–3 g IV tiap 6 jam atau seftriakson 1–2 g IV/hari, **ditambah** azitromisin 500 mg/hari",
+      "Ganti ke oral saat stabil 48–72 jam"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Anak, tidak berat",
+      "**Amoksisilin 40–45 mg/kg/dosis 2×/hari**, 5 hari, maks 1 g/dosis",
+      "Bila tidak membaik 48–72 jam atau curiga atipik: tambah azitromisin 10 mg/kg/hari, 5 hari"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Anak, berat (1 bulan–15 tahun)",
+      "Ampisilin 50 mg/kg IV tiap 8 jam + gentamisin 7,5 mg/kg IV 1×/hari",
+      "Bila gagal: seftriakson 80 mg/kg/hari, maks 4 g"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Suportif",
+      "Oksigen, parasetamol, cairan",
+      "Target SpO₂ ≥94%, pada PPOK 88–92%"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 24
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Nilai ulang dalam **48–72 jam**. Bila belum membaik, pikirkan kuman kebal, empiema, TB, atau diagnosis yang keliru.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 24
+    }
+   },
+   "acuan": "Acuan dosis: ATS/IDSA 2019 (dewasa), WHO AWaRe dan MSF 2026 (anak)"
+  },
+  "penanganan": {
+   "judul": "Ukur beratnya, beri antibiotik cepat, lalu evaluasi",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 25
+   },
+   "urutan": [
+    {
+     "teks": "Ukur frekuensi napas, SpO₂, tekanan darah, dan kesadaran.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Beri oksigen bila SpO₂ <94%.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Hitung CURB-65 pada dewasa, atau cari tanda bahaya pada anak.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Beri dosis pertama antibiotik **sebelum merujuk** bila kasusnya berat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Jaga cairan, nutrisi, dan mobilisasi dini.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Evaluasi 48–72 jam: demam, frekuensi napas, dan nafsu makan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Rontgen ulang 6 minggu kemudian pada usia >50 tahun atau perokok, untuk mencari tumor.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Cegah dengan vaksin pneumokokus, influenza, Hib, dan berhenti merokok.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "CURB-65 ≥2, SpO₂ <92%, bayi <2 bulan, anak dengan tanda bahaya, efusi, atau gagal terapi 48–72 jam.",
+      "src": {
+       "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+       "hal": 25
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Efusi, empiema",
+     "alasan": "Radang mencapai pleura. Curigai bila demam menetap dan paru redup",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Abses paru",
+     "alasan": "Jaringan mati membentuk rongga nanah. Dahak banyak dan berbau",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Sepsis",
+     "alasan": "Kuman dan sitokin beredar, tekanan darah turun",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "ARDS",
+     "alasan": "Radang meluas ke seluruh paru, kapiler bocor di mana-mana",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Gagal napas",
+     "alasan": "Shunt luas ditambah otot napas yang lelah",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 25
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Untuk pneumonia, **frekuensi napas** adalah tanda yang paling murah dan paling sering terlupakan. Hitung satu menit penuh.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 25
+    }
+   }
+  }
+ }
+}

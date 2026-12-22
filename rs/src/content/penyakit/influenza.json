@@ -1,0 +1,558 @@
+{
+ "id": "influenza",
+ "nama": "Influenza",
+ "skdi": "4A",
+ "modul": 1,
+ "urut": 1,
+ "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+ "hal": [
+  2,
+  7
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Influenza bukan sekadar pilek biasa",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 2
+   },
+   "paragraf": [
+    {
+     "teks": "Influenza adalah infeksi akut saluran napas oleh **virus influenza**. Bedanya dengan pilek biasa ada pada awal dan beratnya. Pilek muncul pelan dan hanya di hidung, sedangkan influenza **datang mendadak dan membuat seluruh badan sakit**.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Penyebabnya virus RNA dari keluarga Orthomyxoviridae, terutama **tipe A dan B**. Permukaannya punya dua protein penting. **Hemaglutinin (H)** dipakai untuk menempel ke sel, dan **neuraminidase (N)** dipakai untuk melepas virus baru. Karena itulah namanya H1N1 atau H3N2.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Dua protein ini sering berubah. Perubahan kecil disebut **drift**, sehingga vaksin perlu diperbarui tiap tahun. Perubahan besar disebut **shift** dan hanya terjadi pada tipe A, **maka** tipe A bisa menimbulkan pandemi.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Virus menular lewat droplet saat batuk atau bersin. Gejala muncul 1–4 hari setelah terpapar.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 2
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Virus menempel dengan H dan keluar dengan N. Ingat ini, karena **obatnya nanti menghambat N**.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 2
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Virus influenza (galur 1918) di mikroskop elektron. Tonjolan di tepinya adalah H dan N.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 2
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila demam mendadak disertai pegal seluruh badan",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 3
+   },
+   "paragraf": [
+    {
+     "teks": "Pasien biasanya bisa menyebut kapan sakitnya mulai, misalnya \"tadi siang masih sehat, malamnya langsung menggigil\". **Awal yang mendadak** ini petunjuk terkuat.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 3
+     }
+    },
+    {
+     "teks": "Kecurigaan makin kuat bila orang di sekitarnya sakit serupa atau sedang musim flu. **Karena** gejalanya khas, diagnosis cukup dari klinis. Tes baru dilakukan bila hasilnya mengubah tindakan, misalnya pada pasien rawat inap.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 3
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Demam ≥38 °C mendadak, menggigil",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Batuk kering, nyeri tenggorok, pilek",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Nyeri otot, sakit kepala, lemas berat",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Anak bisa disertai muntah atau diare",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Tampak sakit, faring merah, mata berair",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Paru biasanya **bersih**. Bila ada ronki, pikirkan pneumonia",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Tidak rutin. Bila perlu: tes antigen cepat atau RT-PCR swab",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Rontgen toraks bila sesak, ronki, atau SpO₂ turun",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Sesak, SpO₂ <94%, nyeri dada, bingung",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Membaik lalu **demam lagi**: curiga infeksi bakteri sekunder",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Demam mendadak + batuk + pegal seluruh badan, apalagi ada kontak yang sakit. Waspadai juga dengue, karena awalnya mirip.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 3
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Rontgen influenza H1N1. Foto dibuat hanya bila curiga pneumonia.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 3
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Satu virus di epitel membuat seluruh badan sakit",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 4
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Menempel",
+     "teks": "Hemaglutinin berikatan dengan **asam sialat** di sel epitel saluran napas.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Berkembang",
+     "teks": "Virus masuk ke sel lalu memperbanyak RNA-nya di inti sel.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Keluar",
+     "teks": "**Neuraminidase** memotong ikatan sehingga virus baru lepas dan menyebar.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Epitel rusak",
+     "teks": "Sel bersilia mati dan lepas, sehingga lendir tidak tersapu.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Sitokin naik",
+     "teks": "Interferon, IL-6, dan TNF masuk ke darah dan memicu gejala sistemik.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Gejala influenza berasal dari dua sumber. Yang pertama **kerusakan lokal**. Karena epitel bersilia rusak, saraf batuk jadi terbuka dan terangsang, **maka** muncul batuk kering dan nyeri tenggorok.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Yang kedua **respons imun**. Sitokin mencapai hipotalamus sehingga suhu tubuh dinaikkan, lalu mencapai otot sehingga terasa pegal. **Itu sebabnya** badan sakit semua, padahal virusnya hanya ada di saluran napas.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Kerusakan silia punya akibat lanjutan. Bakteri seperti pneumokokus dan S. aureus tidak tersapu keluar, **sehingga** mudah turun ke paru. Inilah asal pneumonia sekunder yang muncul saat pasien tampak mulai membaik.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk berasal dari epitel yang rusak, sedangkan demam dan pegal berasal dari sitokin. Virus paling banyak di 48 jam pertama, **jadi antivirus harus cepat**.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 4
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Epitel bersilia trakea normal. Lapisan inilah yang rusak saat influenza.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 4
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Setiap obat menjawab satu keluhan pasien",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 5
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Demam, pegal, sakit kepala",
+     "obat": "Parasetamol",
+     "alasan": "Sitokin membuat prostaglandin di otak naik, sehingga suhu tubuh dinaikkan. Parasetamol **menghambat pembentukan prostaglandin** itu, maka demam turun dan pegal berkurang.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Virus terus berkembang pada pasien berat atau berisiko",
+     "obat": "Oseltamivir",
+     "alasan": "Virus baru butuh neuraminidase untuk lepas dari sel. Oseltamivir **mengunci neuraminidase**, sehingga virus tertahan dan tidak menyebar ke sel lain.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Batuk kering sampai tidak bisa tidur",
+     "obat": "Dekstrometorfan",
+     "alasan": "Obat ini **menaikkan ambang pusat batuk** di medula, sehingga iritasi kecil tidak lagi memicu batuk. Tidak dipakai bila dahak banyak, karena dahak harus keluar.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Sesak dan SpO₂ turun",
+     "obat": "Oksigen",
+     "alasan": "Paru yang meradang sulit mengambil oksigen. Menambah kadar oksigen yang dihirup **menaikkan tekanan oksigen di alveolus**, sehingga lebih banyak yang masuk ke darah.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 5
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Parasetamol mengurus **gejala**, oseltamivir mengurus **virus**. Keduanya tidak saling menggantikan.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 5
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Sebagian besar cukup simptomatik, yang berisiko diberi oseltamivir",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 6
+   },
+   "pengantar": [
+    {
+     "teks": "Karena tubuh umumnya sembuh sendiri dalam 5–7 hari, terapi utama adalah istirahat, cairan, dan penurun demam. **Oseltamivir** diberikan bila pasien sakit berat, dirawat, atau berisiko tinggi: anak <2 tahun, usia ≥65 tahun, ibu hamil, atau punya penyakit kronis.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 6
+     }
+    }
+   ],
+   "kepala": [
+    "Obat",
+    "Dewasa",
+    "Anak",
+    "Kapan dan catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Parasetamol",
+      "500–1.000 mg tiap 6–8 jam, maks 4 g/hari",
+      "10–15 mg/kg tiap 4–6 jam, maks 60 mg/kg/hari",
+      "Untuk demam dan nyeri. **Jangan aspirin** pada anak dan remaja karena risiko sindrom Reye"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Oseltamivir",
+      "75 mg 2×/hari selama 5 hari",
+      "≤15 kg: 30 mg · >15–23 kg: 45 mg · >23–40 kg: 60 mg · >40 kg: 75 mg. Semua 2×/hari, 5 hari. Usia <1 tahun: 3 mg/kg 2×/hari",
+      "Paling baik dalam **48 jam**. Pasien berat tetap diberi walau lewat 48 jam. CrCl 31–60: 30 mg 2×/hari"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Dekstrometorfan",
+      "15 mg 2–3×/hari",
+      "Tidak dianjurkan ≤6 tahun",
+      "Hanya bila batuk kering mengganggu tidur"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Oksigen",
+      "Nasal kanul 1–5 L/menit",
+      "Sesuai SpO₂",
+      "Bila SpO₂ <94%, lalu rujuk"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Antibiotik",
+      "Tidak diberikan",
+      "Tidak diberikan",
+      "Hanya bila ada bukti infeksi bakteri sekunder"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 6
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Influenza disebabkan virus, **maka antibiotik tidak berguna**. Berikan oseltamivir pada yang berat atau berisiko, tanpa menunggu hasil tes.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 6
+    }
+   },
+   "acuan": "Acuan dosis: CDC (antivirus influenza), PPK Kemenkes, MSF Clinical Guidelines"
+  },
+  "penanganan": {
+   "judul": "Pulangkan yang ringan, awasi yang berisiko",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 7
+   },
+   "urutan": [
+    {
+     "teks": "Nilai dulu beratnya: frekuensi napas, SpO₂, kesadaran, dan kemampuan minum.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Bila ringan, rawat di rumah dengan istirahat, cairan cukup, dan parasetamol.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Bila berisiko tinggi atau berat, mulai **oseltamivir segera**.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Cegah penularan: masker, etika batuk, cuci tangan, dan istirahat di rumah sampai 24 jam bebas demam tanpa obat.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Minta kontrol bila demam lebih dari 3 hari, sesak, atau memburuk setelah sempat membaik.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Cegah tahun berikutnya dengan **vaksin influenza tiap tahun**, terutama lansia, ibu hamil, tenaga kesehatan, dan penderita penyakit kronis.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Sesak atau SpO₂ <94%, tidak bisa minum, kesadaran turun, bayi <6 bulan, atau curiga pneumonia.",
+      "src": {
+       "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+       "hal": 7
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Pneumonia bakteri",
+     "alasan": "Silia rusak, sehingga bakteri turun ke paru. Khasnya demam muncul lagi setelah membaik",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Pneumonia virus",
+     "alasan": "Virus sendiri mencapai alveolus. Sesak memburuk cepat dalam 1–3 hari",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Otitis media, sinusitis",
+     "alasan": "Mukosa bengkak menutup saluran, lalu cairan terinfeksi",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Miokarditis, miositis",
+     "alasan": "Virus dan peradangan mengenai otot jantung atau otot rangka",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Eksaserbasi",
+     "alasan": "Asma, PPOK, dan gagal jantung bisa kambuh karena inflamasi",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Komplikasi yang paling mematikan adalah pneumonia. **Demam yang kembali setelah membaik** jangan dianggap flu yang kambuh.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 7
+    }
+   }
+  }
+ }
+}

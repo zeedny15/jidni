@@ -1,0 +1,563 @@
+{
+ "id": "asma",
+ "nama": "Asma bronkial",
+ "skdi": "4A",
+ "modul": 3,
+ "urut": 1,
+ "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+ "hal": [
+  2,
+  7
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Asma adalah saluran napas yang terlalu peka",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 2
+   },
+   "paragraf": [
+    {
+     "teks": "Asma adalah penyakit **inflamasi kronik saluran napas** yang membuat bronkus terlalu peka. Akibatnya muncul mengi, sesak, dada berat, dan batuk yang **hilang timbul**, dengan hambatan aliran udara yang berubah-ubah.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Kata kuncinya adalah **bervariasi dan reversibel**. Hari ini sesak, besok bisa normal. Sifat inilah yang membedakannya dari PPOK.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Asma muncul karena bakat dan lingkungan bertemu. **Faktor pejamu** berupa atopi dan riwayat keluarga. **Pencetusnya** antara lain tungau debu, bulu hewan, serbuk sari, udara dingin, asap, infeksi virus, olahraga, stres, serta obat seperti aspirin dan penyekat beta.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Tipe tersering adalah **asma alergi** yang mulai sejak kecil. Ada juga tipe non-alergi, asma akibat kerja, dan asma dengan obesitas.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 2
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Walau pasien sedang tidak sesak, **radangnya tetap ada**. Karena itu asma tidak cukup diobati dengan pelega saja.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 2
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Kiri: bronkus normal. Kanan: bronkus asma yang bengkak, menyempit, dan berisi lendir",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 2
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila mengi dan sesak datang berulang",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 3
+   },
+   "paragraf": [
+    {
+     "teks": "Pola adalah segalanya. Gejala asma **berulang, memburuk malam atau dini hari, dan ada pencetusnya**. Semakin banyak ciri ini, semakin kuat diagnosisnya.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 3
+     }
+    },
+    {
+     "teks": "Bila pasien datang saat sehat, paru bisa terdengar normal, **sehingga** pemeriksaan fisik normal tidak menyingkirkan asma. Buktikan dengan **spirometri**: FEV1/FVC rendah, dan FEV1 naik ≥12% serta ≥200 mL setelah bronkodilator. Bila tidak ada, pantau APE (arus puncak ekspirasi) dua kali sehari.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 3
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Mengi, sesak, dada berat, batuk yang hilang timbul",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Memburuk malam, dini hari, olahraga, atau kena debu",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Atopi: eksim, rinitis alergi, riwayat keluarga",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Mengi ekspirasi, ekspirasi memanjang",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Bisa **normal** saat tidak kambuh",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Spirometri sebelum dan sesudah bronkodilator, atau variasi APE",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "Tes alergi, eosinofil. Rontgen untuk menyingkirkan yang lain",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Hanya bisa bicara per kata, gelisah, SpO₂ <90%",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      },
+      {
+       "teks": "**Silent chest**, mengantuk, atau bingung: ancaman henti napas",
+       "src": {
+        "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+        "hal": 3
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Gejala berulang + bervariasi + ada pencetus + membaik dengan bronkodilator = asma.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 3
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Inhaler dengan spacer. Cara pakai yang benar sama pentingnya dengan obatnya",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 3
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Alergen memicu sel mast, lalu eosinofil mempertahankan radang",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 4
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Sensitisasi",
+     "teks": "Alergen memicu sel Th2, IL-4 membuat sel B menghasilkan IgE.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Terpapar lagi",
+     "teks": "IgE di sel mast terikat silang oleh alergen.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Fase cepat",
+     "teks": "Histamin dan leukotrien keluar, otot polos berkontraksi dalam menit.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Fase lambat",
+     "teks": "IL-5 memanggil eosinofil, 4–8 jam kemudian sesak lagi.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Remodeling",
+     "teks": "Otot menebal dan membran basal menebal bila tidak diobati.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Lumen bronkus menyempit karena tiga hal: **otot polos berkontraksi, dinding bengkak, dan lendir menyumbat**. Pelega seperti salbutamol hanya mengatasi yang pertama. Dua sisanya adalah radang, **maka** perlu kortikosteroid.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Mengapa ekspirasi yang sulit? Saat ekspirasi, tekanan dada menekan bronkus yang sudah sempit, **sehingga** udara terjebak dan terdengar mengi. Udara yang terjebak membuat paru mengembang berlebihan, diafragma mendatar, dan napas terasa berat.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Bila radang dibiarkan bertahun-tahun, dinding bronkus menebal permanen. **Akibatnya**, sifat reversibelnya berkurang dan fungsi paru turun menetap.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pelega membuka otot, pengontrol memadamkan radang. **Pasien yang hanya memakai pelega tetap berisiko serangan berat.**",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 4
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Atas: dinding bronkus normal. Bawah: asma, dengan lendir tebal, sel radang, dan otot polos menebal",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 4
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Pelega membuka otot, pengontrol memadamkan radang",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 5
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Sesak dan mengi saat serangan",
+     "obat": "Salbutamol (bronkodilator)",
+     "alasan": "Pasien sesak karena otot bronkus mengerut. Salbutamol merangsang reseptor **beta-2**, sehingga otot kendur dan bronkus melebar **dalam beberapa menit**.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Gejala sering kambuh",
+     "obat": "Budesonid (steroid inhalasi)",
+     "alasan": "Kambuh terjadi karena radang menetap. Budesonid **menekan eosinofil dan sitokin** langsung di bronkus, sehingga bengkak, lendir, dan kepekaannya berkurang.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Butuh pelega sekaligus pengontrol",
+     "obat": "Budesonid-formoterol",
+     "alasan": "Formoterol membuka bronkus dengan cepat dan bertahan sekitar 12 jam. Budesonid ikut masuk setiap kali dipakai, sehingga **radang diobati bersamaan**.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "masalah": "Serangan sedang sampai berat",
+     "obat": "Prednisolon oral",
+     "alasan": "Obat hirup sulit mencapai bronkus yang tersumbat. Prednisolon **menekan radang lewat darah**, sehingga serangan cepat selesai dan tidak kambuh lagi.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 5
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Merasa lega setelah salbutamol bukan berarti sembuh. **Ototnya kendur, tetapi radangnya masih ada.**",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 5
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Semua pasien asma butuh steroid inhalasi, termasuk yang ringan",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 6
+   },
+   "pengantar": [
+    {
+     "teks": "GINA tidak lagi menganjurkan salbutamol saja tanpa steroid inhalasi (ICS). **Jalur 1** memakai satu inhaler **budesonid-formoterol 160/4,5 mcg** sebagai pelega sekaligus pengontrol untuk usia ≥12 tahun. **Jalur 2** memakai ICS harian ditambah salbutamol bila perlu.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 6
+     }
+    }
+   ],
+   "kepala": [
+    "Keadaan",
+    "Obat dan dosis",
+    "Catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Jalur 1, ringan (langkah 1–2)",
+      "Budesonid-formoterol 160/4,5 mcg, 1 hirup bila sesak",
+      "Maks 12 hirup/hari (dewasa)"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Jalur 1, sedang (langkah 3–4)",
+      "1 hirup 1–2×/hari, naik ke 2 hirup 2×/hari, **ditambah** 1 hirup bila sesak",
+      "Disebut MART: satu alat untuk dua fungsi"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Jalur 2",
+      "Budesonid 200–400 mcg/hari (anak 6–11 tahun: 100–200 mcg/hari) + salbutamol 100 mcg, 1–2 semprot bila perlu",
+      "Kumur setelah memakai ICS untuk mencegah kandidiasis"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Serangan ringan-sedang",
+      "**Salbutamol MDI + spacer 4–10 semprot tiap 20 menit** selama 1 jam, atau nebulisasi 2,5–5 mg",
+      "Bila tetap berat, anggap status asmatikus"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Steroid oral saat serangan",
+      "Prednisolon dewasa 40–50 mg/hari, 5–7 hari · Anak 1–2 mg/kg/hari, maks 40 mg, 3–5 hari",
+      "Tidak perlu diturunkan bertahap"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "sel": [
+      "Oksigen saat serangan",
+      "Target SpO₂ 93–95% · Anak 94–98%",
+      "Jangan berlebihan"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 6
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Sebelum menaikkan dosis, periksa dulu tiga hal: **cara pakai inhaler, kepatuhan, dan pencetus**. Sebagian besar kegagalan berasal dari sini.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 6
+    }
+   },
+   "acuan": "Acuan dosis: GINA, MSF Clinical Guidelines, PPK Kemenkes"
+  },
+  "penanganan": {
+   "judul": "Kendalikan jangka panjang, siapkan rencana saat kambuh",
+   "src": {
+    "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+    "hal": 7
+   },
+   "urutan": [
+    {
+     "teks": "Pastikan diagnosis dan nilai pencetusnya.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Nilai kontrol 4 minggu terakhir: gejala siang >2×/minggu, terbangun malam, pelega >2×/minggu, aktivitas terbatas. **0 = terkontrol, 1–2 = sebagian, 3–4 = tidak terkontrol.**",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Mulai ICS sesuai langkah, ajarkan inhaler, lalu minta pasien memperagakan.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Hindari pencetus dan berhenti merokok.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Beri **rencana aksi tertulis**: kapan menambah obat dan kapan ke IGD.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Kontrol 1–3 bulan. Bila terkontrol 3 bulan, turunkan satu langkah.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Setelah serangan, periksa ulang dalam 2–7 hari.",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Serangan berat, tidak membaik setelah 1 jam terapi, SpO₂ <90%, hamil dengan serangan, atau tidak terkontrol di langkah 4.",
+      "src": {
+       "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+       "hal": 7
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Status asmatikus",
+     "alasan": "Radang dan lendir menyumbat luas, tidak membaik dengan pelega",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Pneumotoraks",
+     "alasan": "Udara terjebak memecahkan alveolus",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Atelektasis",
+     "alasan": "Sumbatan lendir total, udara di belakangnya terserap",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Hambatan menetap",
+     "alasan": "Remodeling membuat dinding bronkus kaku",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "nama": "Efek obat",
+     "alasan": "Kandidiasis mulut (ICS), gemetar dan berdebar (salbutamol)",
+     "src": {
+      "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Tanda risiko kematian: pernah diintubasi, **salbutamol >1 kanister/bulan**, tidak memakai ICS, dan baru keluar dari IGD.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 3 - Obstruksi dan Aspirasi.pdf",
+     "hal": 7
+    }
+   }
+  }
+ }
+}

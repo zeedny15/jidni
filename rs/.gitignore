@@ -5,6 +5,4 @@ dist/
 materi/
 aset-mentah/
 __pycache__/
-# Sementara: menunggu izin pemilik, karena repo ini publik dan isinya teks lengkap PDF.
-# Dapat dibuat ulang kapan saja dengan scripts/ekstrak_pdf.py.
-src/content/
+*.tsbuildinfo

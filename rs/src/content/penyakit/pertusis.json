@@ -1,0 +1,554 @@
+{
+ "id": "pertusis",
+ "nama": "Pertusis",
+ "skdi": "4A",
+ "modul": 2,
+ "urut": 2,
+ "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+ "hal": [
+  8,
+  13
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Pertusis adalah batuk seratus hari akibat toksin",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 8
+   },
+   "paragraf": [
+    {
+     "teks": "Pertusis atau batuk rejan adalah infeksi saluran napas yang **sangat menular** oleh **Bordetella pertussis**, bakteri kokobasil Gram negatif. Kuman ini hanya hidup di manusia dan menempel pada silia.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Penularannya lewat droplet. Satu penderita bisa menulari sampai 80–90% orang serumah yang belum kebal. Masa inkubasinya **7–10 hari**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Kekebalan dari vaksin maupun infeksi **menurun setelah beberapa tahun**. Akibatnya, remaja dan orang dewasa bisa terkena dengan gejala ringan, lalu menulari bayi yang belum divaksin lengkap.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "**Bayi di bawah 6 bulan** adalah kelompok paling berbahaya, karena bisa langsung berhenti napas tanpa batuk khas.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 8
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Kumannya hanya menempel di silia. Yang membuat batuk hebat adalah **toksinnya**, jadi batuk tetap berlanjut walau kuman sudah mati.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 8
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Anak dengan serangan batuk pertusis",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Bordetella pertussis",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "pada pewarnaan Gram",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 8
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila batuk beruntun diakhiri bunyi whoop atau muntah",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 9
+   },
+   "paragraf": [
+    {
+     "teks": "Pertusis berjalan dalam 3 tahap. **Kataral (1–2 minggu)** mirip pilek biasa, padahal inilah masa paling menular. **Paroksismal (2–6 minggu)** ditandai batuk beruntun tanpa sempat menarik napas, lalu diakhiri tarikan napas berbunyi **whoop** dan muntah. **Konvalesen** adalah masa batuk berkurang perlahan selama berminggu-minggu.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 9
+     }
+    },
+    {
+     "teks": "Di antara serangan, anak tampak sehat dan parunya bersih. Kontras inilah petunjuknya.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 9
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Batuk ≥2 minggu, beruntun, makin berat malam hari",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Muntah setelah batuk, wajah merah atau biru",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Imunisasi DPT tidak lengkap, ada kontak yang batuk lama",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Perdarahan subkonjungtiva atau petekie wajah akibat batuk kuat",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Paru sering **bersih** di antara serangan",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Darah: leukositosis dengan **limfositosis absolut**",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "PCR usap nasofaring (terbaik <3 minggu) atau kultur (terbaik <2 minggu)",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Bayi dengan **henti napas**, sianosis, kejang, atau tidak mau minum",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Leukosit >100.000/mm³: risiko hipertensi pulmonal",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk ≥2 minggu + salah satu: batuk beruntun, whoop, atau muntah setelah batuk. Pada bayi, **apnea** saja sudah cukup untuk curiga.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 9
+    }
+   }
+  },
+  "patofisiologi": {
+   "judul": "Toksin melumpuhkan silia dan membuat saraf batuk terlalu peka",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 10
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Menempel",
+     "teks": "FHA dan pertaktin melekatkan kuman pada silia.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Silia rusak",
+     "teks": "Sitotoksin trakea mematikan sel bersilia.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Toksin pertusis",
+     "teks": "Mengunci protein Gi, sehingga cAMP dalam sel naik.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Lendir kental",
+     "teks": "Tidak tersapu, menumpuk, dan memicu batuk beruntun.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Whoop",
+     "teks": "Tarikan napas kuat melewati glotis yang sempit.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Karena silia lumpuh, satu-satunya cara membuang lendir kental adalah batuk. Toksin juga membuat saraf batuk lebih peka, **sehingga** satu pemicu kecil menghasilkan rentetan batuk tanpa jeda. Setelah udara di paru habis, pasien menarik napas sekuat tenaga dan terdengar **whoop**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "teks": "Toksin pertusis juga menghalangi limfosit masuk ke kelenjar limfe. **Akibatnya**, limfosit menumpuk di darah dan terjadi limfositosis. Ini tidak biasa untuk infeksi bakteri, jadi menjadi petunjuk yang berharga.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "teks": "Bayi belum punya tenaga untuk membuat whoop. Lendir justru menutup saluran napasnya, **maka** yang muncul adalah **apnea dan sianosis**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 10
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pada fase paroksismal toksin sudah bekerja. **Karena itu** antibiotik lebih berguna untuk menghentikan penularan daripada menghentikan batuk.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 10
+    }
+   }
+  },
+  "obat": {
+   "judul": "Antibiotik menghentikan penularan, perawatan menjaga napas",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 11
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Batuk beruntun, curiga pertusis",
+     "obat": "Azitromisin",
+     "alasan": "Menempel pada ribosom 50S sehingga **kuman tidak bisa membuat protein**. Kuman mati, toksin baru tidak dibuat, dan pasien berhenti menular setelah sekitar 5 hari.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 11
+     }
+    },
+    {
+     "masalah": "Tidak bisa memakai makrolida",
+     "obat": "Kotrimoksazol",
+     "alasan": "Dua obat ini memutus **pembuatan folat** di dua titik. Tanpa folat, bakteri tidak bisa membuat DNA.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 11
+     }
+    },
+    {
+     "masalah": "Membiru saat serangan batuk",
+     "obat": "Oksigen",
+     "alasan": "Selama batuk beruntun tidak ada udara yang masuk. Oksigen **menambah cadangan di paru**, sehingga otak dan jantung tidak kekurangan saat serangan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 11
+     }
+    },
+    {
+     "masalah": "Muntah setelah batuk dan sulit minum",
+     "obat": "Minum sedikit tapi sering, atau infus",
+     "alasan": "Lambung yang tidak penuh lebih jarang muntah, sehingga **cairan dan kalori tetap masuk**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 11
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk bisa berlanjut setelah antibiotik, **karena yang tersisa adalah kerusakan silia**, bukan kuman yang masih hidup.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 11
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Azitromisin adalah pilihan utama untuk semua usia",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 12
+   },
+   "pengantar": [
+    {
+     "teks": "Mulai antibiotik begitu dicurigai, tanpa menunggu hasil tes. Berikan bila batuk <3 minggu pada usia ≥1 tahun, atau <6 minggu pada **bayi dan ibu hamil**. Dosis pencegahan untuk kontak erat sama dengan dosis pengobatan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 12
+     }
+    }
+   ],
+   "kepala": [
+    "Obat",
+    "Dewasa",
+    "Anak",
+    "Kapan dan catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Azitromisin (pilihan utama)",
+      "500 mg hari 1, lalu 250 mg 1×/hari pada hari 2–5",
+      "<6 bulan: 10 mg/kg 1×/hari, 5 hari · ≥6 bulan: 10 mg/kg hari 1 (maks 500 mg), lalu 5 mg/kg hari 2–5 (maks 250 mg)",
+      "Hati-hati bila QT memanjang"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Eritromisin",
+      "500 mg 4×/hari, 14 hari",
+      "40–50 mg/kg/hari dibagi 4, 14 hari, maks 2 g/hari",
+      "Hindari pada bayi <1 bulan: risiko **stenosis pilorus**"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Klaritromisin",
+      "500 mg 2×/hari, 7 hari",
+      "≥1 bulan: 7,5 mg/kg 2×/hari, 7 hari",
+      "Alternatif makrolida"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Kotrimoksazol",
+      "960 mg (160/800) 2×/hari, 14 hari",
+      "≥2 bulan: trimetoprim 4 mg/kg 2×/hari, 14 hari",
+      "Bila tidak bisa makrolida. Hindari pada hamil aterm dan bayi <2 bulan"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Oksigen",
+      "Bila SpO₂ <94%",
+      "Saat serangan atau sianosis",
+      "Isap lendir perlahan, jangan memicu batuk"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 12
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "PPK 2014 mencantumkan kodein dan salbutamol. **Kodein kini dihindari pada anak** karena bisa menekan napas, dan salbutamol tidak terbukti bermanfaat.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 12
+    }
+   },
+   "acuan": "Acuan dosis: CDC (pertussis), MSF Clinical Guidelines (2024), PPK Kemenkes"
+  },
+  "penanganan": {
+   "judul": "Obati pasien, lindungi bayi di sekitarnya",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 13
+   },
+   "urutan": [
+    {
+     "teks": "Tentukan tempat rawat. Bayi **<3 bulan** sebaiknya selalu dirawat dan dimonitor 24 jam.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Beri azitromisin segera, ambil usap nasofaring bila ada.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "**Isolasi droplet sampai 5 hari** antibiotik. Tanpa antibiotik, isolasi 21 hari sejak batuk paroksismal.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Beri minum dan makan sedikit tapi sering, ulangi bila muntah.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Hindari pemicu serangan: asap, suara keras, dan tindakan yang tidak perlu.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Beri profilaksis kepada kontak serumah, terutama bila ada bayi atau ibu hamil trimester 3.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Laporkan kasus dan lengkapi imunisasi DPT. **Tdap saat hamil** melindungi bayi baru lahir.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Usia <3 bulan, apnea, sianosis, sesak, kejang, pneumonia, atau tidak bisa minum.",
+      "src": {
+       "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+       "hal": 13
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Apnea",
+     "alasan": "Lendir menutup napas dan pusat napas bayi belum matang",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Pneumonia",
+     "alasan": "Silia lumpuh, sehingga bakteri sekunder turun. Penyebab kematian utama",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Kejang, ensefalopati",
+     "alasan": "Otak kekurangan oksigen saat serangan batuk",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Akibat tekanan",
+     "alasan": "Perdarahan mata, hernia, patah iga, dan prolaps rektum karena batuk kuat",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Hipertensi pulmonal",
+     "alasan": "Leukosit yang sangat tinggi menyumbat pembuluh paru bayi",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 13
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Orang dewasa dengan **batuk lama yang tampak ringan** sering menjadi sumber penularan bagi bayi. Selalu tanyakan siapa yang batuk di rumah.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 13
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,591 @@
+{
+ "id": "tb-paru",
+ "nama": "Tuberkulosis paru",
+ "skdi": "4A",
+ "modul": 2,
+ "urut": 5,
+ "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+ "hal": [
+  26,
+  31
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "TB adalah infeksi lama yang bertahan di dalam granuloma",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 26
+   },
+   "paragraf": [
+    {
+     "teks": "Tuberkulosis (TB) paru adalah infeksi kronik oleh **Mycobacterium tuberculosis**. Kuman ini batang tahan asam, **karena** dinding selnya berlapis lilin (asam mikolat). Dinding ini pula yang membuatnya sulit dibunuh dan tumbuh sangat lambat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 26
+     }
+    },
+    {
+     "teks": "Penularannya lewat **udara**. Percik renik dari batuk bisa melayang berjam-jam di ruangan tertutup. Indonesia adalah negara dengan beban TB terbesar kedua di dunia.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 26
+     }
+    },
+    {
+     "teks": "Tidak semua yang terinfeksi menjadi sakit. Sekitar 90% berhasil menahan kuman dalam keadaan tidur, disebut **infeksi TB laten**. Sekitar 5–10% menjadi sakit sepanjang hidupnya.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 26
+     }
+    },
+    {
+     "teks": "Risiko sakit naik pada **HIV, diabetes, gizi buruk, perokok**, anak kecil, dan pengguna steroid lama.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 26
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "TB laten: ada kuman, tidak sakit, dan tidak menular. TB aktif: sakit dan **menular**. Obatnya pun berbeda.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 26
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "TB paru lanjut: infiltrat di kedua paru dan kavitas di lobus atas",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 26
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila batuk 2 minggu atau lebih",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 27
+   },
+   "paragraf": [
+    {
+     "teks": "Batuk ≥2 minggu di Indonesia harus dianggap **terduga TB** sampai terbukti bukan. Gejala lain adalah demam ringan sore hari, keringat malam, nafsu makan turun, dan berat badan turun. Gejala ini lambat, **sehingga** pasien sering datang terlambat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 27
+     }
+    },
+    {
+     "teks": "Pada HIV, batuk berapa pun lamanya sudah cukup untuk curiga. Pada anak, gejala lebih samar: berat badan tidak naik dalam 2 bulan, demam, batuk, atau lesu, ditambah **kontak dengan pasien TB**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 27
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Batuk ≥2 minggu, dahak, batuk darah",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Demam sore, keringat malam, berat badan turun",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Kontak serumah, HIV, diabetes",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Sering minimal. Ronki atau napas amforik di **apeks**",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Pada anak: kelenjar leher membesar",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "**Tes cepat molekuler (TCM)** dahak: uji utama, sekaligus mendeteksi resistan rifampisin",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Rontgen toraks, tes HIV, dan gula darah untuk semua pasien",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Batuk darah banyak, sesak berat, penurunan kesadaran",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      },
+      {
+       "teks": "Pernah putus obat atau kontak TB resistan obat",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 27
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Batuk ≥2 minggu → periksa TCM. **Jangan beri kuinolon** untuk batuk lama sebelum TB disingkirkan.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 27
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Kuman TB (batang merah) dalam dahak, pewarnaan tahan asam",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 27
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Imun mengurung kuman, tetapi pengurungan itu merusak paru",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 28
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Terhirup",
+     "teks": "Kuman mencapai alveolus dan dimakan makrofag.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Bertahan",
+     "teks": "Kuman mencegah fagosom menyatu dengan lisosom.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Granuloma",
+     "teks": "Sel T dan IFN-γ mengaktifkan makrofag untuk mengepung.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Kaseosa",
+     "teks": "Pusat granuloma mati, menyerupai keju. Kuman tertidur.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Kavitas",
+     "teks": "Saat imun turun, pusatnya mencair dan pecah ke bronkus.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Pada **infeksi primer**, kuman menetap di paru bagian tengah dan kelenjar hilus. Gabungan keduanya disebut kompleks Ghon. Setelah 2–8 minggu, imunitas seluler terbentuk dan tes tuberkulin menjadi positif.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "teks": "Bertahun-tahun kemudian, kuman bisa bangun lagi. **Reaktivasi** paling sering di **apeks paru**, karena rasio V/Q dan kadar oksigennya tinggi, padahal kuman TB sangat menyukai oksigen.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    },
+    {
+     "teks": "Pusat granuloma yang mencair keluar lewat bronkus dan meninggalkan rongga. Kuman lalu tumbuh jutaan di sana, **sehingga** pasien dengan kavitas paling menular. Bila kavitas mengikis pembuluh, terjadilah batuk darah.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Kuman ada yang aktif, ada yang tidur. **Karena itu** butuh beberapa obat sekaligus dan waktu minimal 6 bulan.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 28
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Tes tuberkulin: menilai adanya respons imun terhadap kuman TB",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 28
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Empat obat, empat sasaran kuman yang berbeda",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 29
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Kuman aktif membelah, penularan tinggi",
+     "obat": "Isoniazid (H)",
+     "alasan": "Menghalangi pembuatan **asam mikolat**, bahan dinding lilin kuman. Kuman yang aktif membelah cepat mati, sehingga penularan segera turun.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Kuman setengah tidur yang bisa membuat kambuh",
+     "obat": "Rifampisin (R)",
+     "alasan": "Memblokir **RNA polimerase**, sehingga kuman tidak bisa membuat protein walau hanya bangun sebentar. Inilah obat yang mencegah kekambuhan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Kuman bersembunyi di tempat asam",
+     "obat": "Pirazinamid (Z)",
+     "alasan": "Aktif justru pada **suasana asam** di dalam makrofag dan jaringan radang. Berkat obat ini, pengobatan bisa dipersingkat menjadi 6 bulan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Risiko kuman menjadi kebal",
+     "obat": "Etambutol (E)",
+     "alasan": "Menghambat pembuatan **arabinogalaktan** di dinding sel. Perannya melindungi obat lain bila ternyata kuman sudah kebal isoniazid.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 29
+     }
+    },
+    {
+     "masalah": "Kesemutan selama minum isoniazid",
+     "obat": "Vitamin B6 (piridoksin)",
+     "alasan": "Isoniazid menghabiskan vitamin B6 yang dibutuhkan saraf. Dengan **menggantinya**, neuropati bisa dicegah.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 29
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "H membunuh yang **aktif**, R membunuh yang **setengah tidur**, Z membunuh yang di **tempat asam**, dan E mencegah **resistansi**.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 29
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Enam bulan obat harian: 2 RHZE lalu 4 RH",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 30
+   },
+   "pengantar": [
+    {
+     "teks": "Tahap awal 2 bulan memakai 4 obat untuk menurunkan jumlah kuman dan mencegah resistansi. Tahap lanjutan 4 bulan memakai 2 obat untuk membunuh kuman yang tidur. Semua diminum **setiap hari** dengan pengawas (PMO). Bentuknya **KDT** berisi R150/H75/Z400/E275 mg, lalu R150/H75 mg.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    }
+   ],
+   "kepala": [
+    "Obat",
+    "Dosis harian",
+    "Efek samping dan catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "KDT dewasa",
+      "30–37 kg: 2 tablet · 38–54 kg: 3 tablet · 55–70 kg: 4 tablet · ≥71 kg: 5 tablet",
+      "Sekali sehari. Jumlah tablet sama di kedua tahap"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "KDT anak (R75/H50/Z150, lalu R75/H50)",
+      "5–7 kg: 1 tablet · 8–11 kg: 2 · 12–16 kg: 3 · 17–22 kg: 4 · 23–30 kg: 5",
+      "Tambah etambutol bila BTA positif, TB berat, atau HIV"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Rifampisin (R)",
+      "Dewasa 10 mg/kg · Anak 15 mg/kg, maks 600 mg",
+      "Urin merah tidak berbahaya. Menurunkan efek pil KB dan banyak obat lain"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Isoniazid (H)",
+      "Dewasa 5 mg/kg · Anak 10 mg/kg, maks 300 mg",
+      "Kesemutan. Cegah dengan **vitamin B6 10–25 mg/hari** pada yang berisiko"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Pirazinamid (Z)",
+      "Dewasa 25 mg/kg · Anak 35 mg/kg",
+      "Nyeri sendi karena asam urat naik"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Etambutol (E)",
+      "Dewasa 15 mg/kg · Anak 20 mg/kg",
+      "Penglihatan kabur atau **buta warna merah-hijau: hentikan**"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    },
+    {
+     "sel": [
+      "Pencegahan (TPT)",
+      "6H: isoniazid 5 mg/kg (anak 10 mg/kg), maks 300 mg/hari, 6 bulan",
+      "Untuk kontak serumah dan HIV **tanpa TB aktif**. Pilihan lain 3HP"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 30
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "R, H, dan Z bisa merusak hati. **Hentikan semua OAT** bila ikterus, SGOT/SGPT >3× disertai gejala, atau >5× tanpa gejala, lalu rujuk.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 30
+    }
+   },
+   "acuan": "Acuan dosis: WHO dan program TB nasional (pita berat KDT harian); dosis anak menurut IDAI"
+  },
+  "penanganan": {
+   "judul": "Pastikan diagnosis, minum obat sampai tuntas, lacak kontak",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 31
+   },
+   "urutan": [
+    {
+     "teks": "Periksa TCM. Bila resistan rifampisin, rujuk ke layanan TB resistan obat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Tes HIV dan gula darah, catat berat badan, lalu laporkan ke **SITB**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Mulai OAT sesuai berat badan dan tentukan PMO.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Pantau efek samping dan berat badan. Sesuaikan dosis bila berat badan berubah.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Periksa dahak ulang di **akhir bulan ke-2, ke-5, dan ke-6**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Masker, etika batuk, dan ventilasi rumah. Penularan turun tajam setelah sekitar 2 minggu obat yang tepat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "teks": "Periksa semua kontak serumah. Yang tidak sakit diberi **TPT**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "TB resistan obat, batuk darah masif, TB berat atau ekstraparu, efek samping berat, atau dahak tetap positif bulan ke-5.",
+      "src": {
+       "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+       "hal": 31
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Hemoptisis",
+     "alasan": "Kavitas mengikis arteri. Bila banyak, bahaya tersedak darah",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "Efusi pleura",
+     "alasan": "Reaksi imun terhadap kuman di pleura",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "Pneumotoraks",
+     "alasan": "Kavitas atau bula pecah ke rongga pleura",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "TB milier, meningitis",
+     "alasan": "Kuman menyebar lewat darah, terutama pada anak dan HIV",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "Sekuele",
+     "alasan": "Fibrosis, bronkiektasis, dan kor pulmonale walau sudah sembuh",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    },
+    {
+     "nama": "TB resistan obat",
+     "alasan": "Kuman yang tersisa menjadi kebal akibat putus obat",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 31
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pasien biasanya merasa sehat di bulan ke-2, dan di situlah banyak yang berhenti. **Jelaskan sejak awal** bahwa kuman yang tidur masih ada.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 31
+    }
+   }
+  }
+ }
+}

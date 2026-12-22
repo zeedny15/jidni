@@ -1,0 +1,561 @@
+{
+ "id": "faringitis",
+ "nama": "Faringitis akut",
+ "skdi": "4A",
+ "modul": 1,
+ "urut": 2,
+ "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+ "hal": [
+  8,
+  13
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Faringitis adalah radang tenggorok, dan kebanyakan karena virus",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 8
+   },
+   "paragraf": [
+    {
+     "teks": "Faringitis akut adalah peradangan mukosa faring yang membuat tenggorok nyeri, terutama saat menelan. Keluhannya sederhana, tetapi penyebabnya harus dibedakan **karena** pengobatannya berbeda.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Sebagian besar disebabkan **virus**: rhinovirus, adenovirus, influenza, atau Epstein-Barr. Jenis ini sembuh sendiri dalam beberapa hari.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Bakteri terpenting adalah Streptococcus pyogenes atau **streptokokus grup A (GAS)**. Porsinya sekitar 20–30% pada anak dan 5–15% pada dewasa. Bakteri ini diburu karena bisa memicu **demam reumatik**.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Penyebab lain lebih jarang, misalnya jamur Candida pada pasien imun rendah dan Corynebacterium diphtheriae yang membentuk selaput.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 8
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pertanyaan utamanya selalu sama: **ini virus atau streptokokus grup A?** Jawabannya menentukan perlu atau tidaknya antibiotik.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 8
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Faringitis streptokokus grup A: tonsil membesar dengan eksudat putih",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Letak faring di belakang hidung, mulut, dan laring",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 8
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai streptokokus bila demam, bernanah, tetapi tidak batuk",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 9
+   },
+   "paragraf": [
+    {
+     "teks": "Virus menyerang banyak tempat sekaligus, **jadi** biasanya disertai batuk, pilek, suara serak, atau mata merah. GAS hanya menetap di faring, **maka** pasien tidak batuk, tetapi tenggoroknya sangat nyeri dan demam tinggi.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 9
+     }
+    },
+    {
+     "teks": "Perbedaan ini dirangkum dalam **skor Centor**, masing-masing 1 poin: suhu >38 °C, tidak batuk, kelenjar leher depan nyeri, dan tonsil bengkak atau bereksudat. Versi McIsaac menambah 1 poin untuk usia 3–14 tahun dan mengurangi 1 poin untuk usia ≥45 tahun.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 9
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Nyeri tenggorok mendadak dan nyeri menelan",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Tanya batuk dan pilek. Bila ada, lebih mungkin virus",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Riwayat demam reumatik pada pasien atau keluarga",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Faring merah, eksudat, petekie palatum",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Kelenjar leher **depan** nyeri. Bila leher belakang dan limpa membesar, pikirkan Epstein-Barr",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Skor 0–1: tanpa tes dan tanpa antibiotik",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Skor ≥2: tes antigen cepat GAS atau kultur bila tersedia",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Sulit membuka mulut, suara bergumam, uvula terdorong: abses",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      },
+      {
+       "teks": "Air liur menetes, stridor: epiglotitis. **Jangan ditekan spatel**",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 9
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Tidak batuk + demam + eksudat + kelenjar leher depan nyeri. Makin banyak yang cocok, makin mungkin streptokokus.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 9
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Petekie di palatum lunak, tanda yang mendukung infeksi GAS",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 9
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Kuman menempel, imun melawan, lalu antibodi bisa salah sasaran",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 10
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Menempel",
+     "teks": "Protein M membuat GAS melekat ke epitel dan sulit difagosit.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Merusak",
+     "teks": "Streptolisin dan enzim kuman merusak sel mukosa.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Radang lokal",
+     "teks": "Bradikinin dan prostaglandin merangsang ujung saraf.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Eksudat",
+     "teks": "Neutrofil, sel mati, dan kuman berkumpul menjadi nanah.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Antibodi",
+     "teks": "Antibodi terhadap protein M terbentuk dalam 2–3 minggu.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Nyeri menelan muncul karena mediator radang menurunkan ambang saraf nyeri. Setiap kali otot faring berkontraksi, mukosa yang bengkak tertekan, **sehingga** terasa sakit. Radang lalu mengalir ke kelenjar limfe terdekat, **maka** leher depan ikut nyeri.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "teks": "Bagian terpenting justru terjadi setelah tenggorok sembuh. Protein M mirip dengan protein di jantung, sendi, dan otak. **Akibatnya**, antibodi yang dibuat untuk kuman ikut menyerang jaringan sendiri. Proses ini disebut **mimikri molekuler** dan menghasilkan demam reumatik.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "teks": "Pada ginjal mekanismenya berbeda. Kompleks antigen-antibodi mengendap di glomerulus, **sehingga** timbul glomerulonefritis.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 10
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Antibiotik diberikan bukan hanya untuk nyeri tenggorok. **Tujuan utamanya mencegah demam reumatik**, dan masih efektif bila dimulai dalam 9 hari.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 10
+    }
+   }
+  },
+  "obat": {
+   "judul": "Nyeri diredakan, streptokokus dihabiskan",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 11
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Nyeri menelan dan demam",
+     "obat": "Parasetamol",
+     "alasan": "Radang menghasilkan prostaglandin yang membuat saraf lebih peka. Parasetamol **menurunkan prostaglandin**, sehingga pasien bisa makan dan minum lagi.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 11
+     }
+    },
+    {
+     "masalah": "Curiga atau terbukti streptokokus grup A",
+     "obat": "Penisilin atau amoksisilin",
+     "alasan": "Bakteri butuh dinding sel untuk hidup. Obat ini **menghalangi pembentukan dinding sel**, sehingga bakteri pecah. Dengan kuman habis, demam reumatik bisa dicegah.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 11
+     }
+    },
+    {
+     "masalah": "Khawatir pasien tidak patuh 10 hari",
+     "obat": "Benzatin penisilin G suntik",
+     "alasan": "Isinya penisilin yang **dilepas perlahan dari otot** selama berminggu-minggu. Satu suntikan menggantikan 10 hari minum obat.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 11
+     }
+    },
+    {
+     "masalah": "Alergi penisilin",
+     "obat": "Azitromisin atau eritromisin",
+     "alasan": "Strukturnya berbeda dari penisilin. Obat ini menempel pada **ribosom 50S** bakteri dan menghentikan pembuatan protein, sehingga kuman berhenti berkembang.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 11
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Parasetamol membuat nyaman, **penisilin mencegah demam reumatik**. Karena itu antibiotik tetap dihabiskan walau nyeri sudah hilang.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 11
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Semua diberi pereda nyeri, antibiotik hanya untuk yang curiga GAS",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 12
+   },
+   "pengantar": [
+    {
+     "teks": "Skor 0–1 cukup simptomatik. Skor ≥2 atau tes positif diberi antibiotik. **Penisilin tetap pilihan utama** karena GAS jarang kebal dan obat ini terbukti menurunkan demam reumatik. Hindari amoksisilin bila curiga Epstein-Barr, karena sering memicu ruam.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 12
+     }
+    }
+   ],
+   "kepala": [
+    "Obat",
+    "Dewasa",
+    "Anak",
+    "Kapan dan catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Parasetamol",
+      "500–1.000 mg tiap 6–8 jam, maks 4 g/hari",
+      "10–15 mg/kg tiap 4–6 jam",
+      "Untuk semua pasien"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Benzatin penisilin G IM",
+      "1,2 juta U dosis tunggal",
+      "<30 kg: 600.000 U · ≥30 kg: 1,2 juta U",
+      "Pilihan bila khawatir pasien tidak patuh. **Hanya IM, tidak boleh IV**"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Amoksisilin oral",
+      "500 mg 3×/hari (PPK), atau 1 g 1×/hari",
+      "50 mg/kg/hari dibagi 2–3, maks 1 g/hari",
+      "Selama 10 hari. Habiskan walau sudah membaik"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Penisilin V oral",
+      "500 mg 2×/hari",
+      "<27 kg: 250 mg 2–3×/hari",
+      "Selama 10 hari"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Azitromisin",
+      "500 mg 1×/hari, 3 hari",
+      "20 mg/kg 1×/hari, 3 hari, maks 500 mg",
+      "Bila **alergi penisilin**"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 12
+     }
+    },
+    {
+     "sel": [
+      "Eritromisin",
+      "500 mg 4×/hari, 10 hari",
+      "40–50 mg/kg/hari dibagi 4",
+      "Alternatif bila alergi. Sering membuat mual"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 12
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Lama terapi oral adalah **10 hari**, karena tujuannya menghabiskan kuman, bukan hanya menghilangkan nyeri.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 12
+    }
+   },
+   "acuan": "Acuan dosis: PPK Kemenkes, IDSA (faringitis GAS), MSF Clinical Guidelines"
+  },
+  "penanganan": {
+   "judul": "Hitung skor, obati seperlunya, lalu awasi komplikasi",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 13
+   },
+   "urutan": [
+    {
+     "teks": "Singkirkan dulu kegawatan: stridor, air liur menetes, sulit membuka mulut, atau selaput keabuan.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Hitung **skor Centor/McIsaac**.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Skor 0–1: beri pereda nyeri, kumur air garam hangat, minum cukup, dan makanan lunak.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Skor ≥2: lakukan tes bila ada. Bila tidak ada, pertimbangkan antibiotik, terutama pada anak dan pasien dengan riwayat demam reumatik.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Jelaskan bahwa pasien GAS tidak lagi mudah menular setelah sekitar 24 jam antibiotik.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "teks": "Kontrol bila tidak membaik dalam 48–72 jam atau muncul nyeri sendi, sesak, atau urin seperti teh.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Abses, gangguan jalan napas, curiga difteri, tidak bisa minum, atau curiga demam reumatik.",
+      "src": {
+       "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+       "hal": 13
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Abses peritonsil",
+     "alasan": "Infeksi menembus kapsul tonsil. Khasnya trismus dan uvula terdorong",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Demam reumatik",
+     "alasan": "Mimikri molekuler, 2–3 minggu kemudian. Mengenai jantung, sendi, otak, dan kulit",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Glomerulonefritis",
+     "alasan": "Kompleks imun di glomerulus. Urin gelap, bengkak, tekanan darah naik",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Otitis media, sinusitis",
+     "alasan": "Infeksi menjalar lewat tuba Eustachius dan muara sinus",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    },
+    {
+     "nama": "Scarlet fever",
+     "alasan": "Toksin eritrogenik GAS menimbulkan ruam kasar dan lidah stroberi",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 13
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Nyeri tenggorok bisa hilang tanpa antibiotik, tetapi **katup jantung yang rusak tidak bisa kembali**. Itulah alasan GAS harus dikenali.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 13
+    }
+   }
+  }
+ }
+}

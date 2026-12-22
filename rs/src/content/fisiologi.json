@@ -1,0 +1,644 @@
+{
+ "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+ "halaman": [
+  {
+   "no": 1,
+   "judul": "Fisiologi Pernapasan",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 1
+   },
+   "paragraf": [
+    {
+     "teks": "Setiap sel butuh energi, dan untuk membuatnya sel memakai O₂ lalu membuang CO₂. Masalahnya, sel berada jauh di dalam tubuh. **Karena itu** udara harus dibawa masuk, ditukar dengan darah, lalu diantar sampai ke jaringan.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 1
+     }
+    },
+    {
+     "teks": "Modul ini mengikuti perjalanan itu dari hidung sampai otak. Setiap halaman menjawab pertanyaan yang muncul dari halaman sebelumnya, jadi bacalah berurutan.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 1
+     }
+    }
+   ],
+   "label": [
+    "JIDNI RS",
+    "Fisiologi Pernapasan",
+    "Jalan napas",
+    "Alveolus",
+    "Ventilasi",
+    "Tekanan",
+    "Volume",
+    "Difusi",
+    "O₂",
+    "CO₂",
+    "Kendali",
+    "Rontgen toraks PA normal. Foto: Mikael Häggström, Wikimedia Commons (CC0)"
+   ]
+  },
+  {
+   "no": 2,
+   "judul": "Udara dibersihkan dulu sebelum sampai ke paru",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 2
+   },
+   "paragraf": [
+    {
+     "teks": "Udara luar itu kering, dingin, dan berdebu, padahal jaringan paru sangat tipis dan rapuh. **Karena itu**, sejak di hidung udara **disaring, dihangatkan, dan dilembapkan**, lalu mengalir lewat faring, laring, dan trakea.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Dinding trakea ditopang **cincin tulang rawan berbentuk C** supaya tidak kolaps. Lapisan dalamnya punya sel goblet yang membuat lendir dan **silia** yang menyapunya ke atas. Jadi, debu yang lolos dari hidung terjebak lendir, lalu didorong ke faring untuk ditelan atau dibatukkan.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Trakea kemudian bercabang dua. Bronkus kanan **lebih lebar, pendek, dan tegak**, sehingga benda asing yang teraspirasi lebih sering masuk ke kanan. Makin ke ujung, tulang rawan menghilang dan tinggal otot polos. **Akibatnya**, bronkiolus mudah menyempit, seperti pada asma.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 2
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Semua bagian ini hanya **mengantar** udara, belum menukar gas, sehingga disebut **zona konduksi**. Lalu, di mana gas ditukar?",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 2
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Paru manusia asli, tampak hilus",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 2
+     }
+    },
+    {
+     "teks": "Mikroskop: epitel bersilia trakea",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 2
+     }
+    }
+   ],
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan; foto paru: Baruah ranuj, Wikimedia Commons (CC BY-SA 4.0), dipotong",
+   "label": [
+    "Rongga hidung",
+    "Lubang hidung",
+    "Rongga mulut",
+    "Laring",
+    "Bronkus kanan",
+    "Paru kanan",
+    "Faring",
+    "Trakea",
+    "Bronkus kiri",
+    "Paru kiri",
+    "Diafragma"
+   ]
+  },
+  {
+   "no": 3,
+   "judul": "Di ujung cabang ada alveolus, tempat gas ditukar",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 3
+   },
+   "paragraf": [
+    {
+     "teks": "Saluran napas bercabang sekitar **23 kali**. Kira-kira 16 cabang pertama hanya mengantar udara. Setelah itu, mulai dari **bronkiolus respiratorius**, dindingnya mulai ditumbuhi alveolus. Dari sinilah **zona respirasi** dimulai.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 3
+     }
+    },
+    {
+     "teks": "Kenapa harus bercabang sebanyak itu? Karena pertukaran gas butuh permukaan yang luas. Ratusan juta alveolus membentuk permukaan sekitar **70 m²**, dan hampir seluruhnya diselimuti kapiler. Jadi udara dan darah bertemu di area yang besar sekaligus.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 3
+     }
+    },
+    {
+     "teks": "Selain luas, jaraknya juga harus dekat. **Maka** dindingnya dibentuk **sel tipe I** yang sangat pipih, sehingga tebal membran respirasi hanya sekitar **0,5 µm**. Di sela-selanya ada **sel tipe II** penghasil surfaktan dan **makrofag** yang memakan debu yang masih lolos.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 3
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Alveolus itu **luas, tipis, dan kaya kapiler**, jadi cocok untuk menukar gas. Tapi alveolus tidak punya otot untuk menarik udara. Siapa yang menariknya?",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 3
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Mikroskop: jaringan paru asli, ruang putih adalah alveolus",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 3
+     }
+    }
+   ],
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan",
+   "label": [
+    "Bronkiolus terminal",
+    "Otot polos",
+    "Sakus alveolus",
+    "Duktus",
+    "alveolus",
+    "Pori alveolus",
+    "Arteri pulmonalis (miskin O₂)",
+    "Vena pulmonalis (kaya O₂)",
+    "Bronkiolus respiratorius",
+    "Alveolus",
+    "Kapiler"
+   ]
+  },
+  {
+   "no": 4,
+   "judul": "Udara masuk karena dada membesar",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 4
+   },
+   "paragraf": [
+    {
+     "teks": "Paru tidak bisa mengembang sendiri, jadi yang bekerja adalah otot di sekitarnya. Saat **inspirasi**, saraf frenikus (C3–C5) membuat **diafragma** berkontraksi dan turun. Bersamaan dengan itu, **interkostal eksterna** mengangkat iga.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Karena rongga dada membesar, paru ikut membesar. Menurut **hukum Boyle**, bila volume naik maka tekanan turun. **Akibatnya**, tekanan alveolus turun sekitar 1 mmHg di bawah atmosfer. Udara mengalir dari tekanan tinggi ke rendah, **maka udara masuk**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 4
+     }
+    },
+    {
+     "teks": "Setelah itu otot relaksasi. Paru yang elastis mengecil sendiri seperti balon, volumenya turun, tekanannya naik sekitar 1 mmHg di atas atmosfer, **sehingga udara keluar**. Itu sebabnya **ekspirasi tenang bersifat pasif**. Otot perut dan interkostal interna baru dipakai saat ekspirasi kuat, misalnya ketika batuk atau olahraga.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Bukan udara yang mendorong dada membesar. **Dada membesar dulu, baru udara masuk.** Tapi paru tidak menempel langsung ke dada, jadi kenapa bisa ikut?",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 4
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Kiri: diafragma turun, dada melebar. Kanan: diafragma naik, dada mengecil.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 4
+     }
+    }
+   ],
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan",
+   "label": [
+    "Urutan inspirasi: otot kontraksi → volume dada naik → tekanan alveolus turun → udara masuk. Ekspirasi tinggal dibalik."
+   ]
+  },
+  {
+   "no": 5,
+   "judul": "Pleura menjaga paru tetap mengembang",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 5
+   },
+   "paragraf": [
+    {
+     "teks": "Paru selalu ingin mengempis karena elastis, sedangkan dinding dada cenderung mengembang keluar. Dua tarikan yang berlawanan ini bertemu di **rongga pleura**. **Akibatnya**, tekanan di sana lebih rendah dari atmosfer, sekitar **−4 mmHg**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "teks": "Tekanan negatif ini bekerja seperti isapan yang membuat paru selalu mengikuti gerakan dada. **Jadi**, kalau pleura bocor dan udara masuk, isapannya hilang dan paru langsung mengempis. Inilah **pneumotoraks**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 5
+     }
+    },
+    {
+     "teks": "Ada satu ancaman lagi dari dalam. Alveolus dilapisi air, dan **tegangan permukaan** air menarik dindingnya untuk menutup. Menurut **hukum Laplace (P = 2T/r)**, alveolus kecil paling mudah kolaps. **Karena itu** sel tipe II membuat **surfaktan** yang menurunkan tegangan tersebut. Bayi prematur belum punya cukup surfaktan, **maka** alveolusnya kolaps dan ia sesak (NRDS).",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 5
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Tekanan pleura negatif menahan paru dari luar, surfaktan menahan alveolus dari dalam. Karena paru sudah bisa mengembang, sekarang kita hitung **berapa udaranya**.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 5
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Tekanan dalam mmHg, dibandingkan dengan atmosfer",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 5
+     }
+    }
+   ],
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan",
+   "label": [
+    "Otot interkostal",
+    "Paru",
+    "Pleura",
+    "Diafragma",
+    "Rongga pleura",
+    "Pleura parietal",
+    "Pleura viseral",
+    "Tekanan atmosfer (0)",
+    "Dinding dada",
+    "Transpulmonal +4",
+    "Intrapleura −4",
+    "Intra-alveolus 0"
+   ]
+  },
+  {
+   "no": 6,
+   "judul": "Tidak semua udara yang masuk ikut ditukar",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 6
+   },
+   "paragraf": [
+    {
+     "teks": "Sekali napas biasa, sekitar **500 mL** udara masuk. Ini disebut **volume tidal**. Kalau butuh lebih, kamu masih punya cadangan inspirasi dan ekspirasi. Namun, sekuat apa pun kamu menghembuskan napas, selalu ada **volume residu** yang tertinggal, **sehingga** alveolus tidak pernah kosong.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "teks": "Dari 500 mL tadi, sekitar **150 mL** hanya berhenti di zona konduksi. Udara ini tidak bertemu kapiler, **maka** disebut **ruang rugi anatomis**. Jadi yang sampai ke alveolus hanya 350 mL. Dikali 12 napas per menit, **ventilasi alveolar = 4,2 L/menit**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 6
+     }
+    },
+    {
+     "teks": "**Karena** ruang rugi itu tetap, napas cepat dan dangkal jadi boros. Contohnya 250 mL × 24 kali: totalnya sama-sama 6 L/menit, tetapi yang sampai ke alveolus hanya (250 − 150) × 24 = **2,4 L/menit**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 6
+     }
+    }
+   ],
+   "tabel": [
+    {
+     "kepala": [
+      "Volume / kapasitas",
+      "mL",
+      "Artinya"
+     ],
+     "baris": [
+      {
+       "sel": [
+        "Volume tidal (VT)",
+        "**500**",
+        "napas biasa"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 6
+       }
+      },
+      {
+       "sel": [
+        "Cadangan inspirasi (IRV)",
+        "**3.100**",
+        "tarikan maksimal"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 6
+       }
+      },
+      {
+       "sel": [
+        "Cadangan ekspirasi (ERV)",
+        "**1.200**",
+        "hembusan maksimal"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 6
+       }
+      },
+      {
+       "sel": [
+        "Residu (RV)",
+        "**1.200**",
+        "selalu tersisa"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 6
+       }
+      },
+      {
+       "sel": [
+        "Kapasitas vital (VC)",
+        "**4.800**",
+        "VT + IRV + ERV"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 6
+       }
+      },
+      {
+       "sel": [
+        "Residu fungsional (FRC)",
+        "**2.400**",
+        "ERV + RV"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 6
+       }
+      },
+      {
+       "sel": [
+        "Total paru (TLC)",
+        "**6.000**",
+        "semuanya"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 6
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Napas **dalam dan pelan** lebih efisien daripada cepat dan dangkal. Udara segar kini sudah di alveolus, jadi saatnya masuk ke darah.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 6
+    }
+   },
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan. Angka rata-rata pria dewasa; TLC wanita sekitar 4.200 mL"
+  },
+  {
+   "no": 7,
+   "judul": "O₂ masuk dan CO₂ keluar karena beda tekanan",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 7
+   },
+   "paragraf": [
+    {
+     "teks": "Gas berpindah tanpa energi, cukup dengan **difusi** dari tekanan tinggi ke rendah. Darah yang tiba di paru sudah dipakai jaringan, **jadi** O₂-nya tinggal 40 mmHg. Di alveolus ada 104 mmHg, **maka O₂ masuk ke darah**. CO₂ sebaliknya, 45 di darah dan 40 di alveolus, **sehingga CO₂ keluar**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Selisih CO₂ hanya 5 mmHg, tapi tetap cukup karena CO₂ berdifusi sekitar **20 kali lebih mudah** daripada O₂. **Itu sebabnya**, saat membran menebal (edema, fibrosis), yang lebih dulu terganggu adalah O₂.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 7
+     }
+    },
+    {
+     "teks": "Difusi baru berguna kalau udara (V) dan darah (Q) bertemu. **Rasio V/Q** normalnya sekitar **0,8**. Ada darah tanpa udara disebut **shunt**, ada udara tanpa darah disebut **ruang rugi**, misalnya emboli paru. **Karena itu**, pembuluh di area yang kurang oksigen menyempit agar darah pindah ke area yang lebih baik.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "tabel": [
+    {
+     "kepala": [
+      "Tekanan parsial (mmHg)",
+      "Alveolus",
+      "Darah datang",
+      "Arah"
+     ],
+     "baris": [
+      {
+       "sel": [
+        "O₂",
+        "**104**",
+        "40",
+        "masuk ke darah"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 7
+       }
+      },
+      {
+       "sel": [
+        "CO₂",
+        "40",
+        "**45**",
+        "keluar ke alveolus"
+       ],
+       "src": {
+        "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+        "hal": 7
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "O₂ kini sudah di darah. Masalahnya, O₂**sulit larut dalam plasma**, jadi harus ada yang mengangkutnya.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 7
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Di paru: panah ungu O₂ masuk ke darah, panah hitam CO₂ keluar ke alveolus.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 7
+     }
+    }
+   ],
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan"
+  },
+  {
+   "no": 8,
+   "judul": "Hemoglobin mengikat O₂ di paru dan melepasnya di jaringan",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 8
+   },
+   "paragraf": [
+    {
+     "teks": "Hanya sekitar 1,5% O₂ yang larut di plasma. **Maka** sisanya, **±98,5%**, diikat **hemoglobin**. Satu Hb membawa 4 O₂. Begitu O₂ pertama menempel, bentuk Hb berubah sehingga yang berikutnya lebih mudah menempel. **Karena kerja sama ini**, kurvanya berbentuk **huruf S**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Bagian atas kurva datar. **Artinya**, walau PO₂ turun dari 100 ke 60, saturasi masih sekitar 90%. Ini cadangan aman. Namun di bawah 60 kurvanya curam, **sehingga** sedikit penurunan saja membuat saturasi anjlok. Di jaringan (PO₂ 40), saturasi turun ke sekitar 75%, jadi seperempat O₂ dilepas ke sel.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 8
+     }
+    },
+    {
+     "teks": "Jaringan yang aktif menghasilkan lebih banyak CO₂, asam, dan panas. Ketiganya, ditambah **2,3-BPG**, membuat Hb melonggarkan pegangannya, **sehingga** kurva **bergeser ke kanan** dan O₂ lebih banyak dilepas. Pengaruh CO₂ dan asam ini disebut **efek Bohr**.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 8
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Jaringan yang paling sibuk otomatis mendapat O₂ paling banyak. Setelah O₂ dipakai, sel menghasilkan CO₂. Bagaimana cara membuangnya?",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 8
+    }
+   },
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan",
+   "label": [
+    "Geser kanan = gampang lepas. CO₂ naik, H⁺ naik, suhu naik, 2,3-BPG naik. Kebalikannya geser ke kiri, seperti Hb janin yang memegang O₂ lebih kuat."
+   ]
+  },
+  {
+   "no": 9,
+   "judul": "CO₂ pulang ke paru dalam bentuk bikarbonat",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 9
+   },
+   "paragraf": [
+    {
+     "teks": "CO₂ dari sel masuk ke eritrosit. Di sana enzim **karbonat anhidrase** menggabungkannya dengan air, lalu hasilnya terurai menjadi H⁺ dan **bikarbonat**. Bikarbonat mudah larut, **karena itu** jadi bentuk angkut utama.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 9
+     }
+    },
+    {
+     "teks": "Bikarbonat lalu keluar ke plasma. Karena muatan negatif keluar, Cl⁻ masuk sebagai gantinya supaya tetap seimbang. Inilah **pergeseran klorida**. Sementara itu, H⁺ yang tertinggal diikat Hb agar darah tidak terlalu asam.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 9
+     }
+    },
+    {
+     "teks": "Sesampainya di paru, Hb mengikat O₂ dan melepas H⁺ serta CO₂ (**efek Haldane**). **Akibatnya** reaksi berbalik, CO₂ terbentuk lagi, berdifusi ke alveolus, lalu dihembuskan.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 9
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Makin banyak CO₂ tertahan, makin banyak H⁺, **maka darah makin asam**. Jadi napas juga mengatur pH, dan otak harus terus memantaunya.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 9
+    }
+   },
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan",
+   "label": [
+    "1. Terikat Hb, ±20%",
+    "2. Sebagai HCO₃⁻, ±70%",
+    "3. Larut plasma, 7–10%",
+    "CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻",
+    "Di jaringan reaksi berjalan ke kanan. Di paru reaksi berbalik ke kiri. Keduanya dipercepat karbonat anhidrase di eritrosit."
+   ]
+  },
+  {
+   "no": 10,
+   "judul": "Otak mengatur napas, terutama lewat CO₂",
+   "src": {
+    "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+    "hal": 10
+   },
+   "paragraf": [
+    {
+     "teks": "Kamu tidak perlu ingat untuk bernapas karena **medula oblongata** membuat ritmenya. Kelompok dorsal (**DRG**) menerima info dari reseptor, sedangkan kelompok ventral (**VRG**) menjaga irama dan menggerakkan otot napas. Lalu **pons** menghaluskan peralihan antara tarik dan hembus.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "teks": "Pemicu utamanya bukan kekurangan O₂, melainkan **kenaikan CO₂**. CO₂ menembus sawar darah otak dan menjadi H⁺, **sehingga kemoreseptor sentral** terangsang. **Akibatnya** napas jadi lebih cepat dan dalam, CO₂ terbuang, dan pH kembali normal. Setelah normal, rangsangnya berhenti.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 10
+     }
+    },
+    {
+     "teks": "O₂ punya penjaga sendiri, yaitu **kemoreseptor perifer** di badan karotis dan aorta. Penjaga ini baru bereaksi kuat bila **PaO₂ di bawah 60 mmHg**, tepat saat kurva Hb mulai curam. Ia juga peka terhadap kenaikan H⁺.",
+     "src": {
+      "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+      "hal": 10
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Otak memberi perintah → diafragma turun → tekanan turun → udara masuk → O₂ berdifusi → Hb mengantar → sel memakai O₂ → CO₂ pulang sebagai bikarbonat → dihembuskan → otak memantau lagi.",
+    "label": "Satu napas utuh",
+    "src": {
+     "pdf": "JIDNI RS 0 - Fisiologi Pernapasan.pdf",
+     "hal": 10
+    }
+   },
+   "kredit": "Gambar: OpenStax, Anatomy & Physiology (CC BY-NC-SA 4.0), sebagian label diterjemahkan",
+   "label": [
+    "Pons",
+    "Medula",
+    "Pusat pneumotaksik (pons)",
+    "Pusat apneustik (pons)",
+    "Kelompok ventral (VRG)",
+    "Kelompok dorsal (DRG)",
+    "Otot bantu napas",
+    "Interkostal interna",
+    "Interkostal eksterna",
+    "Diafragma"
+   ]
+  }
+ ]
+}

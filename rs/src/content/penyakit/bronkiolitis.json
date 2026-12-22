@@ -1,0 +1,583 @@
+{
+ "id": "bronkiolitis",
+ "nama": "Bronkiolitis akut",
+ "skdi": "3B",
+ "modul": 2,
+ "urut": 3,
+ "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+ "hal": [
+  14,
+  19
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Bronkiolitis menyumbat saluran napas terkecil pada bayi",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 14
+   },
+   "paragraf": [
+    {
+     "teks": "Bronkiolitis akut adalah infeksi virus pada **bronkiolus**, saluran napas kecil berdiameter kurang dari 2 mm. Penyakit ini khas pada anak **di bawah 2 tahun**, paling sering usia 2–6 bulan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Penyebab utamanya **respiratory syncytial virus (RSV)**. Penyebab lain adalah rhinovirus, metapneumovirus, parainfluenza, dan adenovirus. Penularan terjadi lewat droplet dan tangan yang terkontaminasi.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Mengapa bayi? Karena bronkiolus mereka sangat sempit dan belum punya jalur ventilasi cadangan yang baik. **Akibatnya**, sedikit lendir sudah cukup menyumbat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Risiko berat ada pada bayi prematur, usia <3 bulan, serta yang punya penyakit jantung bawaan, penyakit paru kronik, atau imun rendah.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 14
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Bayi + pilek + mengi **pertama kali** = pikirkan bronkiolitis, bukan asma.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 14
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Rontgen anak dengan RSV: corakan perihilar bertambah di kedua sisi (panah)",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 14
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila bayi pilek lalu sesak dan mengi pertama kali",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 15
+   },
+   "paragraf": [
+    {
+     "teks": "Penyakit dimulai seperti pilek biasa selama 1–3 hari. Setelah itu batuk bertambah, napas menjadi cepat, dan terdengar mengi. Gejala **memuncak pada hari ke-3 sampai ke-5**, lalu membaik perlahan dalam 1–2 minggu.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 15
+     }
+    },
+    {
+     "teks": "Waktu ini penting saat edukasi. Bila bayi datang pada hari ke-2, orang tua harus tahu bahwa besok **mungkin lebih berat**. Tanyakan juga banyaknya minum, karena bayi bernapas lewat hidung dan akan sulit menyusu bila tersumbat.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 15
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Usia <2 tahun, didahului pilek 1–3 hari",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Minum berkurang, popok lebih jarang basah",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Prematur, penyakit jantung, atau paparan asap rokok",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Napas cepat, cuping hidung, retraksi",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Mengi dan **ronki halus** di kedua paru",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Diagnosis klinis, tidak perlu lab atau rontgen rutin",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Pantau SpO₂. Rontgen bila berat atau diagnosis ragu",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "**Apnea**, sianosis, SpO₂ <92%, lemas",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Minum kurang dari setengah biasanya, merintih",
+       "src": {
+        "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Usia <2 tahun + pilek + napas cepat + mengi/ronki di kedua paru. Bila mengi **berulang**, pikirkan asma.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 15
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Ilustrasi RSV, virus penyebab utama",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 15
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Saluran kecil tersumbat, udara terjebak, oksigen turun",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 16
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "RSV masuk",
+     "teks": "Virus turun dari hidung ke bronkiolus dalam beberapa hari.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Epitel mati",
+     "teks": "Sel bersilia rusak dan terkelupas ke lumen.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Sumbatan",
+     "teks": "Edema, lendir, dan sel mati mengisi lumen yang sempit.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Udara terjebak",
+     "teks": "Masuk bisa, keluar sulit. Paru mengembang berlebihan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Hipoksemia",
+     "teks": "Sebagian alveolus kolaps, rasio V/Q terganggu.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Mengi pada bronkiolitis berasal dari **sumbatan lendir dan edema**, bukan dari kontraksi otot polos. Perbedaan ini menjelaskan pengobatannya. **Karena** otot polos bukan penyebab utama, bronkodilator seperti salbutamol biasanya tidak menolong.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "teks": "Saat inspirasi, bronkiolus sedikit melebar sehingga udara masih bisa masuk. Saat ekspirasi bronkiolus menyempit, **maka** udara terjebak dan dada tampak menggembung. Bila sumbatan total, udara di belakangnya diserap dan alveolus kolaps (atelektasis).",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "teks": "Bayi mengimbanginya dengan bernapas lebih cepat. Lama-lama ototnya lelah, **sehingga** CO₂ naik. Napas yang tiba-tiba **melambat** adalah tanda kelelahan, bukan perbaikan.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Masalahnya adalah **sumbatan mekanis**. Yang dibutuhkan bayi adalah hidung bersih, oksigen, dan cairan sampai epitelnya pulih.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 16
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Bronkiolus menuju alveolus, lokasi sumbatan pada bronkiolitis",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 16
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Yang ditolong adalah sumbatan dan kekurangan oksigen",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 17
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Hidung tersumbat, sulit menyusu",
+     "obat": "NaCl 0,9% tetes hidung",
+     "alasan": "Bayi bernapas lewat hidung. Cairan garam **mengencerkan lendir** sehingga mudah diisap, lalu bayi bisa bernapas sambil menyusu.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Sesak dan SpO₂ di bawah 92%",
+     "obat": "Oksigen",
+     "alasan": "Sebagian alveolus tersumbat. Oksigen tambahan **memperkaya udara di alveolus yang masih terbuka**, sehingga darah tetap cukup oksigen.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Minum sedikit, napas cepat",
+     "obat": "Cairan lewat pipa atau infus",
+     "alasan": "Napas cepat menguapkan air dan membuat bayi mudah tersedak. Cairan **mencegah dehidrasi dan lendir mengental**.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Demam dan rewel",
+     "obat": "Parasetamol",
+     "alasan": "**Menurunkan demam**, sehingga kebutuhan oksigen berkurang dan bayi lebih tenang.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Mengi, orang tua meminta diuap",
+     "obat": "Salbutamol tidak rutin",
+     "alasan": "Salbutamol melemaskan otot polos, padahal sumbatannya **lendir dan edema**. Karena sasarannya berbeda, manfaatnya biasanya tidak ada.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 17
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Bronkodilator membuka **otot**, sedangkan bayi ini tersumbat **lendir**. Itulah bedanya dengan asma.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 17
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Terapinya suportif, sebagian besar obat tidak membantu",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 18
+   },
+   "pengantar": [
+    {
+     "teks": "Tidak ada obat yang mempercepat sembuhnya. **Yang menyelamatkan adalah oksigen dan cairan.** Tabel ini juga memuat obat yang tidak dianjurkan, supaya kamu tidak salah memberi.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    }
+   ],
+   "kepala": [
+    "Terapi",
+    "Dosis atau cara",
+    "Kapan dan catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Oksigen",
+      "Bila SpO₂ <92% atau sesak berat",
+      "Nasal kanul 0,5–2 L/menit, naikkan ke HFNC atau CPAP bila perlu"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Cairan",
+      "80–100 mL/kg/hari, tambah 20–25 mL/kg/hari bila demam tinggi",
+      "Oral sedikit tapi sering. Bila sesak berat: pipa nasogastrik atau IV"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "NaCl 0,9% tetes hidung",
+      "Beberapa tetes tiap lubang hidung sebelum menyusu",
+      "Lalu isap perlahan. Efeknya nyata karena bayi bernapas lewat hidung"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Parasetamol",
+      "10–15 mg/kg tiap 4–6 jam",
+      "Bila demam atau rewel"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Salbutamol",
+      "**Tidak rutin.** Percobaan bila berat: 100 mcg/semprot, 2–3 semprot dengan spacer, ulang 2× tiap 30 menit",
+      "Hentikan bila tidak ada perbaikan"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Steroid, antibiotik",
+      "**Tidak dianjurkan**",
+      "Antibiotik hanya bila ada pneumonia bakteri atau sepsis"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Nirsevimab (pencegahan RSV)",
+      "<5 kg: 50 mg · ≥5 kg: 100 mg IM, 1 dosis",
+      "Untuk bayi menjelang musim RSV, bila tersedia"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 18
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "SKDI-nya **3B**: kenali, beri oksigen dan cairan, lalu rujuk. Jangan menunda rujukan karena mencoba banyak nebulisasi.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 18
+    }
+   },
+   "acuan": "Acuan dosis: MSF Clinical Guidelines (bronchiolitis), AAP, CDC (nirsevimab)"
+  },
+  "penanganan": {
+   "judul": "Pastikan bayi bernapas dan minum",
+   "src": {
+    "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+    "hal": 19
+   },
+   "urutan": [
+    {
+     "teks": "Nilai derajat: usia, frekuensi napas, retraksi, SpO₂, dan jumlah minum.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Bersihkan hidung, posisikan setengah duduk sekitar 30°.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Beri oksigen bila SpO₂ <92%.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Pastikan cairan cukup. Bila napas sangat cepat, **hentikan minum oral** karena risiko aspirasi.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Ganggu sesedikit mungkin, karena menangis menambah kebutuhan oksigen.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Bila ringan, pulangkan dengan edukasi puncak gejala hari ke-3 sampai ke-5 dan tanda bahaya.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Cegah penularan: cuci tangan, hindari asap rokok, dan teruskan ASI.",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Usia <3 bulan, prematur, penyakit jantung/paru, SpO₂ <92%, apnea, retraksi berat, atau minum kurang dari setengah.",
+      "src": {
+       "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+       "hal": 19
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Apnea",
+     "alasan": "Terutama bayi <2 bulan atau prematur, karena kontrol napas belum matang",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Gagal napas",
+     "alasan": "Otot napas lelah, CO₂ naik, kesadaran turun",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Dehidrasi",
+     "alasan": "Minum berkurang, sedangkan penguapan lewat napas bertambah",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Atelektasis",
+     "alasan": "Sumbatan total membuat alveolus kolaps",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Mengi berulang",
+     "alasan": "Saluran napas lebih peka setelah RSV, bisa berlanjut beberapa tahun",
+     "src": {
+      "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+      "hal": 19
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Bayi yang tadinya sesak lalu **mendadak tenang dan napasnya melambat** bisa sedang kelelahan. Segera siapkan bantuan napas.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 2 - Infeksi Napas Bawah.pdf",
+     "hal": 19
+    }
+   }
+  }
+ }
+}

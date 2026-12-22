@@ -1,0 +1,579 @@
+{
+ "id": "tonsilitis",
+ "nama": "Tonsilitis",
+ "skdi": "4A",
+ "modul": 1,
+ "urut": 3,
+ "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+ "hal": [
+  14,
+  19
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "Tonsilitis adalah radang pada tonsil sebagai penjaga gerbang",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 14
+   },
+   "paragraf": [
+    {
+     "teks": "Tonsilitis adalah peradangan **tonsil palatina**, yaitu jaringan limfoid di kedua sisi tenggorok. Tonsil adalah bagian dari **cincin Waldeyer** yang tugasnya mengenali kuman dari udara dan makanan.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Karena tugasnya menangkap kuman, tonsil justru sering terinfeksi. Permukaannya berlekuk-lekuk membentuk **kripta**, sehingga kuman dan sisa makanan mudah tersangkut. Paling sering terjadi pada anak 3–10 tahun dan remaja.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Penyebabnya mirip faringitis. **Virus** paling sering, sedangkan bakteri utamanya **streptokokus grup A**. Bila berulang, sering terlibat campuran kuman termasuk anaerob dan S. aureus.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 14
+     }
+    },
+    {
+     "teks": "Disebut **akut** bila di bawah 3 minggu, dan **kronik** bila radang menetap atau terus berulang.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 14
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Faringitis dan tonsilitis sering terjadi bersamaan. Yang membedakan adalah **pusat radangnya di tonsil**.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 14
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Infeksi streptokokus (kultur positif): tonsil membesar dengan eksudat putih",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 14
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila tonsil besar, merah, dan bernanah",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 15
+   },
+   "paragraf": [
+    {
+     "teks": "Pasien mengeluh nyeri menelan, demam, dan mulut berbau. Nyerinya sering menjalar ke telinga **karena** tonsil dan telinga tengah sama-sama dipersarafi nervus glosofaringeus (IX).",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 15
+     }
+    },
+    {
+     "teks": "Ukuran tonsil dinilai dari jarak antarpilar: **T1** <25%, **T2** 25–50%, **T3** 50–75%, **T4** >75%. Pada tonsilitis kronik, tonsil tidak selalu merah, tetapi kriptanya melebar dan berisi **detritus**.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 15
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Nyeri menelan, demam, mulut bau",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Nyeri menjalar ke telinga",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Bila kronik: mendengkur, terasa mengganjal, sering kambuh",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Tonsil merah, membesar T2–T4, ada detritus",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Kelenjar jugulodigastrikus membesar dan nyeri",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "**Selaput keabuan yang berdarah bila diangkat** berarti difteri",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "Skor Centor/McIsaac, tes cepat GAS, atau kultur",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Darah lengkap bila curiga Epstein-Barr: limfosit atipik",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Trismus, hot potato voice, uvula terdorong: abses peritonsil",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      },
+      {
+       "teks": "Tonsil T4 dengan sesak atau henti napas saat tidur",
+       "src": {
+        "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+        "hal": 15
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Nyeri menelan + demam + tonsil membesar dengan detritus. Bila yang terlihat **selaput keabuan**, pindah pikiran ke difteri.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 15
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Cara usap tenggorok: sentuh kedua tonsil, hindari lidah",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 15
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Kripta yang menjebak kuman menjadi sumber radang",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 16
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Kuman terjebak",
+     "teks": "Kuman masuk ke kripta yang sempit dan dalam.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Epitel ditembus",
+     "teks": "Kuman menembus epitel kripta yang tipis.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Folikel aktif",
+     "teks": "Limfosit memperbanyak diri dan pembuluh melebar, tonsil membesar.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Detritus",
+     "teks": "Leukosit, bakteri mati, dan epitel lepas menumpuk di kripta.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "no": 5,
+     "judul": "Berulang",
+     "teks": "Jaringan parut menyempitkan kripta, kuman makin terjebak.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Tonsil membesar karena dua hal terjadi bersamaan. Sel limfoid bertambah banyak untuk melawan kuman, dan cairan radang masuk ke jaringan. **Akibatnya** jalan makanan menyempit dan menelan terasa sakit.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "teks": "Bila serangan sering berulang, epitel terkikis dan diganti **jaringan parut**. Parut ini mengerut dan membuat kripta makin sempit, **sehingga** detritus sulit keluar dan kuman menetap. Terbentuklah lingkaran setan: makin sering kambuh, makin mudah kambuh lagi.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    },
+    {
+     "teks": "Kuman yang menetap juga bisa membentuk biofilm. **Itu sebabnya** antibiotik sering gagal pada tonsilitis kronik, dan pada kasus tertentu pilihannya adalah mengangkat tonsil.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Tonsilitis akut diselesaikan dengan obat. Tonsilitis yang terus berulang menunjukkan **kriptanya sudah rusak**, jadi solusinya bisa berbeda.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 16
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Eksudat pada tonsilitis streptokokus",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 16
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Redakan nyeri, lalu pilih antibiotik yang tembus kripta",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 17
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Nyeri menelan, demam",
+     "obat": "Parasetamol",
+     "alasan": "**Menurunkan prostaglandin**, sehingga demam dan nyeri berkurang dan pasien mau minum.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Tonsil sangat bengkak dan nyeri",
+     "obat": "Ibuprofen",
+     "alasan": "Menghambat enzim COX di jaringan, sehingga **bengkak dan nyeri sama-sama turun**. Hindari bila curiga dengue, karena obat ini mengganggu kerja trombosit.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Tonsil bernanah, curiga streptokokus",
+     "obat": "Amoksisilin",
+     "alasan": "**Merusak dinding sel bakteri**. Diberikan 10 hari supaya kuman di dalam kripta benar-benar habis.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Sering kambuh atau gagal amoksisilin",
+     "obat": "Amoksisilin-klavulanat",
+     "alasan": "Kuman lain di kripta bisa membuat beta-laktamase yang merusak amoksisilin. **Klavulanat memblokir enzim itu**, sehingga amoksisilin tetap bekerja.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 17
+     }
+    },
+    {
+     "masalah": "Berulang dan alergi penisilin",
+     "obat": "Klindamisin",
+     "alasan": "Menghentikan **pembuatan protein bakteri** dan menembus jaringan tonsil dengan baik, termasuk untuk kuman anaerob.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 17
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pada kasus berulang, yang ditambahkan adalah **klavulanat**, pelindung amoksisilin dari enzim kuman.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 17
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Pilihan obatnya sama dengan faringitis, lalu pertimbangkan operasi",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 18
+   },
+   "pengantar": [
+    {
+     "teks": "Bila curiga virus, cukup simptomatik. Bila curiga streptokokus grup A, beri penisilin atau amoksisilin 10 hari. Untuk yang **berulang atau gagal terapi**, pilih obat yang tahan beta-laktamase, karena kuman lain di kripta dapat merusak penisilin.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 18
+     }
+    }
+   ],
+   "kepala": [
+    "Obat",
+    "Dewasa",
+    "Anak",
+    "Kapan dan catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Parasetamol",
+      "500–1.000 mg tiap 6–8 jam, maks 4 g/hari",
+      "10–15 mg/kg tiap 4–6 jam",
+      "Lini pertama untuk nyeri dan demam"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Ibuprofen",
+      "400 mg 3×/hari sesudah makan",
+      "5–10 mg/kg tiap 6–8 jam, usia >6 bulan",
+      "**Hindari bila dengue belum disingkirkan** atau ada tukak lambung"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Amoksisilin",
+      "500 mg 3×/hari, 10 hari",
+      "50 mg/kg/hari dibagi 2–3, maks 1 g/hari",
+      "Lini pertama bila curiga GAS"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Benzatin penisilin G IM",
+      "1,2 juta U dosis tunggal",
+      "<30 kg: 600.000 U",
+      "Bila diragukan patuh minum obat"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Amoksisilin-klavulanat",
+      "625 mg 3×/hari, 10 hari",
+      "40 mg/kg/hari (amoksisilin) dibagi 3",
+      "Bila berulang atau gagal terapi"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 18
+     }
+    },
+    {
+     "sel": [
+      "Klindamisin",
+      "300 mg 3×/hari, 10 hari",
+      "7 mg/kg 3×/hari, maks 300 mg/dosis",
+      "Bila alergi penisilin atau berulang"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 18
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "PPK 2014 juga mencantumkan deksametason 3×0,5 mg selama 3 hari pada dewasa. Panduan baru **tidak memakainya secara rutin**.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 18
+    }
+   },
+   "acuan": "Acuan dosis: PPK Kemenkes, IDSA (faringitis GAS), MSF Clinical Guidelines"
+  },
+  "penanganan": {
+   "judul": "Atasi serangannya, lalu nilai perlu tidaknya tonsilektomi",
+   "src": {
+    "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+    "hal": 19
+   },
+   "urutan": [
+    {
+     "teks": "Periksa jalan napas dan cari tanda abses.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Istirahat, makan lunak, minum cukup, dan kumur antiseptik atau air garam.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Beri analgesik, lalu antibiotik bila memenuhi kriteria GAS.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Evaluasi 48–72 jam. Bila tidak membaik, pikirkan abses, Epstein-Barr, atau obat tidak diminum.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Catat frekuensi serangan. **Kriteria Paradise** untuk tonsilektomi: ≥7 kali dalam 1 tahun, ≥5 kali per tahun selama 2 tahun, atau ≥3 kali per tahun selama 3 tahun.",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "teks": "Rujuk ke THT juga bila tonsil menyebabkan henti napas saat tidur, abses berulang, atau membesar **satu sisi** (curiga keganasan).",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "Abses, sumbatan jalan napas, curiga difteri, memenuhi kriteria Paradise, atau pembesaran satu sisi.",
+      "src": {
+       "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+       "hal": 19
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "Abses peritonsil",
+     "alasan": "Nanah terkumpul di luar kapsul tonsil dan mendorong uvula. Perlu insisi drainase",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Abses parafaring",
+     "alasan": "Infeksi menyebar ke ruang leher dalam, dapat menekan jalan napas",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Sleep apnea",
+     "alasan": "Tonsil besar menutup faring saat otot kendur waktu tidur",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Demam reumatik, GNAPS",
+     "alasan": "Reaksi imun setelah infeksi GAS, sama seperti faringitis",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    },
+    {
+     "nama": "Tonsilitis kronik",
+     "alasan": "Parut pada kripta membuat kuman menetap",
+     "src": {
+      "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+      "hal": 19
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Trismus + suara bergumam + uvula terdorong = **abses peritonsil**. Antibiotik saja tidak cukup, nanahnya harus dikeluarkan.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 1 - Infeksi Napas Atas.pdf",
+     "hal": 19
+    }
+   }
+  }
+ }
+}

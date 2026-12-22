@@ -1,0 +1,583 @@
+{
+ "id": "sars",
+ "nama": "SARS",
+ "skdi": "3B",
+ "modul": 4,
+ "urut": 4,
+ "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+ "hal": [
+  20,
+  25
+ ],
+ "tab": {
+  "definisi": {
+   "judul": "SARS adalah pneumonia berat akibat virus korona SARS-CoV-1",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 20
+   },
+   "paragraf": [
+    {
+     "teks": "Severe acute respiratory syndrome (SARS) adalah infeksi saluran napas berat oleh **SARS-CoV-1**, virus korona yang berasal dari hewan. Kelelawar adalah inang alaminya, dan musang menjadi perantara ke manusia.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Wabahnya terjadi pada **2002–2003**, menyebar ke sekitar 30 negara dengan lebih dari 8.000 kasus dan kematian hampir **10%**. Sejak 2004 tidak ada lagi laporan penularan di masyarakat.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Mengapa tetap dipelajari? **Karena** pola penanganannya menjadi dasar menghadapi virus korona lain, yaitu **MERS** dan **COVID-19** (SARS-CoV-2).",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 20
+     }
+    },
+    {
+     "teks": "Penularannya lewat droplet dan kontak dekat, terutama di rumah sakit saat tindakan yang menghasilkan aerosol. Masa inkubasi **2–7 hari**, bisa sampai 10 hari.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 20
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "SARS paling menular justru **saat pasien sudah sakit berat**, sekitar minggu ke-2. Itulah sebabnya banyak tenaga kesehatan tertular.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 20
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Virus SARS di bawah mikroskop elektron",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 20
+     }
+    }
+   ]
+  },
+  "curiga": {
+   "judul": "Curigai bila pneumonia berat disertai riwayat paparan",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 21
+   },
+   "paragraf": [
+    {
+     "teks": "Awalnya seperti flu: demam >38 °C, menggigil, nyeri otot, dan sakit kepala. Pilek jarang. Pada **hari ke-3 sampai ke-7** muncul batuk kering dan sesak, lalu bisa memburuk cepat pada minggu ke-2.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 21
+     }
+    },
+    {
+     "teks": "Gejala ini tidak khas, **maka** yang menentukan adalah riwayat epidemiologi: bepergian ke daerah wabah, kontak dengan kasus, bekerja di laboratorium, atau **kelompok tenaga kesehatan** yang sakit bersamaan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 21
+     }
+    }
+   ],
+   "bagian": [
+    {
+     "judul": "Anamnesis",
+     "isi": [
+      {
+       "teks": "Demam >38 °C, menggigil, nyeri otot",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Batuk kering dan sesak beberapa hari kemudian, sebagian diare",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Perjalanan, kontak kasus, atau klaster di fasilitas kesehatan",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan fisik",
+     "isi": [
+      {
+       "teks": "Demam, napas cepat, SpO₂ turun",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Ronki bisa **minimal** walau rontgen luas",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Pemeriksaan penunjang",
+     "isi": [
+      {
+       "teks": "**RT-PCR** saluran napas bawah, diulang bila negatif tetapi curiga kuat",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Rontgen/CT: opasitas ground-glass. Limfopenia, LDH naik",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    },
+    {
+     "judul": "Tanda bahaya",
+     "isi": [
+      {
+       "teks": "Napas >30, SpO₂ <90%, bingung, syok",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      },
+      {
+       "teks": "Usia >60 tahun, diabetes, dan hepatitis: risiko kematian tinggi",
+       "src": {
+        "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+        "hal": 21
+       }
+      }
+     ]
+    }
+   ],
+   "kotak": {
+    "teks": "Demam + gejala napas bawah + **riwayat paparan**. Isolasi dulu, konfirmasi kemudian.",
+    "label": "Curiga",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 21
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Rontgen SARS: opasitas di kedua paru, lebih luas di sisi kiri gambar",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 21
+     }
+    }
+   ]
+  },
+  "patofisiologi": {
+   "judul": "Virus merusak alveolus, lalu imun memperparahnya",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 22
+   },
+   "langkah": [
+    {
+     "no": 1,
+     "judul": "Masuk",
+     "teks": "Protein spike menempel pada reseptor **ACE2**.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 2,
+     "judul": "Berkembang",
+     "teks": "Virus memperbanyak diri di sel alveolus tipe II.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 3,
+     "judul": "Imun berlebihan",
+     "teks": "Makrofag dan sitokin memuncak pada minggu ke-2.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 4,
+     "judul": "Alveolus rusak",
+     "teks": "Membran hialin dan edema, surfaktan berkurang.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "no": 5,
+     "judul": "ARDS",
+     "teks": "Hipoksia berat, sebagian gagal multiorgan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    }
+   ],
+   "paragraf": [
+    {
+     "teks": "Reseptor ACE2 banyak terdapat di **alveolus dan usus**. **Itu sebabnya** SARS lebih banyak mengenai paru bagian dalam daripada hidung, dan sebagian pasien mengalami diare. Ini juga menjelaskan mengapa pilek jarang terjadi.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "teks": "Perjalanannya dua tahap. Minggu pertama didominasi **virus**: demam dan nyeri otot. Minggu kedua jumlah virus mulai turun, tetapi pasien justru memburuk **karena** respons imun yang berlebihan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    },
+    {
+     "teks": "Bila sel tipe II rusak, surfaktan ikut hilang dan alveolus kolaps. Hasil akhirnya sama dengan ARDS dari sebab apa pun, **sehingga** penanganan napasnya juga sama.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pasien yang tampak membaik di minggu pertama **belum tentu aman**. Pantau ketat sampai lewat minggu ke-2.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 22
+    }
+   },
+   "keterangan": [
+    {
+     "teks": "Alveolus, sasaran utama SARS-CoV-1",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 22
+     }
+    }
+   ]
+  },
+  "obat": {
+   "judul": "Obat menopang tubuh sambil imun melawan virus",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 23
+   },
+   "kepala": [
+    "Masalah pasien",
+    "Maka diberi",
+    "Kenapa dan apa gunanya"
+   ],
+   "baris": [
+    {
+     "masalah": "Sesak dan SpO₂ turun",
+     "obat": "Oksigen",
+     "alasan": "Alveolus rusak dan berisi cairan. Oksigen **menaikkan tekanan oksigen di alveolus tersisa**, sehingga organ tetap mendapat pasokan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Demam dan nyeri otot",
+     "obat": "Parasetamol",
+     "alasan": "**Menurunkan prostaglandin** di otak, sehingga demam dan nyeri berkurang.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Pneumonia, bakteri belum bisa disingkirkan",
+     "obat": "Seftriakson + azitromisin",
+     "alasan": "Seftriakson merusak dinding sel, azitromisin menjangkau kuman atipik. Keduanya **melindungi selama menunggu hasil**, lalu dihentikan bila terbukti virus.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Gejala sama dengan influenza berat",
+     "obat": "Oseltamivir",
+     "alasan": "**Mengunci neuraminidase influenza.** Virus SARS tidak punya enzim ini, jadi obat dihentikan bila influenza sudah disingkirkan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 23
+     }
+    },
+    {
+     "masalah": "Berbaring lama dengan radang berat",
+     "obat": "Enoksaparin",
+     "alasan": "Radang membuat darah mudah membeku. Enoksaparin menguatkan antitrombin untuk **menghambat faktor Xa**, sehingga emboli paru bisa dicegah.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 23
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Antibiotik dan oseltamivir di sini **bukan untuk SARS**, melainkan pelindung selama diagnosis belum pasti.",
+    "label": "Jadi",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 23
+    }
+   }
+  },
+  "dosis": {
+   "judul": "Belum ada antivirus yang terbukti, jadi terapinya suportif",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 24
+   },
+   "pengantar": [
+    {
+     "teks": "Tidak ada obat khusus SARS-CoV-1 yang terbukti efektif. Ribavirin, lopinavir, dan steroid dosis tinggi pernah dipakai pada 2003, tetapi **manfaatnya tidak terbukti** dan efek sampingnya nyata. Terapi bertumpu pada oksigen dan pencegahan infeksi.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    }
+   ],
+   "kepala": [
+    "Terapi",
+    "Dosis atau target",
+    "Catatan"
+   ],
+   "baris": [
+    {
+     "sel": [
+      "Oksigen",
+      "Nasal kanul 1–5 L/menit, naik ke masker 10–15 L/menit",
+      "Target SpO₂ ≥94%, saat syok atau distres. Setelah stabil ≥90–92%"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Parasetamol",
+      "500–1.000 mg tiap 6–8 jam · Anak 10–15 mg/kg",
+      "Demam dan nyeri"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Antibiotik empiris",
+      "Seftriakson 1–2 g IV/hari + azitromisin 500 mg/hari",
+      "Sampai pneumonia bakteri tersingkir, lalu hentikan"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Oseltamivir",
+      "75 mg 2×/hari, 5 hari",
+      "Selama **influenza belum disingkirkan**"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Ventilasi protektif",
+      "Volume tidal 6 mL/kg, plateau ≤30 cmH₂O",
+      "Bila menjadi ARDS"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Pencegahan trombosis",
+      "Enoksaparin 40 mg SC 1×/hari",
+      "Pasien rawat inap tanpa kontraindikasi"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    },
+    {
+     "sel": [
+      "Kortikosteroid",
+      "Tidak rutin untuk SARS-CoV-1",
+      "**Berbeda dengan COVID-19** yang butuh oksigen: deksametason 6 mg/hari, maks 10 hari"
+     ],
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 24
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Jangan menyamakan terapi SARS dengan COVID-19. Bukti steroid dan antivirus pada COVID-19 **tidak bisa langsung dipakai** untuk SARS-CoV-1.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 24
+    }
+   },
+   "acuan": "Acuan dosis: WHO (ISPA berat), ATS/IDSA 2019, RECOVERY (COVID-19)"
+  },
+  "penanganan": {
+   "judul": "Isolasi, lindungi diri, laporkan, lalu rujuk",
+   "src": {
+    "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+    "hal": 25
+   },
+   "urutan": [
+    {
+     "teks": "Beri masker pada pasien dan pindahkan ke **ruang isolasi**, idealnya bertekanan negatif.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Pakai APD lengkap: **masker N95**, pelindung mata, gaun, dan sarung tangan.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Batasi tindakan penghasil aerosol: nebulisasi, isap lendir, dan intubasi.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Beri oksigen dan terapi suportif, pantau SpO₂ berkala.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Ambil spesimen saluran napas untuk RT-PCR.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "**Lapor ke dinas kesehatan dalam 24 jam** dan catat semua kontak.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "teks": "Rujuk ke rumah sakit rujukan penyakit infeksi emerging. Pantau kontak selama 10 hari.",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    }
+   ],
+   "rujuk": {
+    "judul": "Rujuk atau rawat bila",
+    "isi": [
+     {
+      "teks": "**Semua** kasus suspek. Hubungi rumah sakit tujuan lebih dulu supaya ruang isolasi dan APD siap.",
+      "src": {
+       "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+       "hal": 25
+      }
+     }
+    ]
+   },
+   "komplikasi": [
+    {
+     "nama": "ARDS",
+     "alasan": "Kerusakan alveolus luas, terjadi pada sekitar 20% pasien",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Infeksi sekunder",
+     "alasan": "Imun tertekan, alat invasif, dan steroid",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Gagal multiorgan",
+     "alasan": "Hipoksia dan sitokin merusak ginjal, jantung, dan hati",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Fibrosis paru",
+     "alasan": "Alveolus sembuh dengan jaringan parut",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    },
+    {
+     "nama": "Nekrosis tulang",
+     "alasan": "Osteonekrosis panggul akibat steroid dosis tinggi pada 2003",
+     "src": {
+      "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+      "hal": 25
+     }
+    }
+   ],
+   "kotak": {
+    "teks": "Pada infeksi emerging, urutannya **lindungi diri, isolasi pasien, baru periksa**. Satu tenaga kesehatan yang tertular bisa memulai klaster baru.",
+    "label": "Ingat",
+    "src": {
+     "pdf": "JIDNI RS 4 - Gagal Napas dan Infeksi Berat.pdf",
+     "hal": 25
+    }
+   }
+  }
+ }
+}
