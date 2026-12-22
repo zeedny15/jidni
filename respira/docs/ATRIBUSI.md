@@ -16,7 +16,7 @@ Rincian per berkas, termasuk tautan ke setiap kasus radiologi dan kode preparat,
 | Dinding trakea (`trakea-dinding.webp`) | Magscope, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Trachea_(mammal)_histology_cross-section.png) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Diperkecil dan dikonversi ke WebP. **Tetap berlisensi CC BY-SA 4.0** |
 | Tuberkulosis, dua foto (`tb.webp`, `tb-sel.webp`) | CoRus13, [pembesaran lemah](https://commons.wikimedia.org/wiki/File:Pulmonary_tuberculosis,_low_mag.jpg) dan [sedang](https://commons.wikimedia.org/wiki/File:Pulmonary_tuberculosis,_intermed_mag.jpg), Wikimedia Commons | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Diperkecil dan dikonversi ke WebP. **Tetap berlisensi CC BY-SA 4.0** |
 
-## Dibuat untuk RESPIRA
+## Dibuat untuk Respi Jidni
 
 - Suara bronkial, bronkovesikular, dan gesekan pleura: sintesis akustik, bukan rekaman pasien.
 - Pleura, karina, konka, struktur mikro, dan adegan molekuler 3D: rekonstruksi prosedural.

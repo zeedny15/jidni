@@ -17,14 +17,14 @@ const isOn = (path: string, href: string) => (href === "/" ? path === "/" : path
 function Logo({ mini }: { mini?: boolean }) {
   const gid = useId().replace(/[^\w]/g, "");
   return (
-    <Link href="/" aria-label="RESPIRA, ke dasbor" className="flex items-center gap-3 rounded-xl px-2 py-1">
+    <Link href="/" aria-label="Respi Jidni, ke dasbor" className="flex items-center gap-3 rounded-xl px-2 py-1">
       <svg viewBox="0 0 40 40" className="size-9 shrink-0" aria-hidden>
         <defs><linearGradient id={gid} x1="0" x2="1" y1="0" y2="1"><stop stopColor="var(--cyan)" /><stop offset="1" stopColor="var(--teal)" /></linearGradient></defs>
         <path d="M20 5v13c0 3-2 5-4.500 6.500M20 18c0 3 2 5 4.500 6.500" fill="none" stroke="var(--ink)" strokeWidth="2.200" strokeLinecap="round" />
         <path d="M16 12C10 12.500 4.500 21 4 29c-.2 4.500 2 6.200 5 5l5.500-2.500c1.800-.8 2.500-2.200 2.500-4.300V14c0-1.500-.2-2-1-2Z" fill={`url(#${gid})`} opacity=".9" />
         <path d="M24 12c6 .5 11.500 9 12 17 .2 4.500-2 6.200-5 5l-5.500-2.500c-1.800-.8-2.500-2.200-2.500-4.300V14c0-1.500.2-2 1-2Z" fill={`url(#${gid})`} opacity=".6" />
       </svg>
-      {!mini && <span className="font-display text-[17px] font-extrabold tracking-[0.14em]">RESPIRA</span>}
+      {!mini && <span className="font-display text-[17px] font-extrabold tracking-[0.02em]">Respi Jidni</span>}
     </Link>
   );
 }
@@ -62,7 +62,7 @@ function BookmarkButton() {
   const active = hyd && on;
   return (
     <Tip text={active ? "Hapus markah halaman ini" : "Simpan halaman ini"} side="bottom">
-      <Button variant="ghost" size="icon" aria-label={active ? "Hapus markah" : "Simpan markah"} onClick={() => toggle({ href: path, title: document.title.replace(/ · RESPIRA$/, ""), kind: "Halaman" })}>
+      <Button variant="ghost" size="icon" aria-label={active ? "Hapus markah" : "Simpan markah"} onClick={() => toggle({ href: path, title: document.title.replace(/ · Respi Jidni$/, ""), kind: "Halaman" })}>
         {active ? <BookmarkCheck className="text-accent" /> : <Bookmark />}
       </Button>
     </Tip>
@@ -84,7 +84,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [theme, motion, hyd]);
   useEffect(() => {
     const n = [...NAV].reverse().find((x) => isOn(path, x.href));
-    const id = setTimeout(() => visit(path, path.startsWith("/pustaka/") ? document.title.replace(/ · RESPIRA$/, "") : (n?.title ?? document.title)), 400);
+    const id = setTimeout(() => visit(path, path.startsWith("/pustaka/") ? document.title.replace(/ · Respi Jidni$/, "") : (n?.title ?? document.title)), 400);
     return () => clearTimeout(id);
   }, [path, visit]);
   useEffect(() => {
@@ -96,7 +96,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  useEffect(() => (SYNC_ON && hyd ? startSync((m) => console.warn("Sinkronisasi RESPIRA:", m)) : undefined), [hyd]);
+  useEffect(() => (SYNC_ON && hyd ? startSync((m) => console.warn("Sinkronisasi Respi Jidni:", m)) : undefined), [hyd]);
 
   const cur = [...NAV].reverse().find((n) => isOn(path, n.href));
   return (
@@ -127,7 +127,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <main id="isi" className="min-w-0 flex-1">{children}</main>
           <footer className="no-print border-t border-line px-5 py-6 text-xs leading-relaxed text-ink-3">
             <div className="mx-auto flex max-w-[1400px] flex-wrap items-start justify-between gap-x-10 gap-y-3">
-              <p className="max-w-2xl">RESPIRA adalah media pendidikan. Simulasi memakai model matematika yang disederhanakan, dan seluruh isi bukan alat diagnosis maupun pengganti keputusan klinis.</p>
+              <p className="max-w-2xl">Respi Jidni adalah media pendidikan. Simulasi memakai model matematika yang disederhanakan, dan seluruh isi bukan alat diagnosis maupun pengganti keputusan klinis.</p>
               <nav aria-label="Tautan kaki" className="flex gap-5"><Link className="hover:text-ink" href="/sumber">Sumber dan lisensi</Link><Link className="hover:text-ink" href="/pengaturan">Pengaturan</Link></nav>
             </div>
           </footer>

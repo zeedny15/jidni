@@ -43,7 +43,7 @@ export function CommandSearch({ open, onOpenChange }: { open: boolean; onOpenCha
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-[2px]" />
         <D.Content aria-describedby={undefined} className="fixed left-1/2 top-[10dvh] z-[71] flex max-h-[72dvh] w-[min(620px,94vw)] -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-line-2 bg-panel shadow-2xl">
-          <D.Title className="sr-only">Pencarian RESPIRA</D.Title>
+          <D.Title className="sr-only">Pencarian Respi Jidni</D.Title>
           <div className="flex items-center gap-3 border-b border-line px-4">
             <Search className="size-4 text-ink-3" />
             <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); move(1); } if (e.key === "ArrowUp") { e.preventDefault(); move(-1); } if (e.key === "Enter") go(res[sel]); }}

@@ -41,7 +41,7 @@ NEXT_PUBLIC_BASE_PATH=/<repositori>/respira npm run build:static
 touch out/.nojekyll
 ```
 
-Repositori ini sudah menerbitkan KardioBelajar dari cabang `gh-pages`. Bila RESPIRA akan ditambahkan di sana, salin isi `out/` ke folder `respira/` pada cabang itu dan letakkan `.nojekyll` di akarnya. Jangan mengganti isi cabang.
+Repositori ini sudah menerbitkan KardioBelajar dari cabang `gh-pages`. Bila Respi Jidni akan ditambahkan di sana, salin isi `out/` ke folder `respira/` pada cabang itu dan letakkan `.nojekyll` di akarnya. Jangan mengganti isi cabang.
 
 ## Pemakaian komersial
 

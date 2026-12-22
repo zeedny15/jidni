@@ -12,7 +12,7 @@ export const suara: Omit<Lesson, "minutes"> = {
     { ol: ["Minta pasien duduk dan bernapas dalam lewat mulut terbuka.", "Letakkan diafragma stetoskop langsung pada kulit.", "Dengarkan satu siklus penuh di setiap titik.", "Bandingkan titik yang sama di kanan dan kiri sebelum pindah.", "Mulai dari apeks ke basis, lanjutkan ke samping, lalu ke punggung.", "Bila ada bunyi tambahan, minta pasien batuk dan dengarkan lagi."] },
     { h: "Membaca waktu kemunculan" },
     { p: "Ronki basah **akhir inspirasi** khas untuk fibrosis paru dan edema interstisial karena jalan napas perifer terbuka terlambat. Ronki basah **awal inspirasi** lebih sering pada bronkitis kronik dan PPOK. Wheezing **ekspirasi** menunjuk penyempitan di dalam toraks, sedangkan stridor **inspirasi** menunjuk penyempitan di luar toraks." },
-    { note: "Istilah berbeda antarbuku. RESPIRA memakai ronki basah untuk *crackles* dan ronki untuk *rhonchi*. Banyak sumber menyebut *crackles* sebagai krepitasi atau rales." },
+    { note: "Istilah berbeda antarbuku. Respi Jidni memakai ronki basah untuk *crackles* dan ronki untuk *rhonchi*. Banyak sumber menyebut *crackles* sebagai krepitasi atau rales." },
   ],
   mechanism: [
     { flow: ["Aliran turbulen di saluran besar", "Getaran dinding saluran", "Penyaringan oleh parenkim", "Penyaringan oleh pleura dan dinding dada", "Stetoskop"], cap: "Perubahan di salah satu tahap mengubah apa yang terdengar" },

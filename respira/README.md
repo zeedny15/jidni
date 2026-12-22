@@ -1,8 +1,8 @@
-# RESPIRA
+# Respi Jidni
 
 Laboratorium digital kedokteran respirasi dalam bahasa Indonesia. Delapan laboratorium interaktif menghubungkan anatomi, fisiologi, suara paru, radiologi, pertukaran gas, ventilasi mekanik, histopatologi, dan farmakologi.
 
-> RESPIRA adalah alat belajar. Aplikasi ini bukan alat diagnosis, bukan sistem pendukung keputusan klinis, dan tidak boleh dihubungkan ke alat medis.
+> Respi Jidni adalah alat belajar. Aplikasi ini bukan alat diagnosis, bukan sistem pendukung keputusan klinis, dan tidak boleh dihubungkan ke alat medis.
 
 ## Menjalankan
 

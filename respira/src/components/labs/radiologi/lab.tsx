@@ -59,7 +59,7 @@ function Case({ c, img, go }: { c: RCase; img: RImg; go: (k: string, g?: string)
         </div>
         {cmp && <Panel className="flex flex-wrap items-end gap-3 p-3"><Select className="min-w-56 flex-1" label="Gambar pembanding" value={other} onChange={setOther} options={all} /><Button size="sm" active={link} aria-pressed={link} onClick={() => setLink(!link)}>{link ? "Gerak disatukan" : "Gerak terpisah"}</Button></Panel>}
         <p className="flex gap-2 text-sm text-ink-2"><Info className="mt-0.5 size-4 shrink-0 text-accent" /><span><Rich>{img.note}</Rich></span></p>
-        <Notice>Bahan belajar, bukan perangkat diagnostik. Citra sudah diperkecil dan dikompresi. Penanda angka ditempatkan RESPIRA berdasarkan keterangan sumber, dan jarak pada foto polos hanya relatif karena tidak ada kalibrasi.</Notice>
+        <Notice>Bahan belajar, bukan perangkat diagnostik. Citra sudah diperkecil dan dikompresi. Penanda angka ditempatkan Respi Jidni berdasarkan keterangan sumber, dan jarak pada foto polos hanya relatif karena tidak ada kalibrasi.</Notice>
       </div>
       <aside className="min-w-0 space-y-4">
         <Segmented wrap size="sm" label="Bagian kasus" value={tab} onChange={setTab} options={[{ value: "baca", label: "Baca ABCDE" }, { value: "temuan", label: "Temuan" }, { value: "bahas", label: "Pembahasan" }]} />

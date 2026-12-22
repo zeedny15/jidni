@@ -1,6 +1,6 @@
 # Basis data dan sinkronisasi (opsional)
 
-RESPIRA menyimpan progres di peramban. Supabase hanya diperlukan bila pengguna ingin membawa progres ke perangkat lain.
+Respi Jidni menyimpan progres di peramban. Supabase hanya diperlukan bila pengguna ingin membawa progres ke perangkat lain.
 
 ## Langkah
 
@@ -8,7 +8,7 @@ RESPIRA menyimpan progres di peramban. Supabase hanya diperlukan bila pengguna i
 2. Jalankan skema dengan salah satu cara:
    - Buka **SQL Editor**, tempel isi `supabase/migrations/0001_respira_state.sql`, lalu jalankan.
    - Atau dengan Supabase CLI: `supabase link --project-ref <ref>` lalu `supabase db push`.
-3. Di pengaturan **Authentication**, aktifkan masuk lewat email. RESPIRA mengirim tautan masuk, tanpa kata sandi.
+3. Di pengaturan **Authentication**, aktifkan masuk lewat email. Respi Jidni mengirim tautan masuk, tanpa kata sandi.
 4. Pada pengaturan URL autentikasi, isi *Site URL* dengan alamat aplikasi dan tambahkan `<alamat>/pengaturan` ke daftar alamat pengalihan.
 5. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`, lalu bangun ulang. Bagian **Sinkronisasi** akan muncul di halaman Pengaturan.
 
