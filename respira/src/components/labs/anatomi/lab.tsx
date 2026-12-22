@@ -5,7 +5,7 @@ import type CameraControlsImpl from "camera-controls";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Layers3, Maximize, Minimize, RotateCcw, Scissors, Search, SlidersHorizontal, Tags, Wind } from "lucide-react";
 import { DISSECTIONS } from "@/data/dissection";
 import { MICRO } from "@/data/micro";
-import { NODE_LABEL, SEGMENTS, STRUCTURES, hasNode, segName, structureOf, structureOfNode, type MicroId } from "@/data/anatomy";
+import { NODE_LABEL, SEGMENTS, STRUCTURES, hasNode, segName, structureOf, structureOfNode } from "@/data/anatomy";
 import { AnatomyModel, META, type GroupId, type NodeStyle, type Styler } from "@/components/three/anatomy-model";
 import { Rig, Tag, type View } from "@/components/three/rig";
 import { Stage } from "@/components/three/stage";
@@ -67,14 +67,10 @@ export function AnatomyLab() {
     const at = lo.map((v, i) => (v + hi[i]) / 2) as [number, number, number], size = Math.max(big, Math.hypot(...hi.map((v, i) => v - lo[i])));
     look({ az: az ?? (at[2] < -0.35 ? 150 : at[0] < -0.3 ? -28 : at[0] > 0.3 ? 28 : -14), el: 5, dist: Math.max(1.5, size * 1.95), at });
   }, [look]);
-  const lastSel = useRef<string | null>(null);
-  useEffect(() => {
-    if (mode !== "jelajah" || !sel) { lastSel.current = null; return; }
-    if (lastSel.current === sel.id) return;
-    lastSel.current = sel.id; explore(sel.id, sel.name);
-    if (sel.nodes.length) focus(selNodes);
-  }, [sel, mode, selNodes, focus, explore]);
-  useEffect(() => { if (mode === "diseksi") look(D.view); }, [mode, D, look]);
+  const aim = mode === "diseksi" ? `d:${diss.id}:${step}` : mode === "jelajah" && sel ? `s:${sel.id}` : "", [lastAim, setLastAim] = useState("");
+  useEffect(() => { if (mode === "jelajah" && sel) explore(sel.id, sel.name); }, [sel, mode, explore]);
+  // Kamera mengikuti pilihan dari URL; disesuaikan saat render agar tidak ada satu bingkai dengan sudut lama.
+  if (aim !== lastAim) { setLastAim(aim); if (mode === "diseksi") look(D.view); else if (mode === "jelajah" && selNodes.length) focus(selNodes); }
   useEffect(() => { if (mode === "mikro") explore(micro.structure, structureOf(micro.structure)!.name); }, [mode, micro, explore]);
 
   const pick = useCallback((n: string | null) => { if (!n) return; const s = structureOfNode(n); setNode(n); if (s) go({ s: s.id, mode: null }); }, [go]);

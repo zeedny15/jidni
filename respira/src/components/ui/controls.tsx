@@ -3,7 +3,7 @@ import { useId } from "react";
 import { Select as RS, Slider as RSl, Switch as RSw, ToggleGroup } from "radix-ui";
 import { Check, ChevronDown, Info } from "lucide-react";
 import { cn, fmt } from "@/lib/utils";
-import { Tip } from "./overlay";
+import { Hint } from "./overlay";
 
 export function Slider({ label, value, onChange, min, max, step = 1, unit = "", digits = 0, hint, disabled, format, className, mark }: {
   label: string; value: number; onChange: (v: number) => void; min: number; max: number; step?: number; unit?: string; digits?: number; hint?: string; disabled?: boolean; format?: (v: number) => string; className?: string; mark?: number;
@@ -13,13 +13,9 @@ export function Slider({ label, value, onChange, min, max, step = 1, unit = "", 
   return (
     <div className={cn("group", disabled && "opacity-45", className)}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <span id={id} className="flex items-center gap-1 text-[13px] text-ink-2">
-          {label}
-          {hint && (
-            <Tip text={hint}>
-              <button type="button" className="text-ink-3 hover:text-accent" aria-label={`Penjelasan ${label}`}><Info className="size-3.5" /></button>
-            </Tip>
-          )}
+        <span className="flex items-center gap-1.5 text-[13px] text-ink-2">
+          <span id={id}>{label}</span>
+          {hint && <Hint text={hint} label={`Penjelasan ${label}`}><Info className="size-3.5" /></Hint>}
         </span>
         <span className="num text-[13px] font-medium text-ink">{txt}{unit && <span className="ml-1 text-[11px] text-ink-3">{unit}</span>}</span>
       </div>

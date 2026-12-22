@@ -121,7 +121,7 @@ export function AnatomyModel({ groups, style, onPick, onHover, breath, clip, lit
   const items = useMemo(() => new Map<string, Item>(), []);
   const { gl, camera, size } = useThree();
   const plane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 0), []);
-  const planes = useMemo(() => (clip ? [plane] : []), [!!clip, plane]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cut = !!clip, planes = useMemo(() => (cut ? [plane] : []), [cut, plane]);
   useEffect(() => {
     if (!clip) return;
     const s = clip.flip ? 1 : -1;

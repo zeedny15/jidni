@@ -53,7 +53,9 @@ export function Player({ id, title, hideEvents, onHeard, autoplay, compact }: { 
   }, [clip, loop, rate, stop, paint]);
   useEffect(() => { const f = (e: Event) => { if ((e as CustomEvent).detail !== src.current) stop(); }; window.addEventListener("respira-play", f); return () => { window.removeEventListener("respira-play", f); stop(); }; }, [stop]);
   useEffect(() => { if (gain.current) gain.current.gain.setTargetAtTime(vol, audio().currentTime, 0.02); }, [vol]);
-  useEffect(() => { if (autoplay && clip) start(0); }, [clip]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Memulai Web Audio (sistem luar) begitu klip siap, hanya sekali per klip.
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
+  useEffect(() => { if (autoplay && clip) start(0); }, [clip]);
   useEffect(() => { if (!on) return; let r = 0, l = performance.now(); const go = () => { const d = clip?.buf.duration ?? m.dur, q = performance.now(), b = acc.current; acc.current += (q - l) / 1000; l = q; if (b < 5 && acc.current >= 5) heard.current?.(); paint(now() % d); r = requestAnimationFrame(go); }; go(); return () => cancelAnimationFrame(r); }, [on, now, paint, clip, m.dur]);
   const theme = useStore((s) => s.theme);
   useEffect(() => {

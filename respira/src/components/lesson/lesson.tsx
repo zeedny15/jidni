@@ -36,12 +36,12 @@ export function DoneButton({ id, label, href }: { id: string; label: string; hre
 
 const SECS: [string, string][] = [["tujuan", "Tujuan belajar"], ["pengantar", "Pengantar"], ["konsep", "Konsep dasar"], ["rinci", "Penjelasan rinci"], ["mekanisme", "Mekanisme"], ["struktur", "Struktur terkait"], ["visual", "Visualisasi"], ["klinis", "Korelasi klinis"], ["inti", "Poin inti"], ["ref", "Referensi"]];
 
+const S = ({ id, i, children }: { id: string; i: number; children: React.ReactNode }) => (
+  <section id={`${id}-${SECS[i][0]}`} aria-labelledby={`${id}-h${i}`} className="scroll-mt-24 border-t border-line pt-7 first:border-0 first:pt-0">
+    <h3 id={`${id}-h${i}`} className="mb-4 text-xl">{SECS[i][1]}</h3>{children}
+  </section>
+);
 export function LessonView({ lesson: l, href }: { lesson: Lesson; href: string }) {
-  const S = ({ i, children }: { i: number; children: React.ReactNode }) => (
-    <section id={`${l.id}-${SECS[i][0]}`} aria-labelledby={`${l.id}-h${i}`} className="scroll-mt-24 border-t border-line pt-7 first:border-0 first:pt-0">
-      <h3 id={`${l.id}-h${i}`} className="mb-4 text-xl">{SECS[i][1]}</h3>{children}
-    </section>
-  );
   const chip = "inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-[13px] text-ink-2 transition-colors hover:border-accent/50 hover:text-ink";
   return (
     <article className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)]">
@@ -53,16 +53,16 @@ export function LessonView({ lesson: l, href }: { lesson: Lesson; href: string }
           <h2 className="text-3xl">{l.title}</h2>
           <p className="mt-2 flex items-center gap-2 text-sm text-ink-3"><Clock className="size-4" />Sekitar {l.minutes} menit membaca</p>
         </header>
-        <S i={0}><ul className="max-w-[70ch] space-y-2 text-ink-2">{l.objectives.map((o) => <li key={o} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-accent" /><span>{o}</span></li>)}</ul></S>
-        <S i={1}><div className="prose-id max-w-[68ch] space-y-4 text-[16px] leading-relaxed">{l.intro.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div></S>
-        <S i={2}><Blocks items={l.concepts} /></S>
-        <S i={3}><Blocks items={l.detail} /></S>
-        <S i={4}><Blocks items={l.mechanism} /></S>
-        <S i={5}><div className="flex flex-wrap gap-2">{l.structures.map((s) => <Link key={s.href + s.label} href={s.href} className={chip}>{s.label}<ArrowUpRight className="size-3.5 text-accent" /></Link>)}</div></S>
-        <S i={6}><p className="mb-3 max-w-[70ch] text-ink-2"><Rich>{l.visual.text}</Rich></p><div className="flex flex-wrap gap-2">{l.visual.links.map((s) => <Link key={s.href + s.label} href={s.href} className={chip}>{s.label}<ArrowUpRight className="size-3.5 text-accent" /></Link>)}</div></S>
-        <S i={7}><Blocks items={l.clinical} /></S>
-        <S i={8}><ul className={cn("max-w-[74ch] space-y-2 rounded-2xl border border-accent/30 bg-wash p-5 text-ink-2")}>{l.takeaways.map((t) => <li key={t} className="flex gap-3"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" /><span><Rich>{t}</Rich></span></li>)}</ul></S>
-        <S i={9}><RefList ids={l.refs} /></S>
+        <S id={l.id} i={0}><ul className="max-w-[70ch] space-y-2 text-ink-2">{l.objectives.map((o) => <li key={o} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-accent" /><span>{o}</span></li>)}</ul></S>
+        <S id={l.id} i={1}><div className="prose-id max-w-[68ch] space-y-4 text-[16px] leading-relaxed">{l.intro.map((p) => <p key={p}><Rich>{p}</Rich></p>)}</div></S>
+        <S id={l.id} i={2}><Blocks items={l.concepts} /></S>
+        <S id={l.id} i={3}><Blocks items={l.detail} /></S>
+        <S id={l.id} i={4}><Blocks items={l.mechanism} /></S>
+        <S id={l.id} i={5}><div className="flex flex-wrap gap-2">{l.structures.map((s) => <Link key={s.href + s.label} href={s.href} className={chip}>{s.label}<ArrowUpRight className="size-3.5 text-accent" /></Link>)}</div></S>
+        <S id={l.id} i={6}><p className="mb-3 max-w-[70ch] text-ink-2"><Rich>{l.visual.text}</Rich></p><div className="flex flex-wrap gap-2">{l.visual.links.map((s) => <Link key={s.href + s.label} href={s.href} className={chip}>{s.label}<ArrowUpRight className="size-3.5 text-accent" /></Link>)}</div></S>
+        <S id={l.id} i={7}><Blocks items={l.clinical} /></S>
+        <S id={l.id} i={8}><ul className={cn("max-w-[74ch] space-y-2 rounded-2xl border border-accent/30 bg-wash p-5 text-ink-2")}>{l.takeaways.map((t) => <li key={t} className="flex gap-3"><span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" /><span><Rich>{t}</Rich></span></li>)}</ul></S>
+        <S id={l.id} i={9}><RefList ids={l.refs} /></S>
         <div className="border-t border-line pt-6"><DoneButton id={`materi:${l.id}`} label={`Membaca ${l.title}`} href={href} /></div>
       </div>
     </article>

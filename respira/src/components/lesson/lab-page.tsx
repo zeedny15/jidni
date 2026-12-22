@@ -3,6 +3,8 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { BookOpen, FlaskConical } from "lucide-react";
 import { LESSONS } from "@/data/lessons";
+import { navOf } from "@/data/nav";
+import { LungLoader } from "@/components/ui/misc";
 import { Segmented } from "@/components/ui/controls";
 import { LessonView } from "./lesson";
 
@@ -28,4 +30,6 @@ function Inner({ module, children, tools }: { module: string; children: React.Re
     </>
   );
 }
-export const LabPage = (p: React.ComponentProps<typeof Inner>) => <Suspense fallback={<div className="h-[70dvh]" />}><Inner {...p} /></Suspense>;
+export const LabPage = (p: React.ComponentProps<typeof Inner>) => (
+  <><h1 className="sr-only">{navOf(p.module).title}</h1><Suspense fallback={<div className="h-[70dvh]"><LungLoader /></div>}><Inner {...p} /></Suspense></>
+);

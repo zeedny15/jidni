@@ -1,5 +1,6 @@
 "use client";
-import { Dialog as D, Tooltip as T } from "radix-ui";
+import { useRef, useState } from "react";
+import { Dialog as D, Popover as P, Tooltip as T } from "radix-ui";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,17 @@ export function Tip({ text, children, side = "top" }: { text: React.ReactNode; c
         <T.Content side={side} sideOffset={6} collisionPadding={10} className="rise z-[90] max-w-72 rounded-lg border border-line-2 bg-panel px-3 py-2 text-xs leading-relaxed text-ink-2 shadow-xl">{text}<T.Arrow className="fill-[var(--panel)]" /></T.Content>
       </T.Portal>
     </T.Root>
+  );
+}
+
+/** Penjelasan singkat yang terbuka dengan sorotan tetikus, ketukan, maupun papan ketik (tooltip biasa tidak terbuka di layar sentuh). */
+export function Hint({ text, label, children }: { text: React.ReactNode; label: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false), pin = useRef(false), show = (o: boolean, p = false) => { pin.current = o && p; setOpen(o); };
+  return (
+    <P.Root open={open} onOpenChange={(o) => show(o, o)}>
+      <P.Trigger asChild><button type="button" aria-label={label} onPointerEnter={(e) => e.pointerType === "mouse" && !open && show(true)} onPointerLeave={(e) => e.pointerType === "mouse" && !pin.current && show(false)} onClick={(e) => { e.preventDefault(); show(!(open && pin.current), true); }} className="relative text-ink-3 before:absolute before:-inset-2 hover:text-accent">{children}</button></P.Trigger>
+      <P.Portal><P.Content side="top" sideOffset={6} collisionPadding={10} onOpenAutoFocus={(e) => e.preventDefault()} className="rise z-[90] max-w-72 rounded-lg border border-line-2 bg-panel px-3 py-2 text-xs leading-relaxed text-ink-2 shadow-xl">{text}<P.Arrow className="fill-[var(--panel)]" /></P.Content></P.Portal>
+    </P.Root>
   );
 }
 

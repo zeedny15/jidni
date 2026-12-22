@@ -32,6 +32,8 @@ export function CtViewer({ img, view, onView, active, onActive, className, sync,
   const idx = img.labels.map((l, q) => ({ l, q })).filter(({ l }) => A && l.s === i), lab = idx.map(({ l }) => l);
   const act = active === null ? null : idx.findIndex(({ q }) => q === active);
   const lastA = useRef<number | null>(null);
+  // Label dipilih di panel induk; penampil melompat ke irisannya dan memberi tahu penampil pembanding.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { if (active === lastA.current) return; lastA.current = active; const s = active !== null ? img.labels[active]?.s : undefined; if (s !== undefined && s !== i) { setPlane("a"); setAx(s); onSync?.(s); } }, [active, img.labels, i, onSync]);
   const marks = [...new Set(img.labels.map((l) => l.s!))];
   return (

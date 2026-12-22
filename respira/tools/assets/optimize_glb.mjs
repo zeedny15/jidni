@@ -2,7 +2,7 @@
 // Pakai: node optimize_glb.mjs <masuk> <keluar>
 import { NodeIO } from "@gltf-transform/core";
 import { EXTMeshoptCompression, KHRMeshQuantization } from "@gltf-transform/extensions";
-import { dedup, weld, simplify, meshopt, prune } from "@gltf-transform/functions";
+import { weld, simplify, meshopt, prune } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import fs from "node:fs";
 import path from "node:path";

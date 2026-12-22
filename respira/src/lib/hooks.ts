@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 const mq = (q: string) => ({ sub: (f: () => void) => { const m = window.matchMedia(q); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, get: () => window.matchMedia(q).matches });
 const W = mq("(min-width: 1080px)");
@@ -23,7 +23,7 @@ export function useFullscreen(ref: RefObject<HTMLElement | null>): [boolean, () 
 }
 /** Jeda berbasis requestAnimationFrame untuk simulasi waktu nyata. */
 export function useFrameLoop(on: boolean, f: (dt: number, t: number) => void) {
-  const [cb] = useState<{ f: typeof f }>(() => ({ f }));
-  useEffect(() => { cb.f = f; });
-  useEffect(() => { if (!on) return; let id = 0, last = performance.now(); const go = (t: number) => { const dt = Math.min(0.1, (t - last) / 1000); last = t; cb.f(dt, t / 1000); id = requestAnimationFrame(go); }; id = requestAnimationFrame(go); return () => cancelAnimationFrame(id); }, [on, cb]);
+  const cb = useRef(f);
+  useEffect(() => { cb.current = f; });
+  useEffect(() => { if (!on) return; let id = 0, last = performance.now(); const go = (t: number) => { const dt = Math.min(0.1, (t - last) / 1000); last = t; cb.current(dt, t / 1000); id = requestAnimationFrame(go); }; id = requestAnimationFrame(go); return () => cancelAnimationFrame(id); }, [on]);
 }
