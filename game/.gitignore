@@ -4,3 +4,6 @@ dist/
 # Foto orang tidak boleh ikut ke repo publik
 assets/refs/
 assets/wajah/
+
+# Model 3D dan foto teman-teman: hanya di komputer sendiri dan halaman privat
+public/orang/

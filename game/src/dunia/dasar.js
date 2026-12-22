@@ -35,7 +35,7 @@ export function tanah(c, K) {
       }
     }
   }
-  for (const p of K.kolam) { b.alas('air', lokal(p), .06); }
+  for (const p of K.kolam) { b.alas('air', lokal(p), .06); p.forEach((a, i) => { const e = p[(i + 1) % p.length], l = Math.hypot(e[0] - a[0], e[1] - a[1]); if (l < .3) return; const f = c.bingkai((a[0] + e[0]) / 2, (a[1] + e[1]) / 2, Math.atan2(-(e[1] - a[1]), e[0] - a[0]) * -180 / Math.PI + (0)); f.kotak('beton', -l / 2 - .8, l / 2 + .8, 0, .42, -.8, .8, { warna: '#c98468', padat: true }); }); }
   for (const p of K.renang) { b.alas('beton', lokal(p), .05, { warna: '#e9eef0' }); const m = p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]); b.alas('airKolam', lokal(p.map(([x, y]) => [m[0] + (x - m[0]) * .9, m[1] + (y - m[1]) * .9])), .08); }
   for (const p of K.lapangan) { // lapangan tenis (OSM: pitch)
     b.alas('marka', lokal(p), .06, { warna: '#4d7f62' }); const m = p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]);
@@ -100,7 +100,7 @@ export function jalanUtama(c) {
 
 /** Penanda gerbang dan halte: patok netral saja, karena foto gerbang belum ada. */
 export function gerbang(c, K) {
-  for (const g of K.gerbang.filter((q) => q.kampus)) { const b = c.bingkai(g.x, g.y, 7); for (const s of [-1, 1]) b.kotak('maket', s * 3.6 - .25, s * 3.6 + .25, 0, 2.4, -.25, .25, { padat: true }); }
+  for (const g of K.gerbang.filter((q) => q.kampus && q.x > -140)) { const b = c.bingkai(g.x, g.y, 7); for (const s of [-1, 1]) b.kotak('maket', s * 3.6 - .25, s * 3.6 + .25, 0, 2.4, -.25, .25, { padat: true }); }
 }
 
 /**

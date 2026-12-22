@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { NAMA_STATUS, namaGedung, pusat } from './peta.js';
+import { namaGedung, pusat } from './peta.js';
 /** Label nama gedung di dunia 3D. Yang tertutup gedung lain disembunyikan lewat sinar fisika. */
 export class Label {
   constructor(el, K, { RAPIER, dunia }) {
     this.el = el; this.w = dunia; this.sinar = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }); this.aktif = true; this.v = new THREE.Vector3(); this.k = 0;
-    this.d = K.gedung.filter((g) => g.dalam && (g.nama || g.luas > 140)).map((g) => { const [x, y] = pusat(g), n = document.createElement('div'); n.className = g.foto; n.append(namaGedung(g).replace(/^Fakultas Ekonomi dan Bisnis$/, 'Fakultas Ekonomi dan Bisnis')); const s = document.createElement('small'); s.textContent = NAMA_STATUS[g.foto]; n.append(s); n.hidden = true; el.append(n); return { n, p: new THREE.Vector3(x, g.tinggi + 2.5, -y), jauh: g.nama ? 230 : 55, besar: g.nama ? 1 : 0, lihat: false, lebar: 0 }; });
+    this.d = K.gedung.filter((g) => g.dalam && (g.nama || g.luas > 140)).map((g) => { const [x, y] = pusat(g), n = document.createElement('div'); n.className = g.foto; n.append(namaGedung(g).replace(/ \((?!GKB).*\)/, '')); n.hidden = true; el.append(n); return { n, p: new THREE.Vector3(x, g.tinggi + 2.5, -y), jauh: g.nama ? 230 : 55, besar: g.nama ? 1 : 0, lihat: false, lebar: 0 }; });
   }
   perbarui(kam, W, H) {
     this.el.hidden = !this.aktif; if (!this.aktif) return; this.k++; const o = kam.position, taruh = [];

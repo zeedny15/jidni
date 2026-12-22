@@ -1,0 +1,71 @@
+// Gedung runtuh: segitiga gedung dipotong menurut kisi lantai dan kolom, lalu tiap potongan jatuh lewat rumus di shader.
+// Tekstur fasad asli tetap menempel di tiap potongan, jadi yang runtuh memang gedungnya, bukan model pengganti.
+import * as THREE from 'three';
+import { Cetak } from '../dunia/cetak.js';
+import { GLSL_LUBANG } from '../dunia/bahan.js';
+import { bersama } from '../dunia/bahan.js';
+
+const { floor, ceil, max, min, abs, hypot, PI, cos, sin, round, sqrt } = Math, GR = 9;
+export const didalam = (t, x, y) => { let a = false; for (let i = 0, j = t.length - 1; i < t.length; j = i++) { const [xi, yi] = t[i], [xj, yj] = t[j]; if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; };
+const jarakTepi = (t, x, y) => { let d = 1e9; for (let i = 0; i < t.length; i++) { const [ax, ay] = t[i], [bx, by] = t[(i + 1) % t.length], dx = bx - ax, dy = by - ay, s = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); d = min(d, hypot(x - ax - s * dx, y - ay - s * dy)); } return didalam(t, x, y) ? d : -d; };
+const acak = (a, b, c) => { const v = sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - floor(v); }, halus = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const derau = (x, y) => { const i = floor(x), j = floor(y), u = halus(0, 1, x - i), v = halus(0, 1, y - j), h = (a, b) => acak(a, b, 3); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
+
+/** Tinggi tumpukan puing sebuah gedung pada titik peta. */
+export const timbunan = (b, x, y) => { const s = jarakTepi(b.g.titik, x, y), H = min(7.5, max(.8, b.tinggi * .13)); if (s < -4.5) return 0; let h = H * halus(-4.2, min(7, b.ruji), s) * (.45 + .75 * derau(x / 5, y / 5) + .35 * derau(x / 1.7 + 9, y / 1.7)); for (const l of b.g.lubang ?? []) if (didalam(l, x, y)) h *= .5; return h; };
+
+/** Isi gedung: pelat lantai, kolom, dan sekat, supaya lubang di dinding memperlihatkan ruang di dalamnya. */
+export function isiGedung(b, D) {
+  if (b.isi) return b.isi; const c = new Cetak(D.bahan), [cx, cy, d, U, W] = b.kotak, f = c.bingkai(cx, cy, 90 - d), nx = max(1, ceil((W - 1.4) / 4.4)), nz = max(1, ceil((U - 1.4) / 4.4)), sx = (W - 1.4) / nx, sz = (U - 1.4) / nz, X = (i) => -W / 2 + .7 + i * sx, Z = (j) => -U / 2 + .7 + j * sz, H = b.badan, n = max(1, round(H / 3.6)), hl = H / n;
+  const titik = (i, j) => { const [x, , z] = f.w(X(i), 0, Z(j)); return jarakTepi(b.g.titik, x, -z) > .3 && !(b.g.lubang ?? []).some((l) => didalam(l, x, -z)); }, T = Array.from({ length: nx + 1 }, (_, i) => Array.from({ length: nz + 1 }, (_, j) => titik(i, j))), sel = (i, j) => T[i]?.[j] && T[i + 1]?.[j] && T[i][j + 1] && T[i + 1][j + 1];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (!sel(i, j)) continue; let e = i; while (e + 1 < nx && sel(e + 1, j)) e++; for (let k = 1; k <= n; k++) f.kotak('dalam', X(i), X(e + 1), k * hl - .34, k * hl - .04, Z(j), Z(j + 1), { bawah: true, warna: '#cfc8bc', tanpa: `${sel(i, j + 1) ? 'd' : ''}${sel(i, j - 1) ? 'b' : ''}` }); i = e; }
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { if (!T[i][j]) continue; const x = X(i), z = Z(j); f.kotak('dalam', x - .2, x + .2, 0, H, z - .2, z + .2, { warna: '#b8b1a6', tanpa: 'a' }); if (i % 2 === 1 && j < nz && T[i][j + 1]) f.kotak('dalam', x - .07, x + .07, 0, H, z, z + sz * (acak(i, j, 1) < .35 ? .6 : 1), { warna: ['#e4ddcb', '#d5dcd8', '#e6d9c2'][(i + j) % 3], tanpa: 'a' }); if (nz > 2 && j % 2 === 1 && i < nx && T[i + 1]?.[j] && acak(i, j, 2) < .6) f.kotak('dalam', x, x + sx, 0, H, z - .07, z + .07, { warna: '#ddd6c6', tanpa: 'a' }); }
+  const awal = D.akar.children.length; c.bangun(D.akar, { nama: 'isi' }); b.isi = D.akar.children.slice(awal); return b.isi;
+}
+
+/** Memotong semua segitiga gedung menurut kisi; generator supaya bisa dicicil beberapa milidetik per bingkai. */
+export function* pecah(b, asal, T0) {
+  const [cx, cy, d, U, W] = b.kotak, a = d * PI / 180, ca = cos(a), sa = sin(a), H = b.puncak, su = U / max(1, round(U / 5.2)), sw = W / max(1, round(W / 5.2)), hl = b.badan / max(1, round(b.badan / 3.6)), keU = (x, z) => (x - cx) * ca + (-z - cy) * sa + U / 2, keW = (x, z) => -(x - cx) * sa + (-z - cy) * ca + W / 2, luar = new Map(), sel = new Map();
+  const potong = (p, ax, h) => { const A = [], B = []; for (let i = 0; i < p.length; i++) { const u = p[i], v = p[(i + 1) % p.length], du = u[ax] - h, dv = v[ax] - h; (du <= 0 ? A : B).push(u); if (du * dv < 0) { const t = du / (du - dv), m = u.map((q, k) => q + (v[k] - q) * t); A.push(m); B.push(m); } } return [A, B]; };
+  const belah = (p, ax, s, o) => { let lo = 1e9, hi = -1e9; for (const v of p) { lo = min(lo, v[ax]); hi = max(hi, v[ax]); } const i0 = floor((lo - o) / s + 1e-3), i1 = floor((hi - o) / s - 1e-3); if (i1 <= i0) return [[i0, p]]; if (hi - lo < 1.3) return [[floor(((lo + hi) / 2 - o) / s), p]]; const r = []; for (let i = i0; i < i1; i++) { const [A, B] = potong(p, ax, o + (i + 1) * s); if (A.length > 2) r.push([i, A]); p = B; if (p.length < 3) break; } if (p.length > 2) r.push([i1, p]); return r; };
+  const hu = keU(asal.x, asal.z), hw = keW(asal.x, asal.z), besar = max(U, W, 12); let hitung = 0;
+  const infoSel = (iy, iu, iw) => { const k = `${iy},${iu},${iw}`; let s = sel.get(k); if (s) return s; const u = (iu + .5) * su, w = (iw + .5) * sw, y = max(.2, (iy + .5) * hl), r1 = acak(iy, iu, iw), r2 = acak(iu, iw, iy + 7), r3 = acak(iw, iy, iu + 13), lu = u - U / 2, lw = w - W / 2, x = cx + lu * ca - lw * sa, yy = cy + lu * sa + lw * ca, luas = 1 + .10 * r2, ox = (x - cx) * (luas - 1) + (r2 - .5) * 3.4, oy = (yy - cy) * (luas - 1) + (r3 - .5) * 3.4, tim = timbunan(b, x + ox, yy + oy), rest = min(y, tim * (.35 + .75 * r1)), turun = max(0, y - rest), tunda = .95 * min(1.4, hypot(u - hu, w - hw) / besar) + r1 * .16 + (y / max(H, 1)) * .10; s = { c: [x, y, -yy], r: [T0 + tunda, turun, r1 + r2 * .001, r3], o: [ox, -oy, 0, (r2 < .5 ? -1 : 1) * (turun > 1 ? .7 + r3 * 1.0 : .12)] }; sel.set(k, s); return s; };
+  const sumber = b.mesh ? b.mesh.map((m) => [m, 0, m.geometry.index.count]) : [...b.rentang]; for (const m of b.isi ?? []) sumber.push([m, 0, m.geometry.index.count]);
+  for (const [m, mulai, akhir] of sumber) {
+    if (!luar.has(m.material)) luar.set(m.material, { p: [], n: [], u: [], c: [], aC: [], aR: [], aO: [], aT: [], bayang: false }); const L = luar.get(m.material), g = m.geometry, I = b.asli?.get(m) ?? g.index.array, P = g.attributes.position.array, N = g.attributes.normal.array, V = g.attributes.uv.array, C = g.attributes.color.array; L.bayang ||= m.castShadow; const geser = b.asli?.has(m) ? mulai : 0;
+    for (let i = mulai; i < akhir; i += 3) {
+      const t = [0, 1, 2].map((k) => { const v = I[i + k - geser], x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; return [x, y, z, N[v * 3], N[v * 3 + 1], N[v * 3 + 2], V[v * 2], V[v * 2 + 1], C[v * 3], C[v * 3 + 1], C[v * 3 + 2], keU(x, z), y, keW(x, z)]; }), nn = t[0], nu = abs(nn[3] * ca - nn[5] * sa), ny = abs(nn[4]);
+      for (const [iy, p] of belah(t, 12, hl, 0)) for (const [iu, q] of belah(p, 11, su, (acak(iy, 3, 1) - .5) * su * .5)) for (const [iw, k] of belah(q, 13, sw, (acak(iy, iu, 5) - .5) * sw * .5)) {
+        const s = infoSel(max(0, iy), iu, iw), tepi = (v) => { const eu = ((v[11] / su) % 1) * 2 - 1, ey = ((v[12] / hl) % 1) * 2 - 1, ew = ((v[13] / sw) % 1) * 2 - 1; return ny > .7 ? [eu, ew] : nu > .7 ? [ew, ey] : [eu, ey]; };
+        for (let j = 1; j < k.length - 1; j++) for (const v of [k[0], k[j], k[j + 1]]) { L.p.push(v[0], v[1], v[2]); L.n.push(v[3], v[4], v[5]); L.u.push(v[6], v[7]); L.c.push(v[8], v[9], v[10]); L.aC.push(...s.c); L.aR.push(...s.r); L.aO.push(...s.o); L.aT.push(...tepi(v)); }
+      }
+      if (++hitung % 60 === 0) yield;
+    }
+  }
+  const hasil = []; for (const [mat, L] of luar) { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', L.p, 3], ['normal', L.n, 3], ['uv', L.u, 2], ['color', L.c, 3], ['aC', L.aC, 3], ['aR', L.aR, 4], ['aO', L.aO, 4], ['aT', L.aT, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); hasil.push([mat, g, L.bayang]); yield; }
+  return { hasil, sel: [...sel.values()] };
+}
+
+const GERAK = `uniform float uRT; attribute vec3 aC; attribute vec4 aR; attribute vec4 aO;
+void dataRT(out float j,out float sp,out mat3 M){ float t=max(0.,uRT-aR.x),tj=max(.6,sqrt(2.*aR.y/${GR.toFixed(1)})); j=min(${(GR / 2).toFixed(2)}*t*t,aR.y); sp=smoothstep(.55,1.05,t/tj); float r=aO.w*sp+(aR.w-.5)*.10*smoothstep(.0,.5,t)*(1.-sp); vec3 k=normalize(vec3(sin(aR.z*57.),.22*sin(aR.z*91.),cos(aR.z*57.))); float s=sin(r),c=cos(r); M=mat3(c)+(1.-c)*mat3(k*k.x,k*k.y,k*k.z)+s*mat3(0.,k.z,-k.y,-k.z,0.,k.x,k.y,-k.x,0.); }
+vec3 gerakRT(vec3 p){ float j,sp; mat3 M; dataRT(j,sp,M); return aC+M*(p-aC)+vec3(aO.x*sp,-j,aO.y*sp); }`;
+export class Runtuhan {
+  constructor() { this.uRT = { value: 0 }; this.peta = new Map(); this.dalam = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); this.dalam.onBeforeCompile = (s) => { s.uniforms.uRT = this.uRT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GERAK).replace('#include <project_vertex>', 'transformed=gerakRT(transformed);\n#include <project_vertex>'); }; }
+  bahan(m) {
+    let c = this.peta.get(m); if (c) return c; c = m.clone(); c.side = THREE.DoubleSide; const uRT = this.uRT;
+    c.onBeforeCompile = (s, r) => {
+      m.onBeforeCompile(s, r); s.uniforms.uRT = uRT; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GERAK + '\nattribute vec2 aT; varying vec3 vRT;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n vec3 on0_=objectNormal; { float j_,s_; mat3 M_; dataRT(j_,s_,M_); objectNormal=M_*objectNormal; }').replace('vec3 dn_=objectNormal', 'vec3 dn_=on0_').replace('#include <project_vertex>', 'vRT=vec3(aT,uRT-aR.x); transformed=gerakRT(transformed);\n#include <project_vertex>');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRT;').replace('#include <map_fragment>', 'if(vRT.z>0.&&max(abs(vRT.x),abs(vRT.y))+(dB.g-.5)*.9*smoothstep(0.,.5,vRT.z)>1.06) discard;\n#include <map_fragment>').replace('#include <roughnessmap_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.17,.15,.13),smoothstep(.6,3.5,vRT.z)*.55);\n#include <roughnessmap_fragment>');
+    }; c.customProgramCacheKey = () => m.customProgramCacheKey() + '|runtuh'; this.peta.set(m, c); return c;
+  }
+}
+
+/** Bayangan dinding yang ikut berlubang. */
+export const bayangLubang = () => { const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, bersama); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vDW; ${GLSL_LUBANG}`).replace('void main() {', 'void main() { if(uLubangN>0&&diLubang(vDW)<1.) discard;'); }; m.customProgramCacheKey = () => 'lubang'; return m; };
+
+/** Gundukan puing: kisi tinggi di atas tapak gedung. */
+export function gundukan(b, bahan) {
+  const t = b.g.titik, x0 = min(...t.map((q) => q[0])) - 5, x1 = max(...t.map((q) => q[0])) + 5, y0 = min(...t.map((q) => q[1])) - 5, y1 = max(...t.map((q) => q[1])) + 5, s = max(1, hypot(x1 - x0, y1 - y0) / 90), nx = ceil((x1 - x0) / s), ny = ceil((y1 - y0) / s), p = [], u = [], c = [], i = [], W = nx + 1;
+  for (let j = 0; j <= ny; j++) for (let k = 0; k <= nx; k++) { const x = x0 + k * s + (acak(k, j, 1) - .5) * s * .5, y = y0 + j * s + (acak(k, j, 2) - .5) * s * .5, h = timbunan(b, x, y), g = .62 + .5 * derau(x / 3, y / 3); p.push(x, h > .03 ? h + (acak(k, j, 4) - .5) * .5 * min(1, h) : -.25, -y); u.push(x / 4, y / 4); c.push(g, g * .97, g * .92); if (j && k) { const e = j * W + k; i.push(e - W - 1, e - W, e, e - W - 1, e, e - 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(i); g.computeVertexNormals(); const m = new THREE.Mesh(g, bahan); m.castShadow = m.receiveShadow = true; m.name = 'gundukan'; return m;
+}

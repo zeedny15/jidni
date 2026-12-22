@@ -1,0 +1,10 @@
+:root { --tua: #241713; --krem: #f7ecd4; --redup: #cdbb9d; --emas: #e3ac3f; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+body { background: var(--tua); color: var(--krem); font: 500 16px/1.5 Barlow, system-ui, sans-serif; padding: 22px max(20px, calc((100vw - 1500px) / 2)) 40px; }
+header { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: end; justify-content: space-between; margin-bottom: 22px; }
+h1 { font: 700 38px/1.05 "Barlow Condensed", Barlow, sans-serif; } header p { max-width: 62ch; margin-top: 6px; }
+#mode { display: flex; gap: 6px; } button { font: 600 16px/1 Barlow, sans-serif; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #3a2620; color: var(--krem); cursor: pointer; } button[aria-pressed=true] { background: var(--emas); color: var(--tua); } button:focus-visible, canvas:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+#daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 26px 22px; }
+article h2 { font: 700 26px/1.1 "Barlow Condensed", Barlow, sans-serif; } article p { color: var(--redup); font-size: 15px; margin-bottom: 8px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-radius: 8px; overflow: hidden; } .duo img, .duo canvas { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #5b646c; } canvas { touch-action: pan-y; cursor: grab; } canvas:active { cursor: grabbing; }
+.badan .duo img, .badan .duo canvas { aspect-ratio: 3 / 4; }
