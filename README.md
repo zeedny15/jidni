@@ -42,3 +42,6 @@ assets/js/modules/*.js       Isi & visual tiap topik
 ## Menambah / mengubah modul
 Isi topik ada di `assets/js/modules/<id>.js` dan memanggil `registerModule({ id, sections: [...] })`.
 Jenis kartu yang tersedia: HTML bebas, `explorer` (langkah + visual), `chain`, `clinic`, `order`, `match`, dan bagian `quiz`.
+
+## Proyek lain di repositori ini
+[`respira/`](respira/README.md): **RESPIRA**, laboratorium digital kedokteran respirasi (Next.js dan Three.js). Proyek ini terpisah dan tidak memengaruhi situs KardioBelajar.
