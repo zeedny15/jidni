@@ -7,6 +7,7 @@ import { ErrorState, LungLoader } from "@/components/ui/misc";
 import { resolveQuality, useHydrated, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import dynamic from "next/dynamic";
+import { TagCtx, TagLayer, useTagStore } from "./tags";
 
 const Effects = dynamic(() => import("./effects"), { ssr: false });
 
@@ -68,6 +69,7 @@ export function Stage({ children, camera, className, label, loadingText, fallbac
   const box = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(true);
   const [dpr, setDpr] = useState(1.5);
+  const tags = useTagStore();
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -89,10 +91,11 @@ export function Stage({ children, camera, className, label, loadingText, fallbac
             <Kick on={seen} />
             <Suspense fallback={null}>
               <StudioLight intensity={light} />
-              {children}
+              <TagCtx.Provider value={tags}>{children}</TagCtx.Provider>
             </Suspense>
             {effects && q === "high" && <Effects />}
           </Canvas>
+          <TagLayer store={tags} />
           <Loading text={loadingText} />
         </Boundary>
       )}

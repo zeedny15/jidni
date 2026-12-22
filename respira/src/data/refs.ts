@@ -41,6 +41,19 @@ export const REFS: Ref[] = [
   { id: "aldini", kind: "Artikel", year: 2018, text: "Aldini G, dkk. N-Acetylcysteine as an antioxidant and disulphide breaking agent. Free Radic Res. 2018;52:751-62.", url: pm("29742938") },
   { id: "bp3d", kind: "Data", year: 2009, text: "Mitsuhashi N, dkk. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res. 2009;37:D782-5. Model © The Database Center for Life Science, CC BY-SA 2.1 Jepang.", url: pm("18835852") },
   { id: "hflung", kind: "Data", year: 2021, text: "Hsu FS, dkk. Benchmarking of eight recurrent neural network variants for breath phase and adventitious sound detection on HF_Lung_V1. PLoS One. 2021;16:e0254134. Rekaman CC BY 4.0.", url: pm("34197556") },
+  { id: "lab_salbutamol", kind: "Data", year: 2024, text: "Albuterol sulfate HFA inhalation aerosol. Label obat Amerika Serikat. DailyMed, National Library of Medicine.", url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=albuterol+sulfate+hfa" },
+  { id: "lab_salmeterol", kind: "Data", year: 2024, text: "Salmeterol xinafoate inhalation powder. Label obat Amerika Serikat. DailyMed, National Library of Medicine.", url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=salmeterol" },
+  { id: "lab_ipratropium", kind: "Data", year: 2024, text: "Ipratropium bromide HFA inhalation aerosol. Label obat Amerika Serikat. DailyMed, National Library of Medicine.", url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=ipratropium+hfa" },
+  { id: "lab_tiotropium", kind: "Data", year: 2025, text: "Tiotropium bromide inhalation powder. Label obat Amerika Serikat. DailyMed, National Library of Medicine.", url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=tiotropium" },
+  { id: "lab_montelukast", kind: "Data", year: 2021, text: "Montelukast sodium tablet. Label obat Amerika Serikat, dengan peringatan kotak neuropsikiatri. FDA; 2021.", url: "https://www.accessdata.fda.gov/drugsatfda_docs/label/2021/020829s074,020830s076,021409s052lbl.pdf" },
+  { id: "lab_oseltamivir", kind: "Data", year: 2025, text: "Oseltamivir phosphate. Label obat Amerika Serikat. DailyMed, National Library of Medicine.", url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=oseltamivir" },
+  { id: "lab_nac", kind: "Data", year: 2024, text: "Acetylcysteine injection. Label obat Amerika Serikat. DailyMed, National Library of Medicine.", url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=acetylcysteine+injection" },
+  { id: "whotb10", kind: "Data", year: 2010, text: "World Health Organization. Treatment of tuberculosis: guidelines. Edisi 4. Jenewa: WHO; 2010. Dosis harian dewasa.", url: "https://www.who.int/publications/i/item/9789241547833" },
+  { id: "metakolin", kind: "Artikel", year: 1999, text: "Comparison of formoterol, salbutamol and salmeterol in methacholine-induced severe bronchoconstriction. PubMed 10414394.", url: pm("10414394") },
+  { id: "pe26", kind: "Pedoman", year: 2026, text: "AHA/ACC dkk. 2026 Guideline for the evaluation and management of acute pulmonary embolism in adults. Circulation. 2026;153(12):e977-e1051.", url: "https://doi.org/10.1161/CIR.0000000000001415" },
+  { id: "pe19", kind: "Pedoman", year: 2019, text: "Konstantinides SV, dkk. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J. 2020;41:543-603.", url: pm("31504429") },
+  { id: "hf21", kind: "Pedoman", year: 2021, text: "McDonagh TA, dkk. 2021 ESC guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J. 2021;42:3599-726.", url: pm("34447992") },
+  { id: "uspstf", kind: "Pedoman", year: 2021, text: "US Preventive Services Task Force. Screening for lung cancer: recommendation statement. JAMA. 2021;325:962-70.", url: pm("33687470") },
 ];
 const map = new Map(REFS.map((r) => [r.id, r]));
 export function getRef(id: string): Ref {

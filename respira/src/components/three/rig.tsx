@@ -1,14 +1,15 @@
 "use client";
-import { CameraControls, Html } from "@react-three/drei";
+import { CameraControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import type CameraControlsImpl from "camera-controls";
-import { forwardRef, useEffect, useRef } from "react";
+import { forwardRef, useContext, useEffect, useId, useRef } from "react";
 import * as THREE from "three";
 import { useStore } from "@/lib/store";
+import { TagCtx } from "./tags";
 
 export interface View { az?: number; el?: number; dist: number; at: [number, number, number] }
 /** Kamera orbit dengan transisi halus menuju `view`; `shift` menggeser pusat gambar dari panel yang menutupi kanvas (piksel). */
-export const Rig = forwardRef<CameraControlsImpl, { view: View; k?: string | number; shift?: [number, number]; min?: number; max?: number; auto?: number; limit?: boolean }>(function Rig({ view, k, shift = [0, 0], min = 0.4, max = 24, auto = 0 }, out) {
+export const Rig = forwardRef<CameraControlsImpl, { view: View; k?: string | number; shift?: [number, number]; min?: number; max?: number; auto?: number; limit?: boolean; /** lebar dunia yang harus selalu terlihat */ wide?: number }>(function Rig({ view, k, shift = [0, 0], min = 0.4, max = 24, auto = 0, wide = 0 }, out) {
   const ref = useRef<CameraControlsImpl | null>(null);
   const first = useRef(true);
   const reduce = useStore((s) => s.motion === "reduce");
@@ -17,7 +18,7 @@ export const Rig = forwardRef<CameraControlsImpl, { view: View; k?: string | num
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
-    const az = THREE.MathUtils.degToRad(view.az ?? 0), el = THREE.MathUtils.degToRad(view.el ?? 0), d = view.dist * Math.max(1, 1.02 / Math.min(1.6, size.width / size.height + 0.12));
+    const az = THREE.MathUtils.degToRad(view.az ?? 0), el = THREE.MathUtils.degToRad(view.el ?? 0), ar = size.width / size.height, d = Math.max(view.dist * Math.max(1, 1.02 / Math.min(1.6, ar + 0.12)), wide / (2 * Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2)) * ar));
     const [x, y, z] = view.at, soft = !first.current && !reduce;
     c.normalizeRotations();
     c.setLookAt(x + d * Math.sin(az) * Math.cos(el), y + d * Math.sin(el), z + d * Math.cos(az) * Math.cos(el), x, y, z, soft);
@@ -34,14 +35,21 @@ export const Rig = forwardRef<CameraControlsImpl, { view: View; k?: string | num
   return <CameraControls ref={(c) => { ref.current = c; if (typeof out === "function") out(c); else if (out) out.current = c; }} minDistance={min} maxDistance={max} smoothTime={0.55} draggingSmoothTime={0.12} makeDefault />;
 });
 
+const P = new THREE.Vector3();
 export function Tag({ at, children, on = true, side = "right" }: { at: [number, number, number]; children: React.ReactNode; on?: boolean; side?: "left" | "right" }) {
-  if (!on) return null;
-  return (
-    <Html position={at} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-      <div className="flex w-max -translate-y-1/2 items-center gap-0" style={{ transform: `translate(${side === "left" ? "-100%" : "0"}, -50%)`, flexDirection: side === "left" ? "row-reverse" : "row" }}>
-        <span className="size-2 shrink-0 rounded-full border-2 border-accent bg-bg" /><span className="h-px w-5 bg-accent/70" />
-        <span className="glass max-w-44 rounded-lg px-2 py-1 text-[11px] font-medium leading-snug text-ink">{children}</span>
-      </div>
-    </Html>
-  );
+  const id = useId(), store = useContext(TagCtx), ref = useRef<THREE.Group>(null);
+  useEffect(() => { if (on) store?.set({ id, node: children, side }); else store?.del(id); }, [on, children, side, id, store]);
+  useEffect(() => () => store?.del(id), [id, store]);
+  useFrame(({ camera, size }) => {
+    const el = store?.els.get(id), g = ref.current;
+    if (!el || !g) return;
+    g.updateWorldMatrix(true, false);
+    P.setFromMatrixPosition(g.matrixWorld).project(camera);
+    const x = (P.x + 1) / 2 * size.width;
+    el.dataset.side = x > size.width - 120 ? "left" : x < 120 ? "right" : side;
+    el.style.transform = `translate(${x.toFixed(1)}px, ${((1 - P.y) / 2 * size.height).toFixed(1)}px)`;
+    el.style.opacity = P.z < 1 ? "1" : "0";
+    el.style.zIndex = String(Math.round((1 - P.z) * 5000));
+  });
+  return <group ref={ref} position={at} />;
 }
