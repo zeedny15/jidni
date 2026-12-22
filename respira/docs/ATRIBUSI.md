@@ -12,11 +12,12 @@ Rincian per berkas, termasuk tautan ke setiap kasus radiologi dan kode preparat,
 | CT toraks | [National Lung Screening Trial](https://doi.org/10.7937/TCIA.HMQ8-J677) melalui NCI Imaging Data Commons | CC BY 4.0 | Dikonversi ke 8 bit dan diperkecil |
 | Histologi normal dan sebagian patologi | [GTEx](https://doi.org/10.5281/zenodo.11099099) melalui NCI Imaging Data Commons | CC BY 4.0 | Dipotong pada area minat |
 | Histologi karsinoma | [TCGA](https://portal.gdc.cancer.gov/) melalui NCI Imaging Data Commons | CC BY 3.0 | Dipotong pada area minat |
+| Tuberkulosis, dua foto (`tb.webp`, `tb-sel.webp`) | CoRus13, [pembesaran lemah](https://commons.wikimedia.org/wiki/File:Pulmonary_tuberculosis,_low_mag.jpg) dan [sedang](https://commons.wikimedia.org/wiki/File:Pulmonary_tuberculosis,_intermed_mag.jpg), Wikimedia Commons | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Diperkecil dan dikonversi ke WebP. **Tetap berlisensi CC BY-SA 4.0** |
 
 ## Dibuat untuk RESPIRA
 
 - Suara bronkial, bronkovesikular, dan gesekan pleura: sintesis akustik, bukan rekaman pasien.
-- Ilustrasi trakea dan granuloma tuberkulosis: gambar skematik, bukan spesimen.
+- Ilustrasi trakea: gambar skematik, bukan spesimen.
 - Pleura, karina, konka, struktur mikro, dan adegan molekuler 3D: rekonstruksi prosedural.
 
 ## Perangkat lunak

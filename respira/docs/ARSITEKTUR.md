@@ -2,7 +2,7 @@
 
 ## Alur data
 
-Isi medis berada di `src/data` sebagai data bertipe, terpisah dari antarmuka. `activities.ts` menurunkan daftar 103 kegiatan dari data tersebut. Progres selalu berasal dari kegiatan yang benar-benar selesai, misalnya semua label preparat dibuka atau target ventilator tercapai. Tidak ada skor penguasaan.
+Isi medis berada di `src/data` sebagai data bertipe, terpisah dari antarmuka. `activities.ts` menurunkan daftar 104 kegiatan dari data tersebut. Progres selalu berasal dari kegiatan yang benar-benar selesai, misalnya semua label preparat dibuka atau target ventilator tercapai. Tidak ada skor penguasaan.
 
 Status aplikasi memakai Zustand dan disimpan di `localStorage` dengan kunci `respira-v1`. Pilihan di laboratorium disimpan di URL sehingga setiap tautan membuka keadaan yang sama, misalnya `/anatomi?s=karina` atau `/pertukaran-gas?k=vq&v=pintas`.
 

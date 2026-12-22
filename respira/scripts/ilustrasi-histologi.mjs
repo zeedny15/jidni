@@ -1,4 +1,4 @@
-// Membuat dua ILUSTRASI skematik (bukan spesimen): dinding trakea dan granuloma tuberkulosis.
+// Membuat ILUSTRASI skematik (bukan spesimen) dinding trakea. Fungsi yang sama dapat menggambar granuloma ("tb"), tetapi atlas kini memakai foto asli.
 // Dipakai karena tidak ada preparat berlisensi terbuka yang dapat diakses saat pembangunan. Jalankan: node scripts/ilustrasi-histologi.mjs
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
@@ -56,5 +56,5 @@ const draw = (kind) => {
   x.globalAlpha = 1; const d = x.getImageData(0, 0, W, H), D = d.data; for (let i = 0; i < D.length; i += 4) { const n = (R() - 0.5) * 13; D[i] += n; D[i + 1] += n; D[i + 2] += n; } x.putImageData(d, 0, 0);
   const o = document.createElement("canvas"); o.width = W; o.height = H; const y = o.getContext("2d"); y.filter = "blur(1.1px) saturate(1.08)"; y.drawImage(c, 0, 0); return o.toDataURL("image/webp", 0.82);
 };
-for (const k of ["trakea", "tb"]) { const u = await p.evaluate(draw, k); writeFileSync(`public/histology/${k}-ilustrasi.webp`, Buffer.from(u.split(",")[1], "base64")); }
+for (const k of ["trakea"]) { const u = await p.evaluate(draw, k); writeFileSync(`public/histology/${k}-ilustrasi.webp`, Buffer.from(u.split(",")[1], "base64")); }
 await b.close();

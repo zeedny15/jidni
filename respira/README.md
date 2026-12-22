@@ -34,7 +34,7 @@ Situs statis tanpa server Node: `npm run build:static`, hasilnya di `out/`. Liha
 | `/radiologi` | 14 kasus, foto PA/AP/lateral, CT dan HRCT yang dapat digulir, jendela, ukur, anotasi, banding, ABCDE |
 | `/pertukaran-gas` | Alveolus 3D, lima langkah pertukaran gas, simulasi V/Q, kurva disosiasi |
 | `/ventilator` | 6 mode, gelombang tekanan, aliran, dan volume waktu nyata, 7 kasus dengan target |
-| `/histopatologi` | 17 gambar, label mikroskopis, anotasi, banding normal dan patologis |
+| `/histopatologi` | 18 gambar, label mikroskopis, anotasi, banding normal dan patologis |
 | `/farmakologi` | 20 obat dan golongan, mekanisme 3D per langkah, bronkus sebelum dan sesudah, tabel perbandingan |
 | `/pustaka` | 8 materi dan 12 penyakit yang menautkan anatomi sampai prinsip terapi |
 | `/progres`, `/pengaturan`, `/sumber` | Catatan belajar, tema dan kualitas grafis, rujukan serta lisensi |
@@ -92,7 +92,7 @@ Uji `e2e` membutuhkan aplikasi yang sedang berjalan serta Playwright (`npm insta
 
 ## Keterbatasan yang diketahui
 
-- **Trakea dan granuloma tuberkulosis** pada atlas histologi adalah ilustrasi, dan diberi label demikian. Preparat asli berlisensi terbuka belum tersedia dari sumber yang dapat dijangkau saat pembangunan.
+- **Trakea** pada atlas histologi adalah ilustrasi, dan diberi label demikian. Preparat asli berlisensi terbuka belum tersedia dari sumber yang dapat dijangkau saat pembangunan.
 - **Suara bronkial, bronkovesikular, dan gesekan pleura** adalah sintesis, diberi label, dan tidak dipakai dalam latihan. Ronki basah dan stridor utama berasal dari rekaman anak.
 - **Rendering memakai WebGL 2.** Halaman pengaturan mendeteksi WebGPU, tetapi material jaringan memakai modifikasi shader yang belum didukung perender WebGPU Three.js.
 - **Model anatomi disederhanakan.** Pleura, karina, konka, dan beberapa struktur kecil adalah rekonstruksi skematik dan ditandai pada panelnya.
