@@ -7,7 +7,7 @@ import { alveolarPO2, pao2FromShunt, satO2 } from "./gas";
 
 export type Mode = "VC" | "PC" | "SIMV" | "PSV" | "CPAP" | "BiPAP";
 export interface Setting { mode: Mode; vt: number; rr: number; fio2: number; peep: number; pinsp: number; ti: number; trigger: number; ps: number; pause: number }
-export interface Patient { c: number; r: number; rexp: number; effort: number; rate: number; shunt: number; recruit: number; vd: number; pbw: number }
+export interface Patient { c: number; r: number; rexp: number; effort: number; rate: number; shunt: number; recruit: number; vd: number; pbw: number; /** tekanan penutupan jalan napas saat ekspirasi (cmH2O), untuk keterbatasan aliran pada PPOK */ pcrit?: number }
 export type Phase = "I" | "P" | "E";
 export interface Point { t: number; p: number; f: number; v: number; phase: Phase; kind: "wajib" | "spontan"; trig: boolean }
 export interface Breath { kind: "wajib" | "spontan"; triggered: boolean; pip: number; pplat: number; peepTot: number; autoPeep: number; vti: number; vte: number; dp: number; ti: number; te: number }
@@ -29,7 +29,7 @@ export const CASES: VentCase[] = [
   { id: "obstruktif", name: "Obstruksi berat (asma)", pt: { ...base, c: 60, r: 28, rexp: 1.5, shunt: 0.12, vd: 190 }, set: { mode: "VC", vt: 420, rr: 20, peep: 0, fio2: 0.5, ti: 1 }, story: "Status asmatikus: resistensi sangat tinggi, compliance hampir normal.", learn: ["Tekanan puncak tinggi tetapi plateau jauh lebih rendah. Selisihnya adalah beban resistif.", "Turunkan frekuensi atau pendekkan waktu inspirasi. Lihat aliran ekspirasi akhirnya mencapai nol dan auto-PEEP menghilang."], href: "/pustaka/asma" },
   { id: "restriktif", name: "Restriktif (fibrosis)", pt: { ...base, c: 22, r: 9, shunt: 0.15 }, set: { mode: "VC", vt: 420, rr: 18, peep: 5, fio2: 0.5, ti: 0.9 }, story: "Paru kaku akibat fibrosis.", learn: ["Tekanan puncak dan plateau naik bersama, selisihnya tetap kecil.", "Kurangi volume tidal dan perhatikan *driving pressure* turun."], href: "/pustaka/fibrosis-paru" },
   { id: "ards", name: "ARDS", pt: { ...base, c: 26, r: 11, shunt: 0.38, recruit: 0.6, vd: 200 }, set: { mode: "VC", vt: 600, rr: 16, peep: 5, fio2: 0.6, ti: 1 }, story: "Edema dan kolaps alveolus luas. Pengaturan awal sengaja memakai volume tidal terlalu besar.", learn: ["Turunkan volume tidal menuju 4–8 mL/kg PBW dan plateau di bawah 30 cmH₂O.", "Naikkan PEEP bertahap: bila paru dapat direkrut, oksigenasi membaik.", "FiO₂ saja sedikit menolong karena masalahnya pintas (*shunt*)."], href: "/pustaka/ards" },
-  { id: "ppok", name: "PPOK dengan usaha napas", pt: { ...base, c: 70, r: 18, rexp: 2.2, shunt: 0.12, vd: 170, effort: 9, rate: 22 }, set: { mode: "PSV", vt: 420, rr: 12, peep: 3, ps: 14, fio2: 0.35, ti: 1, trigger: 2 }, story: "Eksaserbasi PPOK dengan pasien yang masih bernapas sendiri.", learn: ["Auto-PEEP membuat sebagian usaha napas gagal memicu ventilator.", "Naikkan PEEP eksternal sedikit di bawah auto-PEEP dan hitung ulang usaha yang gagal."], href: "/pustaka/ppok" },
+  { id: "ppok", name: "PPOK dengan usaha napas", pt: { ...base, c: 70, r: 18, rexp: 1, shunt: 0.12, vd: 170, effort: 8, rate: 22, pcrit: 8 }, set: { mode: "PSV", vt: 420, rr: 12, peep: 3, ps: 14, fio2: 0.35, ti: 1, trigger: 2 }, story: "Eksaserbasi PPOK dengan pasien yang masih bernapas sendiri.", learn: ["Auto-PEEP membuat sebagian usaha napas gagal memicu ventilator.", "Naikkan PEEP eksternal mendekati PEEP total. Selama masih di bawah tekanan penutupan jalan napas, hiperinflasi tidak bertambah tetapi memicu menjadi lebih mudah."], href: "/pustaka/ppok" },
   { id: "resistensi", name: "Resistensi naik mendadak", pt: { ...base, r: 32, rexp: 1.2 }, set: { mode: "VC", vt: 420, rr: 14, peep: 5, fio2: 0.4, ti: 1 }, story: "Slang trakea tertekuk atau tersumbat sekret pada paru yang normal.", learn: ["Pola khas masalah jalan napas: puncak naik, plateau tetap.", "Pindah ke mode PC: tekanan aman, tetapi volume tidal turun diam-diam."] },
   { id: "compliance", name: "Compliance turun mendadak", pt: { ...base, c: 20, shunt: 0.2 }, set: { mode: "PC", pinsp: 14, rr: 14, peep: 5, fio2: 0.4, ti: 1 }, story: "Misalnya pneumotoraks, atelektasis lobus, atau intubasi endobronkial.", learn: ["Pada PC, volume tidal langsung anjlok meski tekanan tidak berubah.", "Pada VC, puncak dan plateau sama-sama naik."] },
 ];
@@ -105,7 +105,9 @@ export class Ventilator {
       }
       this.pip = Math.max(this.pip, this.paw);
     } else {
-      this.flow = (s.peep - palv + pm) / Re;
+      // Resistor Starling: di atas tekanan kritis, aliran ekspirasi tidak dipengaruhi tekanan hilir
+      this.flow = (Math.max(s.peep, this.pt.pcrit ?? 0) - palv + pm) / Re;
+      if (this.flow > 0) this.flow = Math.max(0, (s.peep - palv + pm) / Re);
       if (this.flow > 0 && pm < 0.4) this.flow = 0;
       if (this.flow > 0) this.flow *= 0.15; // katup menutup: usaha pasien hampir tidak menarik aliran sebelum terpicu
       this.paw = s.peep - (this.flow > 0 ? Math.min(s.trigger, pm * 0.5) : 0) + Math.max(0, -this.flow) * 0.002;

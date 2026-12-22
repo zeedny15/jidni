@@ -12,7 +12,7 @@
   --bg-2: #0c1b2d;
   --panel: #12243a;
   --panel-2: #183049;
-  --glass: rgb(13 28 47 / 0.72);
+  --glass: rgb(13 28 47 / 0.86);
   --line: rgb(140 176 214 / 0.14);
   --line-2: rgb(140 176 214 / 0.28);
   --ink: #f4f7fb;
@@ -41,7 +41,7 @@
   --bg-2: #efece6;
   --panel: #ffffff;
   --panel-2: #f2f5f7;
-  --glass: rgb(255 255 255 / 0.8);
+  --glass: rgb(255 255 255 / 0.86);
   --line: rgb(32 56 84 / 0.13);
   --line-2: rgb(32 56 84 / 0.26);
   --ink: #0e1c2c;
@@ -123,3 +123,5 @@
   *, *::before { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 @media print { .no-print { display: none !important; } }
+.pseudo-full { position: fixed !important; inset: 0; z-index: 55; height: 100dvh !important; max-height: none !important; border-radius: 0 !important; }
+:fullscreen { height: 100dvh !important; background: var(--bg); }
