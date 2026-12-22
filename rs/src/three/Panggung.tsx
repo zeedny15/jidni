@@ -43,13 +43,13 @@ function Mesin({ toko, label, tirai, opsi }: { toko: TokoAdegan; label: RefObjec
   };
   const pasang = (h: Hidup) => {
     if (aktif.current && aktif.current !== h) aktif.current.set.akar.visible = false; const ganti = aktif.current !== h; aktif.current = h; h.set.akar.visible = true;
-    if (ganti) { const l = latarSiap[h.set.latar]; bahanLatar.uniforms.a.value.copy(l[0]); bahanLatar.uniforms.b.value.copy(l[1]); toko.setState({ bagian: h.set.bagian.map(({ id, nama }) => ({ id, nama })), jenis: h.set.jenis, latar: h.set.latar, sembunyi: new Set(), bebas: false }); label.current?.ganti(h.set); }
+    if (ganti) { scene.environmentIntensity = h.set.latar === 'gelap' ? 0.34 : 0.6; const l = latarSiap[h.set.latar]; bahanLatar.uniforms.a.value.copy(l[0]); bahanLatar.uniforms.b.value.copy(l[1]); toko.setState({ bagian: h.set.bagian.map(({ id, nama }) => ({ id, nama })), jenis: h.set.jenis, latar: h.set.latar, sembunyi: new Set(), bebas: false }); label.current?.ganti(h.set); }
     // simpan paling banyak 3 set di memori
     if (kumpulan.current.size > 3) { const tua = [...kumpulan.current.values()].filter((x) => x !== h && x.siap).sort((a, b) => a.dipakai - b.dipakai)[0]; if (tua) { scene.remove(tua.set.akar); tua.set.buang(); kumpulan.current.delete(tua.nama); } }
   };
   useEffect(() => {
     hidup.current = true; siapkanTekstur(gl); const pm = new THREE.PMREMGenerator(gl); let rt: THREE.WebGLRenderTarget | null = null;
-    studio().then((t) => { if (!hidup.current) return; rt = pm.fromEquirectangular(t); scene.environment = rt.texture; scene.environmentIntensity = 0.62; invalidate(3); }).catch(() => {});
+    studio().then((t) => { if (!hidup.current) return; rt = pm.fromEquirectangular(t); scene.environment = rt.texture; invalidate(3); }).catch(() => {});
     const a = toko.subscribe((s, l) => { if (s.t !== l.t && !s.main) invalidate(); else if (s.main !== l.main || s.label !== l.label || s.tembus !== l.tembus || s.potong !== l.potong || s.sembunyi !== l.sembunyi || s.bebas !== l.bebas || s.ubah !== l.ubah || s.garis !== l.garis || s.resetKe !== l.resetKe) { if (s.resetKe !== l.resetKe) luncur.current = 1; invalidate(2); } });
     const b = dengarProgres(() => invalidate(3)); const daftar = kumpulan.current;
     return () => { hidup.current = false; a(); b(); rt?.dispose(); pm.dispose(); scene.environment = null; daftar.forEach((h) => { if (h.siap) { scene.remove(h.set.akar); h.set.buang(); } }); daftar.clear(); aktif.current = null; bahanLatar.dispose(); };
@@ -118,7 +118,7 @@ export function Panggung({ toko, opsi = {}, deskripsi }: { toko: TokoAdegan; ops
       <Canvas frameloop={tampak ? 'demand' : 'never'} shadows={tingkat === 2 ? 'percentage' : false} dpr={dpr} gl={{ antialias: tingkat === 0, powerPreference: 'high-performance', preserveDrawingBuffer: false }} camera={{ fov: 30, near: 0.05, far: 80, position: [0, 0, 8] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; }}
         aria-label={deskripsi} role="img" tabIndex={-1}>
-        <directionalLight position={[3.5, 5, 5.5]} intensity={2.1} color="#fff1e2" castShadow={tingkat === 2} shadow-mapSize={[1536, 1536]} shadow-bias={-0.0006} shadow-normalBias={0.02}><orthographicCamera attach="shadow-camera" args={[-2.6, 2.6, 2.9, -2.6, 0.5, 14]} /></directionalLight>
+        <directionalLight position={[3.5, 5, 5.5]} intensity={latar === 'gelap' ? 1.45 : 1.8} color="#fff1e2" castShadow={tingkat === 2} shadow-mapSize={[1536, 1536]} shadow-bias={-0.0006} shadow-normalBias={0.02}><orthographicCamera attach="shadow-camera" args={[-2.6, 2.6, 2.9, -2.6, 0.5, 14]} /></directionalLight>
         <directionalLight position={[-5, 2.5, -3.5]} intensity={1.5} color="#ffd9c4" /><directionalLight position={[-3, -1, 5]} intensity={0.45} color="#dfeaff" />
         <Mesin toko={toko} label={label} tirai={tirai} opsi={opsi} />
         <OrbitControls makeDefault enableDamping dampingFactor={0.12} enablePan={false} enableZoom={opsi.zoom !== false} minDistance={0.6} maxDistance={16} rotateSpeed={0.75} onStart={() => { toko.setState({ bebas: true }); if (opsi.kunciKamera?.current) opsi.kunciKamera.current.oleh = opsi.nama ?? ''; }} />

@@ -4,6 +4,14 @@ import type { SetAdegan, Param } from '../three/inti';
 const PEMUAT: Record<string, () => Promise<new () => SetAdegan>> = {
   dada: () => import('./dada').then((m) => m.SetDada),
   epitel: () => import('./epitel').then((m) => m.SetEpitel),
+  alveolus: () => import('./alveolus').then((m) => m.SetAlveolus),
+  membran: () => import('./membran').then((m) => m.SetMembran),
+  virus: () => import('./virus').then((m) => m.SetVirus),
+  reseptor: () => import('./reseptor').then((m) => m.SetReseptor),
+  kanal: () => import('./reseptor').then((m) => m.SetKanal),
+  enzim: () => import('./enzim').then((m) => m.SetEnzim),
+  ribosom: () => import('./enzim').then((m) => m.SetRibosom),
+  bakteri: () => import('./bakteri').then((m) => m.SetBakteri),
   bronkus: () => import('./bronkus').then((m) => m.SetBronkus),
   bronkiolus: () => import('./bronkus').then((m) => m.SetBronkiolus),
 };
