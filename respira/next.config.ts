@@ -12,6 +12,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   agentRules: false,
+  devIndicators: false,
   turbopack: { root: path.resolve(".") },
   // Berkas aset besar bernama tetap; revalidasi harian cukup aman.
   ...(isExport

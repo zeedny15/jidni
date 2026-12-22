@@ -118,7 +118,7 @@ export function gases(p: Lung) {
 
 export type PresetId = "normal" | "obstruktif" | "restriktif" | "asma" | "ppok" | "fibrosis" | "emfisema";
 export interface Preset { id: PresetId; name: string; lung: Lung; mech: string; changes: string[]; curve: string; href?: string }
-const N: Lung = { rr: 12, vt: 500, irv: 3000, erv: 1200, rv: 1200, vd: 150, cl: 200, raw: 1.5, co: 5, fio2: 0.21, shunt: 0.02, rexp: 1 };
+const N: Lung = { rr: 12, vt: 500, irv: 3000, erv: 1100, rv: 1200, vd: 150, cl: 200, raw: 1.5, co: 5, fio2: 0.21, shunt: 0.02, rexp: 1 };
 export const NORMAL = N;
 export const PRESETS: Preset[] = [
   { id: "normal", name: "Paru normal", lung: N, mech: "Dewasa muda sehat saat istirahat. Nilai acuan umum: TLC sekitar 6 L, compliance paru 200 mL/cmH₂O, resistensi jalan napas 1–2 cmH₂O/(L/detik).", changes: ["Konstanta waktu pendek, sehingga ekspirasi selesai jauh sebelum napas berikutnya", "FEV₁/FVC sekitar 0,8", "Kerja napas saat istirahat sangat kecil"], curve: "Kurva aliran-volume naik cepat ke puncak lalu turun hampir lurus." },

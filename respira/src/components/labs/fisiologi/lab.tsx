@@ -37,16 +37,16 @@ export function PhysiologyLab() {
   const sp = useSearchParams(), first = presetOf(sp.get("p") ?? "normal");
   const [preset, setPreset] = useState<string>(first.id), [L, setL] = useState<Lung>(first.lung), [play, setPlay] = useState(true), [speed, setSpeed] = useState(1), [amp, setAmp] = useState(true), [grp, setGrp] = useState("pola"), [tab, setTab] = useState("spiro"), [cmp, setCmp] = useState<string>(first.id === "normal" ? "ppok" : first.id), [live, setLive] = useState<LiveState | null>(null), [busy, setBusy] = useState(false);
   const [E] = useState(() => new LiveLung(first.lung)), tick = useRef(0), ampR = useRef(2);
-  const logSim = useStore((s) => s.logSim), touched = useRef(false);
+  const logSim = useStore((s) => s.logSim), complete = useStore((s) => s.complete), touched = useRef(false);
   useEffect(() => { E.set(L); }, [E, L]);
   useEffect(() => { ampR.current = amp ? 2 : 1; }, [amp]);
   useFrameLoop(play, (dt) => { E.step(dt * speed); if ((tick.current += dt) > 0.12) { tick.current = 0; setLive(E.s); if (busy !== E.busy) setBusy(E.busy); } });
   const P = presetOf(preset), custom = JSON.stringify(P.lung) !== JSON.stringify(L);
   useEffect(() => {
     if (!touched.current) return;
-    const id = setTimeout(() => logSim({ lab: "Fisiologi", label: `${P.name}${custom ? " (diubah)" : ""}`, detail: `RR ${fmt(L.rr)} /menit, TV ${fmt(L.vt)} mL, C ${fmt(L.cl)} mL/cmH₂O, R ${fmt(L.raw, 1)}`, href: `/fisiologi?p=${preset}` }), 1500);
+    const id = setTimeout(() => { complete(`fisio:${preset}`, `Simulasi ${P.name}`, `/fisiologi?p=${preset}`); logSim({ lab: "Fisiologi", label: `${P.name}${custom ? " (diubah)" : ""}`, detail: `RR ${fmt(L.rr)} /menit, TV ${fmt(L.vt)} mL, C ${fmt(L.cl)} mL/cmH₂O, R ${fmt(L.raw, 1)}`, href: `/fisiologi?p=${preset}` }); }, 1500);
     return () => clearTimeout(id);
-  }, [L, P, custom, preset, logSim]);
+  }, [L, P, custom, preset, logSim, complete]);
   const upd = (p: Partial<Lung>) => { touched.current = true; setL((s) => ({ ...s, ...p })); };
   const choose = (id: string) => { const q = presetOf(id); touched.current = true; setPreset(q.id); setL(q.lung); if (q.id !== "normal") setCmp(q.id); };
 

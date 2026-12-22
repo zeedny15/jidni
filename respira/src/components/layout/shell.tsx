@@ -8,6 +8,7 @@ import { useHydrated, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, Tip, TipProvider } from "@/components/ui/overlay";
+import { startSync, SYNC_ON } from "@/lib/sync";
 import { CommandSearch } from "./search";
 
 const GROUPS: [NavItem["group"], string][] = [["utama", ""], ["lab", "Laboratorium"], ["belajar", "Belajar"]];
@@ -42,7 +43,7 @@ function NavList({ mini, onPick }: { mini?: boolean; onPick?: () => void }) {
               <Link key={n.id} href={n.href} onClick={onPick} aria-current={on ? "page" : undefined} aria-label={mini ? n.title : undefined} className={cn("relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm text-ink-2 transition-colors hover:bg-wash hover:text-ink", on && "bg-wash font-medium text-ink", mini && "justify-center px-0")}>
                 {on && <span aria-hidden className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-accent" />}
                 <n.icon className={cn("size-[18px] shrink-0", on ? "text-accent" : "text-ink-3")} />
-                {!mini && <span className="truncate">{n.title}</span>}
+                {!mini && <span className="truncate">{n.title.replace("Laboratorium ", "")}</span>}
               </Link>
             );
             return mini ? <Tip key={n.id} text={n.title} side="right">{link}</Tip> : link;
@@ -95,6 +96,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
+  useEffect(() => (SYNC_ON && hyd ? startSync((m) => console.warn("Sinkronisasi RESPIRA:", m)) : undefined), [hyd]);
+
   const cur = [...NAV].reverse().find((n) => isOn(path, n.href));
   return (
     <TipProvider>
@@ -111,10 +114,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <header className="no-print sticky top-0 z-40 flex h-16 items-center gap-2 border-b border-line bg-bg/85 px-3 backdrop-blur-xl sm:px-5">
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Buka menu" onClick={() => setOpen(true)}><Menu /></Button>
             <div className="lg:hidden"><Logo mini /></div>
-            <p className="hidden min-w-0 truncate font-display text-[15px] font-semibold md:block">{cur?.title}</p>
+            <p className="hidden min-w-0 truncate font-display text-[15px] font-semibold md:block">{cur?.title ?? (path.startsWith("/sumber") ? "Sumber dan lisensi" : "")}</p>
             <button type="button" onClick={() => setFind(true)} aria-label="Cari materi" className="ml-auto flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-panel px-3 text-sm text-ink-3 transition-colors hover:border-line-2 hover:text-ink-2 sm:max-w-72">
               <Search className="size-4 shrink-0" /><span className="truncate">Cari struktur, penyakit, obat…</span>
-              <kbd className="num ml-auto hidden rounded-md border border-line px-1.5 text-[11px] sm:block">Ctrl K</kbd>
+              <kbd className="num ml-auto hidden whitespace-nowrap rounded-md border border-line px-1.5 text-[11px] sm:block">Ctrl K</kbd>
             </button>
             <BookmarkButton />
             <Tip text={theme === "dark" ? "Mode terang" : "Mode gelap"} side="bottom">
