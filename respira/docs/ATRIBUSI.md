@@ -12,12 +12,13 @@ Rincian per berkas, termasuk tautan ke setiap kasus radiologi dan kode preparat,
 | CT toraks | [National Lung Screening Trial](https://doi.org/10.7937/TCIA.HMQ8-J677) melalui NCI Imaging Data Commons | CC BY 4.0 | Dikonversi ke 8 bit dan diperkecil |
 | Histologi normal dan sebagian patologi | [GTEx](https://doi.org/10.5281/zenodo.11099099) melalui NCI Imaging Data Commons | CC BY 4.0 | Dipotong pada area minat |
 | Histologi karsinoma | [TCGA](https://portal.gdc.cancer.gov/) melalui NCI Imaging Data Commons | CC BY 3.0 | Dipotong pada area minat |
+| Trakea utuh (`trakea.webp`) | Alexander Klepnev, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%D0%93%D0%B8%D1%81%D1%82%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80%D0%B5%D0%BF%D0%B0%D1%80%D0%B0%D1%82._%D0%A2%D1%80%D0%B0%D1%85%D0%B5%D1%8F.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Diperkecil, diputar, dipotong, dikonversi ke WebP |
+| Dinding trakea (`trakea-dinding.webp`) | Magscope, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Trachea_(mammal)_histology_cross-section.png) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Diperkecil dan dikonversi ke WebP. **Tetap berlisensi CC BY-SA 4.0** |
 | Tuberkulosis, dua foto (`tb.webp`, `tb-sel.webp`) | CoRus13, [pembesaran lemah](https://commons.wikimedia.org/wiki/File:Pulmonary_tuberculosis,_low_mag.jpg) dan [sedang](https://commons.wikimedia.org/wiki/File:Pulmonary_tuberculosis,_intermed_mag.jpg), Wikimedia Commons | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Diperkecil dan dikonversi ke WebP. **Tetap berlisensi CC BY-SA 4.0** |
 
 ## Dibuat untuk RESPIRA
 
 - Suara bronkial, bronkovesikular, dan gesekan pleura: sintesis akustik, bukan rekaman pasien.
-- Ilustrasi trakea: gambar skematik, bukan spesimen.
 - Pleura, karina, konka, struktur mikro, dan adegan molekuler 3D: rekonstruksi prosedural.
 
 ## Perangkat lunak

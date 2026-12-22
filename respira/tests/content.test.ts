@@ -63,13 +63,13 @@ describe("kelengkapan isi", () => {
   it("setiap penyakit mengisi sembilan tahap", () => { for (const d of DISEASES) { for (const [s] of STAGES) expect(d.s[s]?.b.length, `${d.id}/${s}`).toBeGreaterThan(0); expect(d.goals.length, d.id).toBeGreaterThan(1); expect(d.key.length, d.id).toBeGreaterThan(1); expect(d.ddx.length, d.id).toBeGreaterThan(1); expect(d.refs.length, d.id).toBeGreaterThan(1); } });
   it("setiap modul laboratorium punya materi lengkap", () => { for (const n of NAV.filter((x) => x.group === "lab")) { const l = LESSONS.find((x) => x.module === n.id); expect(l, n.id).toBeTruthy(); expect(l!.objectives.length).toBeGreaterThan(2); expect(l!.refs.length).toBeGreaterThan(1); } });
   it("setiap obat memakai mekanisme yang ada", () => { for (const d of DRUGS) expect(MECHS[(d as unknown as { mech: string }).mech], d.id).toBeTruthy(); });
-  it("setiap preparat punya label di dalam bingkai", () => { for (const s of SLIDES) { expect(s.labels.length, s.id).toBeGreaterThan(1); expect(s.art || s.foto || HMETA[s.id], s.id).toBeTruthy(); } });
+  it("setiap preparat punya label di dalam bingkai", () => { for (const s of SLIDES) { expect(s.labels.length, s.id).toBeGreaterThan(1); expect(s.foto || HMETA[s.id], s.id).toBeTruthy(); } });
 });
 describe("berkas aset", () => {
   it("gambar radiologi, CT, dan preparat tersedia", () => {
     for (const k of Object.keys(XRAY)) expect(pub(`radiology/${k}.webp`), k).toBe(true);
     for (const k of Object.keys(CT)) expect(pub(`radiology/${k}`) || pub(`radiology/${k}.webp`), k).toBe(true);
-    for (const s of SLIDES) expect(s.art || pub(`histology/${s.id}.webp`), s.id).toBe(true);
+    for (const s of SLIDES) expect(pub(`histology/${s.id}.webp`) && pub(`histology/${s.id}-ov.webp`), s.id).toBe(true);
   });
   it("audio tersedia dan yang disintesis ditandai", () => { const lst = SOUNDS.map((s) => [s.id, ["m4a", "mp3", "ogg", "wav", "webm"].some((e) => pub(`audio/${s.id}.${e}`))]); expect(lst.filter((x) => !x[1])).toEqual([]); for (const s of SOUNDS.filter((x) => x.synth)) expect(s.source.toLowerCase(), s.id).toContain("sintesis"); });
 });

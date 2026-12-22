@@ -15,18 +15,17 @@ import { useStore } from "@/lib/store";
 import { asset, cn, fmt } from "@/lib/utils";
 
 const GROUPS = [...new Set(SLIDES.map((s) => s.group))], of = (id: string | null) => SLIDES.find((s) => s.id === id) ?? SLIDES[1];
-const thumb = (s: Slide) => asset(`/histology/${s.art ? s.id : `${s.id}-ov`}.webp`);
+const thumb = (s: Slide) => asset(`/histology/${s.id}-ov.webp`);
 export function SlideCredit({ s }: { s: Slide }) {
-  if (s.art) return <p className="text-xs text-ink-3">Ilustrasi RESPIRA, bukan spesimen nyata.</p>;
-  if (s.foto) return <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-ink-3"><a href={s.foto.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-accent">Foto {s.foto.by}, H&E, Wikimedia Commons<ExternalLink className="size-3" /></a><a href={s.foto.licUrl} target="_blank" rel="noreferrer" className="hover:text-accent">{s.foto.lic}, diperkecil</a></p>;
+  if (s.foto) return <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-ink-3"><a href={s.foto.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-accent">Foto {s.foto.by}, H&E, Wikimedia Commons<ExternalLink className="size-3" /></a><a href={s.foto.licUrl} target="_blank" rel="noreferrer" className="hover:text-accent">{s.foto.lic}, {s.foto.mod}</a></p>;
   const m = HMETA[s.id], tcga = m.slide.startsWith("TCGA");
   return <a href={tcga ? "https://portal.gdc.cancer.gov/" : "https://doi.org/10.5281/zenodo.11099099"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-ink-3 hover:text-accent">Preparat {m.slide}, H&E, {tcga ? "TCGA, CC BY 3.0" : "GTEx melalui NCI Imaging Data Commons, CC BY 4.0"}<ExternalLink className="size-3" /></a>;
 }
 function Micro({ s, active, onActive, view, onView, className }: { s: Slide; active: number | null; onActive?: (i: number | null) => void; view?: VView; onView?: (v: VView) => void; className?: string }) {
   const m = HMETA[s.id];
-  return <div className="space-y-1.5"><div className="relative"><Viewer id={s.id} w={s.foto?.w ?? HW} h={s.foto?.h ?? HH} alt={`${s.art ? "Ilustrasi" : "Mikrofotograf"} ${s.title}`} labels={s.labels} active={active} onActive={onActive} view={view} onView={onView} unit={m && { per: m.umPerPx, name: "µm" }} max={8} className={className} corner={s.art ? undefined : <p>H&E</p>}>
+  return <div className="space-y-1.5"><div className="relative"><Viewer id={s.id} w={s.foto?.w ?? HW} h={s.foto?.h ?? HH} alt={`Mikrofotograf ${s.title}`} labels={s.labels} active={active} onActive={onActive} view={view} onView={onView} unit={m && { per: m.umPerPx, name: "µm" }} max={8} className={className} corner={<p>H&E</p>}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={asset(`/histology/${s.id}.webp`)} alt="" draggable={false} decoding="async" /></Viewer>{s.art && <span className="pointer-events-none absolute left-3 top-3 rounded-lg bg-[#07111f]/90 px-2.5 py-1 text-xs font-semibold text-[#ffd166]">Ilustrasi, bukan spesimen</span>}</div><SlideCredit s={s} /></div>;
+    <img src={asset(`/histology/${s.id}.webp`)} alt="" draggable={false} decoding="async" /></Viewer></div><SlideCredit s={s} /></div>;
 }
 export function HistoLab() {
   const sp = useSearchParams(), router = useRouter(), s = of(sp.get("i"));
@@ -40,14 +39,14 @@ function Atlas({ s, go }: { s: Slide; go: (id: string) => void }) {
   return (
     <div className="grid gap-4 px-3 pb-12 sm:px-5 xl:grid-cols-[212px_minmax(0,1fr)_360px]">
       <nav aria-label="Daftar preparat" className="xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:self-start xl:overflow-y-auto thin-scroll">
-        <Select className="xl:hidden" label="Pilih preparat" value={s.id} onChange={go} options={SLIDES.map((q) => ({ value: q.id, label: q.title + (q.art ? " (ilustrasi)" : ""), group: q.group }))} />
+        <Select className="xl:hidden" label="Pilih preparat" value={s.id} onChange={go} options={SLIDES.map((q) => ({ value: q.id, label: q.title, group: q.group }))} />
         <div className="hidden space-y-4 xl:block">{GROUPS.map((g) => <div key={g}><p className="mb-1 px-2 text-xs text-ink-3">{g}</p>{SLIDES.filter((q) => q.group === g).map((q) => <Item key={q.id} s={q} on={q.id === s.id} onClick={() => go(q.id)} />)}</div>)}</div>
       </nav>
       <div className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center gap-2"><h2 className="text-xl">{s.title}</h2><Badge className="mr-auto">{s.group}</Badge><Button size="sm" active={cmp} aria-pressed={cmp} onClick={() => setCmp(!cmp)}><Columns2 />{s.pair ? "Bandingkan dengan normal" : "Bandingkan"}</Button></div>
         <div className={cn("grid gap-3", cmp && "md:grid-cols-2")}><Micro s={s} active={active} onActive={pick} className={cmp ? "h-[min(60dvh,560px)] min-h-[380px]" : "h-[min(68dvh,740px)] min-h-[420px]"} />{cmp && <CompareSide key={other} s={O} />}</div>
-        {cmp && <Panel className="space-y-3 p-3"><Select label="Preparat pembanding" value={other} onChange={setOther} options={SLIDES.filter((q) => q.id !== s.id).map((q) => ({ value: q.id, label: q.title + (q.art ? " (ilustrasi)" : ""), group: q.group }))} /><div className="grid gap-3 text-sm sm:grid-cols-2">{[s, O].map((q) => <div key={q.id}><p className="font-medium">{q.title}</p><ul className="mt-1 space-y-1 text-ink-2">{q.feat.map((f) => <li key={f} className="flex gap-2"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />{f}</li>)}</ul></div>)}</div>{m && HMETA[O.id] && <p className="text-xs text-ink-3">Lebar bidang {fmt(m.um)} µm dan {fmt(HMETA[O.id].um)} µm. Bandingkan ukuran memakai batang skala, bukan ukuran di layar.</p>}</Panel>}
-        <p className="flex gap-2 text-sm text-ink-2"><Info className="mt-0.5 size-4 shrink-0 text-accent" /><span>{s.art || s.foto ? "" : "Catatan patolog pada sumber: "}{s.note}</span></p>
+        {cmp && <Panel className="space-y-3 p-3"><Select label="Preparat pembanding" value={other} onChange={setOther} options={SLIDES.filter((q) => q.id !== s.id).map((q) => ({ value: q.id, label: q.title, group: q.group }))} /><div className="grid gap-3 text-sm sm:grid-cols-2">{[s, O].map((q) => <div key={q.id}><p className="font-medium">{q.title}</p><ul className="mt-1 space-y-1 text-ink-2">{q.feat.map((f) => <li key={f} className="flex gap-2"><span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />{f}</li>)}</ul></div>)}</div>{m && HMETA[O.id] && <p className="text-xs text-ink-3">Lebar bidang {fmt(m.um)} µm dan {fmt(HMETA[O.id].um)} µm. Bandingkan ukuran memakai batang skala, bukan ukuran di layar.</p>}</Panel>}
+        <p className="flex gap-2 text-sm text-ink-2"><Info className="mt-0.5 size-4 shrink-0 text-accent" /><span>{s.foto ? "" : "Catatan patolog pada sumber: "}{s.note}</span></p>
       </div>
       <aside className="min-w-0 space-y-4">
         <Segmented wrap size="sm" label="Bagian penjelasan" value={tab} onChange={setTab} options={[{ value: "struktur", label: "Struktur" }, { value: "uraian", label: "Uraian" }, { value: "banding", label: "Banding" }]} />
@@ -69,5 +68,5 @@ function CompareSide({ s }: { s: Slide }) {
 function Item({ s, on, onClick }: { s: Slide; on: boolean; onClick: () => void }) {
   const done = useStore((q) => !!q.done[`histo:${s.id}`]);
   // eslint-disable-next-line @next/next/no-img-element
-  return <button type="button" aria-current={on} onClick={onClick} className={cn("flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left text-[13px] leading-snug transition-colors", on ? "bg-accent/15 font-medium text-ink" : "text-ink-2 hover:bg-panel hover:text-ink")}><img alt="" loading="lazy" src={asset(`/histology/${s.id}${s.art ? "" : "-ov"}.webp`)} className="size-10 shrink-0 rounded-lg bg-[#f4f2f5] object-cover" /><span className="min-w-0">{s.title}{s.art && <span className="block text-[11px] font-normal text-ink-3">ilustrasi</span>}</span>{done && <Check aria-label="selesai" className="ml-auto size-3.5 shrink-0 text-good" />}</button>;
+  return <button type="button" aria-current={on} onClick={onClick} className={cn("flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left text-[13px] leading-snug transition-colors", on ? "bg-accent/15 font-medium text-ink" : "text-ink-2 hover:bg-panel hover:text-ink")}><img alt="" loading="lazy" src={asset(`/histology/${s.id}-ov.webp`)} className="size-10 shrink-0 rounded-lg bg-[#f4f2f5] object-cover" /><span className="min-w-0">{s.title}</span>{done && <Check aria-label="selesai" className="ml-auto size-3.5 shrink-0 text-good" />}</button>;
 }

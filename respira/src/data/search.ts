@@ -27,7 +27,7 @@ export function buildSearch(): SearchItem[] {
     ...DRUGS.map((d) => ({ title: d.name, sub: d.cls, href: `/farmakologi?o=${d.id}`, kind: "Obat", keys: `${d.en ?? ""} ${d.group} ${cut(d.moa, 200)}` })),
     ...CASES_R.filter((c) => !HIDE_NC || c.imgs.some((i) => i.ct || !isNC(i.id))).map((c) => ({ title: c.title, sub: `Kasus radiologi, ${c.group.toLowerCase()}`, href: `/radiologi?k=${c.id}`, kind: "Radiologi", keys: "rontgen xray foto toraks ct" })),
     ...SOUNDS.filter((s) => !(HIDE_NC && s.nc)).map((s) => ({ title: s.name, sub: cut(s.short), href: `/suara-paru?i=${s.id}`, kind: "Suara", keys: `${s.en} auskultasi krepitasi` })),
-    ...SLIDES.map((s) => ({ title: s.title, sub: cut(s.dx), href: `/histopatologi?i=${s.id}`, kind: s.art ? "Ilustrasi" : "Histologi", keys: `${s.group} mikroskop jaringan preparat` })),
+    ...SLIDES.map((s) => ({ title: s.title, sub: cut(s.dx), href: `/histopatologi?i=${s.id}`, kind: "Histologi", keys: `${s.group} mikroskop jaringan preparat` })),
     ...LESSONS.map((l) => ({ title: l.title, sub: `Materi, sekitar ${l.minutes} menit`, href: `/${l.module}?tab=materi&m=${l.id}`, kind: "Materi", keys: l.objectives.join(" ") })),
     ...DISSECTIONS.map((d) => ({ title: `Diseksi ${d.title.toLowerCase()}`, sub: d.sub, href: `/anatomi?mode=diseksi&d=${d.id}`, kind: "Diseksi", keys: "dissection bedah" })),
     ...MICRO.map((m) => ({ title: `${m.title} 3D`, sub: `Tampilan mikroskopis, ${m.scale}`, href: `/anatomi?mode=mikro&z=${m.id}`, kind: "Mikro", keys: "microscopic zoom" })),
