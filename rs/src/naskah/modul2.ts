@@ -120,6 +120,6 @@ export default {
       [...enzim(3, []), { s: 'granuloma', dari: { makro: 1, limfo: 1, kaseosa: 1, basil: 0.4 }, p: { obat: 1, basil: 0 }, k: 'depan', l: ['basil', 'kaseosa', 'obat'], tr: 5 }],
       [{ s: 'sel', dari: { jenis: 1, basil: 1, asam: 1, obat: 0 }, k: 'depan', l: ['asam', 'basil', 'fagosom'] }, { s: 'sel', p: { obat: 1, basil: 0.1 }, k: 'dekat', l: ['obat', 'basil', 'fagosom'], tr: 5 }],
       [{ s: 'bakteri', dari: { ...TB, obat: 0, sasaran: 0 }, p: { obat: 1, arabino: 0, mikolat: 0.45 }, k: 'dekat', l: ['arabino', 'obat', 'mikolat'], tr: 6 }, { s: 'bakteri', dari: { ...TB, obat: 1, sasaran: 0, arabino: 0, mikolat: 0.3 }, p: { dinding: 0.55, pecah: 0.6 }, k: 'depan', l: ['pecah', 'dna'], tr: 5 }],
-      enzim(5, []),
+      [{ s: 'enzim', dari: { jenis: 5, kerja: 1, hambat: 0 }, p: { kerja: 0.08 }, k: 'depan', l: ['enzim5', 'bahan5'], j: 'Vitamin B6 habis terpakai', tr: 6 }, { s: 'enzim', p: { kerja: 1 }, k: 'depan', l: ['enzim5', 'bahan5'], j: 'Vitamin B6 diganti', tr: 4 }],
     ] },
 } satisfies Record<string, Naskah>;

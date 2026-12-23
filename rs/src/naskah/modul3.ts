@@ -108,7 +108,7 @@ export default {
       { s: 'dada', dari: { iga: 0, paru: 0.3, isiMulut: 0, rebah: 1, kepala: 1 }, p: { isiMulut: 1 }, k: 'rebah', l: ['trakea', 'posterior', 'lobusBawahKa'], t: 'L2', j: 'Isi masuk: saat berbaring', d: 9, tr: 6 },
       { s: 'membran', dari: { asam: 0, surfaktan: 1 }, p: { asam: 1, surfaktan: 0.1, bocor: 0.8, tipe2: 0.4, merah: 0.8, cairan: 0.4 }, k: 'depan', l: ['asam', 'tipe1', 'surfaktan', 'bocor'], t: 'L3+P0.1', tr: 6 },
       { s: 'alveolus', dari: { isi: 0, kuman: 0.1, neutro: 0, jenisCair: 0 }, p: { isi: 0.8, kuman: 1, neutro: 0.9, merah: 0.7 }, k: 'gugus', l: ['kuman', 'neutrofil', 'isi', 'darahTetap'], t: 'L4+P1.1', tr: 6 },
-      { s: 'granuloma', dari: { makro: 0.6, limfo: 1, kaseosa: 0.6, basil: 0, abses: 1, cair: 0 }, p: { kaseosa: 1, cair: 1, pecah: 0.4 }, k: 'depan', l: ['abses', 'kapsul', 'bronkus', 'alveolus'], t: 'L5', d: 9, tr: 6 },
+      { s: 'granuloma', dari: { makro: 0.6, limfo: 1, kaseosa: 0.6, basil: 0, abses: 1, cair: 0 }, p: { kaseosa: 1, cair: 1, pecah: 0.4 }, k: 'depan', l: ['abses', 'dindingAbses', 'bronkus', 'alveolus'], t: 'L5', d: 9, tr: 6 },
     ],
     terapi: [
       { s: 'bakteri', dari: { obat: 0, sasaran: 0, mikolat: 0, arabino: 0 }, p: { obat: 1, dinding: 0.55, air: 1, bengkak: 1, pecah: 0.6 }, k: 'depan', l: ['obat', 'air', 'pecah'], t: 'O0', tr: 5 },
@@ -117,7 +117,7 @@ export default {
     obat: [
       [...dinding(), ...enzim(1, [], ['sulbaktam', 'utuh']).slice(1).map((n) => ({ ...n, dari: { jenis: 1, kerja: 1, hambat: 0 } }))],
       dinding(),
-      [{ s: 'granuloma', dari: { makro: 0.6, limfo: 1, kaseosa: 0.9, basil: 0, abses: 1, cair: 0.8 }, k: 'depan', l: ['abses', 'kapsul', 'bronkus'] }, { s: 'bakteri', dari: { obat: 0, sasaran: 1, mikolat: 0, arabino: 0, dna: 0 }, p: { obat: 1, dna: 1 }, k: 'depan', l: ['obat', 'dna', 'dnaPutus'], tr: 5 }],
+      [{ s: 'granuloma', dari: { makro: 0.6, limfo: 1, kaseosa: 0.9, basil: 0, abses: 1, cair: 0.8 }, k: 'depan', l: ['abses', 'dindingAbses', 'bronkus'] }, { s: 'bakteri', dari: { obat: 0, sasaran: 1, mikolat: 0, arabino: 0, dna: 0 }, p: { obat: 1, dna: 1 }, k: 'depan', l: ['obat', 'dna', 'dnaPutus'], tr: 5 }],
       [{ s: 'bronkus', dari: { lendir: 1, sumbat: 0.9, udara: 0.1 }, p: { lendir: 0.12, sumbat: 0, udara: 1 }, k: 'potong', l: ['lendir', 'lumen'], tr: 5 }, { s: 'alveolus', dari: { isi: 0.8, luas: 0.4, udara: 0.4 }, p: { o2lebih: 1, udara: 1 }, k: 'gugus', l: ['alveolusSehat', 'isi', 'darahKaya'], tr: 4 }],
       [{ s: 'membran', dari: { asam: 1, bocor: 0.7, merah: 0.8, surfaktan: 0.2, kuman: 0 }, k: 'depan', l: ['asam', 'tipe1', 'bocor'] }, { s: 'membran', p: { asam: 0, bocor: 0.05, merah: 0.1, surfaktan: 0.9 }, k: 'depan', l: ['tipe1', 'surfaktan', 'tipe2'], tr: 6 }],
     ] } } satisfies Record<string, Naskah>;

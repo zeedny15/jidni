@@ -3,7 +3,7 @@ import type { N } from './alat';
 /** Bidikan mekanisme obat. Tiap klip: masalah, obat menempel di sasaran, lalu perubahan organ. */
 const E = (jenis: number, masalah: string[] = [], kerja: string[] = []): N[] => [
   { s: 'enzim', dari: { jenis, kerja: 1, hambat: 0 }, k: 'depan', l: [`enzim${jenis}`, `bahan${jenis}`, `hasil${jenis}`, ...masalah] },
-  { s: 'enzim', p: { hambat: 1 }, k: 'dekat', l: [`enzim${jenis}`, `obat${jenis}`, ...kerja] },
+  { s: 'enzim', p: { hambat: 1 }, k: 'dekat', l: [`enzim${jenis}`, ...(kerja.length ? kerja : [`obat${jenis}`])] },
 ];
 export const demamTurun = (): N => ({ s: 'otak', dari: { demam: 1 }, p: { demam: 0 }, k: 'samping', l: ['medula', 'pons'] });
 /** Parasetamol: enzim pembuat prostaglandin dihambat, lalu demam turun. */

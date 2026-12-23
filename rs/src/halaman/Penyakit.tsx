@@ -36,7 +36,7 @@ function Isi({ c }: { c: Cerita }) {
   const pindah = useCallback((e: React.KeyboardEvent) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const n = (TAB.findIndex(([k]) => k === tab) + d + 6) % 6; ke(`penyakit/${isi.id}/${TAB[n][0]}`); (e.currentTarget.querySelectorAll('[role=tab]')[n] as HTMLElement)?.focus(); }, [tab, isi.id]);
   return (
     <div className="hal-adegan">
-      <Pemutar toko={toko} deskripsi={`Animasi 3D ${isi.nama}: keadaan normal, sakit, dan setelah terapi`} namaFase={obat !== null ? FASE_OBAT : undefined} gambar={`./gambar/${isi.id}-1.webp`}
+      <Pemutar toko={toko} deskripsi={`Animasi 3D ${isi.nama}: keadaan normal, sakit, dan setelah terapi`} namaFase={obat !== null ? FASE_OBAT : undefined} gambar={(f) => `./gambar/${isi.id}-${obat !== null ? 2 : f}.webp`}
         kepala={obat !== null ? <a className="tbl kecil pmt-kembali" href={taut(`penyakit/${isi.id}/patofisiologi`)}><Ikon n="kembali" u={18} />Cerita penyakitnya</a> : undefined} />
       <aside className="panel kaca" aria-label={isi.nama}>
         <div className="panel-kepala"><p className="remah"><a href={taut('daftar')}>Penyakit</a><span>{indeks.modul.find((m) => m.no === isi.modul)?.judul}</span></p><h1>{isi.nama}</h1><span className="skdi">{isi.skdi}</span></div>

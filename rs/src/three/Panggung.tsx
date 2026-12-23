@@ -48,11 +48,11 @@ function Mesin({ toko, label, tirai, opsi }: { toko: TokoAdegan; label: RefObjec
     if (kumpulan.current.size > 3) { const tua = [...kumpulan.current.values()].filter((x) => x !== h && x.siap).sort((a, b) => a.dipakai - b.dipakai)[0]; if (tua) { scene.remove(tua.set.akar); tua.set.buang(); kumpulan.current.delete(tua.nama); } }
   };
   useEffect(() => {
-    hidup.current = true; siapkanTekstur(gl); const pm = new THREE.PMREMGenerator(gl); let rt: THREE.WebGLRenderTarget | null = null;
+    hidup.current = true; toko.segarkan = () => invalidate(); siapkanTekstur(gl); const pm = new THREE.PMREMGenerator(gl); let rt: THREE.WebGLRenderTarget | null = null;
     studio().then((t) => { if (!hidup.current) return; rt = pm.fromEquirectangular(t); scene.environment = rt.texture; invalidate(3); }).catch(() => {});
     const a = toko.subscribe((s, l) => { if (s.t !== l.t && !s.main) invalidate(); else if (s.main !== l.main || s.label !== l.label || s.tembus !== l.tembus || s.potong !== l.potong || s.sembunyi !== l.sembunyi || s.bebas !== l.bebas || s.ubah !== l.ubah || s.garis !== l.garis || s.resetKe !== l.resetKe) { if (s.resetKe !== l.resetKe) luncur.current = 1; invalidate(2); } });
     const b = dengarProgres(() => invalidate(3)); const daftar = kumpulan.current;
-    return () => { hidup.current = false; a(); b(); rt?.dispose(); pm.dispose(); scene.environment = null; daftar.forEach((h) => { if (h.siap) { scene.remove(h.set.akar); h.set.buang(); } }); daftar.clear(); aktif.current = null; bahanLatar.dispose(); };
+    return () => { hidup.current = false; toko.segarkan = undefined; a(); b(); rt?.dispose(); pm.dispose(); scene.environment = null; daftar.forEach((h) => { if (h.siap) { scene.remove(h.set.akar); h.set.buang(); } }); daftar.clear(); aktif.current = null; bahanLatar.dispose(); };
   }, [gl, scene, toko, invalidate, bahanLatar]);
 
   const klik = opsi.saatKlik;

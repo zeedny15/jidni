@@ -10,7 +10,7 @@ export interface Adegan {
 }
 /** Nilai yang benar-benar sedang tampil, untuk grafik di luar kanvas. */
 export interface Nyata { p: Param; fase: number; t: number; set: string }
-export type TokoAdegan = StoreApi<Adegan> & { aksi: ReturnType<typeof buatAksi>; nyata: Nyata; faseU?: number; dengar: Set<() => void> };
+export type TokoAdegan = StoreApi<Adegan> & { aksi: ReturnType<typeof buatAksi>; nyata: Nyata; faseU?: number; dengar: Set<() => void>; /** minta panggung menggambar satu bingkai */ segarkan?: () => void };
 /** Parameter naskah ditimpa nilai dari penggeser pengguna. */
 export function hitung(toko: TokoAdegan, r: Ruas, t: number, d: number) {
   const { p, w } = keadaan(r, t, d), u = toko.getState().ubah; for (const k in u) p[k] = u[k];
@@ -34,7 +34,7 @@ function buatAksi(s: StoreApi<Adegan>) {
     ganti: (garis: Garis, main = !kurangiGerak()) => s.setState({ garis, t: main ? 0.001 : Math.max(0, garis.total - 0.05), ruas: main ? 0 : garis.ruas.length - 1, main, henti: null, bebas: false, ubah: {} }),
     /** Lompat ke keadaan akhir satu fase tanpa memutar (untuk perbandingan). */
     akhirFase: (f: 0 | 1 | 2) => { const b = g().garis.batas[f]; ke(b[1] - 0.05); },
-    klip: (a: number, b: number) => { const { garis } = g(), r0 = garis.ruas[a], r1 = garis.ruas[Math.min(b, garis.ruas.length - 1)]; if (r0 && r1) ke(r0.t0 + 0.001, { main: true, henti: r1.t1 - 0.02 }); },
+    klip: (a: number, b: number) => { const { garis } = g(), r0 = garis.ruas[a], r1 = garis.ruas[Math.min(b, garis.ruas.length - 1)]; if (r0 && r1 && kurangiGerak()) ke(r1.t1 - 0.05, { main: false, henti: null }); else if (r0 && r1) ke(r0.t0 + 0.001, { main: true, henti: r1.t1 - 0.02 }); },
     sembunyikan: (id: string) => { const n = new Set(g().sembunyi); if (n.has(id)) n.delete(id); else n.add(id); s.setState({ sembunyi: n }); },
     hanya: (id: string) => { const { sembunyi, bagian } = g(); const lain = bagian.filter((b) => b.id !== id).map((b) => b.id); const sudah = !sembunyi.has(id) && lain.every((x) => sembunyi.has(x)); s.setState({ sembunyi: new Set(sudah ? [] : lain) }); },
     semua: () => s.setState({ sembunyi: new Set() }),

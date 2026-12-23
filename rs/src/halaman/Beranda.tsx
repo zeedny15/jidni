@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { indeks } from '../lib/isi';
 import { LOKASI, type IdLokasi } from '../lib/lokasi';
 import { taut } from '../lib/rute';
+import { useProgres } from '../lib/simpan';
 import { useLebar } from '../lib/ukuran';
+import { ADEGAN } from '../naskah/fisiologi';
+import { DaftarModul } from '../ui/DaftarModul';
 import { SetDada } from '../set/dada';
 import { Panggung } from '../three/Panggung';
 import { susunGaris, type Kam, type Langkah } from '../three/inti';
@@ -15,7 +18,7 @@ const garis = (kam: string | Kam, dari?: string | Kam) => {
   const a = dari ? [l(dari, 0.01), { ...l(kam, 3600), dari: undefined }] : [l(kam, 3600)]; return susunGaris(a, () => new SetDada().awal);
 };
 export default function Beranda() {
-  const lebar = useLebar(), [pilih, aturPilih] = useState<IdLokasi | null>(null), tiga = webglAda();
+  const lebar = useLebar(), [pilih, aturPilih] = useState<IdLokasi | null>(null), tiga = webglAda(), sudah = useProgres((s) => s.fisiologi);
   const toko = useMemo(() => buatAdegan(garis('beranda'), { main: !kurangiGerak() }), []);
   useEffect(() => { const l = LOKASI.find((x) => x.id === pilih), s = toko.getState(); const kam = l ? (l.kam as unknown as Kam) : 'beranda', lama = s.garis.ruas[s.garis.ruas.length - 1].kam; if (kam === lama) return; toko.setState({ garis: garis(kam, lama), t: 0.02, ruas: 1, bebas: false }); }, [pilih, toko]);
   const klik = (id: string) => { const m: Record<string, IdLokasi> = { faring: 'faring', laring: 'laring', saluran: 'bronkus', rawan: 'trakea', paru_ka: 'alveolus', paru_ki: 'alveolus', pembuluh: 'pembuluh', jantung: 'pembuluh' }; if (m[id]) aturPilih(m[id]); };
@@ -29,6 +32,9 @@ export default function Beranda() {
         <div className="lokasi kaca"><h2>Pilih lokasinya</h2><ul className="lok-daftar">{LOKASI.map((l) => <li key={l.id}><button aria-expanded={pilih === l.id} onClick={() => aturPilih(pilih === l.id ? null : l.id)}>{l.nama}<span>{l.p.length}</span></button>
           {pilih === l.id && <div className="lok-isi"><p>{l.ket}</p>{l.p.map((p) => <a key={p} href={taut(`penyakit/${p}`)}>{nama(p)}</a>)}</div>}</li>)}</ul></div>
       </section>
+      <section className="bagian"><header><h2>Fisiologi, dari hidung sampai otak</h2><p>Sembilan adegan yang bersambung. Mulai dari sini kalau ingin tahu dulu bagaimana napas yang sehat bekerja.</p></header>
+        <ol className="jalan">{ADEGAN.map((a) => <li key={a.no}><a className="kaca" href={taut(`fisiologi/${a.no}`)} data-sudah={sudah.includes(a.no) || undefined}><i>{a.no}</i><span>{a.nama}</span></a></li>)}</ol></section>
+      <section className="bagian"><header><h2>20 penyakit</h2><p>Tiap halaman punya animasi keadaan normal, sakit, dan setelah terapi.</p></header><DaftarModul tingkat="h3" /></section>
     </>
   );
 }

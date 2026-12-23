@@ -2,13 +2,13 @@ import { fisiologi, kalimat, penyakit, polos, type HalFisiologi, type Penyakit }
 import { susunGaris, type Fase, type Garis, type Kam, type Langkah, type Param, type Sumber, type Teks } from '../three/inti';
 import { muatAwal } from '../set/daftar';
 
-/** Satu bidikan. `t` menunjuk ke teks PDF: L1 langkah patofisiologi 1, P0.2 paragraf 0 kalimat 2, K kotak, D0 definisi, O3 alasan obat 3, F3.0.1 fisiologi hal. 3 paragraf 0 kalimat 1. */
+/** Satu bidikan. `t` menunjuk ke teks PDF: L1 langkah patofisiologi 1, P0.2 paragraf 0 kalimat 2, K kotak, D0 definisi, O3 alasan obat 3, G1.0 butir 0 di bagian 1 tab kapan curiga, U2 urutan penanganan, F3.0.1 fisiologi hal. 3 paragraf 0 kalimat 1. */
 export interface N { s: string; p?: Param; dari?: Param; k: string | Kam; l?: string[]; t?: string; j?: string; d?: number; tr?: number }
 export interface Naskah { normal: N[]; sakit: N[]; terapi: N[]; /** satu klip per baris tabel fungsi obat */ obat: N[][] }
 
 const src0 = (a: Sumber | undefined): Sumber | undefined => a;
 function ambil(kode: string, isi: Penyakit | null, fis: HalFisiologi[]): Teks {
-  const m = /^([LPKDOFC])(\d*)(?:\.(\d+|K))?(?:\.(\d+)(?:-(\d+))?)?(?:-(\d+))?$/.exec(kode); if (!m) throw new Error('Penunjuk teks salah: ' + kode); const [, jenis, a, b, c, d, e] = m;
+  const m = /^([LPKDOFCGU])(\d*)(?:\.(\d+|K))?(?:\.(\d+)(?:-(\d+))?)?(?:-(\d+))?$/.exec(kode); if (!m) throw new Error('Penunjuk teks salah: ' + kode); const [, jenis, a, b, c, d, e] = m;
   const pilih = (t: string, i?: string, j?: string) => { if (i === undefined) return t; const k = kalimat(t), x = +i, y = j === undefined ? x : +j; if (!k[y]) throw new Error(`Kalimat ${kode} tidak ada`); return k.slice(x, y + 1).join(' '); };
   if (jenis === 'F') { const h = fis.find((x) => x.no === +a)!; if (b === 'K') return { judul: h.judul, teks: pilih(h.kotak!.teks, c, d), src: h.kotak!.src ?? h.src }; const q = h.paragraf[+b]; return { judul: h.judul, teks: pilih(q.teks, c, d), src: q.src ?? h.src }; }
   const T = isi!.tab, P = T.patofisiologi;
@@ -16,7 +16,9 @@ function ambil(kode: string, isi: Penyakit | null, fis: HalFisiologi[]): Teks {
   if (jenis === 'P') { const q = P.paragraf[+a]; return { judul: P.judul, teks: pilih(q.teks, b, e), src: src0(q.src ?? P.src) }; }
   if (jenis === 'K') return { judul: P.kotak?.label ?? 'Intinya', teks: pilih(P.kotak!.teks, b, e), src: P.kotak!.src ?? P.src };
   if (jenis === 'D') { const q = T.definisi.paragraf[+a]; return { judul: T.definisi.judul, teks: pilih(q.teks, b, e), src: q.src ?? T.definisi.src }; }
-  if (jenis === 'C') { const q = T.definisi.kotak!; return { judul: q.label ?? T.definisi.judul, teks: pilih(q.teks, a || undefined), src: q.src ?? T.definisi.src }; }
+  if (jenis === 'C') { const q = T.definisi.kotak!; return { judul: q.label ?? T.definisi.judul, teks: pilih(q.teks, b, e), src: q.src ?? T.definisi.src }; }
+  if (jenis === 'G') { const q = T.curiga.bagian[+a]; return { judul: q.judul, teks: q.isi[+b].teks, src: q.isi[+b].src ?? T.curiga.src }; }
+  if (jenis === 'U') { const q = T.penanganan.urutan[+a]; return { judul: T.penanganan.judul, teks: q.teks, src: q.src ?? T.penanganan.src }; }
   const o = T.obat.baris[+a]; return { judul: polos(o.obat), teks: pilih(o.alasan, b, e), src: o.src, atas: `Masalahnya: ${polos(o.masalah)}` };
 }
 export function teks(kode: string, isi: Penyakit | null, fis: HalFisiologi[]): Teks { const q = kode.split('+').map((k) => ambil(k, isi, fis)); return { ...q[0], teks: q.map((x) => x.teks).join(' ') }; }
