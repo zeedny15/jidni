@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { API, ASAP, BARA, KILAT, PERCIK } from './partikel.js';
 const { min, max, random, hypot, atan2, asin, sqrt, exp } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
+/** Arah hadap permukaan, selalu berlawanan dengan arah datangnya tembakan. */
+export const arahLuar = (n, d) => (n.dot(d) > 0 ? n.clone().negate() : n.clone());
+
 export class Serang {
   constructor({ scene, kam, F, D, rusak, p, k, suara, bidik }) {
     Object.assign(this, { scene, kam, F, D, rusak, p, k, suara, bidik }); this.arah = V(); this.asal = V(); this.kiri = V(); this.kanan = V(); this.panas = { x: 0, y: 0, z: 0, n: 0 }; this.isi = 0; this.jeda = 0; this.bom = []; this.w = 0; this.jedaE = 0; this.sinar = new F.RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });
@@ -43,11 +46,10 @@ export class Serang {
     if (bom && this.jeda <= 0 && !this.lempar) this.isi = min(1, this.isi + dt / 1.3); else if (this.isi > 0) { this.lempar = { t: 0, k: this.isi }; this.isi = 0; p.boneka.mulaiAksi?.('lempar'); suara?.lempar(); }
     const tangan = this.p.boneka.t?.handR; this.contoh.visible = !!(this.isi > 0 || this.lempar); if (this.contoh.visible) { if (tangan) this.contoh.position.set(0, -.09, .02).applyMatrix4(tangan.matrixWorld); else this.contoh.position.set(e.x, e.y + .3, e.z); this.contoh.scale.setScalar((1 + (this.lempar?.k ?? this.isi) * .5) * S); }
     if (this.lempar && (this.lempar.t += dt) > .27) { const o = this.contoh.position.clone(), k = this.lempar.k, t = h.titik.clone().sub(o), l = t.length(), waktu = max(.18, min(2.6, l / (34 + k * 10))), v = t.divideScalar(waktu); v.y += 7 * waktu; const mak = 95; if (v.length() > mak) v.setLength(mak); const b = this.buatBom(); b.scale.setScalar((1 + k * .5) * S); b.position.copy(o); this.scene.add(b); this.bom.push({ o: b, v, k, t: 0, R: (6.2 + k * 6.6) * (S > 1.5 ? 1.25 : 1) }); this.lempar = null; this.jeda = .32; p.bidik = .3; }
-    for (const b of this.bom) { b.t += dt; b.v.y -= 14 * dt; const l = b.v.length() * dt, a = b.v.clone().normalize(), q = this.kena(b.o.position, a, l + .18, false); b.o.rotation.x += dt * 9; b.o.rotation.z += dt * 6; if (random() < dt * 60) R.P.lahir(BARA, b.o.position.x, b.o.position.y, b.o.position.z, 0, .2, 0, .5, .04, .02); if (random() < dt * 40) R.P.lahir(ASAP, b.o.position.x, b.o.position.y, b.o.position.z, 0, .2, 0, .9, .08, .32); if (q.jenis || b.t > 7) { const T = q.titik; if (q.jenis === 'gedung') this.masuk(T, a, q.benda); this.meledak(T, b.R, true, 95 + b.k * 90); b.mati = true; this.scene.remove(b.o); } else b.o.position.addScaledVector(a, l); }
+    for (const b of this.bom) { b.t += dt; b.v.y -= 14 * dt; const l = b.v.length() * dt, a = b.v.clone().normalize(), q = this.kena(b.o.position, a, l + .18, false); b.o.rotation.x += dt * 9; b.o.rotation.z += dt * 6; if (random() < dt * 60) R.P.lahir(BARA, b.o.position.x, b.o.position.y, b.o.position.z, 0, .2, 0, .5, .04, .02); if (random() < dt * 40) R.P.lahir(ASAP, b.o.position.x, b.o.position.y, b.o.position.z, 0, .2, 0, .9, .08, .32); if (q.jenis || b.t > 7) { this.meledak(q.titik, b.R, true, 95 + b.k * 90, q.jenis === 'gedung' ? arahLuar(q.n, a) : null); b.mati = true; this.scene.remove(b.o); } else b.o.position.addScaledVector(a, l); }
     this.bom = this.bom.filter((b) => !b.mati); this.tampilan(h, laser);
   }
-  masuk(T, a, b) { for (let i = 0; i < 12; i++) { const l = this.rusak.lubang.find((q) => q.b === b && hypot(q.x - T.x, q.y - T.y, q.z - T.z) < q.r * .8); if (!l) break; T.addScaledVector(a, .8); T.y = max(.4, T.y); } }
-  meledak(T, R, dari = true, n = 80) { this.rusak.ledak(T.x, T.y, T.z, R); this.T?.area(T.x, T.y, T.z, R * 1.05, n, { dari, dorong: 14 }); const p = this.p, d = V(p.pos.x - T.x, p.pos.y - T.y, p.pos.z - T.z), l = d.length(); if (l < R * 1.3) { d.setLength((1.3 - l / R) * 17); p.v.x += d.x; p.v.z += d.z; if (!p.terbang) { p.v.y = max(p.v.y, 4 + (1 - l / R / 1.3) * 9); p.tanah = false; p.sejakTanah = 1; } } }
+  meledak(T, R, dari = true, n = 80, muka = null) { this.rusak.ledak(T.x, T.y, T.z, R, { n: muka }); this.T?.area(T.x, T.y, T.z, R * 1.05, n, { dari, dorong: 14 }); const p = this.p, d = V(p.pos.x - T.x, p.pos.y - T.y, p.pos.z - T.z), l = d.length(); if (l < R * 1.3) { d.setLength((1.3 - l / R) * 17); p.v.x += d.x; p.v.z += d.z; if (!p.terbang) { p.v.y = max(p.v.y, 4 + (1 - l / R / 1.3) * 9); p.tanah = false; p.sejakTanah = 1; } } }
   bakarLaser(h, d, dt) {
     const R = this.rusak, P = R.P, { x, y, z } = h.titik, n = h.n, q = this.panas; R.lampuLaser = [{ x: x + n.x * .3, y: y + n.y * .3, z: z + n.z * .3, r: 9, w: [4.6, .75, .25] }];
     P.lahir(KILAT, x, y, z, 0, 0, 0, .07, .28, .5); if (random() < dt * 90) { const s = 3 + random() * 7; P.lahir(PERCIK, x, y, z, n.x * s + (random() - .5) * 8, n.y * s + random() * 5, n.z * s + (random() - .5) * 8, .35 + random() * .5, .016, .012); } if (random() < dt * 16) P.lahir(ASAP, x, y, z, n.x, .8, n.z, 2 + random() * 2, .12, .8);
@@ -57,7 +59,7 @@ export class Serang {
     if (h.jenis === 'tanah' && y < .4 && random() < dt * 3) { R.nyala(x, y + .03, z, .22, 2.5 + random() * 3); this.D.rumput.hapus(x, -z, .5); }
     if (h.benda?.jenis === 'gedung') { R.lukai(h.benda, dt * 9, x, y, z, 1, 9); if (random() < dt * 5) R.nyala(x, y, z, .3, 2 + random() * 3); }
     // titik yang terus dipanaskan akhirnya meledak
-    if (hypot(x - q.x, y - q.y, z - q.z) < 1.6) q.n += dt; else { q.x = x; q.y = y; q.z = z; q.n = max(0, q.n * .4); } if (q.n > .95) { q.n = 0; if (h.jenis === 'gedung') this.masuk(h.titik, d, h.benda); R.ledak(h.titik.x, h.titik.y, h.titik.z, 3.4); this.T?.area(h.titik.x, h.titik.y, h.titik.z, 3.6, 40, { dari: true }); }
+    if (hypot(x - q.x, y - q.y, z - q.z) < 1.6) q.n += dt; else { q.x = x; q.y = y; q.z = z; q.n = max(0, q.n * .4); } if (q.n > .95) { q.n = 0; R.ledak(h.titik.x, h.titik.y, h.titik.z, 3.4, { n: h.jenis === 'gedung' ? arahLuar(h.n, d) : null }); this.T?.area(h.titik.x, h.titik.y, h.titik.z, 3.6, 40, { dari: true }); }
   }
   tampilan(h, laser) { const b = this.bidik; if (!b) return; b.classList.toggle('kena', !!h.benda); b.classList.toggle('musuh', !!h.musuh); b.classList.toggle('tembak', laser); b.style.setProperty('--isi', this.isi); b.style.setProperty('--energi', this.energi); }
 }

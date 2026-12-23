@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), W = new THREE.Color();
 function bongkah() { // balok tak beraturan bersisi datar
-  const g = new THREE.BoxGeometry(1, .7, .85, 2, 2, 2), p = g.attributes.position, h = new Map(); for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`; if (!h.has(k)) { const s = h.size * 12.9898, a = (n) => { const v = Math.sin(s + n * 78.233) * 43758.5453; return v - Math.floor(v) - .5; }; h.set(k, [a(1) * .34, a(2) * .3, a(3) * .34]); } const d = h.get(k); p.setXYZ(i, p.getX(i) + d[0], p.getY(i) + d[1], p.getZ(i) + d[2]); }
+  const g = new THREE.BoxGeometry(1, .7, .85, 2, 2, 2), p = g.attributes.position, h = new Map(); for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`; if (!h.has(k)) { const s = h.size * 12.9898, a = (n) => { const v = Math.sin(s + n * 78.233) * 43758.5453; return v - Math.floor(v) - .5; }; h.set(k, [a(1) * .24, a(2) * .17, a(3) * .22]); } const d = h.get(k); p.setXYZ(i, p.getX(i) + d[0], p.getY(i) + d[1], p.getZ(i) + d[2]); }
   const q = g.toNonIndexed(); q.computeVertexNormals(); q.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(q.attributes.position.count * 3).fill(1), 3)); return q;
 }
 export class Puing {

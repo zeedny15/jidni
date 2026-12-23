@@ -2,16 +2,32 @@
 // Semua bahan memakai tambalan shader yang sama: noda hujan, debu di kaki dinding, variasi warna, dan jendela menyala.
 import * as THREE from 'three';
 import * as T from './tekstur.js';
+import { GLSL_LUKA, seragamLuka } from './luka.js';
 import emblemUrl from '../data/emblem.webp';
 import rumputUrl from '../data/tekstur/rumput.webp'; import tanahUrl from '../data/tekstur/tanah.webp'; import tanahNUrl from '../data/tekstur/tanah_n.webp';
 
-export const bersama = { tN: { value: null }, tTanah: { value: null }, uKawah: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uKawahN: { value: 0 }, uLubang: { value: Array.from({ length: 24 }, () => new THREE.Vector4()) }, uLubangN: { value: 0 }, uW: { value: 0 } };
+export const bersama = { tN: { value: null }, tTanah: { value: null }, uKawah: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uKawahN: { value: 0 }, ...seragamLuka(), uW: { value: 0 } };
 const muat = (url, warna) => { const t = new THREE.TextureLoader().load(url); if (warna) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
 export const GLSL_KAWAH = 'uniform vec4 uKawah[24]; uniform int uKawahN; float diKawah(vec3 w,float n){ float m=1e3; for(int i=0;i<24;i++){ if(i>=uKawahN) break; m=min(m,length(w.xz-uKawah[i].xy)/max(uKawah[i].z,.01)+n*.16); } return m; }';
-export const GLSL_LUBANG = 'uniform vec4 uLubang[24]; uniform int uLubangN; float diLubang(vec3 w){ float m=1e3; for(int i=0;i<24;i++){ if(i>=uLubangN) break; m=min(m,length(w-uLubang[i].xyz)/max(uLubang[i].w,.01)); } return m; }';
-/** jenis: dinding | atap | tanah | jalan | polos */
+// Kulit gedung di sekitar lubang: plester keropos sampai bata atau betonnya terlihat, berlubang kecil kena serpihan, retak menjalar, dan berjelaga ke atas.
+const KEROPOS = (atap) => `if(uLubangN>0){ vec2 qb=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz,fw_=fwidth(qb); float hal_=1.-smoothstep(.03,.13,max(fw_.x,fw_.y)); if(luka_<4.6||lk_.y>.0){ vec4 n1=texture2D(tN,qb/1.9+.2),n2=texture2D(tN,qb/.62); float kb=luka_+(dB.r-.5)*1.05+(n1.g-.5)*.85+(n2.r-.5)*.24;
+  utuh_=smoothstep(1.36,1.42,kb); float pinggir=smoothstep(1.28,1.38,kb)*(1.-smoothstep(1.42,1.50,kb));
+  vec2 bt=${atap ? 'qb*vec2(1.6,3.2)' : 'qb*vec2(4.4,12.)'}; bt.x+=mod(floor(bt.y),2.)*.5; vec2 fb_=fract(bt); float nat=smoothstep(.02,.10,fb_.x)*smoothstep(.98,.92,fb_.x)*smoothstep(.04,.18,fb_.y)*smoothstep(.98,.88,fb_.y),ac=dH(floor(bt)+.37); nat=mix(.85,nat,hal_);
+  vec3 dasar_=${atap ? 'mix(vec3(.05,.04,.035),vec3(.20,.13,.085)*(.6+.7*ac),nat)' : 'mix(vec3(.36,.325,.28),vec3(.40,.155,.085)*(.62+.72*ac),nat); float bt_=smoothstep(.50,.58,dA.b*.6+dB.b*.4); dasar_=mix(dasar_,vec3(.40,.375,.34)*(.60+n1.r*.55+(n2.g-.5)*.5),bt_); nat=mix(nat,.6+n2.g*.4,bt_)'};
+  vec2 pc=qb/.36,pi_=floor(pc),po=fract(pc)-.5-(vec2(dH(pi_+1.3),dH(pi_+8.1))-.5)*.5; float pr=.09+.22*dH(pi_+5.9),pit=(1.-smoothstep(pr*.55,pr,length(po)+(n2.g-.5)*.14))*step(dH(pi_+3.7),.60*(1.-smoothstep(1.2,3.3,luka_)))*utuh_*hal_;
+  float rt=abs(textureLod(tN,vec2(atan(lkP.y,lkP.x+1e-5)*.31831+lkS*.13,luka_*.05+lkS*.3),0.).g-.5),retak=(1.-smoothstep(.004,.030/max(luka_,1.),rt))*(1.-smoothstep(1.5,3.2,luka_+(dA.r-.5)*1.4))*utuh_*hal_;
+  diffuseColor.rgb=mix(dasar_,diffuseColor.rgb,utuh_); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.56,.50),pinggir*.55); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.315,.285),pit*.85); diffuseColor.rgb*=1.-retak*.72; diffuseColor.rgb*=mix(.42,1.,smoothstep(lk_.w>.5?.1:.98,lk_.w>.5?1.2:1.30,luka_));
+  jelaga_=clamp(smoothstep(.10,.80,lk_.y+(dA.r-.5)*.55+(n1.r-.5)*.30+(dC.b-.5)*.25*step(0.,lkP.y))*.96,0.,.94)*step(.001,lk_.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.0155,.0135)*(.7+n2.g*.7),jelaga_);
+  tinggi_=utuh_*.045+(1.-utuh_)*nat*.018+(1.-utuh_)*(n2.g-.5)*.03-pit*.035-retak*.02; } }`;
+// Kaca di dekat ledakan pecah: tinggal bukaan gelap dan beberapa beling.
+const KACA_PECAH = `if(luka_<4.6){ float kc_=texelMetalness.b; if(kc_>.42){ vec2 qk=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz; vec2 kk=mat2(.8,-.6,.6,.8)*qk*2.1; kk.x+=dB.g*1.4; vec2 fk=fract(kk); float bl=dH(floor(kk)+(fk.x>fk.y?.5:0.)); pecah_=(1.-smoothstep(1.5,3.3,luka_+(dB.r-.5)*1.5)); pecah_=step(bl,pecah_*1.25); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.010,.009,.008),pecah_); metalnessFactor*=1.-pecah_; roughnessFactor=mix(roughnessFactor,1.,pecah_); } }`;
+// Rongga: penampang dinding (vJenis 1) berpola bata, ruang dalam (0) hangus makin ke atas; bagian yang masuk ke rongga lubang lain dibuang.
+const RONGGA = `{ for(int i=0;i<24;i++){ if(i>=uLubangN) break; if(distance(uLubang[i].xyz,vPusat.xyz)<.05||uLubangB[i].w<0.) continue; vec3 d=vDW-uLubang[i].xyz,n=uLubangB[i].xyz; float dn=dot(d,n); if(dn<-2.9||dn>.3) continue; vec3 t=abs(n.y)>.7?normalize(vec3(1.,0.,0.)-n*n.x):normalize(vec3(n.z,0.,-n.x)); vec2 p=vec2(dot(d,t),dot(d,cross(n,t)))/uLubang[i].w; if(length(p)/bentukLuka(atan(p.y,p.x+1e-5),(floor(abs(uLubangB[i].w))-1.)*.1)<1.02) discard; }
+  vec4 n1=texture2D(tN,(vDW.xz+vDW.y*.7)/1.3),n2=texture2D(tN,(vDW.xy+vDW.z*.6)/.5); if(vPusat.w>.5&&vPusat.w<1.5){ float yb=vDW.y*12.; vec2 bt=vec2((vDW.x+vDW.z)*4.4+mod(floor(yb),2.)*.5,yb),fb_=fract(bt); float nat=smoothstep(.03,.12,fb_.x)*smoothstep(.04,.2,fb_.y); diffuseColor.rgb*=mix(vec3(.40,.36,.31),vec3(.46,.17,.09)*(.6+.75*dH(floor(bt)+.37)),nat*step(.42,dA.b*.6+dB.b*.4+.06)); }
+  jelaga_=vPusat.w>1.5?.25:clamp(smoothstep(.10,.95,lk_.y*.80+(n1.r-.5)*.8+.22),0.,.93); diffuseColor.rgb*=.65+n2.g*.6; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.016,.014,.012),jelaga_); if(!gl_FrontFacing) diffuseColor.rgb*=.9; }`;
+/** jenis: dinding | atap | dalam | rongga | tanah | jalan | polos */
 export function lapuk(mat, jenis = 'dinding', tambahan) {
-  mat.userData.jenis = jenis; const lama = mat.onBeforeCompile;
+  mat.userData.jenis = jenis; const lama = mat.onBeforeCompile, rusakan = ['dinding', 'atap', 'dalam', 'rongga'].includes(jenis), kulit = jenis === 'dinding' || jenis === 'atap';
   mat.onBeforeCompile = (s, r) => {
     lama?.call(mat, s, r); Object.assign(s.uniforms, bersama);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW; varying vec3 vDN;').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -20,11 +36,11 @@ export function lapuk(mat, jenis = 'dinding', tambahan) {
         dw_=instanceMatrix*dw_; dn_=mat3(instanceMatrix)*dn_;
       #endif
         vDW=(modelMatrix*dw_).xyz; vDN=normalize(mat3(modelMatrix)*dn_); }`);
-    let f = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vDW; varying vec3 vDN; uniform sampler2D tN; uniform sampler2D tTanah; ${GLSL_KAWAH} ${GLSL_LUBANG}
+    let f = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vDW; varying vec3 vDN; uniform sampler2D tN; uniform sampler2D tTanah; ${GLSL_KAWAH} ${rusakan ? GLSL_LUKA : ''}
       vec4 dA,dB,dC; float dTegak; float dH(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }`);
     f = f.replace('#include <map_fragment>', `{ vec3 n_=abs(vDN); dTegak=1.-smoothstep(.35,.75,n_.y); vec2 q=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz; dA=texture2D(tN,q/23.); dB=texture2D(tN,q/5.3+.37); dC=texture2D(tN,vec2(q.x/9.,q.y/31.)+.11); }
       ${jenis === 'tanah' || jenis === 'jalan' ? 'if(uKawahN>0&&diKawah(vDW,texture2D(tN,vDW.xz/2.3).g-.5)<1.) discard;' : ''}
-      ${jenis === 'dinding' || jenis === 'atap' || jenis === 'dalam' ? `float luka_=9.; if(uLubangN>0){ vec2 qh=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz; vec2 sel_=floor(qh*vec2(1.7,2.6)+dB.ga*.8); luka_=diLubang(vDW)${jenis === 'dalam' ? '*1.16' : ''}+(dB.g-.5)*.55+(dH(sel_)-.5)*.30; if(luka_<1.) discard; }` : ''}
+      ${rusakan ? `vec4 lk_=vec4(9.,0.,0.,0.); float luka_=9.,utuh_=1.,jelaga_=0.,tinggi_=.045,pecah_=0.; if(uLubangN>0){ lk_=luka(vDW); luka_=lk_.x+(dB.g-.5)*.07; ${jenis === 'rongga' ? '' : 'if(luka_<1.&&lk_.w<.5) discard;'} }` : ''}
       #include <map_fragment>`);
     if (jenis === 'dinding') f = f.replace('#include <color_fragment>', `#include <color_fragment>
       { float leleh=smoothstep(.56,.95,dC.b*.7+dA.g*.3)*dTegak, kaki=smoothstep(1.7,.0,vDW.y+dB.g*1.1)*dTegak, noda=smoothstep(.42,.80,dA.r*.6+dB.g*.4); diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.57,.50),leleh*.30); diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.44,.34),kaki*.55); diffuseColor.rgb*=1.-noda*.13+(dA.g-.5)*.09; if(vDN.y>.75) diffuseColor.rgb*=mix(vec3(.94),vec3(.55,.53,.49),smoothstep(.35,.75,dA.r)*.7); }`);
@@ -36,12 +52,17 @@ export function lapuk(mat, jenis = 'dinding', tambahan) {
       { vec4 r2=texture2D(map,vMapUv*.31+.3); diffuseColor.rgb=mix(diffuseColor.rgb,r2.rgb*1.05,.45); vec3 tn=texture2D(tTanah,vDW.xz/3.1).rgb*vec3(1.35,1.18,1.02); float k=smoothstep(.54,.74,dA.r*.62+dB.g*.42); diffuseColor.rgb=mix(diffuseColor.rgb*(.78+dA.g*.6)*vec3(1.16,1.12,.82),tn,k*.8); }`);
     if (jenis === 'dalam') f = f.replace('#include <color_fragment>', `#include <color_fragment>
       { diffuseColor.rgb*=(.55+dB.g*.5)*mix(vec3(1.),vec3(.62,.58,.54),smoothstep(.4,.8,dA.r)); if(!gl_FrontFacing) diffuseColor.rgb*=.8; }`);
-    if (jenis === 'dinding' || jenis === 'atap' || jenis === 'dalam') f = f.replace('#include <color_fragment>', '#include <color_fragment>').replace('#include <roughnessmap_fragment>', `if(luka_<2.6){ vec2 qb=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz; vec2 bt=qb*vec2(4.4,12.); bt.x+=floor(bt.y)*.5; vec2 fb_=fract(bt); float nat=step(.08,fb_.x)*step(.14,fb_.y); vec3 bataW=mix(vec3(.42,.38,.33),vec3(.42,.17,.09)*(.7+.6*dH(floor(bt))),nat); diffuseColor.rgb=mix(bataW,diffuseColor.rgb,smoothstep(1.10,1.16,luka_+(dB.r-.5)*.2)); diffuseColor.rgb*=mix(vec3(.10,.085,.075),vec3(1.),smoothstep(.95,2.3,luka_+(dA.g-.5)*.9)); }
-      #include <roughnessmap_fragment>`);
+    if (rusakan) f = f.replace('#include <roughnessmap_fragment>', `${jenis === 'rongga' ? RONGGA : KEROPOS(jenis === 'atap')}
+      #include <roughnessmap_fragment>\n roughnessFactor=mix(1.,roughnessFactor,utuh_*(1.-jelaga_));`);
+    if (kulit) f = f.replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+      ${mat.metalnessMap ? KACA_PECAH : ''} metalnessFactor*=utuh_*(1.-jelaga_*.9);`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if(uLubangN>0){ vec3 px_=dFdx(-vViewPosition),py_=dFdy(-vViewPosition),r1_=cross(py_,normal),r2_=cross(normal,px_); float dt_=dot(px_,r1_),hx_=dFdx(tinggi_),hy_=dFdy(tinggi_); if(luka_<4.5) normal=normalize(abs(dt_)*normal-sign(dt_)*(hx_*r1_+hy_*r2_)*(1.-smoothstep(25.,70.,length(vViewPosition)))+normal*1e-9); }`);
+    if (kulit || jenis === 'rongga') f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if(lk_.z>.01){ float jb_=length(vViewPosition),br_=(1.-smoothstep(.01,.07,abs(texture2D(tN,(vDW.xy+vDW.z)*.27).g-.5)))*(1.-smoothstep(1.,1.20,luka_+(dB.r-.5)*.45))*(1.-smoothstep(18.,60.,jb_)); totalEmissiveRadiance+=vec3(1.,.23,.035)*br_*lk_.z*lk_.z*${jenis === 'rongga' ? '1.3' : '1.9'}; }`);
     // kekasaran dan jendela menyala
     f = f.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${jenis === 'jalan' ? 'roughnessFactor*=mix(.62,1.,smoothstep(.25,.62,dA.r));' : jenis === 'dinding' ? 'roughnessFactor=min(1.,roughnessFactor*(.86+dB.g*.3));' : ''}`);
     if (jenis === 'dinding' && mat.metalnessMap) f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      { float kc=texture2D(metalnessMap,vMetalnessMapUv).b; if(kc>.42${jenis === 'dinding' ? '&&luka_>2.2' : ''}){ vec2 sel=floor(vMapUv+.001); vec3 w_=floor(vDW/vec3(9.,3.6,9.)); float id=dH(sel*.137+w_.xz*.071+w_.y*.193); float ny=smoothstep(.88,.885,id)*(.35+.65*dH(sel+3.1+w_.xz)); vec2 fu=fract(vMapUv*vec2(1.,1.)); totalEmissiveRadiance+=vec3(1.,.50,.17)*ny*smoothstep(.42,.6,kc)*(.25+.75*fu.y*fu.y)*(.7+.6*dH(floor(fu*vec2(9.,5.))+sel))*.95; } }`);
+      { float kc=texture2D(metalnessMap,vMetalnessMapUv).b; if(kc>.42&&luka_>2.2&&pecah_<.5){ vec2 sel=floor(vMapUv+.001); vec3 w_=floor(vDW/vec3(9.,3.6,9.)); float id=dH(sel*.137+w_.xz*.071+w_.y*.193); float ny=smoothstep(.88,.885,id)*(.35+.65*dH(sel+3.1+w_.xz)); vec2 fu=fract(vMapUv*vec2(1.,1.)); totalEmissiveRadiance+=vec3(1.,.50,.17)*ny*smoothstep(.42,.6,kc)*(.25+.75*fu.y*fu.y)*(.7+.6*dH(floor(fu*vec2(9.,5.))+sel))*.95; } }`);
     s.fragmentShader = f; tambahan?.(s);
   };
   mat.customProgramCacheKey = () => jenis + (mat.metalnessMap ? 'k' : '') + (mat.userData.kunci ?? ''); return mat;
@@ -62,6 +83,7 @@ export function buatBahan() {
   tambah('maket', [3, 3], { pola: T.plester() });
   tambah('ukiran', [.7, 1.4], { pola: T.ukiran() });
   tambah('dalam', [3, 3], { pola: T.plester(), side: THREE.DoubleSide, color: '#b9b2a6', envMapIntensity: .35 }, { jenis: 'dalam' });
+  { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .96, side: THREE.DoubleSide, envMapIntensity: .30 }); m.name = 'rongga'; m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aPusat; varying vec4 vPusat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPusat=aPusat;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPusat;'); }; lapuk(m, 'rongga'); b.rongga = { mat: m, meter: [1, 1] }; }
   tambah('tanahKawah', [1, 1], { map: muat(tanahUrl, true), normalMap: muat(tanahNUrl), color: '#a89684' }, { jenis: 'polos' });
   tambah('puing', [4, 4], { pola: T.puing(), envMapIntensity: .6 }, { jenis: 'polos' });
   tambah('roster', [.5, .5], { pola: T.roster() });

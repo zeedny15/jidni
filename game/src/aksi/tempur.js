@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { API, ASAP, BARA, KILAT, PERCIK } from './partikel.js';
 import { Gerak } from './gerak.js';
+import { arahLuar } from './serang.js';
 
 const { random, hypot, max, min, sqrt, atan2, sin, cos } = Math, ac = (a = 1) => (random() - .5) * 2 * a, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = V(), B = V();
 const MELEDAK = { roket: 1, batu: 1, meteor: 1, bola: 1 };
@@ -62,7 +63,7 @@ export class Tempur {
   percik(q, n) { const P = this.rusak.P; P.lahir(KILAT, q.p.x, q.p.y, q.p.z, 0, 0, 0, .09, q.r * 1.6, q.r * 4); for (let i = 0; i < 6; i++) { const s = 2 + random() * 5; P.lahir(PERCIK, q.p.x, q.p.y, q.p.z, n.x * s + ac(3), n.y * s + random() * 3, n.z * s + ac(3), .25 + random() * .3, .012, .01); } if (q.w[2] > .8) this.efek.sambar(q.p, A.copy(q.p).addScaledVector(n, .5), q.w, .05, .1); }
   pecah(q, w) { // roket dan batu
     const { x, y, z } = q.p; if (q.jenis === 'batu') { this.efek.debu(x, y, z, 2, 10); for (let i = 0; i < 9; i++) this.rusak.puing.tambah(x, y + .2, z, [ac(6), 2 + random() * 6, ac(6)], .12 + random() * .3, ['#4b4540', '#57504a', '#403a36'][i % 3]); this.areaGeng(x, y, z, q.R ?? 2.6, q.n, q.dari); this.k.guncang = min(1.2, this.k.guncang + 3 / (6 + hypot(x - this.p.pos.x, z - this.p.pos.z))); return; }
-    if (q.pihak) { if (q.rusak) { if (w?.jenis === 'gedung') this.serang.masuk(q.p, B.copy(q.v).normalize(), w.benda); this.serang.meledak(q.p, q.R ?? 5, q.dari, q.n); } else { this.efek.letus(x, y, z, 1.5, { puing: 3 }); this.area(x, y, z, q.R ?? 3.5, q.n, { dari: q.dari }); } } else { this.efek.letus(x, y, z, 1.5, { puing: 2 }); this.areaGeng(x, y, z, q.R ?? 3, q.n, q.dari); }
+    if (q.pihak) { if (q.rusak) { this.serang.meledak(q.p, q.R ?? 5, q.dari, q.n, w?.jenis === 'gedung' ? arahLuar(w.n, q.v) : null); } else { this.efek.letus(x, y, z, 1.5, { puing: 3 }); this.area(x, y, z, q.R ?? 3.5, q.n, { dari: q.dari }); } } else { this.efek.letus(x, y, z, 1.5, { puing: 2 }); this.areaGeng(x, y, z, q.R ?? 3, q.n, q.dari); }
   }
   perbarui(dt) { this.waktu += dt; this.kena = max(0, this.kena - dt * 1.6); this.langkahPeluru(dt); }
   bersih() { for (const q of this.peluru) if (q.o) this.scene.remove(q.o); this.peluru = []; for (const m of this.musuh) m.hilang(); this.musuh = []; }

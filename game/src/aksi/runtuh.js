@@ -2,7 +2,7 @@
 // Tekstur fasad asli tetap menempel di tiap potongan, jadi yang runtuh memang gedungnya, bukan model pengganti.
 import * as THREE from 'three';
 import { Cetak } from '../dunia/cetak.js';
-import { GLSL_LUBANG } from '../dunia/bahan.js';
+import { GLSL_LUKA } from '../dunia/luka.js';
 import { bersama } from '../dunia/bahan.js';
 
 const { floor, ceil, max, min, abs, hypot, PI, cos, sin, round, sqrt } = Math, GR = 9;
@@ -14,13 +14,19 @@ const derau = (x, y) => { const i = floor(x), j = floor(y), u = halus(0, 1, x - 
 /** Tinggi tumpukan puing sebuah gedung pada titik peta. */
 export const timbunan = (b, x, y) => { const s = jarakTepi(b.g.titik, x, y), H = min(7.5, max(.8, b.tinggi * .13)); if (s < -4.5) return 0; let h = H * halus(-4.2, min(7, b.ruji), s) * (.45 + .75 * derau(x / 5, y / 5) + .35 * derau(x / 1.7 + 9, y / 1.7)); for (const l of b.g.lubang ?? []) if (didalam(l, x, y)) h *= .5; return h; };
 
-/** Isi gedung: pelat lantai, kolom, dan sekat, supaya lubang di dinding memperlihatkan ruang di dalamnya. */
+/** Isi gedung: pelat lantai, kolom, dan sekat yang ikut berjatuhan saat gedung roboh. Tidak pernah digambar sebelum itu, dan tingginya dibatasi atap di atas tiap titik supaya tidak menonjol dari bagian gedung yang lebih rendah. */
 export function isiGedung(b, D) {
-  if (b.isi) return b.isi; const c = new Cetak(D.bahan), [cx, cy, d, U, W] = b.kotak, f = c.bingkai(cx, cy, 90 - d), nx = max(1, ceil((W - 1.4) / 4.4)), nz = max(1, ceil((U - 1.4) / 4.4)), sx = (W - 1.4) / nx, sz = (U - 1.4) / nz, X = (i) => -W / 2 + .7 + i * sx, Z = (j) => -U / 2 + .7 + j * sz, H = b.badan, n = max(1, round(H / 3.6)), hl = H / n;
+  if (b.isi) return b.isi; const c = new Cetak(D.bahan), [cx, cy, d, U, W] = b.kotak, f = c.bingkai(cx, cy, 90 - d), nx = max(1, ceil((W - 1.4) / 4.4)), nz = max(1, ceil((U - 1.4) / 4.4)), sx = (W - 1.4) / nx, sz = (U - 1.4) / nz, X = (i) => -W / 2 + .7 + i * sx, Z = (j) => -U / 2 + .7 + j * sz, H = b.badan, n = max(1, round(H / 3.6)), hl = H / n, atap = tinggiAtap(b, nx, nz, (i, j) => { const [x, , z] = f.w(X(i), 0, Z(j)); return [x, z]; }), Hs = (i, j) => min(H, atap[i][j] - .3);
   const titik = (i, j) => { const [x, , z] = f.w(X(i), 0, Z(j)); return jarakTepi(b.g.titik, x, -z) > .3 && !(b.g.lubang ?? []).some((l) => didalam(l, x, -z)); }, T = Array.from({ length: nx + 1 }, (_, i) => Array.from({ length: nz + 1 }, (_, j) => titik(i, j))), sel = (i, j) => T[i]?.[j] && T[i + 1]?.[j] && T[i][j + 1] && T[i + 1][j + 1];
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (!sel(i, j)) continue; let e = i; while (e + 1 < nx && sel(e + 1, j)) e++; for (let k = 1; k <= n; k++) f.kotak('dalam', X(i), X(e + 1), k * hl - .34, k * hl - .04, Z(j), Z(j + 1), { bawah: true, warna: '#cfc8bc', tanpa: `${sel(i, j + 1) ? 'd' : ''}${sel(i, j - 1) ? 'b' : ''}` }); i = e; }
-  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { if (!T[i][j]) continue; const x = X(i), z = Z(j); f.kotak('dalam', x - .2, x + .2, 0, H, z - .2, z + .2, { warna: '#b8b1a6', tanpa: 'a' }); if (i % 2 === 1 && j < nz && T[i][j + 1]) f.kotak('dalam', x - .07, x + .07, 0, H, z, z + sz * (acak(i, j, 1) < .35 ? .6 : 1), { warna: ['#e4ddcb', '#d5dcd8', '#e6d9c2'][(i + j) % 3], tanpa: 'a' }); if (nz > 2 && j % 2 === 1 && i < nx && T[i + 1]?.[j] && acak(i, j, 2) < .6) f.kotak('dalam', x, x + sx, 0, H, z - .07, z + .07, { warna: '#ddd6c6', tanpa: 'a' }); }
-  const awal = D.akar.children.length; c.bangun(D.akar, { nama: 'isi' }); b.isi = D.akar.children.slice(awal); return b.isi;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (!sel(i, j)) continue; let e = i; while (e + 1 < nx && sel(e + 1, j)) e++; let hi = 1e9; for (let q = i; q <= e + 1; q++) hi = min(hi, Hs(q, j), Hs(q, j + 1)); for (let k = 1; k <= n; k++) if (k * hl <= hi + .1) f.kotak('dalam', X(i), X(e + 1), k * hl - .34, k * hl - .04, Z(j), Z(j + 1), { bawah: true, warna: '#cfc8bc', tanpa: `${sel(i, j + 1) ? 'd' : ''}${sel(i, j - 1) ? 'b' : ''}` }); i = e; }
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { if (!T[i][j]) continue; const x = X(i), z = Z(j), h0 = Hs(i, j); if (h0 < 1) continue; f.kotak('dalam', x - .2, x + .2, 0, h0, z - .2, z + .2, { warna: '#b8b1a6', tanpa: 'a' }); if (i % 2 === 1 && j < nz && T[i][j + 1]) f.kotak('dalam', x - .07, x + .07, 0, max(.5, min(h0, Hs(i, j + 1))), z, z + sz * (acak(i, j, 1) < .35 ? .6 : 1), { warna: ['#e4ddcb', '#d5dcd8', '#e6d9c2'][(i + j) % 3], tanpa: 'a' }); if (nz > 2 && j % 2 === 1 && i < nx && T[i + 1]?.[j] && acak(i, j, 2) < .6) f.kotak('dalam', x, x + sx, 0, max(.5, min(h0, Hs(i + 1, j))), z - .07, z + .07, { warna: '#ddd6c6', tanpa: 'a' }); }
+  const awal = D.akar.children.length; c.bangun(D.akar, { nama: 'isi' }); b.isi = D.akar.children.slice(awal); for (const m of b.isi) m.removeFromParent(); return b.isi;
+}
+/** Tinggi atap di atas tiap titik kisi (nilai terendah di sekitarnya, supaya balkon dan tritisan tidak ikut dihitung). */
+function tinggiAtap(b, nx, nz, titik) {
+  const G = Array.from({ length: nx + 1 }, (_, i) => Array.from({ length: nz + 1 }, (_, j) => { const [x, z] = titik(i, j); return [[x, z, 0], [x + 1.3, z, 0], [x - 1.3, z, 0], [x, z + 1.3, 0], [x, z - 1.3, 0]]; })), semua = G.flat(2);
+  for (const [m, s, e] of b.mesh ? b.mesh.map((m) => [m, 0, m.geometry.index.count]) : b.rentang) { const I = m.geometry.index.array, A = m.geometry.attributes.position.array, N = m.geometry.attributes.normal.array; for (let i = s; i < e; i += 3) { const a = I[i] * 3, c = I[i + 1] * 3, d = I[i + 2] * 3; if (N[a + 1] < .3) continue; const ax = A[a], az = A[a + 2], bx = A[c] - ax, bz = A[c + 2] - az, cx = A[d] - ax, cz = A[d + 2] - az, q = bx * cz - cx * bz; if (abs(q) < 1e-6) continue; const x0 = min(0, bx, cx) + ax, x1 = max(0, bx, cx) + ax; for (const t of semua) { if (t[0] < x0 || t[0] > x1) continue; const x = t[0] - ax, z = t[1] - az, u = (x * cz - cx * z) / q, v = (bx * z - x * bz) / q; if (u >= -1e-4 && v >= -1e-4 && u + v <= 1.0001) t[2] = max(t[2], A[a + 1] + (A[c + 1] - A[a + 1]) * u + (A[d + 1] - A[a + 1]) * v); } } }
+  return G.map((k) => k.map((q) => min(...q.map((t) => t[2]))));
 }
 
 /** Memotong semua segitiga gedung menurut kisi; generator supaya bisa dicicil beberapa milidetik per bingkai. */
@@ -61,7 +67,7 @@ export class Runtuhan {
 }
 
 /** Bayangan dinding yang ikut berlubang. */
-export const bayangLubang = () => { const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, bersama); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vDW; ${GLSL_LUBANG}`).replace('void main() {', 'void main() { if(uLubangN>0&&diLubang(vDW)<1.) discard;'); }; m.customProgramCacheKey = () => 'lubang'; return m; };
+export const bayangLubang = () => { const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, bersama); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vDW; ${GLSL_LUKA}`).replace('void main() {', 'void main() { if(uLubangN>0){ vec4 k=luka(vDW); if(k.x<1.&&k.w<.5) discard; }'); }; m.customProgramCacheKey = () => 'lubang'; return m; };
 
 /** Gundukan puing: kisi tinggi di atas tapak gedung. */
 export function gundukan(b, bahan) {
