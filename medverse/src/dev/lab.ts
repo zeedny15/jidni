@@ -1,0 +1,10 @@
+import * as THREE from 'three'
+import '../engine/atmosphere'
+import { indoorProbe } from '../engine/world/mats'
+const q = new URLSearchParams(location.search), id = q.get('id') ?? 'cardio', r = new THREE.WebGLRenderer({ canvas: document.getElementById('c') as HTMLCanvasElement, antialias: true }), W = window as any
+r.setSize(innerWidth, innerHeight, false); r.shadowMap.enabled = true; r.localClippingEnabled = true; r.toneMapping = THREE.ACESFilmicToneMapping
+const mod: any = await import(`../lab/${id}.ts`), L = new (Object.values(mod).find((x: any) => typeof x === 'function' && /Lab$/.test(x.name)) as any)(), s = new THREE.Scene(); s.background = new THREE.Color('#6d6a64'); s.environment = indoorProbe(r); s.environmentIntensity = 0.75
+const d = new THREE.DirectionalLight(0xffe0b8, 2.2); d.position.set(3, 4, 4); d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4 }); d.shadow.bias = -0.0006; s.add(d); const cam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 50)
+await L.build(); L.refresh(); s.add(L.g); W.L = L
+W.go = (o: any) => { for (const k in o.set ?? {}) L.set(k, o.set[k]); for (const k in o.layers ?? {}) L.setLayer(k, o.layers[k]); if (o.focus !== undefined) L.setFocus(o.focus); if (o.ex !== undefined) L.ex = o.ex; if (o.iso !== undefined) { L.iso = o.iso; L.refresh() } const n = Math.round((o.t ?? 1) * 40); for (let i = 0; i < n; i++) L.tick(1 / 40); const R = o.r ?? L.r, y = o.yaw ?? L.yaw, p = o.pitch ?? L.pitch, a = new THREE.Vector3(...(o.at ?? [0, 0, 0])); cam.position.set(a.x + Math.sin(y) * Math.cos(p) * R, a.y + Math.sin(p) * R, a.z + Math.cos(y) * Math.cos(p) * R); cam.lookAt(a); r.info.reset(); r.render(s, cam); const c = (document.getElementById('s') as HTMLCanvasElement).getContext('2d')!; c.clearRect(0, 0, 640, 220); L.strip?.(c, 640, 220); document.getElementById('r')!.textContent = L.read().map((x: any) => x.join(' ')).join('\n'); return [r.info.render.calls, r.info.render.triangles, L.parts.length] }
+W.ready = true
