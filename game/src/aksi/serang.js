@@ -42,6 +42,7 @@ export class Serang {
     this.pitch = asin(d.y); p.laser = laser; const K = this.uL.uK; K.value += ((laser ? 1 : 0) - K.value) * min(1, dt * (laser ? 22 : 16)); this.uL.uS.value = 1 + (S - 1) * .55; this.berkas.visible = K.value > .03; suara?.laser(laser); R.lampuLaser = [];
     if (p.boneka.posisiMata) p.boneka.posisiMata(this.kiri, this.kanan); else { const a = p.hadap; this.kiri.set(e.x + Math.cos(a) * .03 + Math.sin(a) * .12, e.y, e.z - Math.sin(a) * .03 + Math.cos(a) * .12); this.kanan.set(e.x - Math.cos(a) * .03 + Math.sin(a) * .12, e.y, e.z + Math.sin(a) * .03 + Math.cos(a) * .12); }
     this.uL.uA.value[0].copy(this.kiri); this.uL.uA.value[1].copy(this.kanan); if (laser) this.uL.uB.value.copy(h.titik);
+    if (laser && h.jenis && (this.tBahaya = (this.tBahaya ?? 0) - dt) < 0) { this.tBahaya = .35; R.saatBahaya?.(h.titik.x, h.titik.y, h.titik.z, 22, 0); }
     if (laser && h.jenis) this.bakarLaser(h, d, dt); else this.panas.n = max(0, this.panas.n - dt * 2);
     // bom: tahan untuk mengisi, lepas untuk melempar
     if (bom && this.jeda <= 0 && !this.lempar) this.isi = min(1, this.isi + dt / 1.3 * SF.bomIsi); else if (this.isi > 0) { this.lempar = { t: 0, k: this.isi }; this.isi = 0; p.boneka.mulaiAksi?.('lempar'); suara?.lempar(); }

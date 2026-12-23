@@ -38,6 +38,7 @@ export class Rusak {
     for (let i = 0; i < 46 * min(1.5, k); i++) { const a = random() * 6.28, e = random() * 1.5, q = 10 + random() * 26 * sqrt(k); P.lahir(PERCIK, x, y + .2, z, cos(a) * cos(e) * q, sin(e) * q, sin(a) * cos(e) * q, .5 + random() * 1.1, .025, .02); }
     if (dekat) for (let i = 0; i < 30; i++) { const a = i / 30 * 6.28 + ac(.1), q = R * (1.9 + random() * 1.1); P.lahir(DEBU, x + cos(a) * R * .3, tanah + .5, z + sin(a) * R * .3, cos(a) * q, .7 + random() * 1.5, sin(a) * q, 3 + random() * 3.5, R * .12, R * (.38 + random() * .3)); }
     this.kilat.push({ x, y: y + 1, z, r: R * 6.5, t: 0, d: .7, k: 5 }); this.guncang(min(3, 2.4 * k) / (1 + jarak * .022)); if (jarak < R * 5) this.kejut = max(this.kejut, .38 * (1 - jarak / (R * 5))); this.suara?.ledakan(R, jarak);
+    this.saatBahaya?.(x, y, z, 26 + R * 4.5, R);
     // tanah
     if (dekat && !gedung.some((q) => q.d < 1)) this.kawah(x, z, R * (.42 + .1 * random())); if (dekat) { this.bekas.cap(0, x, tanah + .1, z, 0, 1, 0, R * 1.45); this.D.rumput.hapus(x, -z, R * .8); for (let i = 0; i < 5; i++) this.nyala(x + ac(R * .8), tanah + .1, z + ac(R * .8), .35 + random() * .4, 5 + random() * 8); }
     // bongkahan
@@ -88,7 +89,7 @@ export class Rusak {
     // satu potongan per bingkai dikirim ke kartu grafis, belum digambar
     do { const m = q.rt.mesh[q.antre++]; if (m) this.scene.add(m); else { this.scene.add(q.gunduk); q.jadi = true; } } while (this.cepat && !q.jadi); return q.jadi;
   }
-  runtuhkan(b, x, z) { if (b.roboh) return; b.roboh = true; if (!b.siap) this.siapkan(b, x, z); this.jatuh.push({ b, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8); }
+  runtuhkan(b, x, z) { if (b.roboh) return; b.roboh = true; { const [a, e, c, f] = b.batas; this.saatBahaya?.((a + e) / 2, 0, -(c + f) / 2, 42 + hypot(e - a, f - c) * .6, 0); } if (!b.siap) this.siapkan(b, x, z); this.jatuh.push({ b, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8); }
   langkahRuntuh(j, dt) {
     const { b } = j, [a, e, c, f] = b.batas, cx = (a + e) / 2, cz = -(c + f) / 2, D = this.D, laju = (n) => floor(n * dt + random()); j.t += dt;
     if (j.tahap === 'retak') {

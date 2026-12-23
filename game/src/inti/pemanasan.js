@@ -10,7 +10,7 @@ const w0 = (a) => WARNA[a.id], kepingan = (sifat) => { const g = new THREE.Plane
 /** Bahan contoh sengaja tidak dibuang: three.js menghapus shader yang bahannya sudah tidak ada, dan pemanasannya jadi sia-sia. */
 const SIMPAN = [];
 
-export async function panaskan({ renderer, scene, kam, pasca, L, D, rusak, efek, serang, T, geng, tambahan = [] }, lapor = async () => {}) {
+export async function panaskan({ renderer, scene, kam, pasca, L, D, rusak, efek, serang, T, geng, tambahan = [], rombongan = [] }, lapor = async () => {}) {
   const sementara = new THREE.Group(), arah = kam.getWorldDirection(new THREE.Vector3()), pusat = kam.position.clone().addScaledVector(arah, 5); sementara.position.copy(pusat); scene.add(sementara); const buang = [], taruh = (o) => { o.traverse((q) => { q.frustumCulled = false; }); sementara.add(o); return o; };
   // 1. shader seluruh kampus, disusun untuk sasaran gambar yang benar-benar dipakai
   pasca.ukur(renderer.domElement.width, renderer.domElement.height); renderer.setRenderTarget(pasca.A); await lapor(0);
@@ -26,10 +26,12 @@ export async function panaskan({ renderer, scene, kam, pasca, L, D, rusak, efek,
   for (const o of tambahan) taruh(o);
   // 5. kumpulan yang jumlahnya masih nol, ditampilkan satu buah dulu
   const nol = []; for (const m of [rusak.mangkuk, rusak.puing?.mesh, efek.es]) if (m?.isInstancedMesh && !m.count) { m.count = 1; m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(pusat.x, pusat.y, pusat.z)); m.instanceMatrix.needsUpdate = true; nol.push(m); }
+  // orang dan kendaraan digambar satu buah di depan kamera
+  for (const m of rombongan) { m.visible = true; if (m.isInstancedMesh) { m.count = 1; m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(pusat.x, pusat.y - 1, pusat.z)); m.instanceMatrix.needsUpdate = true; nol.push(m); } else { m.geometry.instanceCount = 1; const p = m.userData.a[0]; p.setXYZW(0, pusat.x, pusat.y - 1, pusat.z, 0); p.needsUpdate = true; m.userData.a[1].setXYZW(0, 0, 0, 0, 1); m.userData.a[1].needsUpdate = true; } }
   efek.cincin(pusat.x, pusat.y, pusat.z, .3, .2, w, .01); efek.garis?.(pusat, pusat.clone().setY(pusat.y + .1), .01, w, .1); for (let i = 0; i < 7; i++) rusak.P.lahir(i, pusat.x, pusat.y, pusat.z, 0, 0, 0, .2, .02, .05); rusak.bekas.cap(0, pusat.x, -40, pusat.z, 0, 1, 0, .1); rusak.unggah(kam.position); efek.perbarui(.001);
   await renderer.compileAsync(scene, kam).catch(() => {}); await lapor(.7);
   // 6. kirim tekstur, lalu gambar sungguhan (termasuk peta bayangan) supaya kartu grafis menyusun semuanya
   const tekstur = new Set(); scene.traverse((o) => { for (const m of [].concat(o.material ?? [])) for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture) tekstur.add(v); }); let n = 0; for (const t of tekstur) { renderer.initTexture(t); if (++n % 6 === 0) await lapor(.7 + .2 * n / tekstur.size); }
   L.segarkan(); L.ikuti(kam.position); pasca.gambar(0); pasca.gambar(0);
-  for (const m of nol) m.count = 0; for (const a of terpasang) { a.o.zirah?.(0, w0(a)); pasangSenjata(a, 'laser'); } for (const b of musuh) b.akar.removeFromParent(); buang.forEach((f) => f()); scene.remove(sementara); L.segarkan(); renderer.setRenderTarget(null);
+  for (const m of nol) m.count = 0; for (const m of rombongan) if (!m.isInstancedMesh) m.geometry.instanceCount = 0; for (const a of terpasang) { a.o.zirah?.(0, w0(a)); pasangSenjata(a, 'laser'); } for (const b of musuh) b.akar.removeFromParent(); buang.forEach((f) => f()); scene.remove(sementara); L.segarkan(); renderer.setRenderTarget(null);
 }

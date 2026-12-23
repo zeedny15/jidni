@@ -10,7 +10,7 @@ export class Musik {
   }
   siapkan() {
     const c = this.c = this.S.c; this.induk = c.createGain(); this.induk.gain.value = 1; this.induk.connect(this.S.gain); this.saring = c.createBiquadFilter(); this.saring.type = 'lowpass'; this.saring.frequency.value = 18000; this.saring.connect(this.induk);
-    this.muat(this.keadaan === 'lobi' ? ['lobi', 'suasana', 'jelajah', 'gumam', 'tempur', 'bos'] : ['jelajah', 'suasana', 'gumam', 'tempur', 'bos', 'lobi']); this.siapTerbang();
+    this.muat(this.keadaan === 'lobi' ? ['lobi', 'suasana', 'jelajah', 'gumam', 'tempur', 'bos'] : ['jelajah', 'suasana', 'gumam', 'tempur', 'bos', 'lobi']); this.siapTerbang(); this.siapMesin();
   }
   /** Berkas dimuat satu per satu, yang paling dibutuhkan lebih dulu. Laju cuplik 32 kHz menghemat memori tanpa terasa bedanya. */
   async muat(urut) {
@@ -23,13 +23,19 @@ export class Musik {
   ulang(n) { const q = this.t[n]; if (!q?.s || q.v > .02) return; const lama = n === 'tempur' ? ['tempur', 'bos'] : [n]; for (const k of lama) { this.t[k].s.stop(); this.t[k].g.disconnect(); } this.mainkan(lama); }
   ganti(k) { if (k === this.keadaan) return; const dulu = this.keadaan; this.keadaan = k; if (!this.c) return; if (k === 'tempur' && dulu !== 'bos') this.ulang('tempur'); if (k === 'bos' && dulu !== 'tempur') this.ulang('tempur'); if (k === 'lobi') this.ulang('lobi'); }
   /** Dipanggil tiap bingkai. ramai 0..1 = banyaknya orang yang mengobrol di sekitar pemain. */
-  perbarui(dt, { ramai = 0, terbang = false, laju = 0, tinggi = 0, jeda = false } = {}) {
+  perbarui(dt, { ramai = 0, terbang = false, laju = 0, tinggi = 0, jeda = false, panik = 0, mesin = null } = {}) {
     if (!this.c || this.c.state !== 'running') return; const C = CAMPUR[this.keadaan]; this.menunduk = Math.max(0, this.menunduk - dt * .55); const tunduk = 1 - .55 * Math.min(1, this.menunduk);
-    for (const n in this.t) { const q = this.t[n]; if (!q.g) continue; let v = C[n] ?? 0; if (n === 'gumam') v = this.keadaan === 'lobi' ? .10 : ramai * .85; else if (n === 'suasana') v *= 1 + Math.min(.6, tinggi * .01); else v *= tunduk * (jeda ? .5 : 1); const laj = v > q.v ? (this.keadaan === 'tempur' || this.keadaan === 'bos' ? 1.4 : .5) : (n === 'lobi' || n === 'tempur' || n === 'bos' ? .55 : .9); q.v += (v - q.v) * Math.min(1, dt * laj * 2); if (Math.abs(v - q.v) < .002) q.v = v; if (q.v !== q.w) { q.g.gain.setTargetAtTime(q.v, this.c.currentTime, .03); q.w = q.v; } }
-    this.saring.frequency.setTargetAtTime(jeda ? 900 : 18000, this.c.currentTime, .12); this.terbang(dt, terbang, laju);
+    for (const n in this.t) { const q = this.t[n]; if (!q.g) continue; let v = C[n] ?? 0; if (n === 'gumam') v = this.keadaan === 'lobi' ? .10 : Math.min(1, ramai * .85 + panik * .3); else if (n === 'suasana') v *= 1 + Math.min(.6, tinggi * .01); else v *= tunduk * (jeda ? .5 : 1); const laj = v > q.v ? (this.keadaan === 'tempur' || this.keadaan === 'bos' ? 1.4 : .5) : (n === 'lobi' || n === 'tempur' || n === 'bos' ? .55 : .9); q.v += (v - q.v) * Math.min(1, dt * laj * 2); if (Math.abs(v - q.v) < .002) q.v = v; if (q.v !== q.w) { q.g.gain.setTargetAtTime(q.v, this.c.currentTime, .03); q.w = q.v; } }
+    this.saring.frequency.setTargetAtTime(jeda ? 900 : 18000, this.c.currentTime, .12); this.terbang(dt, terbang, laju); this.mesin(jeda ? null : mesin);
   }
   /** Ledakan besar menekan musik sebentar supaya dentumannya terasa. */
   tunduk(k) { this.menunduk = Math.min(1.3, Math.max(this.menunduk, k)); }
+  // ---------- kendaraan ----------
+  siapMesin() { // satu mesin untuk kendaraan terdekat: letupan silinder yang disaring, ditambah desis ban
+    const c = this.c, S = this.S, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), n = c.createBufferSource(), nf = c.createBiquadFilter(), ng = c.createGain(), p = c.createStereoPanner?.(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.Q.value = 1.1; g.gain.value = 0; ng.gain.value = 0; n.buffer = S.derau; n.loop = true; nf.type = 'bandpass'; nf.Q.value = .6; nf.frequency.value = 900; o.connect(f); o2.connect(f); f.connect(g); n.connect(nf).connect(ng); const k = p ?? S.keluar; g.connect(k); ng.connect(k); p?.connect(S.keluar); o.start(); o2.start(); n.start(); this.nm = { o, o2, f, g, ng, p };
+  }
+  /** m: { d jarak, laju, mobil, gas, pan } atau null */
+  mesin(m) { const n = this.nm; if (!n) return; const t = this.c.currentTime, set = (a, v, h = .09) => a.setTargetAtTime(v, t, h), k = m && m.d < 60 ? 1 / (1 + m.d * .16) * (1 - m.d / 60) : 0; if (!k && !this.kM) return; this.kM = k; set(n.g.gain, k * (m?.mobil ? .16 : .21)); if (!m) { set(n.ng.gain, 0); return; } const v = m.laju, f = m.mobil ? 34 + v * 4.6 : 46 + v * 7.5; set(n.o.frequency, f); set(n.o2.frequency, f * .5); set(n.f.frequency, (m.mobil ? 190 : 420) + v * (m.mobil ? 26 : 62)); set(n.ng.gain, k * Math.min(1, v / 9) * (m.mobil ? .16 : .07)); if (n.p) set(n.p.pan, m.pan * .8, .05); }
   // ---------- terbang ----------
   siapTerbang() { // angin menderu (rendah), desir di telinga (tinggi), dan dengung tenaga; semuanya mengikuti laju
     const c = this.c, S = this.S, buat = (tipe, f, q, laju) => { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner?.(); s.buffer = S.derau; s.loop = true; s.playbackRate.value = laju; s.loopStart = Math.random(); s.loopEnd = 2; b.type = tipe; b.frequency.value = f; b.Q.value = q; g.gain.value = 0; s.connect(b).connect(g); if (p) { g.connect(p); p.connect(S.keluar); } else g.connect(S.keluar); s.start(); return { b, g, p }; };

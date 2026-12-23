@@ -73,6 +73,9 @@ Permainan dibuka di lobi. Tiap tokoh punya senjata andalan, jurus khas, dan keah
 | `src/aksi/` | pertempuran: senjata, kekuatan, musuh, misi, laser, bom, api, kawah, runtuhan, suara |
 | `src/ui/` | HUD, peta, label |
 
+## Warga kampus dan kendaraan
+Tubuh mahasiswa di `public/warga/` dirakit dari MakeHuman (aset CC0) dengan wajah acak, bukan wajah siapa pun. Pose dan geraknya direkam sekali saat memuat, lalu semua orang digambar bersama lewat *instancing* (`src/warga/`). Motor dan mobil dirakit dari kode tanpa merek apa pun, dan berjalan di jaringan jalan OpenStreetMap dengan lajur kiri.
+
 ## Musik
 
 Musik di `public/musik/` digubah untuk permainan ini dan dirender dari contoh suara bebas: VSCO 2 Community Edition dan Versilian Community Sample Library (CC0), serta FluidR3 GM (MIT). Suara lain disintesis langsung di peramban.

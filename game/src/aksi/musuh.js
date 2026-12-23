@@ -137,7 +137,7 @@ export class Kawanan {
   perbarui(dt) {
     const T = this.T, p = T.p.pos; for (const m of T.musuh) { m.langkah(dt); if (!m.mati && m.jenis !== 'bos' && hypot(m.x - p.x, m.z - p.z) > 120) { m.hilang(); m.selesai = false; m.buang = true; } if (m.y < -20) { m.hilang(); m.buang = true; } }
     for (const m of T.musuh) if (m.selesai) { m.hilang(); m.buang = true; if (m === this.bos) { this.bos = null; this.saatBosKalah?.(m); } } T.musuh = T.musuh.filter((m) => !m.buang);
-    if (!this.aktif || this.bos) return; if (!T.musuh.length) { this.jeda -= dt; if (this.jeda <= 0) { this.jeda = this.mulaiGelombang() ? 7 + random() * 5 : 2; } }
+    if (!this.aktif || this.bos) return; if (!T.musuh.length) { this.jeda -= dt; if (this.jeda <= 0) { this.jeda = this.mulaiGelombang() ? 20 + random() * 12 : 2; } }
   }
   bersih() { for (const m of T_(this)) m.hilang(); this.T.musuh = []; this.bos = null; }
 }
