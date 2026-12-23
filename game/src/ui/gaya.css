@@ -77,9 +77,20 @@ dialog header { display: flex; align-items: center; justify-content: space-betwe
   #kuasa { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); transform: none; gap: 4px; } #kuasa button { flex: 1; width: auto; min-width: 0; height: 50px; touch-action: none; } #kuasa svg { width: 24px; height: 24px; }
   #bos, #bos.tampil ~ #target, #target { top: 186px; width: calc(100vw - 32px); } #bos.tampil ~ #target { display: none; } #bos b, #target b { font-size: 18px; } #bos i { height: 9px; margin-top: 4px; } #keadaan { bottom: auto; top: 232px; font-size: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 8px 12px; } #kabar { top: 280px; } #kabar span { font-size: 15px; } #label { opacity: .92; }
 }
-@media (pointer: coarse) and (max-height: 480px) {
-  #aksi { --b: 52px; bottom: max(12px, env(safe-area-inset-bottom)); } #stik { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 8px); width: 116px; height: 116px; } #kuasa { bottom: max(12px, env(safe-area-inset-bottom)); left: calc(max(16px, env(safe-area-inset-left)) + 132px); right: calc(max(12px, env(safe-area-inset-right)) + 186px); } #kuasa button { height: 46px; }
-  #tempat { max-width: 240px; } #misi { width: 240px; } #saya { width: 230px; } #geng { top: calc(max(16px, env(safe-area-inset-top)) + 122px); width: 240px; right: auto; } #geng button { height: 36px; } #bos, #bos.tampil ~ #target, #target { top: 14px; left: calc(50% + 44px); width: min(280px, 34vw); } #keadaan { top: 74px; left: calc(50% + 44px); max-width: 34vw; } #kabar { top: 30%; } #kabar b { font-size: 34px; }
+@media (pointer: coarse) and (max-height: 480px) { /* ponsel mendatar: Safari menyisakan tinggi sekitar 290 sampai 400 piksel */
+  #hud { --a: max(8px, env(safe-area-inset-top)); --k: max(12px, env(safe-area-inset-left)); --n: max(12px, env(safe-area-inset-right)); --w: max(8px, env(safe-area-inset-bottom)); }
+  #hud #mini { width: 88px; height: 88px; top: var(--a); right: var(--n); }
+  #aksi { --b: 45px; right: var(--n); bottom: var(--w); gap: 6px; grid-template: repeat(3, var(--b)) / repeat(4, var(--b)); } #aksi button { font-size: 12px; } #aksi [data-s=terbang] { font-size: 11px; }
+  #aksi [data-s=menu] { grid-area: 1 / 1; } #aksi [data-s=lari] { grid-area: 1 / 2; } #aksi [data-s=senjata] { grid-area: 1 / 3; } #aksi [data-s=terbang] { grid-area: 1 / 4; } #aksi [data-s=bom] { grid-area: 2 / 1; } #aksi [data-s=turun] { grid-area: 3 / 1; } #aksi [data-s=lompat] { grid-area: 2 / 2 / 4 / 3; } #aksi [data-s=serang] { grid-area: 2 / 3 / 4 / 5; font-size: 16px; }
+  #stik { left: var(--k); bottom: var(--w); width: 108px; height: 108px; } #stik i { width: 48px; height: 48px; margin: -24px; }
+  #kuasa { bottom: var(--w); left: calc(var(--k) + 118px); right: calc(var(--n) + 208px); } #kuasa button { height: 44px; }
+  #tempat { left: var(--k); top: var(--a); max-width: 236px; } #tempat-nama { font-size: 20px; } #misi { left: var(--k); top: calc(var(--a) + 24px); width: 236px; } #misi > p { margin-top: 1px; } #saya { left: var(--k); top: calc(var(--a) + 62px); width: 226px; } #saya #hp { margin-top: 0; } #saya div i { height: 10px; } #saya #en { margin-top: 1px; }
+  #geng { left: var(--k); top: calc(var(--a) + 100px); width: 236px; right: auto; } #geng button { height: 34px; padding: 4px 0; gap: 4px; }
+  #bos, #bos.tampil ~ #target, #target { top: calc(var(--a) + 2px); left: calc(50% + 60px); width: min(280px, 32vw); } #keadaan { top: calc(var(--a) + 52px); left: calc(50% + 60px); max-width: 34vw; } #kabar { top: 28%; } #kabar b { font-size: 34px; }
+}
+@media (max-height: 480px) and (min-width: 600px) { /* tujuh kartu dalam satu baris supaya wajah para tokoh tidak tertutup */
+  #pilih { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); } #pilih h1 { font-size: 38px; } #pilih > p { font-size: 16px; margin-top: 2px; } #pilih p button { min-height: 34px; padding: 8px 12px; }
+  #pilih-daftar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } #pilih-daftar button { min-height: 58px; padding: 7px 8px; gap: 3px; } #pilih-daftar b { font-size: 20px; } #pilih-daftar span { font-size: 12px; line-height: 1.15; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 #pilih p button { pointer-events: auto; margin-left: 10px; min-height: 40px; vertical-align: middle; }

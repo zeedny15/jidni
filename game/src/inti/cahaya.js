@@ -5,10 +5,12 @@ import * as THREE from 'three';
 const az = 293 * Math.PI / 180, el = 14 * Math.PI / 180;          // matahari sore akhir Juni di Surabaya: barat laut, rendah
 export const ARAH = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
 const v3 = (v) => `vec3(${v.x.toFixed(5)},${v.y.toFixed(5)},${v.z.toFixed(5)})`;
+/** Cek NaN atau tak hingga lewat pola bit. isnan() tidak bisa diandalkan karena bisa dibuang oleh optimasi "fast math" di GPU Apple. */
+export const GLSL_WARAS = 'bool gila(vec3 c){ return any(equal(floatBitsToUint(c)&uvec3(0x7f800000u),uvec3(0x7f800000u))); }';
 export const GLSL_UDARA = `
 const vec3 ARAH_SURYA=${v3(ARAH)};
 vec3 warnaUdara(vec3 d){ float s=max(dot(d,ARAH_SURYA),0.); float a=pow(s,3.); return mix(vec3(.50,.43,.48),vec3(1.42,.70,.28),a*.8+.16)+vec3(1.,.45,.13)*pow(s,24.)*.75; }
-vec4 udara(vec3 kam,vec3 dunia){ vec3 q=dunia-kam; float l=length(q); vec3 d=q/max(l,1e-3); float H=70.; float a=kam.y/H,b=q.y/H; float t=abs(b)<1e-3?exp(-a):exp(-a)*(1.-exp(-b))/b; float k=1.-exp(-max(l-6.,0.)*t*.00100-pow(l/1500.,3.)); return vec4(warnaUdara(normalize(vec3(d.x,max(d.y,0.),d.z))),clamp(k,0.,1.)); }`;
+vec4 udara(vec3 kam,vec3 dunia){ vec3 q=dunia-kam; float l=length(q); vec3 d=q/max(l,1e-3); float H=70.; float a=kam.y/H,b=q.y/H; float t=abs(b)<1e-3?exp(-a):exp(-a)*(1.-exp(-b))/b; float k=1.-exp(-max(l-6.,0.)*t*.00100-pow(l/1500.,3.)); return vec4(warnaUdara(normalize(vec3(d.x,max(d.y,0.),d.z)+1e-5)),clamp(k,0.,1.)); }`;
 
 export function pasangCahaya() {
   const C = THREE.ShaderChunk; if (C.__senja) return; C.__senja = '1';

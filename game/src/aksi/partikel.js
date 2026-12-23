@@ -23,10 +23,10 @@ export class Partikel {
         void main(){ float J=floor(vJ+.5); float r=length(u); if(r>1.) discard; float z0=texture2D(tD,gl_FragCoord.xy/uRes).x; float z=2.*near*far/(far+near-(z0*2.-1.)*(far-near)); float lembut=clamp((z-vZ)/(J==1.||J==2.?1.8:.5),0.,1.); if(lembut<=0.) discard;
           if(J==3.){ float a=(1.-abs(u.x))*(1.-r)*(1.-vU); gl_FragColor=vec4(bara(1.-vU*.55)*a*2.2,a*.2)*lembut; return; }
           if(J==5.){ float a=smoothstep(1.,.1,r)*(1.-vU)*(.6+.4*sin(uT*17.+vB*90.)); gl_FragColor=vec4(vec3(1.,.38,.08)*a*7.,0.)*lembut; return; }
-          if(J==4.){ float a=pow(1.-r,2.)*pow(1.-vU,2.); gl_FragColor=vec4(vec3(1.,.74,.42)*a*16.,a*.4); return; }
+          if(J==4.){ float a=(1.-r)*(1.-r)*(1.-vU)*(1.-vU); gl_FragColor=vec4(vec3(1.,.74,.42)*a*16.,a*.4); return; }
           vec2 q=u*.32+vec2(vB*7.3,vB*3.1); vec4 n1=texture2D(tN,q+vec2(0.,-uT*(J==0.?.22:.02))),n2=texture2D(tN,q*2.3+vec2(vB,-uT*(J==0.?.42:.03))); float f=n1.r*.55+n2.g*.45;
           if(J==0.){ float d=smoothstep(1.05,.15,r+(f-.5)*1.25+vU*.42); float h=clamp(d*(.62+f*.62)-vU*.50,0.,1.); vec3 c=bara(h); float a=d*(1.-smoothstep(.55,1.,vU)); gl_FragColor=vec4(c*a,a*.55)*lembut; return; }
-          float d=smoothstep(1.02,.28,r+(f-.5)*1.15); float a=d*smoothstep(0.,.06,vU)*pow(1.-vU,1.25)*(J==1.?.82:.74); if(a<.004) discard;
+          float d=smoothstep(1.02,.28,r+(f-.5)*1.15); float a=d*smoothstep(0.,.06,vU)*pow(max(1.-vU,0.),1.25)*(J==1.?.82:.74); if(a<.004) discard;
           vec2 g=vec2(texture2D(tN,q+vec2(.02,0.)).r-n1.r,texture2D(tN,q+vec2(0.,.02)).r-n1.r); vec2 nn=u-g*5.; nn=mat2(vPutar.x,vPutar.y,-vPutar.y,vPutar.x)*nn; vec3 N=normalize(vec3(nn,sqrt(max(.05,1.-dot(nn,nn)))));
           vec3 S=(viewMatrix*vec4(ARAH_SURYA,0.)).xyz; float L=clamp(dot(N,S)*.6+.4,0.,1.),balik=pow(max(dot(normalize(vW-cameraPosition),ARAH_SURYA),0.),5.);
           vec3 al=J==1.?mix(vec3(.055,.05,.047),vec3(.26,.245,.24),smoothstep(.0,.75,vU+vB*.25)):mix(vec3(.47,.43,.38),vec3(.60,.565,.51),vB); vec3 c=al*(vec3(.50,.47,.52)*(.6+.4*N.y)+vec3(3.4,1.75,.80)*L*(.35+.65*f)+vec3(2.6,1.3,.5)*balik);
