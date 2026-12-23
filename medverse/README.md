@@ -14,7 +14,7 @@ Dunia terbuka 3D untuk belajar kedokteran, dimainkan langsung di browser. Latar 
 - 12 kasus klinis bercabang, 6 stasiun OSCE, dan 6 kasus SOCA.
 - 8 chapter cerita, misi sampingan, target harian, 12 kartu pengetahuan, pencapaian, XP, dan 5 outfit.
 - Waktu hari dinamis: sore, golden hour, matahari terbenam, blue hour, malam.
-- Empat tingkat grafis (Low, Medium, High, Ultra) dengan rekomendasi otomatis dan resolusi dinamis.
+- Empat tingkat grafis (Low, Medium, High, Ultra) dan tiga pilihan resolusi (Otomatis, Ultra HD, Hemat). Mode Otomatis mengukur kecepatan perangkat saat memuat, lalu memilih resolusi setajam mungkin. Ultra HD memakai semua piksel layar.
 
 MEDVERSE adalah alat belajar, bukan panduan tindakan medis untuk pasien sungguhan.
 
@@ -27,7 +27,9 @@ MEDVERSE adalah alat belajar, bukan panduan tindakan medis untuk pasien sungguha
 | E | Interaksi |
 | Tab, M, P, Esc | Tas, peta, mode foto, jeda |
 
-Di HP dan tablet tersedia joystick, geser untuk kamera, serta tombol lari, lompat, dan interaksi.
+Di HP dan tablet tersedia joystick yang mengikuti ibu jari, geser untuk kamera, cubit untuk zoom, serta tombol lari, lompat, dan interaksi. Saat HP mendatar, tampilan berjarak 3 cm dari tepi supaya tidak tertutup kamera. Jarak ini bisa diubah di Settings.
+
+Untuk layar penuh di iPhone: buka tautan di Safari, ketuk Bagikan, lalu Tambah ke Layar Utama. Ikon yang ditambahkan sebelum 23 Desember 2026 perlu dihapus dan ditambahkan ulang.
 
 ## Pasien AI (opsional)
 

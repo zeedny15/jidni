@@ -3,7 +3,9 @@ import { ATM, Atmosphere, TOD } from './atmosphere'
 import { Avatar, damp, loadTex, type NpcKind, type Look } from './avatar'
 import { Input } from './Input'
 import { CameraRig, Player } from './Player'
-import { Post, QUALITY, type Quality, type QualitySpec } from './Post'
+import { Post, QUALITY, specOf, type Quality, type QualitySpec } from './Post'
+/** auto: measured and adjusted, saver: capped low, uhd: every physical pixel of the screen. */
+export type Res = 'auto' | 'saver' | 'uhd'
 import { setAniso } from './tex'
 import { buildCampus, WATER, type CampusOut } from './world/Campus'
 import { DETAIL, Physics } from './world/kit'
@@ -13,14 +15,16 @@ import { Vegetation } from './world/Vegetation'
 export interface Interactable { id: string; pos: THREE.Vector3; r: number; label: string | (() => string); run: () => void; on?: () => boolean; pri?: number }
 export interface Zone { id: string; name: string; sub: string; x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; indoor: number; accent?: string }
 export interface Updatable { update(dt: number, e: Engine): void }
-type Ev = { prompt: string | null; zone: Zone | null; tod: number; fps: { fps: number; scale: number }; key: string; lock: boolean; step: { indoor: boolean; run: boolean } }
+type Ev = { prompt: string | null; zone: Zone | null; tod: number; fps: { fps: number; w: number; h: number }; key: string; lock: boolean; step: { indoor: boolean; run: boolean } }
 
 export class Engine {
   /** Set false while the hero would stand between the camera and its subject. */
   hero = true
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, 0.12, 1600)
   atm!: Atmosphere; post!: Post; input: Input; ph = new Physics(); veg!: Vegetation; campus!: CampusOut; player!: Player; rig!: CameraRig
-  quality: Quality = 'high'; spec: QualitySpec = QUALITY.high; dyn = true; private scale = 1; private acc = 0; private frames = 0; private slow = 0; fps = 60
+  quality: Quality = 'high'; spec: QualitySpec = QUALITY.high; dyn = true; fps = 60; res: Res = 'auto'
+  /** Picture size in CSS pixels, and the internal pixel ratio it is rendered at. */
+  W = 1; H = 1; px = 1; out = [1, 1]; private lim = { lo: 1, hi: 1 }; private ft: number[] = []; private acc = 0; private bad = 0; private good = 0; private hold = 0; private settle = 0; private cap = 0; private ceil = 0; private ceilT = 0; private trial: { px: number; med: number } | null = null
   interact: Interactable[] = []; zones: Zone[] = []; updaters: Updatable[] = []; zone: Zone | null = null; near: Interactable | null = null
   /** Groups that only exist for the renderer while the player is close to them. */
   culls: { g: THREE.Object3D; box: THREE.Box3; pad: number; not?: boolean }[] = []
@@ -36,34 +40,51 @@ export class Engine {
   /** Pick a preset from what the GPU reports; the frame governor corrects it afterwards. */
   static recommend(): Quality {
     const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return 'low'; const e = g.getExtension('WEBGL_debug_renderer_info'), n = String(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)).toLowerCase(), touch = matchMedia('(pointer: coarse)').matches, cores = navigator.hardwareConcurrency || 4; g.getExtension('WEBGL_lose_context')?.loseContext()
-    if (/swiftshader|llvmpipe|software|basic render/.test(n)) return 'low'; if (/rtx|radeon rx [67]|rx 9|apple m[1-9].*(pro|max|ultra)|arc/.test(n) && !touch) return 'ultra'; if (touch) return /apple gpu|adreno \(tm\) (7[3-9]|8)|immortalis|xclipse/.test(n) && cores >= 6 ? 'medium' : 'low'
-    if (/gtx|rtx|radeon rx|radeon pro|apple|geforce/.test(n)) return 'high'; return /intel|uhd|iris|vega|mali|adreno/.test(n) ? 'medium' : 'medium'
+if (/swiftshader|llvmpipe|software|basic render/.test(n)) return 'low'; if (/rtx|radeon rx [67]|rx 9|apple m[1-9].*(pro|max|ultra)|arc/.test(n) && !touch) return 'ultra'
+    // Safari hides the chip name, so Apple devices are told apart by screen: these sizes only exist from the A16 on, and tablets report a long edge above 1000.
+    if (touch) { const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height); if (/apple/.test(n)) return b > 1000 || [393, 402, 420, 430, 440].includes(a) ? 'high' : 'medium'; return /adreno \(tm\) (7[4-9]|8)|immortalis|xclipse/.test(n) ? 'high' : /adreno \(tm\) (6[4-9]|7)|mali-g7[1-9]/.test(n) && cores >= 6 ? 'medium' : 'low' }
+    if (/gtx|rtx|radeon rx|radeon pro|apple|geforce/.test(n)) return 'high'; return 'medium'
   }
   async load(q: Quality, prog: (f: number, t: string) => void) {
-    this.spec = QUALITY[q]; this.quality = q; setAniso(Math.min(this.spec.aniso, this.renderer.capabilities.getMaxAnisotropy())); const tick = () => new Promise<void>((r) => setTimeout(r, 0))
+    this.spec = specOf(q, this.input.touch); this.quality = q; setAniso(Math.min(this.spec.aniso, this.renderer.capabilities.getMaxAnisotropy())); const tick = () => new Promise<void>((r) => setTimeout(r, 0))
     prog(0.03, 'Menyalakan matahari sore'); await tick(); this.atm = new Atmosphere(this.renderer, this.scene); this.atm.set(TOD.golden)
     prog(0.08, 'Memuat karakter'); const [veg, grass, av] = await Promise.all([Vegetation.load(), loadTex('tex/grass_c.webp'), Avatar.player()]); this.veg = veg
     prog(0.38, 'Meracik material'); await tick(); buildMaterials({ grass, barkC: veg.barkC, barkN: veg.barkN }); this.envIndoor = indoorProbe(this.renderer); setIndoorEnv(this.envIndoor)
-    prog(0.55, 'Membangun kampus'); await tick(); DETAIL.k = q === 'low' ? 0.5 : q === 'medium' ? 0.68 : 0.9; this.campus = buildCampus(this.scene, this.ph, veg, q === 'low'); for (const k of this.campus.parked) this.culls.push({ ...k, pad: q === 'low' ? 45 : q === 'medium' ? 65 : 90 }); veg.build(); this.scene.add(veg.group)
+    prog(0.55, 'Membangun kampus'); await tick(); DETAIL.k = q === 'low' ? (this.input.touch ? 0.6 : 0.5) : q === 'medium' ? 0.68 : 0.9; this.campus = buildCampus(this.scene, this.ph, veg, q === 'low'); for (const k of this.campus.parked) this.culls.push({ ...k, pad: q === 'low' ? 45 : q === 'medium' ? 65 : 90 }); veg.build(); this.scene.add(veg.group)
     this.player = new Player(av, this.ph); this.scene.add(av.root); this.rig = new CameraRig(this.cam, this.ph); this.key = new THREE.PointLight(0xfff1df, 0, 14, 1.6); this.scene.add(this.key)
     av.onStep = () => this.emit('step', { indoor: this.indoor > 0.5, run: this.player.speed > 3 })
   }
-  finish(q: Quality) { this.post = new Post(this.renderer, this.scene, this.cam); this.setQuality(q); this.resize(); addEventListener('resize', () => this.resize()); this.input.onKey = (c) => { if (c === 'KeyE' && this.canAct()) this.act(); this.emit('key', c) } }
+  finish(q: Quality) { this.post = new Post(this.renderer, this.scene, this.cam); this.setQuality(q); new ResizeObserver(() => this.resize()).observe(this.canvas); const late = () => { for (const t of [0, 250, 900]) setTimeout(() => this.resize(), t) }; addEventListener('resize', late); addEventListener('orientationchange', late); visualViewport?.addEventListener('resize', late); this.input.onKey = (c) => { if (c === 'KeyE' && this.canAct()) this.act(); this.emit('key', c) } }
   setQuality(q: Quality) {
-    this.quality = q; const s = (this.spec = QUALITY[q]); this.scale = 1; this.atm.setShadow(s.shadow, s.shadowR); this.veg.nearR = s.nearTree; this.veg.farR = s.farTree; this.veg.setGrass(s.grass, this.campus.mask, q === 'ultra' ? 26 : q === 'high' ? 21 : 16); Avatar.thrift = q === 'low' || q === 'medium'; this.player.av.hairQuality(s.hair)
+    this.quality = q; const s = (this.spec = specOf(q, this.input.touch)); this.px = 0; this.atm.setShadow(s.shadow, s.shadowR); this.veg.nearR = s.nearTree; this.veg.farR = s.farTree; this.veg.setGrass(s.grass, this.campus.mask, q === 'ultra' ? 26 : q === 'high' ? 21 : 16); Avatar.thrift = q === 'low' || q === 'medium'; this.player.av.hairQuality(s.hair)
     this.mirror?.rt.dispose(); this.mirror = null; WATER.mirK.value = 0; if (s.mirror) { this.mirror = { rt: new THREE.WebGLRenderTarget(768, 432, { type: THREE.HalfFloatType }), cam: new THREE.PerspectiveCamera() }; WATER.tMir.value = this.mirror.rt.texture; WATER.mirK.value = 1 }
     while (this.lamps.length > s.lamps) this.scene.remove(this.lamps.pop()!); while (this.lamps.length < s.lamps) { const l = new THREE.PointLight(0xffc98c, 0, 22, 1.5); this.lamps.push(l); this.scene.add(l) }
-    this.post.build(s); this.resize(); this.veg.update(this.player.pos, this.fwd, true)
+    this.post.build(s); this.resize(true); this.veg.update(this.player.pos, this.fwd, true)
   }
-  resize() { const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.spec.px) * this.scale); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.rig.baseFov = w < h ? 66 : 50; this.cam.updateProjectionMatrix(); this.post?.size(w, h) }
-  start() { this.last = performance.now(); const f = (t: number) => { this.raf = requestAnimationFrame(f); const dt = Math.min(0.06, (t - this.last) / 1000); this.last = t; if (!document.hidden) this.frame(dt) }; this.raf = requestAnimationFrame(f) }
+  private limits() { const d = Math.min(devicePixelRatio || 1, 4), t = this.input.touch; if (this.res === 'uhd') { const u = Math.max(d, Math.min(2, 3840 / this.W)); return { lo: u, hi: u } } if (this.res === 'saver') return { lo: Math.min(d, 1), hi: Math.min(d, 1.5) }; return { lo: Math.min(d, t ? 1.5 : 1), hi: Math.min(d, t ? 3 : Math.max(this.spec.px, 1.5)) } }
+  /** The canvas always has the screen's own pixels; `px` decides how many of them are really rendered before the final upscale. */
+  resize(force = false) {
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; if (!w || !h) return; this.W = w; this.H = h; const L = (this.lim = this.limits()); this.px = Math.min(L.hi, Math.max(L.lo, this.px || (this.input.touch ? 2 : L.hi)))
+    const o = Math.min(devicePixelRatio || 1, 4), iw = Math.max(2, Math.round(w * this.px)), ih = Math.max(2, Math.round(h * this.px)), key = [w, h, o, iw, ih].join(); if (key === this.szKey && !force) return; this.szKey = key; this.out = [iw, ih]
+    this.renderer.setPixelRatio(o); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.rig.baseFov = w < h ? 66 : 50; this.cam.updateProjectionMatrix(); this.post?.size(iw, ih); this.onSize?.()
+  }
+  private szKey = ''; onSize: (() => void) | null = null
+  /** Time real frames with a forced GPU sync. A display capped at 30 Hz or a hitch while loading can then never be mistaken for a slow GPU. Returns false when even the smallest size is too heavy. */
+  async calibrate(): Promise<boolean> {
+    this.resize(); const L = this.lim; if (this.res === 'uhd' || L.hi - L.lo < 0.05) return true; const gl = this.renderer.getContext(), b = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b)
+    const cost = async (px: number, n: number) => { this.px = px; this.resize(); this.draw(1 / 60); sync(); await new Promise((r) => setTimeout(r, 0)); const t = performance.now(); for (let i = 0; i < n; i++) { this.draw(1 / 60); sync() } return (performance.now() - t) / n }
+    const lo = L.lo, mid = Math.min(L.hi, lo * 1.5); if ((await cost(lo, 1)) > 120) { this.px = lo; this.resize(); return false } const a = await cost(lo, 5), c = await cost(mid, 5), k = Math.max(0.05, (c - a) / (mid * mid - lo * lo)), base = Math.max(0, a - k * lo * lo), budget = (this.input.touch ? 19 : 15) / 1.15
+    this.px = Math.min(L.hi, Math.max(lo, Math.round(Math.sqrt(Math.max(0, (budget - base) / k)) * 20) / 20)); this.resize(); this.settle = 2; return a < 30
+  }
+  start() { this.last = performance.now(); const f = (t: number) => { this.raf = requestAnimationFrame(f); const dt = Math.min(0.06, (t - this.last) / 1000); const raw = (t - this.raw0) / 1000; this.raw0 = t; this.last = t; if (!document.hidden) this.frame(dt, raw) }; this.raf = requestAnimationFrame(f) }
+  private raw0 = 0
   stop() { cancelAnimationFrame(this.raf) }
   canAct() { return this.mode === 'play' && !this.busy && !!this.near }
   act() { this.near?.run() }
   setTod(t: number, now = false) { this.todTarget = t; if (now) { this.atm.set(t); this.applyNight() } }
   private applyNight() { const n = this.atm.night, k = THREE.MathUtils.smoothstep(this.atm.tod, 17.3, 18.5); NIGHT.value = Math.max(n, k * 0.55); for (const m of allMats() as any[]) { if (m.userData.lamp) m.emissiveIntensity = THREE.MathUtils.lerp(m.userData.lamp[0], m.userData.lamp[1], NIGHT.value); if (m.userData.sign) m.emissiveIntensity = m.userData.sign * (1 + NIGHT.value * 1.2) } this.emit('tod', this.atm.tod) }
-  frame(dt: number) {
-    if (this.paused) return; this.govern(dt); this.step(dt); this.draw(dt)
+  frame(dt: number, raw = dt) {
+    if (this.paused) return; this.govern(raw); this.step(dt); this.draw(dt)
   }
   step(dt: number) {
     this.time += dt; ATM.uTime.value = this.time; ATM.uWind.value = 0.85 + 0.25 * Math.sin(this.time * 0.11)
@@ -88,8 +109,15 @@ export class Engine {
     if (b !== this.near || b) { const l = b ? (typeof b.label === 'string' ? b.label : b.label()) : null; if (b !== this.near || l !== this.lab) { this.near = b; this.lab = l; this.emit('prompt', l) } }
   }
   private lab: string | null = null; private lampT = 0
-  /** Frame governor: trades resolution for stable pacing, then restores it when there is headroom. */
-  private govern(dt: number) { this.acc += dt; this.frames++; if (this.acc < 0.75) return; const fps = this.frames / this.acc; this.fps = fps; this.acc = 0; this.frames = 0; this.emit('fps', { fps, scale: this.scale }); if (!this.dyn) return; const tgt = this.input.touch ? 40 : 56; if (fps < tgt - 8) this.slow++; else if (fps > tgt + 2) this.slow--; else this.slow = 0; if (this.slow >= 2 && this.scale > 0.55) { this.scale = Math.max(0.55, this.scale - (fps < 30 ? 0.15 : 0.08)); this.slow = 0; this.resize() } else if (this.slow <= -8 && this.scale < 1) { this.scale = Math.min(1, this.scale + 0.06); this.slow = 0; this.resize() } }
+  /** Frame governor. Works on the median frame time, so single hitches are ignored, and undoes any cut that did not make frames faster: then the limit is the display or the CPU, not the resolution. */
+  private govern(raw: number) {
+    if (raw > 0.4) { this.ft.length = 0; this.acc = 0; this.settle = 1; return } this.ft.push(raw); this.acc += raw; if (this.acc < 1) return
+    const f = this.ft.sort((a, b) => a - b), med = f[f.length >> 1]; this.fps = f.length / this.acc; this.ft = []; this.acc = 0; this.emit('fps', { fps: this.fps, w: this.out[0], h: this.out[1] }); if (!this.dyn || this.lim.hi - this.lim.lo < 0.05) return; if (this.settle > 0) { this.settle--; return }
+    const set = (v: number) => { this.px = v > this.lim.hi * 0.96 ? this.lim.hi : v; this.settle = 1; this.resize() }, t = this.trial, slow = Math.max(this.input.touch ? 1 / 40 : 1 / 50, this.cap * 1.15); if (this.hold > 0) this.hold--; if (this.ceilT > 0 && --this.ceilT === 0) this.ceil = 0
+    if (t) { this.trial = null; if (med > t.med * 0.94) { this.cap = Math.max(this.cap, Math.min(med, 0.036)); this.hold = 30; set(t.px); return } this.ceil = t.px; this.ceilT = 90 }
+    if (med > slow) { this.good = 0; if (this.hold === 0 && ++this.bad >= 2 && this.px > this.lim.lo + 0.01) { this.bad = 0; this.trial = { px: this.px, med }; set(Math.max(this.lim.lo, this.px * (med > 0.05 ? 0.72 : 0.87))) } }
+    else { this.bad = 0; const top = Math.min(this.lim.hi, this.ceil ? this.ceil * 0.95 : 9); if (++this.good >= 8 && this.px < top - 0.02) { this.good = 0; set(Math.min(top, this.px * 1.1)) } }
+  }
   draw(dt: number) {
     const r = this.renderer; r.info.reset(); if (this.mirror && this.indoor < 0.3) this.reflect(); const s = this.atm.sunDir; this.post.sun(s, this.atm.sun.color, (1 - this.atm.night) * (1 - this.indoor * 0.8) * 0.55); this.post.render(dt)
   }

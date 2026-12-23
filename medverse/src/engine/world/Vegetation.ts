@@ -74,7 +74,7 @@ export class Vegetation {
         .replace('#include <begin_vertex>', `vec3 transformed = position; vec2 b0 = instanceMatrix[3].xz; vec2 wp = b0 + floor( ( uC.xz - b0 ) / ( 2. * uR ) + .5 ) * 2. * uR;
         float mk = texture2D( uMask, wp / 400. + .5 ).r; float d = length( wp - uC.xz ); float sc = step( .5, mk ) * smoothstep( uR, uR * .7, d ) * ( .7 + .6 * fract( b0.x * 7.3 + b0.y * 3.1 ) );
         vT = blade.x; vTn = fract( b0.x * 13.7 ); float gw = sin( uTime * 1.3 + wp.x * .35 + wp.y * .2 ) * .5 + .5; transformed.x += blade.x * blade.x * ( .02 + .05 * gw ) * uWind; transformed *= sc; transformed.xz += wp - instanceMatrix[3].xz;`)
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying float vTn;').replace('#include <color_fragment>', 'diffuseColor.rgb = mix( vec3( .035, .062, .014 ), mix( vec3( .15, .20, .045 ), vec3( .23, .22, .07 ), vTn ), vT );') }
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying float vTn;').replace('#include <color_fragment>', 'diffuseColor.rgb = mix( vec3( .075, .11, .026 ), mix( vec3( .25, .32, .075 ), vec3( .36, .34, .11 ), vTn ), vT );') }
     m.customProgramCacheKey = () => 'grassb'
     const im = new THREE.InstancedMesh(g, m, count), mx = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1); for (let i = 0; i < count; i++) im.setMatrixAt(i, mx.compose(new THREE.Vector3((rg() * 2 - 1) * r, 0, (rg() * 2 - 1) * r), q.setFromEuler(e.set(0, 0, 0)), one))
     im.frustumCulled = false; im.receiveShadow = true; im.castShadow = false; this.grass = im; this.group.add(im)

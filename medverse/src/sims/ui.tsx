@@ -6,7 +6,7 @@ import { Full } from '../ui/Full'
 import { Bar, Btn, Choice, Fb, shuffle } from '../ui/kit'
 /** Shell shared by all simulators. */
 export function Sheet({ id, children, note, right }: { id: string; children: ReactNode; note?: ReactNode; right?: ReactNode }) { const s = G.I.sims.find((x) => x.id === id)!, b = useGame((q) => q.save.sims[id]); return <Full title={s.name} note={note ?? (b !== undefined ? `Skor terbaik ${b}` : 'Skor 60 untuk lulus')} right={right} on={() => G.close()}>{children}</Full> }
-export const Split = ({ view, children }: { view: ReactNode; children: ReactNode }) => <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"><div className="min-w-0">{view}</div><div className="min-w-0 space-y-4">{children}</div></div>
+export const Split = ({ view, children }: { view: ReactNode; children: ReactNode }) => <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"><div className="min-w-0">{view}</div><div className="min-w-0 space-y-4">{children}</div></div>
 export interface Round { opts: string[]; ans: number; ok: string; q?: string }
 /** A run of recognition rounds with immediate explanations. `view` paints the finding for round i. */
 export function Rounds<T>({ id, make, view, ask, note, tip }: { id: string; make: () => T[]; view: (t: T, done: boolean) => ReactNode; ask: (t: T) => Round; note?: string; tip?: ReactNode }) {

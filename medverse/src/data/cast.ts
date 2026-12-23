@@ -5,7 +5,7 @@ import { FAC, HOS } from '../engine/world/Campus'
 
 type XZ = [number, number][]
 const F = FAC.y, H = HOS.y, F2 = H + HOS.h, F3 = H + HOS.h * 2
-const TOPS = ['#6b7f6a', '#a85d43', '#34506e', '#d8cdb8', '#7d6a8a', '#c49a4a', '#2f3b46', '#8f4b52', '#4f7f86', '#b9b2a4'], BOT = ['#23262d', '#39404c', '#5a4b3c', '#2b3a4e', '#7b6f5d']
+const TOPS = ['#6b7f6a', '#96382f', '#34506e', '#d8cdb8', '#7d6a8a', '#3f6b5c', '#2f3b46', '#8f4b52', '#4f7f86', '#b9b2a4'], BOT = ['#23262d', '#39404c', '#5a4b3c', '#2b3a4e', '#7b6f5d']
 const stu = (i: number) => ({ top: TOPS[i % 10], bottom: BOT[(i * 3) % 5], shoe: ['#e6e2d8', '#2b2b2e', '#a34b3a'][i % 3], accent: TOPS[(i * 7 + 3) % 10] })
 /** Everyone who lives on campus. Patients' `talk` starts with `case:`; it opens the clinical simulator. */
 export function castRoles(e: Engine, I: InteriorOut): Role[] {
@@ -15,7 +15,7 @@ export function castRoles(e: Engine, I: InteriorOut): Role[] {
   prof('cardio', { kind: 'prof', name: 'Prof. Harsono Wira', title: 'Guru Besar Kardiovaskular' }); prof('hema', { kind: 'docF', name: 'dr. Laksmi Pradnya', title: 'Dosen Hematologi', look: { top: '#a63a6b' } }); prof('ent', { kind: 'docM', name: 'dr. Bimo Satria', title: 'Dosen THT', look: { top: '#c58a2a' } }); prof('eye', { kind: 'docF', name: 'dr. Anjani Rukmi', title: 'Dosen Ilmu Mata', look: { top: '#2f86b5', bottom: '#39404c' } }); prof('derm', { kind: 'docF', name: 'dr. Safira Melati', title: 'Dosen Ilmu Kulit', look: { top: '#c56f4c', bottom: '#4a3a30' } }); prof('msk', { kind: 'docM', name: 'dr. Galih Prakoso', title: 'Dosen Muskuloskeletal', look: { top: '#4f8f6a' } })
   R.push({ id: 'dean', kind: 'docF', look: { top: '#1b2438', coat: '#22304a', bottom: '#1a2032' }, name: 'dr. Kirana Dewanti', title: 'Wakil Dekan Akademik', pos: [-3.6, F, -66.2], yaw: 0.45, gestures: ['none', 'cross', 'none'], talk: 'dean', pri: 0.8 })
   R.push({ id: 'recF', kind: 'stuH', look: { top: '#24525a', accent: '#c9ab7f' }, name: 'Nadia', title: 'Layanan Mahasiswa', pos: [1.6, F, -74.4], yaw: 0, gestures: ['write', 'none'], talk: 'recF' })
-  R.push({ id: 'raka', kind: 'stuM', look: { top: '#c98a4a', bottom: '#2b3a4e', shoe: '#e6e2d8' }, name: 'Raka', title: 'Teman seangkatan', pos: [2.6, 0.06, 55], yaw: 0.3, gestures: ['none', 'phone', 'none'], talk: 'raka', pri: 0.9, mood: 0.7 })
+  R.push({ id: 'raka', kind: 'stuM', look: { top: '#66807a', bottom: '#2b3a4e', shoe: '#e6e2d8' }, name: 'Raka', title: 'Teman seangkatan', pos: [2.6, 0.06, 55], yaw: 0.3, gestures: ['none', 'phone', 'none'], talk: 'raka', pri: 0.9, mood: 0.7 })
   R.push({ id: 'sinta', kind: 'stuF', look: { top: '#4f7f86', bottom: '#39404c' }, name: 'Sinta', title: 'Teman seangkatan', pos: [9.2, F, -66], yaw: -1.4, gestures: ['write', 'none', 'talk'], talk: 'sinta', pri: 0.5, mood: 0.6 })
   // ---- campus: pairs, sitters, walkers
   const day: [number, number] = [6, 19.2]

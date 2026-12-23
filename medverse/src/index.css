@@ -7,6 +7,9 @@
   --color-ink: #100d0a; --color-coal: #1a1511; --color-bark: #2a221a; --color-cream: #f8eedd; --color-sand: #cdb99b; --color-dune: #9c8a70;
   --color-amber: #f4a843; --color-sage: #93c47f; --color-coral: #ea7a5e; --color-sky: #7fb6d9;
 }
+/* Distances from the screen edge. --edge is set by the game for phones held sideways (settings: "Jarak dari tepi layar"). */
+:root { --edge: 0px; --sl: max(1.25rem, env(safe-area-inset-left, 0px) + .75rem, var(--edge)); --sr: max(1.25rem, env(safe-area-inset-right, 0px) + .75rem, var(--edge)); --st: max(1.25rem, env(safe-area-inset-top, 0px) + .5rem); --sb: max(1.25rem, env(safe-area-inset-bottom, 0px) + .5rem) }
+@media (min-width: 640px) and (min-height: 521px) { :root { --sl: max(2rem, env(safe-area-inset-left, 0px) + .75rem, var(--edge)); --sr: max(2rem, env(safe-area-inset-right, 0px) + .75rem, var(--edge)); --st: max(1.75rem, env(safe-area-inset-top, 0px) + .5rem) } }
 @layer base {
 html, body, #root { height: 100%; margin: 0; background: #100d0a; color: var(--color-cream); overflow: hidden; font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; overscroll-behavior: none }
 body { user-select: none; -webkit-user-select: none; touch-action: none }
