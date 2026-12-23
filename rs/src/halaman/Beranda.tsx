@@ -34,7 +34,7 @@ export default function Beranda() {
       </section>
       <section className="bagian"><header><h2>Fisiologi, dari hidung sampai otak</h2><p>Sembilan adegan yang bersambung. Mulai dari sini kalau ingin tahu dulu bagaimana napas yang sehat bekerja.</p></header>
         <ol className="jalan">{ADEGAN.map((a) => <li key={a.no}><a className="kaca" href={taut(`fisiologi/${a.no}`)} data-sudah={sudah.includes(a.no) || undefined}><i>{a.no}</i><span>{a.nama}</span></a></li>)}</ol></section>
-      <section className="bagian"><header><h2>20 penyakit</h2><p>Tiap halaman punya animasi keadaan normal, sakit, dan setelah terapi.</p></header><DaftarModul tingkat="h3" /></section>
+      <section className="bagian"><header><h2>20 penyakit</h2><p>Tiap halaman punya animasi keadaan normal, sakit, dan setelah terapi. Gambar berlatar terang adalah model anatomi. Gambar berlatar gelap adalah ilustrasi, tidak sesuai skala.</p></header><DaftarModul tingkat="h3" /></section>
     </>
   );
 }

@@ -23,11 +23,13 @@ function muat() {
   })(); siap.catch(() => { siap = null; }); return siap;
 }
 export const kataCari = (q: string) => rata(q).split(/\s+/).filter((x) => x.length > 1);
+/** 3 = kata utuh, 2 = kata berimbuhan -nya, 1 = awal atau tengah kata lain ("mengi" di "mengikat"). */
+function nilai(teks: string, k: string[]) { let o = 3; for (const x of k) { let n = 0; for (let i = teks.indexOf(x); i >= 0 && n < 3; i = teks.indexOf(x, i + 1)) { const awal = i === 0 || !/[a-z0-9]/.test(teks[i - 1]), s = teks.slice(i + x.length); n = Math.max(n, !awal ? 1 : !/^[a-z0-9]/.test(s) ? 3 : /^nya(?![a-z])/.test(s) ? 2 : 1); } o = Math.min(o, n); } return o; }
 export async function cari(q: string): Promise<Hasil[]> {
   const k = kataCari(q); if (!k.length) return []; const o: Hasil[] = [];
   for (const d of await muat()) {
-    const diNama = k.every((x) => d.cariNama.includes(x)), cocok = d.isi.filter((b) => k.every((x) => b.cari.includes(x) || d.cariNama.includes(x)) && k.some((x) => b.cari.includes(x)));
-    if (diNama || cocok.length) o.push({ nama: d.nama, rute: d.rute, cocok, skor: (diNama ? 1000 : 0) + cocok.length });
+    const nama = nilai(d.cariNama, k), cocok = d.isi.map((b) => ({ b, n: k.some((x) => b.cari.includes(x)) ? nilai(`${b.cari} ${d.cariNama}`, k) : 0 })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
+    if (nama || cocok.length) o.push({ nama: d.nama, rute: d.rute, cocok: cocok.map((x) => x.b), skor: [0, 40, 60, 1000][nama] + cocok.reduce((s, x) => s + [0, 0.1, 5, 6][x.n], 0) });
   } return o.sort((a, b) => b.skor - a.skor);
 }
 /** Potong teks menjadi bagian biasa dan bagian yang cocok, tanpa mengubah isinya. */

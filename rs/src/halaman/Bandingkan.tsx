@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useStore } from 'zustand';
 import { PASANGAN, banding, type Banding } from '../naskah/bandingkan';
+import { jenisGambar } from '../lib/gambar';
 import { ke, taut, useRute } from '../lib/rute';
 import { NAMA_FASE, type Garis, type Teks } from '../three/inti';
 import { buatAdegan, type TokoAdegan } from '../three/keadaan';
@@ -60,8 +61,8 @@ function SisiBanding({ toko, opsi, nama, id, tiga }: { toko: TokoAdegan; opsi: O
   return (
     <section className="sisi kaca" aria-label={nama}>
       <h3 className="sisi-nama"><a href={taut(`penyakit/${id}`)}>{nama}</a></h3>
-      <div className="sisi-panggung">{tiga ? <Panggung toko={toko} opsi={opsi} deskripsi={`Animasi 3D ${nama}`} /> : <img src={`./gambar/${id}-${r.fase}.webp`} alt={`Gambar ${nama}, ${NAMA_FASE[r.fase]}`} />}{jenis && <span className="lencana pmt-jenis">{jenis}</span>}</div>
-      <div className="sisi-teks" aria-live="polite"><h4>{r.teks.judul}</h4><p><Kaya t={r.teks.teks} /> <Asal s={r.teks.src} /></p></div>
+      <div className="sisi-panggung">{tiga ? <Panggung toko={toko} opsi={opsi} deskripsi={`Animasi 3D ${nama}`} /> : <img src={`./gambar/${id}-${r.fase}.webp`} alt={`Gambar ${nama}, ${NAMA_FASE[r.fase]}`} />}{(jenis || !tiga) && <span className="lencana pmt-jenis">{tiga ? jenis : jenisGambar(`${id}-${r.fase}`)}</span>}</div>
+      <div className="sisi-teks" data-n={nama} aria-live="polite"><h4>{r.teks.judul}</h4><p><Kaya t={r.teks.teks} /> <Asal s={r.teks.src} /></p></div>
     </section>
   );
 }

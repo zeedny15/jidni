@@ -6,6 +6,7 @@ import { taut, useRute } from '../lib/rute';
 import { useProgres } from '../lib/simpan';
 import { useLebar } from '../lib/ukuran';
 import { buatAdegan } from '../three/keadaan';
+import { kurangiGerak } from '../three/kualitas';
 import { Ikon } from '../ui/Ikon';
 import { Asal, Kaya } from '../ui/Kaya';
 import { Pemutar } from '../ui/Pemutar';
@@ -24,7 +25,7 @@ function DaftarKuis() {
   return (
     <div className="bagian">
       <header><h1>Kuis</h1><p>Lima soal untuk tiap penyakit. Kalau jawabanmu salah, bagian animasi yang menjelaskannya langsung diputar.</p>{ada && <p className="kuis-jumlah"><b>{benar}</b> dari 100 soal sudah terjawab benar</p>}{!bisa && <p className="kecil">Peramban ini memblokir penyimpanan, jadi nilaimu hilang saat halaman ditutup.</p>}</header>
-      {indeks.modul.map((m) => <section className="modul" key={m.no}><div><h2>{m.judul}</h2></div><ul className="kuis-daftar">{indeks.penyakit.filter((p) => p.modul === m.no).map((p) => { const n = kuis[p.id]; return <li key={p.id}><a className="kaca" href={taut(`kuis/${p.id}`)}><b>{p.nama}</b><span>{n ? `${n.benar} dari ${n.dari} benar` : 'Belum dikerjakan'}</span><i className="bilah" aria-hidden><i style={{ width: `${n ? (n.benar / n.dari) * 100 : 0}%` }} /></i></a></li>; })}</ul></section>)}
+      {indeks.modul.map((m) => <section className="modul" key={m.no}><div><h2>{m.judul}</h2></div><ul className="kuis-daftar">{indeks.penyakit.filter((p) => p.modul === m.no).map((p) => { const n = kuis[p.id]; return <li key={p.id}><a className="kaca" href={taut(`kuis/${p.id}`)}><b>{p.nama}</b><span>{n ? `${n.benar} dari ${n.dari} benar` : 'Belum dikerjakan'}</span>{n && <i className="bilah" aria-hidden><i style={{ width: `${(n.benar / n.dari) * 100}%` }} /></i>}</a></li>; })}</ul></section>)}
       {ada && <p className="baris-tbl hapus-progres">{yakin ? <><span>Hapus semua nilai dan riwayat belajar di perangkat ini?</span><button className="tbl kecil" onClick={() => { hapus(); aturYakin(false); }}>Ya, hapus</button><button className="tbl kecil" onClick={() => aturYakin(false)}>Batal</button></> : <button className="tbl kecil" onClick={() => aturYakin(true)}>Hapus nilai dan riwayat</button>}</p>}
     </div>
   );
@@ -40,7 +41,7 @@ function Main({ c, soal }: { c: Cerita; soal: Soal[] }) {
     if (pertama.current) pertama.current = false; else judul.current?.focus(); if (selesai) simpan(isi.id, jawab.filter((x) => x === 0).length, soal.length);
     // jawaban hanya dibaca saat pindah soal
   }, [i, putaran]); // eslint-disable-line react-hooks/exhaustive-deps
-  const jawabkan = (n: number) => { if (sudah) return; aturJawab(jawab.map((x, k) => (k === i ? n : x))); toko.setState({ label: true }); if (n !== 0) putarPotongan(toko, c, q.p); requestAnimationFrame(() => hasil.current?.focus({ preventScroll: lebar > 820 })); };
+  const jawabkan = (n: number) => { if (sudah) return; aturJawab(jawab.map((x, k) => (k === i ? n : x))); toko.setState({ label: true }); if (n !== 0) putarPotongan(toko, c, q.p); requestAnimationFrame(() => { hasil.current?.focus({ preventScroll: true }); if (lebar <= 820) hasil.current?.scrollIntoView({ behavior: kurangiGerak() ? 'auto' : 'smooth', block: 'start' }); }); };
   const jelas = useMemo(() => q.r.split('+').map((k) => ({ k, ...teks(k, isi, []) })), [q, isi]);
   const lagi = () => { aturJawab(soal.map(() => null)); aturPutaran(putaran + 1); aturI(0); }, n = indeks.penyakit.findIndex((p) => p.id === isi.id), sesudah = indeks.penyakit[n + 1];
   return (

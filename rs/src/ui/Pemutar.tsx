@@ -5,6 +5,7 @@ import { Panggung, type OpsiPanggung } from '../three/Panggung';
 import { webglAda } from '../three/kualitas';
 import { hitung, type TokoAdegan } from '../three/keadaan';
 import { useLebar } from '../lib/ukuran';
+import { jenisGambar } from '../lib/gambar';
 import { Ikon } from './Ikon';
 import { Asal, Kaya } from './Kaya';
 
@@ -16,7 +17,7 @@ function peta(g: Garis) {
 export interface PropPemutar { toko: TokoAdegan; deskripsi: string; namaFase?: readonly string[]; opsi?: OpsiPanggung; /** lapisan tambahan di atas panggung (grafik, penggeser) */ lapis?: ReactNode; /** gambar diam bila WebGL tidak ada */ gambar?: string | ((fase: number) => string); kepala?: ReactNode; sembunyikanTeks?: boolean; pintas?: boolean; /** isi tambahan di bawah kendali (dipakai di HP) */ bawah?: ReactNode; tanpaJalur?: boolean; /** kendali disembunyikan (soal kuis belum dijawab) */ tanpaDok?: boolean }
 
 export function Pemutar({ toko, deskripsi, namaFase = NAMA_FASE, opsi, lapis, gambar, kepala, sembunyikanTeks, pintas = true, bawah, tanpaJalur, tanpaDok }: PropPemutar) {
-  const garis = useStore(toko, (s) => s.garis), ruas = useStore(toko, (s) => s.ruas), jenis = useStore(toko, (s) => s.jenis), r = garis.ruas[Math.min(ruas, garis.ruas.length - 1)], lebar = useLebar(), tiga = useMemo(webglAda, []);
+  const garis = useStore(toko, (s) => s.garis), ruas = useStore(toko, (s) => s.ruas), jenis = useStore(toko, (s) => s.jenis), r = garis.ruas[Math.min(ruas, garis.ruas.length - 1)], lebar = useLebar(), tiga = useMemo(webglAda, []), diam = typeof gambar === 'function' ? gambar(r.fase) : gambar;
   const dok = useRef<HTMLDivElement>(null), [tinggi, aturTinggi] = useState(0), melayang = lebar > 820;
   useEffect(() => { if (import.meta.env.DEV) (window as unknown as { __toko: TokoAdegan }).__toko = toko; }, [toko]);
   useEffect(() => { if (!dok.current) return; const o = new ResizeObserver(([e]) => aturTinggi(e.target.getBoundingClientRect().height)); o.observe(dok.current); return () => { o.disconnect(); aturTinggi(0); }; }, [tanpaDok]);
@@ -31,8 +32,8 @@ export function Pemutar({ toko, deskripsi, namaFase = NAMA_FASE, opsi, lapis, ga
   return (
     <section className="pemutar" aria-label="Animasi 3D">
       <div className="pmt-panggung">
-        {tiga ? <Panggung toko={toko} opsi={o} deskripsi={deskripsi} /> : <div className="tanpa3d">{gambar && <img src={typeof gambar === 'string' ? gambar : gambar(r.fase)} alt={deskripsi} />}<p>Peramban ini tidak mendukung 3D (WebGL). Gambar diam dan teksnya tetap bisa dibaca.</p></div>}
-        {jenis && <span className="lencana pmt-jenis">{jenis}</span>}{kepala}
+        {tiga ? <Panggung toko={toko} opsi={o} deskripsi={deskripsi} /> : <div className="tanpa3d">{diam && <img src={diam} alt={deskripsi} />}<p>Peramban ini tidak mendukung 3D (WebGL). Gambar diam dan teksnya tetap bisa dibaca.</p></div>}
+        {(tiga ? jenis : diam && jenisGambar(diam)) && <span className="lencana pmt-jenis">{tiga ? jenis : jenisGambar(diam!)}</span>}{kepala}
         {lapis}
       </div>
       {!tanpaDok && <div className="dok kaca" ref={dok}>

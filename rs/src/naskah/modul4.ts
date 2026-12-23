@@ -40,7 +40,7 @@ export default {
       { s: 'jantung', dari: { pompa: 1, lemah: 0 }, p: { lemah: 0.9, pompa: 0.35 }, k: 'kiri', l: ['pompaLemah', 'atriumKiri', 'aorta'], t: 'L1', d: 8, tr: 5 },
       { s: 'jantung', p: { bendung: 1 }, k: 'kiri', l: ['bendung', 'atriumKiri', 'vena'], t: 'L2+D1.0-1', tr: 5 },
       { s: 'dada', dari: { iga: 0, kepala: 1, paru: 0.3, bendung: 0, pompa: 0.4 }, p: { bendung: 1 }, k: 'jantung', l: ['venaPulmonalis', 'atriumKiri', 'paruKi'], t: 'P2.1', j: 'Bendungan mundur ke pembuluh paru', tr: 5 },
-      { s: 'membran', dari: { tekan: 0, cairan: 0, tebal: 0 }, p: { tekan: 1, tebal: 1 }, k: 'depan', l: ['tekanan', 'interBengkak', 'kapiler'], t: 'L3+P0.0', tr: 6 },
+      { s: 'membran', dari: { tekan: 0, cairan: 0, tebal: 0, jenisCair: 1 }, p: { tekan: 1, tebal: 1 }, k: 'depan', l: ['tekanan', 'interBengkak', 'kapiler'], t: 'L3+P0.0', tr: 6 },
       { s: 'membran', p: { cairan: 0.9, protein: 0.1, pecah: 0.6 }, k: 'depan', l: ['cairan', 'tekanan', 'kapiler'], t: 'L4', d: 8, tr: 6 },
       { s: 'alveolus', dari: { ...banjir, isi: 0.15, busa: 0 }, p: { ...banjir, erit: 0.4 }, k: 'dekatKanan', l: ['busa', 'cairan', 'kapiler'], t: 'P0.2-3', j: 'Cairan bercampur udara menjadi busa', tr: 6 },
       { s: 'alveolus', p: { udara: 0.3 }, k: 'gugus', l: ['darahMiskin', 'darahTetap', 'cairan'], t: 'L5', d: 8 },
@@ -57,7 +57,7 @@ export default {
     obat: [
       [{ s: 'alveolus', dari: { ...banjir, udara: 0.35 }, k: 'gugus', l: ['cairan', 'busa', 'darahTetap'] }, { s: 'alveolus', p: { peep: 1, isi: 0.15, busa: 0.05, udara: 0.9 }, k: 'gugus', l: ['peep', 'alveolus', 'darahKaya'], tr: 5 }],
       [{ s: 'jantung', dari: lemah, k: 'kiri', l: ['bendung', 'atriumKiri', 'pompaLemah'] }, { s: 'pembuluh', dari: { vena: 1, radius: 0.75, obat: 0, darah: 0.7 }, p: { radius: 1.35, obat: 1, darah: 1 }, k: 'depan', l: ['lebar', 'obat', 'darah'], tr: 5 }, { s: 'jantung', dari: lemah, p: { bendung: 0.2, balik: 0.4, pompa: 0.7, lemah: 0.5 }, k: 'kiri', l: ['atriumKiri', 'kava', 'aorta'], tr: 5 }],
-      furosemid({ s: 'membran', dari: { cairan: 0.8, tekan: 0.9, tebal: 0.9 }, p: { cairan: 0.03, tekan: 0.05, tebal: 0.05 }, k: 'depan', l: ['cairan', 'kapiler', 'tipe1'], tr: 5 }),
+      furosemid({ s: 'membran', dari: { cairan: 0.8, tekan: 0.9, tebal: 0.9, jenisCair: 1 }, p: { cairan: 0.03, tekan: 0.05, tebal: 0.05 }, k: 'depan', l: ['cairan', 'kapiler', 'tipe1'], tr: 5 }),
       alfa1(undefined, { radius: 1.3, darah: 0.45, bengkak: 0.1, merah: 0.1 }),
       [{ s: 'jantung', dari: lemah, k: 'kiri', l: ['pompaLemah', 'bendung'] }, { s: 'reseptor', dari: { warna: 3, ikat: 0, sinyal: 0 }, p: { ikat: 1, sinyal: 1 }, k: 'depan', l: ['obat', 'beta1', 'sinyal'], tr: 4 }, { s: 'jantung', dari: lemah, p: { lemah: 0.2, bendung: 0.15, pompa: 1.1, detak: 1.4, obat: 1 }, k: 'kiri', l: ['ventrikelKiri', 'aorta', 'atriumKiri'], tr: 5 }],
     ] },

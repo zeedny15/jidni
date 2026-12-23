@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Kam, Param, Waktu } from '../three/inti';
-import { WARNA } from '../three/bahan';
+import { WARNA, uniBahan } from '../three/bahan';
 import { Bentuk, kerut } from '../three/bentuk';
 import type { Tingkat } from '../three/kualitas';
 import { Butir, SetIlustrasi, V, acak, giliran, kawanan, klem, melayang, mix, pusing, ss } from './alat';
@@ -8,7 +8,7 @@ import { Butir, SetIlustrasi, V, acak, giliran, kawanan, klem, melayang, mix, pu
 const X2 = -1.35; // letak sel tipe II
 /** Potongan membran respirasi: udara alveolus di atas, kapiler di bawah. */
 export class SetMembran extends SetIlustrasi {
-  awal: Param = { alir: 1, o2: 1, co2: 1, tebal: 0, cairan: 0, bocor: 0, surfaktan: 1, tipe2: 1, hialin: 0, makro: 0, debu: 0, neutro: 0, kuman: 0, virus: 0, sitokin: 0, protein: 0, obat: 0, merah: 0, tekan: 0, asam: 0, jaringan: 0, tekanUdara: 0, lapar: 0, pecah: 0, ace: 0 };
+  awal: Param = { alir: 1, o2: 1, co2: 1, tebal: 0, cairan: 0, bocor: 0, surfaktan: 1, tipe2: 1, hialin: 0, makro: 0, debu: 0, neutro: 0, kuman: 0, virus: 0, sitokin: 0, protein: 0, obat: 0, merah: 0, tekan: 0, asam: 0, jaringan: 0, tekanUdara: 0, lapar: 0, pecah: 0, ace: 0, jenisCair: 0 };
   kamera: Record<string, Kam> = { depan: { p: [1.4, 1.5, 7.4], k: [0, -0.15, 0], f: 30 }, dekat: { p: [1.6, 0.9, 4.4], k: [0.5, -0.1, 0.2], f: 28 }, tipe2: { p: [-0.6, 1.0, 4.4], k: [-1.0, 0.1, 0.2], f: 28 }, serong: { p: [4.2, 2.4, 5.6], k: [0, -0.2, 0], f: 30 }, udara: { p: [0.8, 2.3, 5.6], k: [0, 0.35, 0], f: 30 } };
   private uM = { uTebal: { value: 0 }, uBocor: { value: 0 }, uCair: { value: 0 }, uAir: { value: 0 } };
   private o2!: Butir; private co2!: Butir; private eri!: Butir; private sur!: Butir; private mak!: THREE.Mesh; private neu!: Butir; private kum!: Butir; private vir!: Butir; private sito!: Butir; private prot!: Butir; private obt!: Butir; private debu!: Butir; private t2!: THREE.Mesh; private lam!: Butir; private air!: THREE.Mesh; private hial!: THREE.Mesh; private ep!: THREE.Mesh; private en!: THREE.Mesh; private asamB!: Butir; private panah!: Butir;
@@ -44,7 +44,7 @@ export class SetMembran extends SetIlustrasi {
   perbarui(p: Param, w: Waktu) {
     this.u.uWaktu.value = w.t; const U = this.uM, v = V(); U.uTebal.value = p.tebal; U.uBocor.value = p.bocor; U.uCair.value = p.cairan; const dy = -p.tebal * 0.42; this.yKap = dy;
     (this.ep.material as THREE.MeshPhysicalMaterial).color.set('#c4746b').lerp(new THREE.Color('#c2333f'), p.merah * 0.6); (this.en.material as THREE.MeshPhysicalMaterial).color.set('#c9606a').lerp(new THREE.Color('#d11f30'), p.merah * 0.5);
-    this.opas('cairan', p.cairan > 0.015 ? 1 : 0); ((this.hial.material as unknown as { uni: Record<string, THREE.IUniform> }).uni.uH).value = p.hialin; this.opas('hialin', p.hialin > 0.02 ? 1 : 0);
+    this.opas('cairan', p.cairan > 0.015 ? 1 : 0); { const m = this.air.material as THREE.MeshPhysicalMaterial, x = uniBahan(m), j = klem(p.jenisCair); m.color.set('#e0b072').lerp(new THREE.Color('#ee9a98'), j); (x.uWarna2.value as THREE.Color).set('#d49a5a').lerp(new THREE.Color('#e07f86'), j); (x.uSss.value as THREE.Color).set('#f4d49a').lerp(new THREE.Color('#ffc4c0'), j); } ((this.hial.material as unknown as { uni: Record<string, THREE.IUniform> }).uni.uH).value = p.hialin; this.opas('hialin', p.hialin > 0.02 ? 1 : 0);
     // sel tipe II dan surfaktan
     const h2 = p.tipe2; this.t2.scale.set(1 + (1 - h2) * 0.25, 0.42 + h2 * 0.58, 1 + (1 - h2) * 0.25); this.t2.position.y = 0.05 + 0.2 * h2; (this.t2.material as THREE.MeshPhysicalMaterial).color.set('#7a4a44').lerp(new THREE.Color('#e8b27c'), h2);
     for (let i = 0; i < 12; i++) { const s = (w.t * 0.09 + i / 12) % 1, a = acak(i, 1) * 6.28; this.lam.taruh(i, X2 + Math.cos(a) * 0.25 * (1 - s * 0.4), 0.15 + s * 0.55, 0.62 + Math.sin(a) * 0.14, h2 > 0.4 ? 0.05 * Math.sin(s * Math.PI) + 0.012 : 0); } this.lam.beres();
