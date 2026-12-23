@@ -2,6 +2,8 @@
 
 Situs belajar 3D sistem respirasi: 9 adegan fisiologi, 20 penyakit (normal, sakit, setelah terapi), animasi cara kerja obat, 4 perbandingan, dan 100 soal kuis.
 
+Online: https://zeedny15.github.io/jidni/rs/
+
 Untuk belajar. Bukan acuan dosis pasien.
 
 Isi medis diambil dari PDF JIDNI RS 0–4, kata per kata. Hal yang perlu diperiksa ulang oleh penulis materi ada di [`CATATAN-MEDIS.md`](CATATAN-MEDIS.md). Sumber dan lisensi model ada di [`ASSETS.md`](ASSETS.md) dan di halaman Kredit.
@@ -24,6 +26,8 @@ npm run preview    # mencoba hasil build di http://localhost:4173
 ```
 
 `dist/` berisi berkas statis saja: tanpa server, tanpa basis data, tanpa login. Unggah seluruh isinya ke hosting statis mana pun. Alamat aset relatif, jadi situs boleh ditaruh di subfolder, misalnya `/jidni/rs/`. Progres belajar disimpan di peramban masing-masing (`localStorage`).
+
+Situs online diambil GitHub Pages dari folder `rs/` di branch `gh-pages`. Untuk memperbaruinya, ganti isi folder itu dengan isi `dist/` yang baru. Folder lain di branch itu milik proyek lain.
 
 Untuk dibuka tanpa hosting sama sekali:
 
