@@ -41,7 +41,7 @@ function Isi({ c }: { c: CeritaFis }) {
   const hp = lebar <= 820, lanjut = ADEGAN[a.no];
   return (
     <div className="hal-adegan">
-      <Pemutar toko={toko} deskripsi={`Animasi 3D fisiologi pernapasan: ${a.nama}`} gambar={`./gambar/fisiologi-${a.no}.webp`} tanpaJalur={coba !== null} bawah={hp ? <div className="coba-hp kaca">{alat}</div> : undefined}
+      <Pemutar toko={toko} deskripsi={`Animasi 3D fisiologi pernapasan: ${a.nama}`} gambar={`fisiologi-${a.no}`} tanpaJalur={coba !== null} bawah={hp ? <div className="coba-hp kaca">{alat}</div> : undefined}
         lapis={selesai && lanjut ? <a className="tbl utama fis-lanjut" href={taut(`fisiologi/${lanjut.no}`)}>Lanjut: {lanjut.nama}<Ikon n="lanjut" u={20} /></a> : undefined} />
       <aside className="panel kaca" aria-label="Fisiologi pernapasan">
         <div className="panel-kepala"><p className="remah"><a href={taut('fisiologi/1')}>Fisiologi</a><span>Adegan {a.no} dari 9</span></p><h1>{a.nama}</h1></div>

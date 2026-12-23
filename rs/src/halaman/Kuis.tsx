@@ -46,7 +46,7 @@ function Main({ c, soal }: { c: Cerita; soal: Soal[] }) {
   const lagi = () => { aturJawab(soal.map(() => null)); aturPutaran(putaran + 1); aturI(0); }, n = indeks.penyakit.findIndex((p) => p.id === isi.id), sesudah = indeks.penyakit[n + 1];
   return (
     <div className="hal-adegan hal-kuis">
-      <Pemutar toko={toko} deskripsi={`Animasi 3D ${isi.nama}`} gambar={(f) => `./gambar/${isi.id}-${f}.webp`} tanpaDok={!sudah && !selesai} sembunyikanTeks={lebar <= 820 && !selesai} tanpaJalur />
+      <Pemutar toko={toko} deskripsi={`Animasi 3D ${isi.nama}`} gambar={(f) => `${isi.id}-${f}`} tanpaDok={!sudah && !selesai} sembunyikanTeks={lebar <= 820 && !selesai} tanpaJalur />
       <aside className="panel kaca" aria-label={`Kuis ${isi.nama}`}>
         <div className="panel-kepala"><p className="remah"><a href={taut('kuis')}>Kuis</a><span>{isi.nama}</span></p><h1>Kuis {isi.nama}</h1></div>
         <ol className="kuis-titik" aria-label={`Soal ${Math.min(i + 1, soal.length)} dari ${soal.length}`}>{soal.map((_, k) => <li key={k} data-n={jawab[k] === null ? undefined : jawab[k] === 0 ? 'benar' : 'salah'} aria-current={k === i ? 'step' : undefined}>{jawab[k] === null ? k + 1 : <Ikon n={jawab[k] === 0 ? 'benar' : 'salah'} u={17} />}</li>)}</ol>

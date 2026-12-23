@@ -31,7 +31,7 @@ export const LapisLabel = forwardRef<PelukisLabel, { saatPilih?: (id: string) =>
         const ada = B.filter((b) => b.tampak).sort((a, b) => a.ax - b.ax); const n = ada.length;
         // sisi tetap selama langkah berjalan supaya label tidak melompat
         if (ada.some((b) => b.sisi === 0)) ada.forEach((b, i) => { b.sisi = i < Math.ceil(n / 2) ? -1 : 1; if (n === 1) b.sisi = b.ax < (L + rg.kiri - rg.kanan) / 2 ? -1 : 1; });
-        const atas = hp ? 50 : 66, bawah = T - (hp ? 10 : 22) - rg.bawah, tepi = hp ? 8 : 20, tKi = tepi + rg.kiri, tKa = tepi + rg.kanan;
+        const atas = hp ? 50 : 66, bawah = T - (hp ? 24 : 22) - rg.bawah, tepi = hp ? 8 : 20, tKi = tepi + rg.kiri, tKa = tepi + rg.kanan;
         for (const sisi of [-1, 1]) {
           const q = ada.filter((b) => b.sisi === sisi).sort((a, b) => a.ay - b.ay); if (!q.length) continue;
           let y = atas; for (const b of q) { b.y = Math.max(y, b.ay - b.h / 2); y = b.y + b.h + 8; }

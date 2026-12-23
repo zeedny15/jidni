@@ -5,7 +5,7 @@ import { Panggung, type OpsiPanggung } from '../three/Panggung';
 import { webglAda } from '../three/kualitas';
 import { hitung, type TokoAdegan } from '../three/keadaan';
 import { useLebar } from '../lib/ukuran';
-import { jenisGambar } from '../lib/gambar';
+import { jenisGambar, srcGambar } from '../lib/gambar';
 import { Ikon } from './Ikon';
 import { Asal, Kaya } from './Kaya';
 
@@ -32,7 +32,7 @@ export function Pemutar({ toko, deskripsi, namaFase = NAMA_FASE, opsi, lapis, ga
   return (
     <section className="pemutar" aria-label="Animasi 3D">
       <div className="pmt-panggung">
-        {tiga ? <Panggung toko={toko} opsi={o} deskripsi={deskripsi} /> : <div className="tanpa3d">{diam && <img src={diam} alt={deskripsi} />}<p>Peramban ini tidak mendukung 3D (WebGL). Gambar diam dan teksnya tetap bisa dibaca.</p></div>}
+        {tiga ? <Panggung toko={toko} opsi={o} deskripsi={deskripsi} /> : <div className="tanpa3d">{diam && <img src={srcGambar(diam)} alt={deskripsi} />}<p>Peramban ini tidak mendukung 3D (WebGL). Gambar diam dan teksnya tetap bisa dibaca.</p></div>}
         {(tiga ? jenis : diam && jenisGambar(diam)) && <span className="lencana pmt-jenis">{tiga ? jenis : jenisGambar(diam!)}</span>}{kepala}
         {lapis}
       </div>

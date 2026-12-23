@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:satu": "tsc --noEmit && node scripts/buat_satu.mjs",
     "preview": "vite preview",
     "cek:isi": "python3 -I scripts/cek_isi.py",
     "cek:naskah": "node scripts/cek_naskah.mjs"

@@ -18,7 +18,7 @@ export function App() {
   return (
     <>
       <a className="lewati" href="#utama" onClick={(e) => { e.preventDefault(); utama.current?.focus(); }}>Langsung ke isi</a>
-      <header className="kepala"><a className="merek" href={taut('')}><img src="./ikon.svg" alt="" />JIDNI RS</a>
+      <header className="kepala"><a className="merek" href={taut('')}><img src={(document.querySelector('link[rel=icon]') as HTMLLinkElement | null)?.href} alt="" />JIDNI RS</a>
         <nav className="nav" aria-label="Utama">{NAV.map(([k, n]) => <a key={k} href={taut(k)} aria-current={h === k || (k === 'daftar' && h === 'penyakit') ? 'page' : undefined}>{n}</a>)}</nav>
         <a className="cari-tbl" href={taut('daftar?q=')} aria-label="Cari di semua materi"><Ikon n="cari" /><span>Cari</span></a></header>
       <main id="utama" ref={utama} tabIndex={-1} style={{ outline: 'none' }}><Suspense fallback={<div className="bagian" role="status">Memuat…</div>}>{h === 'penyakit' ? <Penyakit /> : h === 'fisiologi' ? <Fisiologi /> : h === 'daftar' ? <Daftar key={cari.has('q') ? 'cari' : 'daftar'} /> : h === 'bandingkan' ? <Bandingkan /> : h === 'kuis' ? <Kuis /> : h === 'kredit' ? <Kredit /> : <Beranda />}</Suspense></main>

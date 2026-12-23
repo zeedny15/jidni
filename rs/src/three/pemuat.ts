@@ -11,6 +11,7 @@ export const alamat = (p: string) => DASAR + p;
 if (typeof window !== 'undefined' && window.__ASET__) {
   THREE.Cache.enabled = true;
   for (const [p, b64] of Object.entries(window.__ASET__)) {
+    if (p.startsWith('gambar/')) continue;
     const isi = p.endsWith('.js') ? atob(b64) : Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
     THREE.Cache.add(`file:${alamat(p)}`, isi);
   }

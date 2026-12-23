@@ -10,6 +10,7 @@ import { SetDada } from '../set/dada';
 import { Panggung } from '../three/Panggung';
 import { susunGaris, type Kam, type Langkah } from '../three/inti';
 import { buatAdegan } from '../three/keadaan';
+import { srcGambar } from '../lib/gambar';
 import { kurangiGerak, webglAda } from '../three/kualitas';
 
 const nama = (id: string) => indeks.penyakit.find((p) => p.id === id)!.nama;
@@ -28,6 +29,7 @@ export default function Beranda() {
       <section className="beranda-atas" aria-label="Dada 3D">
         <div className="pembuka"><h1>Lihat kenapa napas bisa sakit.</h1><p>Klik satu bagian jalan napas, lalu putar animasinya. Kamu akan melihat dari mana gejalanya datang dan apa yang dikerjakan obatnya.</p>
           <div className="baris-tbl"><a className="tbl utama" href={taut('fisiologi')}>Mulai dari fisiologi</a><a className="tbl" href={taut('daftar')}>20 penyakit</a></div></div>
+        {!tiga && <div className="panggung beranda-diam"><img src={srcGambar('beranda')} alt="Dada manusia dengan paru, trakea, jantung, dan diafragma" width={720} height={450} /><span className="lencana">Model anatomi</span></div>}
         {tiga && <Panggung toko={toko} opsi={opsi} deskripsi="Dada manusia 3D yang bernapas pelan, dengan paru, trakea, jantung, dan diafragma" />}
         <div className="lokasi kaca"><h2>Pilih lokasinya</h2><ul className="lok-daftar">{LOKASI.map((l) => <li key={l.id}><button aria-expanded={pilih === l.id} onClick={() => aturPilih(pilih === l.id ? null : l.id)}>{l.nama}<span>{l.p.length}</span></button>
           {pilih === l.id && <div className="lok-isi"><p>{l.ket}</p>{l.p.map((p) => <a key={p} href={taut(`penyakit/${p}`)}>{nama(p)}</a>)}</div>}</li>)}</ul></div>
