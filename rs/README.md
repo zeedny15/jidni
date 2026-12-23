@@ -38,6 +38,7 @@ Berkas itu bisa dibuka langsung dengan klik dua kali dan tidak memerlukan intern
 | Perintah | Yang diperiksa |
 |---|---|
 | `npm run cek:isi` | Setiap teks, angka, dan dosis di `src/content/` dibandingkan dengan PDF asalnya. Taruh kelima PDF di `materi/`, lalu `pip install pdfplumber`. |
+| `npm run cek:layar` | Teks dan angka yang benar-benar tampil di 6 bagian tiap penyakit dibandingkan dengan `src/content/`. Jalankan `npm run build && npm run preview` lebih dulu. Butuh Playwright. |
 | `npm run cek:naskah` | Semua animasi, kuis, dan perbandingan: adegan, label, kamera, dan penunjuk teksnya harus ada. Jalankan `npm run dev` lebih dulu. Butuh Playwright. |
 
 Tambahan pada alamat untuk mencoba: `?mutu=0`, `1`, atau `2` memaksa tingkat gambar, dan `?tanpa3d` menampilkan versi untuk peramban tanpa WebGL. Letakkan sebelum tanda `#`, contohnya `http://localhost:5173/?mutu=0#/penyakit/asma`.
