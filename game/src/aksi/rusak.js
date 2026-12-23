@@ -7,7 +7,7 @@ import { rongga, ukur } from './rongga.js';
 import { Partikel, API, ASAP, DEBU, PERCIK, KILAT, BARA, LIDAH } from './partikel.js';
 import { Bekas } from './bekas.js';
 import { Puing } from './puing.js';
-import { Runtuhan, bayangLubang, didalam, gundukan, isiGedung, pecah, timbunan } from './runtuh.js';
+import { Runtuhan, bayangLubang, didalam, siapRuntuh, timbunan } from './runtuh.js';
 
 const { random, hypot, max, min, PI, cos, sin, sqrt, floor, atan2, abs } = Math, ac = (a = 1) => (random() - .5) * 2 * a, pilih = (d) => d[floor(random() * d.length)];
 const WARNA_PUING = ['#b9b0a2', '#a59c8f', '#c9c1b3', '#8f867a', '#9c5a42', '#d6cfc2'];
@@ -81,27 +81,30 @@ export class Rusak {
     for (let i = 0; i < 14 * k; i++) { const [a, b, c, u, v] = letak(.7), q = arah(3 + random() * 10, u, v, .5); P.lahir(ASAP, a, b, c, ...q, 3 + random() * 3.5, r * .22, r * (.7 + random() * .7), .05 + random() * .2); }
     if (R > 3) { const d = min(.55, l.D ?? .3), api = (u, v, s, lama) => this.nyala(x + t.x * u + g.x * v - n.x * d, max(.25, y + t.y * u + g.y * v - n.y * d), z + t.z * u + g.z * v - n.z * d, s, lama, l.b, n); api(ac(r * .35), -r * .55, .45 + r * .14, 15 + random() * 10); if (r > 1.5) { api(-r * .6, -r * .35 + ac(.3), .35 + r * .08, 8 + random() * 9); api(r * .55, ac(r * .4), .30 + r * .08, 6 + random() * 8); } }
   }
-  siapkan(b, x, z) { b.siap = pecah(b, { x, z }, 0); isiGedung(b, this.D); b.asalX = x; b.asalZ = z; }
-  runtuhkan(b, x, z) {
-    if (b.roboh) return; b.roboh = true; b.asalX ??= x; b.asalZ ??= z; isiGedung(b, this.D); const gen = b.siap && !b.siap.hasil ? b.siap : null; this.jatuh.push({ b, gen: gen ?? (b.siap ? null : pecah(b, { x, z }, 0)), hasil: b.siap?.hasil ? b.siap : null, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8);
+  /** Persiapan runtuh dimulai saat gedung sudah rusak parah, dicicil sedikit demi sedikit supaya permainan tidak tersendat. */
+  siapkan(b, x, z) { b.siap = { gen: siapRuntuh(b, { x, z }, this.D), rt: null, gunduk: null, antre: 0, jadi: false }; }
+  cicil(b, jatah) {
+    const q = b.siap; if (q.jadi) return true; if (q.gen) { const s = performance.now(); do { const r = q.gen.next(); if (r.done) { q.gen = null; q.rt = this.rt.rakit(r.value); q.gunduk = r.value.gunduk; q.gunduk.visible = false; break; } } while (this.cepat || performance.now() - s < jatah); return false; }
+    // satu potongan per bingkai dikirim ke kartu grafis, belum digambar
+    do { const m = q.rt.mesh[q.antre++]; if (m) this.scene.add(m); else { this.scene.add(q.gunduk); q.jadi = true; } } while (this.cepat && !q.jadi); return q.jadi;
   }
+  runtuhkan(b, x, z) { if (b.roboh) return; b.roboh = true; if (!b.siap) this.siapkan(b, x, z); this.jatuh.push({ b, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8); }
   langkahRuntuh(j, dt) {
-    const { b } = j, [a, e, c, f] = b.batas, cx = (a + e) / 2, cz = -(c + f) / 2, D = this.D; j.t += dt;
+    const { b } = j, [a, e, c, f] = b.batas, cx = (a + e) / 2, cz = -(c + f) / 2, D = this.D, laju = (n) => floor(n * dt + random()); j.t += dt;
     if (j.tahap === 'retak') {
-      if (!j.hasil) { const s = performance.now(); for (;;) { const r = j.gen.next(); if (r.done) { j.hasil = r.value; break; } if (performance.now() - s > (this.cepat ? 1e9 : 9)) break; } }
-      for (let i = 0; i < 2; i++) this.tepi(b, (x, z) => this.P.lahir(DEBU, x, random() * b.badan, z, ac(.6), -1.5, ac(.6), 2, .3, 1.6)); if (random() < dt * 12) this.tepi(b, (x, z) => this.puing.tambah(x, b.badan * random(), z, [ac(2), 0, ac(2)], .15 + random() * .5, pilih(WARNA_PUING)));
-      if (j.hasil && j.t > .55) { // tukar gedung utuh dengan potongannya
-        const T = this.rt.uRT.value; j.mesh = j.hasil.hasil.map(([mat, g, bayang]) => { const r = g.attributes.aR; for (let i = 0; i < r.count; i++) r.array[i * 4] += T; const m = new THREE.Mesh(g, this.rt.bahan(mat)); m.frustumCulled = false; m.castShadow = bayang; m.receiveShadow = true; m.customDepthMaterial = this.rt.dalam; m.name = 'runtuhan'; this.scene.add(m); return m; });
-        this.sembunyi(b); for (const l of this.lubang) if (l.b === b) this.buangRongga(l); this.F.cabut(b); j.gunduk = gundukan(b, D.bahan.puing.mat); j.gunduk.scale.y = .001; this.scene.add(j.gunduk); j.tahap = 'jatuh'; j.t = 0; j.lama = sqrt(2 * b.puncak / 9) + 1.4; this.F.timbunan.push({ b, x0: a - 5, x1: e + 5, y0: c - 5, y1: f + 5 }); b.sisa = j;
+      const siap = this.cicil(b, 5);
+      for (let i = laju(80); i > 0; i--) this.tepi(b, (x, z) => this.P.lahir(DEBU, x, random() * b.badan, z, ac(.6), -1.5, ac(.6), 2, .3, 1.6)); if (random() < dt * 12) this.tepi(b, (x, z) => this.puing.tambah(x, b.badan * random(), z, [ac(2), 0, ac(2)], .15 + random() * .5, pilih(WARNA_PUING)));
+      if (siap && j.t > .55) { // tukar gedung utuh dengan potongannya
+        j.rt = b.siap.rt; j.rt.mulai(); this.sembunyi(b); for (const l of this.lubang) if (l.b === b) this.buangRongga(l); this.F.cabut(b); j.gunduk = b.siap.gunduk; j.gunduk.visible = true; j.tahap = 'jatuh'; j.t = 0; j.lama = sqrt(2 * b.puncak / 9) + 1.4; this.F.timbunan.push({ b, x0: a - 5, x1: e + 5, y0: c - 5, y1: f + 5 }); b.sisa = j;
         const jarak = hypot(cx - this.dekat.x, cz - this.dekat.z); this.suara?.runtuh(min(1, b.tinggi / 40), jarak); for (const l of this.api) if (l.b === b) l.umur = min(l.umur, 2); this.kotorT = 0;
       }
     } else if (j.tahap === 'jatuh') {
       const u = min(1, j.t / j.lama), luas = (e - a) * (f - c), jarak = hypot(cx - this.dekat.x, cz - this.dekat.z); j.gunduk.scale.y = max(.001, u * u * (3 - 2 * u)); this.guncang(dt * 9 * min(1.6, b.tinggi / 18) / (1 + jarak * .02)); const s = min(9, 2.6 + b.tinggi * .12);
-      for (let i = 0; i < 5; i++) this.tepi(b, (x, z, nx, nz) => { const q = (6 + random() * 9) * (.5 + u); this.P.lahir(DEBU, x, .5 + random() * 2.5 * (1 + b.tinggi * .04), z, nx * q, 1 + random() * 3, nz * q, 5 + random() * 6, s * .4, s * (1 + random() * .9)); });
-      for (let i = 0; i < 2; i++) this.P.lahir(DEBU, a + random() * (e - a), max(1, b.puncak * (1 - u * u) * random()), -(c + random() * (f - c)), ac(3), 2 + random() * 3, ac(3), 5 + random() * 5, s * .5, s * 1.7);
+      for (let i = laju(130); i > 0; i--) this.tepi(b, (x, z, nx, nz) => { const q = (6 + random() * 9) * (.5 + u); this.P.lahir(DEBU, x, .5 + random() * 2.5 * (1 + b.tinggi * .04), z, nx * q, 1 + random() * 3, nz * q, 5 + random() * 6, s * .4, s * (1 + random() * .9)); });
+      for (let i = laju(60); i > 0; i--) this.P.lahir(DEBU, a + random() * (e - a), max(1, b.puncak * (1 - u * u) * random()), -(c + random() * (f - c)), ac(3), 2 + random() * 3, ac(3), 5 + random() * 5, s * .5, s * 1.7);
       if (random() < dt * 34) this.tepi(b, (x, z, nx, nz) => this.puing.tambah(x, b.badan * (1 - u) * random() + 1, z, [nx * (2 + random() * 7), 2 + random() * 5, nz * (2 + random() * 7)], .2 + random() ** 2 * 1.1, pilih(WARNA_PUING)));
-      if (u >= 1) { j.tahap = 'diam'; const n = min(120, 20 + luas / 10); for (let i = 0; i < n; i++) { const x = a - 2 + random() * (e - a + 4), y = c - 2 + random() * (f - c + 4), h = timbunan(b, x, y); if (h > .15) this.puing.tambah(x, h + .1, -y, null, .3 + random() ** 2 * 1.5, pilih(WARNA_PUING)); } for (let i = 0; i < min(6, 2 + luas / 300); i++) { const x = a + random() * (e - a), y = c + random() * (f - c); this.nyala(x, timbunan(b, x, y) + .1, -y, .7 + random() * 1.1, 28 + random() * 40, true); }
-        const g = j.gunduk.geometry, R = this.F.RAPIER; b.benda = []; this.F.statis(R.ColliderDesc.trimesh(new Float32Array(g.attributes.position.array), new Uint32Array(g.index.array)), b); for (const p of D.pohon.daftar) if (!p.hilang && p.x > a - 4 && p.x < e + 4 && p.y > c - 4 && p.y < f + 4 && !p.tumbang) this.tumbangkan(p, atan2(p.x - cx, -p.y - cz), 1.2); }
+      if (u >= 1) { j.tahap = 'diam'; for (const m of j.rt.mesh) m.frustumCulled = true; const n = min(120, 20 + luas / 10); for (let i = 0; i < n; i++) { const x = a - 2 + random() * (e - a + 4), y = c - 2 + random() * (f - c + 4), h = timbunan(b, x, y); if (h > .15) this.puing.tambah(x, h + .1, -y, null, .3 + random() ** 2 * 1.5, pilih(WARNA_PUING)); } for (let i = 0; i < min(6, 2 + luas / 300); i++) { const x = a + random() * (e - a), y = c + random() * (f - c); this.nyala(x, timbunan(b, x, y) + .1, -y, .7 + random() * 1.1, 28 + random() * 40, true); }
+        b.benda = []; this.F.statis(this.F.RAPIER.ColliderDesc.trimesh(...j.gunduk.userData.jala), b); for (const p of D.pohon.daftar) if (!p.hilang && p.x > a - 4 && p.x < e + 4 && p.y > c - 4 && p.y < f + 4 && !p.tumbang) this.tumbangkan(p, atan2(p.x - cx, -p.y - cz), 1.2); }
     }
   }
   tepi(b, f) { const t = b.g.titik, i = floor(random() * t.length), [ax, ay] = t[i], [bx, by] = t[(i + 1) % t.length], s = random(), l = hypot(bx - ax, by - ay) || 1; let nx = (by - ay) / l, ny = -(bx - ax) / l; const x = ax + (bx - ax) * s, y = ay + (by - ay) * s; if (didalam(t, x + nx * .3, y + ny * .3)) { nx = -nx; ny = -ny; } f(x + nx * .4, -(y + ny * .4), nx, -ny); }
@@ -119,7 +122,7 @@ export class Rusak {
 
   perbarui(dt, pos) {
     this.waktu += dt; this.dekat.copy(pos); this.P.perbarui(dt); this.bekas.perbarui(dt); this.puing.perbarui(dt); this.rt.uRT.value += dt; this.kejut = max(0, this.kejut - dt * 2.6); const lampu = [];
-    for (const b of this.D.bangunan) if (b.siap?.next && !b.roboh) { const s = performance.now(); while (performance.now() - s < 2.5) { const r = b.siap.next(); if (r.done) { b.siap = r.value; break; } } }
+    for (const b of this.D.bangunan) if (b.siap && !b.siap.jadi && !b.roboh) { this.cicil(b, 2.5); break; }
     for (const j of this.jatuh) if (j.tahap !== 'diam') this.langkahRuntuh(j, dt);
     // pohon terbakar dan tumbang
     let ubah = false; for (const p of this.pohonAktif) {
@@ -138,8 +141,8 @@ export class Rusak {
   }
   /** Mengembalikan kampus seperti semula. */
   pulihkan() {
-    for (const b of this.D.bangunan) { if (b.roboh) { this.F.cabut(b); if (b.mesh) b.mesh.forEach((m) => { m.visible = true; }); else for (const [m, s, e] of b.rentang) { const A = b.asli?.get(m); if (!A) continue; const I = m.geometry.index; I.array.set(A, s); I.addUpdateRange(s, e - s); I.needsUpdate = true; } b.asli = null; this.F.pasangGedung(b); } if (b.isi) { for (const m of b.isi) { m.removeFromParent(); m.geometry.dispose(); } b.isi = null; } b.roboh = false; b.siap = null; b.sisa = null; b.asalX = b.asalZ = undefined; b.hp = b.hpAwal; }
-    for (const j of this.jatuh) { for (const m of [...(j.mesh ?? []), j.gunduk]) if (m) { this.scene.remove(m); m.geometry.dispose(); } } this.jatuh = []; this.lubang.forEach((l) => this.buangRongga(l)); this.lubang = []; this.api = []; this.F.kawah.length = this.F.timbunan.length = 0; this.mangkuk.count = 0; this.puing.hapus(); this.bekas.hapus(); this.pohonAktif.clear(); this.roboh = 0; this.sasaran = null; this.kotor = true;
+    for (const b of this.D.bangunan) { if (b.roboh) { this.F.cabut(b); if (b.mesh) b.mesh.forEach((m) => { m.visible = true; }); else for (const [m, s, e] of b.rentang) { const A = b.asli?.get(m); if (!A) continue; const I = m.geometry.index; I.array.set(A, s); I.addUpdateRange(s, e - s); I.needsUpdate = true; } b.asli = null; this.F.pasangGedung(b); } if (b.siap) { b.siap.rt?.hapus(); b.siap.gunduk?.removeFromParent(); b.siap.gunduk?.geometry.dispose(); } b.roboh = false; b.siap = null; b.sisa = null; b.hp = b.hpAwal; }
+    this.jatuh = []; this.lubang.forEach((l) => this.buangRongga(l)); this.lubang = []; this.api = []; this.F.kawah.length = this.F.timbunan.length = 0; this.mangkuk.count = 0; this.puing.hapus(); this.bekas.hapus(); this.pohonAktif.clear(); this.roboh = 0; this.sasaran = null; this.kotor = true;
     for (const p of this.D.pohon.daftar) { if (p.tumbang || p.hilang) { this.F.cabut(p); this.F.pasangPohon(p); } Object.assign(p, { bakar: 0, laju: 0, sudut: 0, vS: 0, tumbang: false, rebah: false, hilang: false, hp: p.h < 3 ? 25 : 60 + p.h * 9 }); } this.D.pohon.tandai(); this.D.rumput.pulih();
   }
 }

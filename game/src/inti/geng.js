@@ -4,17 +4,18 @@ import { muatOrang, Orang } from './orang.js';
 import { manekin } from './manekin.js';
 import { pasangSenjata } from '../aksi/senjata.js';
 import { WARNA } from '../aksi/efek.js';
+import { mahir, TOKOH } from './tokoh.js';
 
 const { hypot, atan2, sin, cos, min, max, random, PI, abs } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), putar = (a, b, k) => { let d = b - a; d = atan2(sin(d), cos(d)); return a + d * k; };
-export const TEMAN = [['P1', 'Kemeja cokelat oranye'], ['P2', 'Polo hitam'], ['P3', 'Kemeja putih'], ['P4', 'Kemeja ungu'], ['P5', 'Kemeja hitam, kaus putih'], ['P6', 'Kemeja "spirit"'], ['P7', 'Flanel kotak-kotak']];
-export const JURUS = { P1: 'Hujan Meteor', P2: 'Badai Petir', P3: 'Pusaran Angin', P4: 'Gelombang Kejut', P5: 'Lubang Hitam', P6: 'Bola Spirit', P7: 'Seribu Pedang' };
+export const TEMAN = Object.entries(TOKOH).map(([id, t]) => [id, t.baju]);
+export const JURUS = Object.fromEntries(Object.entries(TOKOH).map(([id, t]) => [id, t.jurus]));
 const SENJATA_AI = { P1: 'roket', P2: 'palu', P3: 'busur', P4: 'pedang', P5: 'laser', P6: 'blaster', P7: 'pedang' };
 
 export class Geng {
   constructor(scene, F) { this.scene = scene; this.F = F; this.orang = {}; this.dipakai = null; this.kursi = {}; this.asli = 0; }
   async muat(lapor) {
     let n = 0; await Promise.all(TEMAN.map(async ([id]) => { try { this.orang[id] = new Orang(await muatOrang(id)); this.asli++; } catch { this.orang[id] = manekin(); /* model karakter tidak ikut di repo publik */ } lapor?.(++n / TEMAN.length); }));
-    this.ada = TEMAN.map(([id]) => id); this.anggota = {}; this.daftar = this.ada.map((id, i) => (this.anggota[id] = { id, i, o: this.orang[id], hp: 100, hpMaks: 100, energi: 1, pingsan: 0, tenang: 9, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, hadap: 0, r: .3, t: 1.72, tinggi: 1.7, skala: 1, raksasa: 0, armor: 0, zirahK: 0, perisai: 0, perisaiHp: 0, cd: {}, senjata: SENJATA_AI[id], jeda: 1 + random(), kepala: { x: 0, y: 0 }, menapak: true })); return this.asli;
+    this.ada = TEMAN.map(([id]) => id); this.anggota = {}; this.daftar = this.ada.map((id, i) => (this.anggota[id] = { id, i, o: this.orang[id], hp: TOKOH[id].sifat.nyawa, hpMaks: TOKOH[id].sifat.nyawa, energi: 1, pingsan: 0, tenang: 9, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, hadap: 0, r: .3, t: 1.72, tinggi: 1.7, skala: 1, raksasa: 0, armor: 0, zirahK: 0, perisai: 0, perisaiHp: 0, cd: {}, senjata: SENJATA_AI[id], pilihan: SENJATA_AI[id], jeda: 1 + random(), kepala: { x: 0, y: 0 }, menapak: true })); return this.asli;
   }
   /** Barisan: titik peta dan arah hadap untuk tiap orang. */
   baris(f) { this.ada.forEach((id, i) => { const [x, y, h] = f(i, this.ada.length); this.kursi[id] = { x, z: -y, h }; }); }
@@ -22,13 +23,11 @@ export class Geng {
   /** Pindah kendali ke id. Tokoh lama tetap di tempatnya dan menjadi teman AI. */
   pakai(id, p) {
     const a = this.anggota[id]; if (!a || this.dipakai === id || a.pingsan) return false; const lama = this.anggota[this.dipakai]; if (lama) { this.selaras(p); lama.vx = p.v.x; lama.vy = p.v.y; lama.vz = p.v.z; lama.terbang = p.terbang; lama.dorong = null; lama.cepat = false; lama.bid = 0; lama.laserT = 0; }
-    this.dipakai = id; a.o.akar.visible = true; p.boneka = a.o; if (!a.o.akar.parent) this.scene.add(a.o.akar); p.kali = 1; p.ukuran(a.skala); p.pos.set(a.x, a.y + p.T + .02, a.z); p.lalu.copy(p.pos); p.tampil.copy(p.pos); p.v.set(a.vx, a.vy, a.vz); p.hadap = a.hadap; p.terbang = !!a.terbang; p.badan.setTranslation(p.pos, true); p.badan.setNextKinematicTranslation(p.pos); return true;
+    this.dipakai = id; a.o.akar.visible = true; p.boneka = a.o; p.sifat = TOKOH[id].sifat; if (!a.o.akar.parent) this.scene.add(a.o.akar); p.kali = 1; p.ukuran(a.skala); p.pos.set(a.x, a.y + p.T + .02, a.z); p.lalu.copy(p.pos); p.tampil.copy(p.pos); p.v.set(a.vx, a.vy, a.vz); p.hadap = a.hadap; p.terbang = !!a.terbang; p.badan.setTranslation(p.pos, true); p.badan.setNextKinematicTranslation(p.pos); return true;
   }
   /** Salin keadaan fisik pemain ke data anggotanya. */
   selaras(p) { const a = this.anggota[this.dipakai]; if (!a) return; a.x = p.pos.x; a.y = p.pos.y - p.T; a.z = p.pos.z; a.vx = p.v.x; a.vy = p.v.y; a.vz = p.v.z; a.hadap = p.hadap; a.terbang = p.terbang; a.tanah = p.tanah; a.dorong = (x, z, y) => { p.v.x += x; p.v.z += z; if (!p.terbang) { p.v.y = max(p.v.y, y); p.tanah = false; p.sejakTanah = 1; } }; }
 
-  /** Layar pilih tokoh: semua berdiri dan melihat kamera. */
-  berdiri(dt, pos) { for (const a of this.daftar) { const k = this.kursi[a.id], dx = pos.x - k.x, dz = pos.z - k.z; let s = atan2(dx, dz) - k.h; s = atan2(sin(s), cos(s)); a.o.perbarui(dt, { laju: 0, kepala: { x: abs(s) < 1.3 ? -atan2(pos.y - .86, max(hypot(dx, dz), 1)) * .8 : 0, y: abs(s) < 1.3 ? s : 0 } }); } }
 
   // ---------- teman AI ----------
   perbarui(dt, p, X) {
@@ -38,7 +37,7 @@ export class Geng {
   }
   /** Nyawa, bangkit, zirah, dan ukuran untuk semua anggota termasuk pemain. */
   urus(a, dt, X) {
-    a.tenang += dt; a.kebal = max(0, (a.kebal ?? 0) - dt); if (a.pingsan) { a.pingsan -= dt; if (a.pingsan <= 0) { a.pingsan = 0; a.hp = 60; a.kebal = 2; X.efek.cincin(a.x, a.y, a.z, 2.4, .6, WARNA[a.id], 1); X.saatBangkit?.(a); } } else if (a.tenang > 5 && a.hp < a.hpMaks) a.hp = min(a.hpMaks, a.hp + dt * 7);
+    a.tenang += dt; a.kebal = max(0, (a.kebal ?? 0) - dt); if (a.pingsan) { a.pingsan -= dt; if (a.pingsan <= 0) { a.pingsan = 0; a.hp = a.hpMaks * .6; a.kebal = 2; X.efek.cincin(a.x, a.y, a.z, 2.4, .6, WARNA[a.id], 1); X.saatBangkit?.(a); } } else if (a.tenang > 5 && a.hp < a.hpMaks) a.hp = min(a.hpMaks, a.hp + dt * 7);
     a.armor = max(0, a.armor - dt); a.zirahK += ((a.armor > 0 ? 1 : 0) - a.zirahK) * min(1, dt * 3.2); if (a.zirahK < .004 && a.armor <= 0) a.zirahK = 0; if (a.zirahK > 0 || a.o.zr) a.o.zirah?.(a.zirahK, WARNA[a.id]); a.raksasa = max(0, a.raksasa - dt); const s = a.raksasa > 0 ? 4.6 : 1; a.skala += (s - a.skala) * min(1, dt * 3); if (abs(a.skala - s) < .01) a.skala = s; for (const k in a.cd) a.cd[k] = max(0, a.cd[k] - dt);
   }
   pikir(a, no, dt, p, X) {
@@ -65,9 +64,9 @@ export class Geng {
   }
   gambarTeman(a, dt, s) { const o = a.o, k = this.kam; let tampak = true; if (k) { const x = a.x - k.position.x, y = a.y + 1.1 * a.skala - k.position.y, z = a.z - k.position.z, m = x * this.pandang.x + y * this.pandang.y + z * this.pandang.z; tampak = !(m > -.8 && m < 2.5 && hypot(x, y * .5, z) ** 2 - m * m < .95); } o.akar.visible = tampak; o.akar.position.set(a.x, a.y, a.z); o.akar.rotation.y = a.hadap; o.akar.scale.setScalar(a.skala); o.perbarui(dt, s); }
   serangTeman(a, m, ux, uy, uz, l, dt, X) {
-    const { P: S, efek, T, suara, rusak } = X, t = V(m.x, m.y + m.tinggi * .55, m.z); if (a.laserT > 0) { a.laserT -= dt; const k = V(), q = V(); if (a.o.posisiMata) a.o.posisiMata(k, q); else { k.set(a.x, a.y + 1.6, a.z); q.copy(k); } const w = [1, .10, .04]; efek.garis(k, t, .035, w, 1.1); efek.garis(q, t, .035, w, 1.1); T.lukai(m, 46 * dt, { dari: a }); if (random() < dt * 40) rusak.P.lahir(3, t.x, t.y, t.z, (random() - .5) * 8, random() * 6, (random() - .5) * 8, .4, .014, .01); }
+    const { P: S, efek, T, suara, rusak } = X, t = V(m.x, m.y + m.tinggi * .55, m.z); if (a.laserT > 0) { a.laserT -= dt; const k = V(), q = V(); if (a.o.posisiMata) a.o.posisiMata(k, q); else { k.set(a.x, a.y + 1.6, a.z); q.copy(k); } const w = [1, .10, .04]; efek.garis(k, t, .035, w, 1.1); efek.garis(q, t, .035, w, 1.1); T.lukai(m, 46 * mahir(a, 'laser').daya * dt, { dari: a }); if (random() < dt * 40) rusak.P.lahir(3, t.x, t.y, t.z, (random() - .5) * 8, random() * 6, (random() - .5) * 8, .4, .014, .01); }
     if (a.jeda > 0) return; if (a.senjata === 'pedang') { if (l < 2.3 * a.skala) { S.tebas(a, V(ux, uy, uz), false); a.jeda = .48 + random() * .2; } } else if (a.senjata === 'palu') { if (l < 3 * a.skala) { S.hantam(a, V(ux, 0, uz), false); a.jeda = 1.7 + random() * .6; } }
-    else if (!a.lihat) a.jeda = .3; else if (a.senjata === 'blaster') { S.blaster(a, t, 13, .02); a.salvo = ((a.salvo ?? 0) + 1) % 5; a.jeda = a.salvo ? .13 : .9 + random() * .5; suara?.tembak(.3); } else if (a.senjata === 'busur') { S.panah(a, t, .7, 52); a.jeda = 1.15 + random() * .4; } else if (a.senjata === 'roket') { S.roket(a, t, 78, false); a.jeda = 2.4 + random(); } else if (a.senjata === 'laser') { a.laserT = .7; a.jeda = 1.9 + random() * .6; }
+    else if (!a.lihat) a.jeda = .3; else if (a.senjata === 'blaster') { S.blaster(a, t, 13, .02); a.salvo = ((a.salvo ?? 0) + 1) % 5; a.jeda = (a.salvo ? .13 : .9 + random() * .5) * mahir(a, 'blaster').jeda; suara?.tembak(.3); } else if (a.senjata === 'busur') { S.panah(a, t, .7, 52); a.jeda = (1.15 + random() * .4) / mahir(a, 'busur').tarik; } else if (a.senjata === 'roket') { S.roket(a, t, 78, false); a.jeda = (2.4 + random()) * mahir(a, 'roket').jeda; } else if (a.senjata === 'laser') { a.laserT = .7; a.jeda = 1.9 + random() * .6; }
   }
   /** Teman yang tertinggal jauh berteleport ke dekat pemain. */
   susul(a, no, p, X) { const s = p.hadap + PI + (no - 2.5) * .5, q = X.dekat(p.pos.x + sin(s) * 4, -(p.pos.z + cos(s) * 4)); a.x = q[0]; a.z = -q[1]; a.terbang = p.terbang; a.y = p.terbang ? p.pos.y - p.T : max(this.F.tinggiTanah(a.x, a.z), abs(p.pos.y - p.T) < 1 ? 0 : p.pos.y - p.T); a.vx = a.vy = a.vz = 0; a.macet = 0; a.lawan = null; X.efek.cincin(a.x, a.y, a.z, 1.8, .4, WARNA[a.id], .9); X.rusak.P.lahir(4, a.x, a.y + 1, a.z, 0, 0, 0, .25, .5, 1.3); this.gambarTeman(a, .016, { laju: 0 }); }

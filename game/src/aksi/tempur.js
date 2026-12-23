@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { API, ASAP, BARA, KILAT, PERCIK } from './partikel.js';
 import { Gerak } from './gerak.js';
 import { arahLuar } from './serang.js';
+import { sifat } from '../inti/tokoh.js';
 
 const { random, hypot, max, min, sqrt, atan2, sin, cos } = Math, ac = (a = 1) => (random() - .5) * 2 * a, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = V(), B = V();
 const MELEDAK = { roket: 1, batu: 1, meteor: 1, bola: 1 };
@@ -38,7 +39,7 @@ export class Tempur {
   // ---------- musuh menyerang geng ----------
   lukaiGeng(a, n, dari = null) {
     if (a.pingsan || a.kebal > 0) return; const pemain = a === this.pemain; for (const s of this.geng.daftar) if (s.perisai > 0 && hypot(s.x - a.x, s.y - a.y, s.z - a.z) < 2.3 * (s.skala ?? 1)) { s.perisaiHp -= n; s.perisaiKena = 1; if (s.perisaiHp <= 0) s.perisai = min(s.perisai, .15); return; }
-    n *= a.armor > 0 ? .35 : 1; n *= (a.skala ?? 1) > 1.5 ? .45 : 1; if (!pemain) n *= .6; a.hp -= n; a.tenang = 0; if (pemain) { this.kena = min(1, this.kena + n / 22); this.k.guncang = min(1.4, this.k.guncang + n * .02); this.suara?.kena(); if (dari) this.arahKena = atan2(dari.x - a.x, dari.z - a.z); } if (random() < n / 14) a.o?.mulaiAksi?.('kena');
+    n *= sifat(a).tahan * (a.armor > 0 ? .35 : 1); n *= (a.skala ?? 1) > 1.5 ? .45 : 1; if (!pemain) n *= .6; a.hp -= n; a.tenang = 0; if (pemain) { this.kena = min(1, this.kena + n / 22); this.k.guncang = min(1.4, this.k.guncang + n * .02); this.suara?.kena(); if (dari) this.arahKena = atan2(dari.x - a.x, dari.z - a.z); } if (random() < n / 14) a.o?.mulaiAksi?.('kena');
     if (a.hp <= 0) { a.hp = 0; a.pingsan = TIDUR; a.perisai = 0; this.saatPingsan?.(a, pemain); }
   }
   areaGeng(x, y, z, R, n, dari) { for (const a of this.geng.daftar) { if (a.pingsan) continue; const d = hypot(a.x - x, a.y + .9 - y, a.z - z); if (d < R + .4) { this.lukaiGeng(a, n * (1 - d / (R + .4) * .5), dari ?? { x, z }); const k = 7 / max(.6, d); a.dorong?.((a.x - x) * k, (a.z - z) * k, 3.5); } } }

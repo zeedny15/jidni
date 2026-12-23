@@ -5,7 +5,7 @@ export class Pemain {
   constructor(F, scene) {
     const { RAPIER, dunia } = F; this.F = F; this.R = RAPIER; this.scene = scene; this.saring = (c) => c.handle !== F.tanah.handle && !(this.diKawah && F.tipis.has(c.handle)); this.w = dunia; this.k = dunia.createCharacterController(.02); this.k.enableAutostep(.45, .2, false); this.k.enableSnapToGround(.4); this.k.setMaxSlopeClimbAngle(52 * Math.PI / 180); this.k.setSlideEnabled(true);
     this.badan = dunia.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()); this.kapsul = dunia.createCollider(RAPIER.ColliderDesc.capsule(.56, .3), this.badan);
-    this.pos = new THREE.Vector3(); this.v = new THREE.Vector3(); this.hadap = Math.PI; this.skala = 1; this.T = .86; this.kali = 1; this.terbang = false; this.tanah = true; this.sejakTanah = 0; this.bidik = 0; this.kepala = { x: 0, y: 0 }; this.boneka = manekin(); scene.add(this.boneka.akar); this.tampil = new THREE.Vector3(); this.lalu = new THREE.Vector3();
+    this.pos = new THREE.Vector3(); this.v = new THREE.Vector3(); this.hadap = Math.PI; this.skala = 1; this.T = .86; this.kali = 1; this.terbang = false; this.tanah = true; this.sejakTanah = 0; this.bidik = 0; this.kepala = { x: 0, y: 0 }; this.sifat = { lari: 1, terbang: 1, lompat: 1 }; this.boneka = manekin(); scene.add(this.boneka.akar); this.tampil = new THREE.Vector3(); this.lalu = new THREE.Vector3();
   }
   /** Ukuran tubuh: kapsul, tinggi pusat, dan langkah ikut berubah (mode raksasa). */
   ukuran(s) { if (Math.abs(s - this.skala) < 1e-4) return; const T = .86 * s, r = Math.min(.3 * s, .3 + (s - 1) * .16); this.pos.y += T - this.T; this.lalu.y += T - this.T; this.skala = s; this.T = T; this.kapsul.setRadius(r); this.kapsul.setHalfHeight(T - r); this.k.enableAutostep(.45 * s, .2, false); this.badan.setTranslation(this.pos, true); this.badan.setNextKinematicTranslation(this.pos); }
@@ -13,10 +13,10 @@ export class Pemain {
   langkah(dt, m, yaw) {
     const T = this.T, sk = Math.sqrt(this.skala), a = this.pingsan ? { x: 0, y: 0 } : m.arah(), s = Math.sin(yaw), c = Math.cos(yaw), lari = m.tahan('ShiftLeft', 'ShiftRight') || m.lari, ada = Math.hypot(a.x, a.y) > .05, gx = a.x * c - a.y * s, gz = -a.x * s - a.y * c;
     this.lalu.copy(this.pos); const naik = m.tahan('Space') || m.naik, turun = m.tahan('KeyC', 'ControlLeft') || m.turun;
-    if (this.terbang) { const q = (lari ? TERBANG_CEPAT : TERBANG) * (this.kali > 1 ? 1.5 : 1), k = Math.min(1, dt * 5); this.v.x += (gx * q - this.v.x) * k; this.v.z += (gz * q - this.v.z) * k; this.v.y += (((naik ? 1 : 0) - (turun ? 1 : 0)) * q * .65 - this.v.y) * k; }
+    if (this.terbang) { const q = (lari ? TERBANG_CEPAT : TERBANG) * this.sifat.terbang * (this.kali > 1 ? 1.5 : 1), k = Math.min(1, dt * 5); this.v.x += (gx * q - this.v.x) * k; this.v.z += (gz * q - this.v.z) * k; this.v.y += (((naik ? 1 : 0) - (turun ? 1 : 0)) * q * .65 - this.v.y) * k; }
     else {
-      const q = (this.kali > 1 ? LARI * this.kali : lari ? LARI : JALAN) * sk, k = Math.min(1, dt * (this.tanah ? 12 : 3)); this.v.x += (gx * q - this.v.x) * k; this.v.z += (gz * q - this.v.z) * k; this.v.y -= GRAV * dt; this.sejakTanah += dt;
-      if (this.tanah) { this.sejakTanah = 0; if (this.v.y < -1) this.v.y = -1; } if (this.mintaLompat > 0) { this.mintaLompat -= dt; if (this.sejakTanah < .12) { this.v.y = LOMPAT * sk; this.sejakTanah = 1; this.mintaLompat = 0; this.tanah = false; } }
+      const q = (this.kali > 1 ? LARI * this.kali : lari ? LARI : JALAN) * sk * this.sifat.lari, k = Math.min(1, dt * (this.tanah ? 12 : 3)); this.v.x += (gx * q - this.v.x) * k; this.v.z += (gz * q - this.v.z) * k; this.v.y -= GRAV * dt; this.sejakTanah += dt;
+      if (this.tanah) { this.sejakTanah = 0; if (this.v.y < -1) this.v.y = -1; } if (this.mintaLompat > 0) { this.mintaLompat -= dt; if (this.sejakTanah < .12) { this.v.y = LOMPAT * sk * this.sifat.lompat; this.sejakTanah = 1; this.mintaLompat = 0; this.tanah = false; } }
     }
     if (this.terbang || this.v.y > 0) this.k.disableSnapToGround(); else this.k.enableSnapToGround(.4);
     this.k.computeColliderMovement(this.kapsul, { x: this.v.x * dt, y: this.v.y * dt, z: this.v.z * dt }, undefined, undefined, this.saring); const g = this.k.computedMovement(); this.tanah = this.k.computedGrounded();

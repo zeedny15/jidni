@@ -18,7 +18,7 @@
     <section id="tempat"><p id="tempat-nama"></p><p id="tempat-ket"></p></section>
     <section id="misi" aria-label="Misi"><ul></ul><p></p></section>
     <button id="mini" aria-label="Buka peta kampus"><canvas width="400" height="400"></canvas><span>U</span></button>
-    <nav id="tombol"><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button></nav>
+    <nav id="tombol"><button data-aksi="suara">Suara <kbd>N</kbd></button><button data-aksi="lobi">Ganti tokoh</button><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button></nav>
     <div id="bidik" aria-hidden="true"><i></i></div>
     <div id="bos"><b>Raksasa Karat</b><i></i></div>
     <div id="target"><b></b><i></i><span></span></div>
@@ -30,7 +30,17 @@
     <div id="senjata"></div>
     <div id="sentuh" hidden><div id="stik"><i></i></div><div id="aksi"><button data-s="menu">Menu</button><button data-s="lari">Lari</button><button data-s="senjata"></button><button data-s="terbang">Terbang</button><button data-s="turun">Turun</button><button data-s="bom">Bom</button><button data-s="lompat">Lompat</button><button data-s="serang">Serang</button></div></div>
   </div>
-  <section id="pilih" hidden><h1>Geng Wimaya</h1><p>Pilih tokohmu <button data-aksi="banding">Bandingkan dengan foto asli</button></p><div id="pilih-daftar"></div></section>
+  <section id="lobi" aria-label="Lobi" hidden>
+    <header><h1>Geng Wimaya</h1><button data-aksi="suara" class="ikon" aria-label="Matikan suara"></button></header>
+    <div id="lobi-daftar" role="radiogroup" aria-label="Pilih karakter"></div>
+    <article id="lobi-info">
+      <header><h2><span id="lobi-id"></span> <span id="lobi-gelar"></span></h2><button data-aksi="banding">Foto asli</button></header>
+      <p id="lobi-baju"></p>
+      <ul id="lobi-ahli"></ul>
+      <dl id="lobi-ukuran"></dl>
+      <button id="lobi-main">Main</button>
+    </article>
+  </section>
   <dialog id="peta"><header><h2>Peta kampus</h2><button data-tutup aria-label="Tutup peta">Tutup</button></header><div id="peta-isi"><div id="peta-kanvas"><canvas></canvas></div><aside><div id="legenda"></div><h3>Pilih gedung untuk pergi ke sana</h3><ul id="daftar"></ul><p id="sumber">Data peta: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings, Meta/WRI, Sentinel-2.</p></aside></div></dialog>
   <dialog id="bantuan"><header><h2>Kontrol</h2><button data-tutup aria-label="Tutup kontrol">Tutup</button></header><div id="bantuan-isi"></div></dialog>
   <dialog id="banding"><header><h2>Perbandingan</h2><button data-tutup aria-label="Tutup perbandingan">Tutup</button></header></dialog>

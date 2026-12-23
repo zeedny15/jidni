@@ -53,6 +53,10 @@ Di layar sentuh: lingkaran kiri untuk berjalan, geser layar untuk melihat, tombo
 
 Kemajuan misi tersimpan di peramban. Tombol untuk mengulang dari awal dan mematikan musuh ada di jendela Kontrol (H, atau Menu di ponsel). Serangan geng tidak melukai sesama anggota.
 
+## Lobi dan keahlian
+
+Permainan dibuka di lobi. Tiap tokoh punya senjata andalan, jurus khas, dan keahlian sendiri (diatur di `src/inti/tokoh.js`). Tombol "Ganti tokoh" mengembalikan geng ke lobi. Tombol N mematikan atau menyalakan suara.
+
 ## Peta
 
 - 1 unit = 1 meter. Titik nol di bujur 112.7886, lintang -7.3337. Sumbu x ke timur, sumbu z ke selatan.
@@ -68,6 +72,10 @@ Kemajuan misi tersimpan di peramban. Tombol untuk mengulang dari awal dan memati
 | `src/inti/` | cahaya, efek layar, fisika, kamera, masukan, karakter |
 | `src/aksi/` | pertempuran: senjata, kekuatan, musuh, misi, laser, bom, api, kawah, runtuhan, suara |
 | `src/ui/` | HUD, peta, label |
+
+## Musik
+
+Musik di `public/musik/` digubah untuk permainan ini dan dirender dari contoh suara bebas: VSCO 2 Community Edition dan Versilian Community Sample Library (CC0), serta FluidR3 GM (MIT). Suara lain disintesis langsung di peramban.
 
 ## Sumber data
 

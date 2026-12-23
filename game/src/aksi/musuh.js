@@ -12,6 +12,8 @@ export const JENIS = {
   bos: { nama: 'Raksasa Karat', hp: 9000, tinggi: 10.2, r: 1.5, t: 9, massa: 60, laju: 3.4, dada: 7 },
 };
 const kolam = {};
+/** Merakit persediaan badan musuh lebih dulu, supaya gelombang pertama tidak membuat permainan tersendat. */
+export function siapkanMusuh() { const isi = { robot: 3, dron: 3, perayap: 4, golem: 2, bos: 1 }, r = []; for (const j in isi) { kolam[j] ??= []; while (kolam[j].length < isi[j]) { const b = badanMusuh(j, 1); kolam[j].push(b); r.push(b); } } return r; }
 
 export class Musuh {
   constructor(K, jenis, x, z) {
