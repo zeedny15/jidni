@@ -30,7 +30,7 @@ uniform float fogNear; uniform float fogFar;
 THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 { float fd = length( vFogV ); vec3 fv = vFogV / max( fd, 1e-4 );
 float hy = max( vFogY + vFogV.y * 0.5, 0.0 );
-float den = uFogDen * exp( -hy * 0.018 ) * ( 1.0 - uIndoor * 0.9 );
+float den = uFogDen * exp( -hy * 0.018 ) * ( 1.0 - uIndoor * 0.9 * ( 1.0 - smoothstep( 45.0, 160.0, fd ) ) );
 float ff = 1.0 - exp( -pow( fd * den, 1.25 ) );
 float s = max( dot( normalize( vec3( fv.x, fv.y * 0.5, fv.z ) ), normalize( vec3( uSunDir.x, uSunDir.y * 0.5, uSunDir.z ) ) ), 0.0 );
 vec3 fc = mix( uFogAnti, uFogSun, pow( s, 3.0 ) ) + uFogSun * pow( s, 24.0 ) * 0.45;

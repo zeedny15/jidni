@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { BlendFunction, BloomEffect, DepthOfFieldEffect, Effect, EffectAttribute, EffectComposer, EffectPass, RenderPass, SMAAEffect, SMAAPreset, VignetteEffect } from 'postprocessing'
+import { BlendFunction, BloomEffect, DepthOfFieldEffect, Effect, EffectAttribute, EffectComposer, EffectPass, FXAAEffect, RenderPass, SMAAEffect, SMAAPreset, VignetteEffect } from 'postprocessing'
 import { N8AOPostPass } from 'n8ao'
 
 class GradeEffect extends Effect {
@@ -20,8 +20,8 @@ export interface QualitySpec { label: string; px: number; shadow: number; shadow
 export const QUALITY: Record<Quality, QualitySpec> = {
   ultra: { label: 'Ultra', px: 2, shadow: 4096, shadowR: 62, ao: 3, shafts: 26, dof: true, smaa: true, grass: 52000, nearTree: 34, farTree: 260, mirror: true, hair: 1, npc: 22, aniso: 16, bloom: true, cars: 5, lamps: 5 },
   high: { label: 'High', px: 1.5, shadow: 3072, shadowR: 55, ao: 2, shafts: 16, dof: true, smaa: true, grass: 28000, nearTree: 24, farTree: 220, mirror: true, hair: 0.85, npc: 18, aniso: 8, bloom: true, cars: 4, lamps: 4 },
-  medium: { label: 'Medium', px: 1, shadow: 2048, shadowR: 46, ao: 0, shafts: 0, dof: false, smaa: true, grass: 12000, nearTree: 14, farTree: 170, mirror: false, hair: 0.6, npc: 14, aniso: 4, bloom: true, cars: 3, lamps: 2 },
-  low: { label: 'Low', px: 0.8, shadow: 1024, shadowR: 34, ao: 0, shafts: 0, dof: false, smaa: false, grass: 0, nearTree: 7, farTree: 120, mirror: false, hair: 0.4, npc: 9, aniso: 2, bloom: false, cars: 2, lamps: 1 },
+  medium: { label: 'Medium', px: 1.25, shadow: 2048, shadowR: 46, ao: 0, shafts: 0, dof: false, smaa: true, grass: 12000, nearTree: 14, farTree: 170, mirror: false, hair: 0.6, npc: 14, aniso: 4, bloom: true, cars: 3, lamps: 2 },
+  low: { label: 'Low', px: 1, shadow: 1024, shadowR: 34, ao: 0, shafts: 0, dof: false, smaa: false, grass: 0, nearTree: 7, farTree: 120, mirror: false, hair: 0.4, npc: 9, aniso: 2, bloom: false, cars: 2, lamps: 1 },
 }
 export class Post {
   composer!: EffectComposer; grade!: GradeEffect; private shafts: ShaftEffect | null = null; dof: DepthOfFieldEffect | null = null; private dofPass: EffectPass | null = null; ao: any = null
@@ -31,7 +31,7 @@ export class Post {
     if (q.ao) { const ao = new N8AOPostPass(s, c, sz.x, sz.y); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 0.8; ao.configuration.intensity = 2.4; ao.configuration.color = new THREE.Color(0.05, 0.03, 0.03); ao.configuration.halfRes = true; ao.configuration.depthAwareUpsampling = true; ao.configuration.gammaCorrection = false; ao.setQualityMode(q.ao > 2 ? 'Medium' : 'Low'); cp.addPass(ao); this.ao = ao }
     if (q.dof) { this.dof = new DepthOfFieldEffect(c, { worldFocusDistance: 2, worldFocusRange: 2.4, bokehScale: 2.6, resolutionScale: 0.5 } as any); this.dofPass = new EffectPass(c, this.dof); this.dofPass.enabled = false; cp.addPass(this.dofPass) }
     const fx: Effect[] = []; if (q.shafts) fx.push((this.shafts = new ShaftEffect(q.shafts))); if (q.bloom) fx.push(new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.5, luminanceSmoothing: 0.5, intensity: 0.42, radius: 0.72, levels: 6 }))
-    this.grade = new GradeEffect(); fx.push(this.grade); fx.push(new VignetteEffect({ offset: 0.28, darkness: 0.42 })); cp.addPass(new EffectPass(c, ...fx)); if (q.smaa) cp.addPass(new EffectPass(c, new SMAAEffect({ preset: SMAAPreset.MEDIUM })))
+    this.grade = new GradeEffect(); fx.push(this.grade); fx.push(new VignetteEffect({ offset: 0.28, darkness: 0.42 })); cp.addPass(new EffectPass(c, ...fx)); cp.addPass(new EffectPass(c, q.smaa ? new SMAAEffect({ preset: SMAAPreset.MEDIUM }) : new FXAAEffect()))
   }
   focus(on: boolean, dist = 2) { if (!this.dofPass) return; this.dofPass.enabled = on; if (on && this.dof) (this.dof as any).cocMaterial.focusDistance = (this.dof as any).cocMaterial.worldFocusDistance = dist }
   sun(dir: THREE.Vector3, tint: THREE.Color, k: number) { if (!this.shafts) return; const u = this.shafts.uniforms, v = _v.copy(dir).multiplyScalar(500).add(this.c.position).project(this.c), f = _v2.set(0, 0, -1).applyQuaternion(this.c.quaternion).dot(dir); (u.get('sunUv')!.value as THREE.Vector2).set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5); u.get('k')!.value = f > 0 ? k * THREE.MathUtils.smoothstep(f, 0.25, 0.7) : 0; (u.get('tint')!.value as THREE.Color).copy(tint) }

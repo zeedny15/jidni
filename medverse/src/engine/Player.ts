@@ -41,7 +41,7 @@ export class CameraRig {
   ease(d = 1.1) { this.fp.copy(this.cam.position); this.fq.copy(this.cam.quaternion); this.ff = this.cam.fov; this.blend = 0; this.bd = d }
   snap(p: THREE.Vector3, yaw: number) { this.yaw = this.ty = yaw; this.pitch = this.tp = 0.10; this.pivot.copy(p).y += 1.5; this.cur = 1.5; this.blend = 1 }
   setOrbit(c: THREE.Vector3, r: number, min: number, max: number, yaw: number, pitch: number) { this.ease(1.25); this.mode = 'orbit'; this.orbit.c.copy(c); this.orbit.r = this.want = r; this.orbit.min = min; this.orbit.max = max; this.yaw = this.ty = yaw; this.pitch = this.tp = pitch }
-  setFixed(p: THREE.Vector3, a: THREE.Vector3, fov = 40, d = 1.1) { this.ease(d); this.mode = 'fixed'; this.fixed.p.copy(p); this.fixed.a.copy(a); this.fixed.fov = fov }
+  setFixed(p: THREE.Vector3, a: THREE.Vector3, fov = 40, d = 1.1) { this.ease(this.cam.position.distanceTo(p) > 12 ? 0.01 : d); this.mode = 'fixed'; this.fixed.p.copy(p); this.fixed.a.copy(a); this.fixed.fov = fov }
   play(yaw?: number, d = 0.9) { if (this.mode === 'play') return; this.ease(d); this.mode = 'play'; if (yaw !== undefined) { this.yaw = this.ty = yaw; this.pitch = this.tp = 0.1 } }
   update(dt: number, inp: Input, target: THREE.Vector3, speed: number, moveYaw: number, indoor: number) {
     this.t += dt; const [dx, dy, wh] = inp.take(), c = this.cam, k = 0.0023 * inp.sens
