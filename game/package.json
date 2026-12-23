@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:publik": "PUBLIK=1 vite build",
+    "build:wajah": "WAJAH=1 vite build && rm -f dist-wajah/orang/foto_*.jpg",
     "preview": "vite preview"
   },
   "dependencies": {

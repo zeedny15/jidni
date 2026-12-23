@@ -2,8 +2,7 @@
 import * as THREE from 'three';
 
 export function acak(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const KECIL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? .5 : 1;
-const buatKanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * KECIL); c.height = Math.round(h * KECIL); const g = c.getContext('2d', { willReadFrequently: true }); g.scale(KECIL, KECIL); return [c, g]; };
+const buatKanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const g = c.getContext('2d', { willReadFrequently: true }); return [c, g]; };
 const jadikan = (c, warna, ulang) => { const t = new THREE.CanvasTexture(c); if (warna) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (ulang) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 export function kanvas(w, h, f, { ulang = true, benih = 7 } = {}) { const [c, g] = buatKanvas(w, h); f(g, w, h, acak(benih)); return jadikan(c, true, ulang); }
 /** Peta normal dari kanvas ketinggian (terang = menonjol). */

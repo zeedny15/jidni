@@ -15,7 +15,7 @@ import * as I from './gedung/internet.js';
 export const GEDUNG = { 0: ['feb', feb], 1: ['giriloka', giriLoka], 2: ['menara', menara], 3: ['rektorat', rektorat], 4: ['giriyasa', giriYasa], 5: ['tekkim', I.teknikKimia], 7: ['hukum', I.hukum], 8: ['gkb', gkb], 9: ['fik2', I.fik2], 10: ['fisip2', I.fisip2], 12: ['asrama', I.asrama], 13: ['techno', I.technoPark], 14: ['blokhukum', I.blokHukum], 15: ['girireka', giriReka], 17: ['riset', riset], 18: ['putih', putih], 19: ['fik1', I.fik1], 21: ['los', I.losPutih] };
 const JALAN_GERBANG = [[-169, 160], [-142, 160], [-140, 134], [-106, 126], [-106, 112], [-166, 116]];
 
-export async function bangunDunia(scene, K, { ringan = false } = {}) {
+export async function bangunDunia(scene, K) {
   const bahan = buatBahan(), akar = new THREE.Group(), cetak = []; akar.name = 'kampus'; scene.add(akar);
   const buat = (nama, f, o) => { const c = new Cetak(bahan), r = f(c, K); c.bangun(akar, { nama, ...o }); cetak.push(c); return r; };
   buat('tanah', tanah, { bayang: false }); buat('plaza', plaza); const p = buat('parkiran', parkiran);
@@ -27,5 +27,5 @@ export async function bangunDunia(scene, K, { ringan = false } = {}) {
   const didalam = (t, x, y) => { let a = false; for (let i = 0, j = t.length - 1; i < t.length; j = i++) { const [xi, yi] = t[i], [xj, yj] = t[j]; if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) a = !a; } return a; }, lot = K.parkir[3], diLot = (x, y) => didalam(lot, x, y);
   const data = K.pohon.filter(([x, y]) => !diLot(x, y) && !didalam(JALAN_GERBANG, x, y) && Math.hypot(x + 155, y - 166) > 24).map(([x, y, h]) => [x, y, h, 'rimbun', h > 9 ? .95 : 1.1]);
   for (const [x, y, h] of p.pohon) data.push([x, y, h, 'ketapang', 1.05, .15]); for (const [x, y, h] of p.semak) data.push([x, y, h, 'rimbun', 1.15, -h * .22]); data.push(...pohonFoto(K));
-  return { bahan, akar, cetak, bangunan, pohon: await pohon(akar, data), rumput: rerumputan(akar, K, ringan ? 5000 : 16000, ringan ? 30 : 46), dataPohon: data };
+  return { bahan, akar, cetak, bangunan, pohon: await pohon(akar, data), rumput: rerumputan(akar, K, 16000, 46), dataPohon: data };
 }
