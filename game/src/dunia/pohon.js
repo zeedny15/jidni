@@ -2,6 +2,7 @@
 // "rimbun": tajuk lebat seperti di jalan utama. "ketapang": ketapang kencana bertingkat di parkiran. Bentuk mengikuti video kampus.
 // Pohon dekat memakai model rinci, yang jauh memakai model ringan. Tiap pohon bisa terbakar, hangus, dan tumbang.
 import * as THREE from 'three';
+import { kirim, kosongkan } from '../inti/hemat.js';
 import { acak } from './tekstur.js';
 import { bersama } from './bahan.js';
 import kulitUrl from '../data/tekstur/kulit.webp'; import kulitNUrl from '../data/tekstur/kulit_n.webp'; import daunAUrl from '../data/tekstur/daun_a.webp'; import daunBUrl from '../data/tekstur/daun_b.webp';
@@ -54,7 +55,7 @@ async function atlasDaun() {
   g.save(); g.beginPath(); g.rect(1026, 0, 1022, 1024); g.clip(); g.strokeStyle = '#4b3d2c'; g.lineWidth = 9; g.beginPath(); g.moveTo(1536, 1024); g.lineTo(1536, 60); g.stroke();
   for (let k = 0; k < 13; k++) { const y = 980 - k * 74; for (const s of [-1, 1]) tempel(k % 2 ? B : A, 1536 + s * (20 + r() * 20), y, (400 - abs(k - 5) * 16) * (.9 + r() * .2), s * (1.02 + (r() - .5) * .3), .55 + r() * .5, k % 2 === 1); } tempel(A, 1536, 330, 400, 0, .95); g.restore();
   const w = document.createElement('canvas'); w.width = W; w.height = H; const gw = w.getContext('2d'); gw.fillStyle = '#4d6a28'; gw.fillRect(0, 0, W, H); gw.drawImage(c, 0, 0); const t = document.createElement('canvas'); t.width = W; t.height = H; const gt = t.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); gt.fillStyle = '#000'; gt.fillRect(0, 0, W, H); gt.drawImage(c, 0, 0);
-  const a = new THREE.CanvasTexture(w); a.colorSpace = THREE.SRGBColorSpace; a.anisotropy = 4; const b = new THREE.CanvasTexture(t); b.anisotropy = 4; return [a, b];
+  const a = new THREE.CanvasTexture(w); a.colorSpace = THREE.SRGBColorSpace; a.anisotropy = 4; const b = new THREE.CanvasTexture(t); b.anisotropy = 4; kosongkan(c); return [kirim(a), kirim(b)];
 }
 const GLSL_ANGIN = (daun) => `vec3 transformed=vec3(position);
 #ifdef USE_INSTANCING

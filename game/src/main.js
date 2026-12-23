@@ -1,6 +1,7 @@
 import '@fontsource/barlow/latin-500.css'; import '@fontsource/barlow/latin-600.css'; import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css'; import '@fontsource/barlow-condensed/latin-800.css';
 import './ui/gaya.css';
 import * as THREE from 'three';
+import { pakaiRenderer } from './inti/hemat.js';
 import K from './data/kampus.json';
 import { bangunDunia } from './dunia/dunia.js';
 import { MENARA } from './dunia/gedung/menara.js';
@@ -39,7 +40,7 @@ const maju = async (t, p) => { $('#muat-ket').textContent = t; $('#muat-bilah i'
 async function mulai() {
   await maju('Memuat huruf dan tekstur…', 10); await Promise.all(['700 40px "Barlow Condensed"', '800 40px "Barlow Condensed"', '500 16px Barlow'].map((f) => document.fonts.load(f).catch(() => {})));
   const kanvas = $('#layar'), renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: false, powerPreference: 'high-performance' }); pasangCahaya(); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  const scene = new THREE.Scene(), kam = new THREE.PerspectiveCamera(62, 1, .3, 2600); const L = langit(scene, renderer), pasca = new Pasca(renderer, scene, kam);
+  pakaiRenderer(renderer); const scene = new THREE.Scene(), kam = new THREE.PerspectiveCamera(62, 1, .3, 2600); const L = langit(scene, renderer), pasca = new Pasca(renderer, scene, kam);
   await maju('Membangun gedung kampus…', 30); const D = await bangunDunia(scene, K);
   await maju('Menyiapkan fisika…', 65); const F = await buatFisika(D);
   const geng = new Geng(scene, F); await maju('Memuat tujuh teman…', 70); await geng.muat((n) => { $('#muat-bilah i').style.width = 70 + n * 14 + '%'; });

@@ -67,7 +67,7 @@ export class Runtuhan {
   constructor() { this.uRT = { value: 0 }; }
   /** Bahan untuk satu gedung: shader-nya sama untuk semua gedung, hanya tekstur petak dan saat mulainya yang berbeda. */
   bahan(m, u) {
-    const c = m.clone(); c.side = THREE.DoubleSide;
+    const c = m.clone(); c.defines = { ...m.defines }; c.side = THREE.DoubleSide;
     c.onBeforeCompile = (s, r) => {
       m.onBeforeCompile(s, r); Object.assign(s.uniforms, u, { uRT: this.uRT }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + GERAK + '\nattribute vec2 aT; varying vec3 vRT;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n vec3 on0_=objectNormal; { float j_,s_; mat3 M_; dataRT(j_,s_,M_); objectNormal=M_*objectNormal; }').replace('vec3 dn_=objectNormal', 'vec3 dn_=on0_').replace('#include <project_vertex>', 'transformed=gerakRT(transformed); vRT=vec3(aT,uRT-uT0-aR.x);\n#include <project_vertex>');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRT;').replace('#include <map_fragment>', 'if(vRT.z>0.&&max(abs(vRT.x),abs(vRT.y))+(dB.g-.5)*.9*smoothstep(0.,.5,vRT.z)>1.06) discard;\n#include <map_fragment>').replace('#include <roughnessmap_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.17,.15,.13),smoothstep(.6,3.5,vRT.z)*.55);\n#include <roughnessmap_fragment>');

@@ -1,20 +1,21 @@
 // Tekstur digambar lewat kanvas: warna, relief (peta normal), dan kekasaran/kelogaman. Pola mengikuti foto/video kampus.
 import * as THREE from 'three';
+import { kirim, kosongkan } from '../inti/hemat.js';
 
 export function acak(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const buatKanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); const g = c.getContext('2d', { willReadFrequently: true }); return [c, g]; };
-const jadikan = (c, warna, ulang) => { const t = new THREE.CanvasTexture(c); if (warna) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (ulang) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+const jadikan = (c, warna, ulang) => { const t = new THREE.CanvasTexture(c); if (warna) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (ulang) t.wrapS = t.wrapT = THREE.RepeatWrapping; return kirim(t); };
 export function kanvas(w, h, f, { ulang = true, benih = 7 } = {}) { const [c, g] = buatKanvas(w, h); f(g, w, h, acak(benih)); return jadikan(c, true, ulang); }
-/** Peta normal dari kanvas ketinggian (terang = menonjol). */
-export function normalDari(c, kuat = 2) {
-  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, H = new Float32Array(w * h), o = new ImageData(w, h), q = o.data; for (let i = 0; i < H.length; i++) H[i] = d[i * 4] / 255;
-  for (let y = 0; y < h; y++) { const a = ((y - 1 + h) % h) * w, b = y * w, e = ((y + 1) % h) * w; for (let x = 0; x < w; x++) { const l = (x - 1 + w) % w, r = (x + 1) % w, dx = (H[b + r] - H[b + l]) * 2 + (H[a + r] - H[a + l] + H[e + r] - H[e + l]) * .5, dy = (H[e + x] - H[a + x]) * 2 + (H[e + l] - H[a + l] + H[e + r] - H[a + r]) * .5, nx = -dx * kuat, ny = dy * kuat, n = 1 / Math.sqrt(nx * nx + ny * ny + 1), i = (b + x) * 4; q[i] = nx * n * 127.5 + 127.5; q[i + 1] = ny * n * 127.5 + 127.5; q[i + 2] = n * 127.5 + 127.5; q[i + 3] = 255; } }
-  const k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').putImageData(o, 0, 0); return k;
+/** Relief dari kanvas ketinggian (terang = menonjol), digabung dengan kekasaran dan kelogaman; lihat inti/hemat.js. */
+function gabungRelief(ct, co, kuat, ulang) {
+  const w = ct.width, h = ct.height, baca = (c) => c.getContext('2d').getImageData(0, 0, w, h).data, d = baca(ct), m = baca(co), H = new Float32Array(w * h), q = new Uint8Array(w * h * 4); for (let i = 0; i < H.length; i++) H[i] = d[i * 4] / 255; kosongkan(ct, co);
+  for (let y = 0; y < h; y++) { const a = ((y - 1 + h) % h) * w, b = y * w, e = ((y + 1) % h) * w, z = (h - 1 - y) * w; for (let x = 0; x < w; x++) { const l = (x - 1 + w) % w, r = (x + 1) % w, dx = (H[b + r] - H[b + l]) * 2 + (H[a + r] - H[a + l] + H[e + r] - H[e + l]) * .5, dy = (H[e + x] - H[a + x]) * 2 + (H[e + l] - H[a + l] + H[e + r] - H[a + r]) * .5, nx = -dx * kuat, ny = dy * kuat, n = 1 / Math.sqrt(nx * nx + ny * ny + 1), i = (z + x) * 4, j = (b + x) * 4; q[i] = nx * n * 127.5 + 128; q[i + 1] = m[j + 1]; q[i + 2] = m[j + 2]; q[i + 3] = ny * n * 127.5 + 128; } }
+  const t = new THREE.DataTexture(q, w, h, THREE.RGBAFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (ulang) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return kirim(t);
 }
 /** Satu set PBR. f(g warna, t tinggi, o kekasaran[G]/kelogaman[B], w, h, r). */
 export function pbr(w, h, f, { ulang = true, benih = 7, kuat = 2, kasar = .9 } = {}) {
   const [c, g] = buatKanvas(w, h), [ct, t] = buatKanvas(w, h), [co, o] = buatKanvas(w, h); t.fillStyle = '#808080'; t.fillRect(0, 0, w, h); o.fillStyle = kl(kasar, 0); o.fillRect(0, 0, w, h); f(g, t, o, w, h, acak(benih));
-  const orm = jadikan(co, false, ulang); return { map: jadikan(c, true, ulang), normalMap: jadikan(normalDari(ct, kuat), false, ulang), roughnessMap: orm, metalnessMap: orm };
+  const n = gabungRelief(ct, co, kuat, ulang); return { map: jadikan(c, true, ulang), normalMap: n, roughnessMap: n, metalnessMap: n, defines: { STANDARD: '', RELIEF_GABUNG: '' } };
 }
 const kl = (kasar, logam) => `rgb(255,${kasar * 255 | 0},${logam * 255 | 0})`, abu = (v, a = 1) => `rgba(${v | 0},${v | 0},${v | 0},${a})`;
 function bintik(g, w, h, r, n, a, uk = 2) { for (let i = 0; i < n; i++) { g.fillStyle = r() < .5 ? `rgba(0,0,0,${a * r()})` : `rgba(255,255,255,${a * r()})`; const s = uk * (.4 + r()); g.fillRect(r() * w, r() * h, s, s); } }

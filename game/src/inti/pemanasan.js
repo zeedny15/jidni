@@ -2,6 +2,8 @@
 // sudah siap. Tanpa ini, ledakan, gedung runtuh, atau musuh pertama membuat permainan tersendat sementara kartu grafis menyusun shader.
 import * as THREE from 'three';
 import { gelembung, Jejak, pusaran, WARNA } from '../aksi/efek.js';
+import { bersama } from '../dunia/bahan.js';
+import { lepas } from './hemat.js';
 import { siapkanMusuh } from '../aksi/musuh.js';
 import { pasangSenjata, SENJATA } from '../aksi/senjata.js';
 
@@ -31,7 +33,9 @@ export async function panaskan({ renderer, scene, kam, pasca, L, D, rusak, efek,
   efek.cincin(pusat.x, pusat.y, pusat.z, .3, .2, w, .01); efek.garis?.(pusat, pusat.clone().setY(pusat.y + .1), .01, w, .1); for (let i = 0; i < 7; i++) rusak.P.lahir(i, pusat.x, pusat.y, pusat.z, 0, 0, 0, .2, .02, .05); rusak.bekas.cap(0, pusat.x, -40, pusat.z, 0, 1, 0, .1); rusak.unggah(kam.position); efek.perbarui(.001);
   await renderer.compileAsync(scene, kam).catch(() => {}); await lapor(.7);
   // 6. kirim tekstur, lalu gambar sungguhan (termasuk peta bayangan) supaya kartu grafis menyusun semuanya
-  const tekstur = new Set(); scene.traverse((o) => { for (const m of [].concat(o.material ?? [])) for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture) tekstur.add(v); }); let n = 0; for (const t of tekstur) { renderer.initTexture(t); if (++n % 6 === 0) await lapor(.7 + .2 * n / tekstur.size); }
+  const tekstur = new Set(Object.values(bersama).map((u) => u.value).filter((v) => v?.isTexture)); scene.traverse((o) => { for (const m of [].concat(o.material ?? [])) for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture) tekstur.add(v); }); let n = 0; for (const t of tekstur) { renderer.initTexture(t); if (++n % 6 === 0) await lapor(.7 + .2 * n / tekstur.size); }
   L.segarkan(); L.ikuti(kam.position); pasca.gambar(0); pasca.gambar(0);
   for (const m of nol) m.count = 0; for (const m of rombongan) if (!m.isInstancedMesh) m.geometry.instanceCount = 0; for (const a of terpasang) { a.o.zirah?.(0, w0(a)); pasangSenjata(a, 'laser'); } for (const b of musuh) b.akar.removeFromParent(); buang.forEach((f) => f()); scene.remove(sementara); L.segarkan(); renderer.setRenderTarget(null);
+  // 7. semua sudah ada di kartu grafis: buang gambar sumbernya
+  for (const t of tekstur) lepas(t);
 }

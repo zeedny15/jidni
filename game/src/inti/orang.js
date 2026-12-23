@@ -10,8 +10,17 @@ pemuat.register((q) => { q.textureLoader = new THREE.TextureLoader(q.options.man
 // rambut hitam: pantulan umum dikecilkan supaya helainya tidak tampak abu-abu
 const kusam = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor*=.5; material.specularColorBlended*=.5; material.specularF90*=.25;'); };
 export const ORANG = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
+/** Kulit, rambut, dan kain yang gambarnya persis sama dipakai bersama oleh ketujuh teman, tidak disimpan satu salinan per orang. */
+const samaPersis = new Map();
+async function gabungKembar(g) {
+  const p = g.parser, ganti = new Map(); for (const [t, q] of p.associations) {
+    if (!t.isTexture || q.textures === undefined) continue; const d = p.json.textures[q.textures], sumber = d.extensions?.EXT_texture_webp?.source ?? d.source, b = new Uint8Array(await p.getDependency('bufferView', p.json.images[sumber].bufferView)); let h = 2166136261; for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619);
+    const k = [h >>> 0, b.length, t.colorSpace, t.channel, t.flipY].join(); if (samaPersis.has(k)) ganti.set(t, samaPersis.get(k)); else samaPersis.set(k, t);
+  }
+  g.scene.traverse((o) => { if (o.isMesh) for (const [n, v] of Object.entries(o.material)) if (ganti.has(v)) o.material[n] = ganti.get(v); });
+}
 export async function muatOrang(id, dasar = './orang/') {
-  const g = await pemuat.loadAsync(`${dasar}${id}.glb`), a = g.scene;
+  const g = await pemuat.loadAsync(`${dasar}${id}.glb`), a = g.scene; await gabungKembar(g);
   a.traverse((o) => {
     if (!o.isMesh) return; const m = o.material; o.castShadow = !['lensa', 'mata', 'bingkai'].includes(o.name); o.receiveShadow = true; o.frustumCulled = false;
     if (m.map) m.map.anisotropy = 8; m.envMapIntensity = 1;
