@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/figtree";
+@theme {
+  --font-head: "Outfit Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-ink: #100d0a; --color-coal: #1a1511; --color-bark: #2a221a; --color-cream: #f8eedd; --color-sand: #cdb99b; --color-dune: #9c8a70;
+  --color-amber: #f4a843; --color-sage: #93c47f; --color-coral: #ea7a5e; --color-sky: #7fb6d9;
+}
+@layer base {
+html, body, #root { height: 100%; margin: 0; background: #100d0a; color: var(--color-cream); overflow: hidden; font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; overscroll-behavior: none }
+body { user-select: none; -webkit-user-select: none; touch-action: none }
+h1, h2, h3, .head { font-family: var(--font-head); text-wrap: balance }
+p { text-wrap: pretty }
+button { cursor: pointer; font: inherit; color: inherit }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--color-amber); outline-offset: 2px }
+}
+.scroll { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: #5a4a36 transparent }
+.tnum { font-variant-numeric: tabular-nums }
+.shade { text-shadow: 0 1px 12px rgb(0 0 0 / .55), 0 0 2px rgb(0 0 0 / .4) }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; width: 100%; touch-action: pan-y; cursor: pointer }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--color-amber) var(--p, 50%), #4a3d2e var(--p, 50%)) }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: #4a3d2e }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--color-amber) }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--color-cream); box-shadow: 0 1px 6px rgb(0 0 0 / .5) }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--color-cream) }
+input[type=text], input[type=password], select { user-select: text; -webkit-user-select: text; background: #0d0a08; border: 1px solid #4a3d2e; border-radius: 8px; padding: 9px 12px; font: inherit; color: var(--color-cream) }
+input::placeholder { color: #a08e74 }
+@custom-variant short (@media (max-height: 520px));
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important } }

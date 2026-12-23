@@ -115,6 +115,7 @@ export class Avatar {
     }
     for (const [name, o] of Object.entries(a.meshes)) {
       const mn = (o.material as THREE.Material).name
+      if (['coat', 'blazer'].includes(name)) { const c = o.geometry.attributes.color; if (c) for (let i = 0; i < c.count; i++) { const k = (v: number) => 1 - (1 - v) * 0.28; c.setXYZ(i, k(c.getX(i)), k(c.getY(i)), k(c.getZ(i))) } }
       if (mn === 'cloth') o.material = clothMat('#888', { scale: name === 'sweater' ? 13 : name === 'coat' ? 34 : 26, weave: name === 'sweater' ? 0.7 : 0.32, sheen: name === 'coat' ? 0.25 : 0.7, rough: name === 'tie' ? 0.55 : 0.88, side: ['coat', 'blazer'].includes(name) ? THREE.DoubleSide : THREE.FrontSide })
       else o.material = m[mn] ?? m.plastic
       o.castShadow = !['lashes', 'mouthin', 'tongue', 'upper-teeth', 'lower-teeth', 'eyeballL', 'eyeballR', 'idcard', 'coat_buttons'].includes(name); o.receiveShadow = true

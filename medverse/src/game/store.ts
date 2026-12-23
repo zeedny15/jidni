@@ -15,7 +15,7 @@ export const today = () => { const d = new Date(); return `${d.getFullYear()}-${
 const blank = (): Save => ({ v: 1, started: false, xp: 0, visited: [], talked: [], parts: {}, sims: {}, quiz: {}, cases: {}, osce: 0, soca: 0, cards: [], flags: {}, ach: [], read: [], outfit: 'coat', acc: { steth: true, id: true, watch: true }, pos: [0, 0.06, 66, Math.PI], dist: 0, time: 0, claimed: [], day: { d: today(), c: {}, done: [] }, miss: {} })
 const KEY = 'medverse.save.v1', SKEY = 'medverse.settings.v1'
 const get = <T,>(k: string, d: T): T => { try { const s = localStorage.getItem(k); return s ? { ...d, ...JSON.parse(s) } : d } catch { return d } }
-export const DEF: Settings = { quality: 'auto', sens: 1, invert: false, master: 0.8, music: 0.5, sfx: 0.8, amb: 0.7, voices: false, tod: 17.25, todAuto: false, fps: false, ai: false, aiKey: '', aiModel: 'claude-haiku-5-5', dyn: true }
+export const DEF: Settings = { quality: 'auto', sens: 1, invert: false, master: 0.8, music: 0.5, sfx: 0.8, amb: 0.7, voices: false, tod: 17.25, todAuto: false, fps: false, ai: false, aiKey: '', aiModel: 'claude-opus-5-6', dyn: true }
 export interface Toast { id: number; t: string; s?: string; k: 'xp' | 'ach' | 'quest' | 'info' }
 export interface State {
   load: { f: number; t: string; err?: string }; screen: 'loading' | 'title' | 'play'; page: PageId | null; panel: Panel | null; prompt: string | null; zone: Zone | null; banner: number; toasts: Toast[]; fps: number; scale: number; tod: number; locked: boolean; paused: boolean; sitting: boolean; touch: boolean; set: Settings; save: Save; quality: Quality; fade: boolean
