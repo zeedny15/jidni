@@ -1,1 +1,34 @@
-export default function Exam(_: any) { return null }
+import { useEffect, useRef, useState } from 'react'
+import { OSCE, OSCE_SEC, SOCA, type Part } from '../data/exam'
+import { block } from '../data/blocks'
+import { G } from '../game/game'
+import { examDone } from '../game/progress'
+import { ClinImg } from '../sims/img'
+import { Full } from './Full'
+import { Bar, Btn, Choice, cx, Fb, Multi, Order, shuffle, useOnce } from './kit'
+const mix = (o: string[], a: number) => { const s = shuffle(o); return { s, a: s.indexOf(o[a]) } }
+/** Renders one graded part and reports a score from 0 to 1. */
+function Item({ p, on }: { p: Part; on: (v: number) => void }) {
+  const m = useOnce(() => (p.k === 'one' ? mix(p.o, p.a) : null)), [pick, setPick] = useState<number | null>(null)
+  if (p.k === 'order') return <div><h3 className="mb-3 text-lg font-semibold leading-snug">{p.q}</h3><Order items={p.items} onDone={on} /></div>
+  if (p.k === 'multi') return <div><h3 className="mb-3 text-lg font-semibold leading-snug">{p.q}</h3><Multi items={p.items} onDone={on} /></div>
+  return <div className="space-y-3"><h3 className="text-lg font-semibold leading-snug">{p.q}</h3><Choice opts={m!.s} ans={m!.a} pick={pick} on={(i) => { setPick(i); on(i === m!.a ? 1 : 0) }} />{pick !== null && <Fb ok={pick === m!.a}>{p.e}</Fb>}</div>
+}
+function Report({ k, rows, again }: { k: 'osce' | 'soca'; rows: { t: string; v: number; e?: string }[]; again: () => void }) { const sc = Math.round((rows.reduce((a, b) => a + b.v, 0) / rows.length) * 100); return <Full title={`Hasil ${k.toUpperCase()}`} narrow on={() => G.close()}><div className="flex items-end gap-4"><span className="tnum font-head text-7xl font-semibold tracking-tight">{sc}</span><span className="pb-3 text-lg">{sc >= 70 ? 'Lulus.' : 'Belum lulus, batasnya 70.'}</span></div><div className="mt-6 space-y-4">{rows.map((r) => <div key={r.t}><div className="mb-1 flex justify-between text-[15px]"><span>{r.t}</span><span className="tnum text-sand">{Math.round(r.v * 100)}</span></div><Bar v={r.v} c={r.v >= 0.7 ? 'var(--color-sage)' : 'var(--color-coral)'} />{r.e && <p className="mt-1.5 text-[15px] leading-relaxed text-sand">{r.e}</p>}</div>)}</div><div className="mt-7 flex gap-2"><Btn k="main" on={() => G.close()}>Selesai</Btn><Btn on={again}>Ulangi ujian</Btn></div></Full> }
+function Osce() {
+  const [on, setOn] = useState(false), [i, setI] = useState(0), [j, setJ] = useState(0), [ok, setOk] = useState<number | null>(null), [pts, setPts] = useState<number[]>([]), [res, setRes] = useState<number[]>([]), [left, setLeft] = useState(OSCE_SEC), [out, setOut] = useState(false), S = OSCE[i], end = i >= OSCE.length
+  useEffect(() => { if (!on || end || out) return; const t = setInterval(() => setLeft((x) => { if (x === 31) G.S.ui('bad'); return Math.max(0, x - 1) }), 1000); return () => clearInterval(t) }, [on, i, out, end]); useEffect(() => { if (on && left === 0 && !out) { setOut(true); G.S.ui('bad') } }, [left])
+  const next = () => { const v = S.parts.reduce((a, _, n) => a + (pts[n] ?? 0), 0) / S.parts.length, r = [...res, v]; setRes(r); setPts([]); setJ(0); setOk(null); setOut(false); setLeft(OSCE_SEC); setI(i + 1); if (i + 1 >= OSCE.length) examDone('osce', Math.round((r.reduce((a, b) => a + b, 0) / r.length) * 100)) }
+  if (end) return <Report k="osce" rows={OSCE.map((s, n) => ({ t: `${block(s.block).name}: ${s.t}`, v: res[n] }))} again={() => { setI(0); setRes([]); setPts([]); setLeft(OSCE_SEC); setOn(false) }} />
+  if (!on) return <Full title="OSCE" narrow note="Objective Structured Clinical Examination" on={() => G.close()}><p className="text-lg leading-relaxed">Enam stasiun, satu untuk setiap blok. Setiap stasiun berlangsung {OSCE_SEC / 60} menit. Langkah yang belum dijawab saat waktu habis bernilai nol. Batas lulus 70.</p><ol className="mt-5 space-y-2">{OSCE.map((s, n) => <li key={s.t} className="flex gap-3 text-[15px]"><span className="tnum w-5 text-right font-semibold text-amber">{n + 1}</span>{block(s.block).name}: {s.t}</li>)}</ol><Btn k="main" cls="mt-7" on={() => setOn(true)}>Masuk stasiun pertama</Btn></Full>
+  const last = j + 1 >= S.parts.length
+  return <Full title={S.t} note={`Stasiun ${i + 1} dari ${OSCE.length}, ${block(S.block).name}`} on={() => G.close()} right={<span role="timer" className={cx('tnum font-head text-2xl font-semibold', left <= 30 && 'text-coral')}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>}><Bar v={left} m={OSCE_SEC} c={left <= 30 ? 'var(--color-coral)' : 'var(--color-amber)'} /><div className={cx('mt-5 grid gap-6', S.img ? 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]' : 'max-w-3xl')}><div><p className="text-lg leading-relaxed">{S.brief}</p>{S.img && <div className="mt-4"><ClinImg img={S.img} tall /></div>}</div><div>{out ? <div className="space-y-4"><Fb ok={false}>Waktu habis. {S.parts.length - pts.length} bagian belum terjawab.</Fb><Btn k="main" on={next}>{i + 1 >= OSCE.length ? 'Lihat hasil' : 'Stasiun berikutnya'}</Btn></div> : <><Item key={`${i}-${j}`} p={S.parts[j]} on={(v) => { setOk(v); setPts([...pts, v]) }} />{ok !== null && <Btn k="main" cls="mt-4" on={() => { if (last) next(); else { setJ(j + 1); setOk(null) } }}>{!last ? 'Lanjut' : i + 1 >= OSCE.length ? 'Lihat hasil' : 'Stasiun berikutnya'}</Btn>}</>}</div></div></Full>
+}
+function SocaX() {
+  const pick = () => shuffle(SOCA).slice(0, 2), [L, setL] = useState(pick), [i, setI] = useState(0), [j, setJ] = useState(0), [ok, setOk] = useState<number | null>(null), sum = useRef(0), [res, setRes] = useState<number[]>([]), C = L[i], end = i >= L.length
+  const parts: Part[] = end ? [] : [{ k: 'order', q: 'Susun peta konsep dari penyebab sampai gejala.', items: C.chain }, ...C.q.map((q) => ({ k: 'one' as const, ...q })), { k: 'multi', q: 'Pilih seluruh langkah tata laksana yang tepat.', items: C.plan }]
+  const next = () => { if (j + 1 < parts.length) { setJ(j + 1); setOk(null); return } const r = [...res, sum.current / parts.length]; sum.current = 0; setRes(r); setJ(0); setOk(null); setI(i + 1); if (i + 1 >= L.length) examDone('soca', Math.round((r.reduce((a, b) => a + b, 0) / r.length) * 100)) }
+  if (end) return <Report k="soca" rows={L.map((c, n) => ({ t: c.t, v: res[n], e: c.sum }))} again={() => { setL(pick()); setI(0); setRes([]) }} />
+  return <Full title={C.t} note={`SOCA, kasus ${i + 1} dari ${L.length}. Bagian ${j + 1} dari ${parts.length}`} on={() => G.close()}><Bar v={j + (ok !== null ? 1 : 0)} m={parts.length} /><div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]"><div><p className="text-[14px] text-amber">{block(C.block).name}</p><p className="mt-1 text-lg leading-relaxed">{C.v}</p></div><div><Item key={`${C.t}-${j}`} p={parts[j]} on={(v) => { setOk(v); sum.current += v }} />{ok !== null && <Btn k="main" cls="mt-4" on={next}>{j + 1 < parts.length ? 'Lanjut' : i + 1 >= L.length ? 'Lihat hasil' : 'Kasus berikutnya'}</Btn>}</div></div></Full>
+}
+export default function Exam({ k }: { k: 'osce' | 'soca' }) { return k === 'osce' ? <Osce /> : <SocaX /> }

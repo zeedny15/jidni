@@ -70,6 +70,8 @@ export abstract class Lab {
   setFocus(id: string | null) { this.focus = id; this.refresh() }
   setLayer(id: string, on: boolean) { const l = this.layers.find((q) => q.id === id); if (l) l.on = on; this.refresh() }
   shown(p: Part) { return (this.layers.find((l) => l.id === p.layer)?.on ?? true) && !this.hidden.has(p.id) && !(this.iso && this.focus && p.id !== this.focus) }
+  /** Reachable from the list: its layer is on and the current view contains it. */
+  listed(p: Part) { return (this.layers.find((l) => l.id === p.layer)?.on ?? true) && !this.hidden.has(p.id) }
   refresh() { for (const p of this.parts) { const v = this.shown(p); for (const o of p.objs) o.visible = v } }
   tick(dt: number) {
     this.t += dt; this.exS += (this.ex - this.exS) * (1 - Math.exp(-7 * dt)); const F = this.focus

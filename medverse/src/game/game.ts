@@ -90,7 +90,7 @@ class Game {
   // ---- laboratories: the nearest model is streamed in as the visitor walks up
   private stream() {
     const p = this.E.player.pos; let k: BlockId | null = null, bd = 17; if (Math.abs(p.y - FAC.y) < 2 && this.E.mode === 'play') for (const id in this.I.stages) { const c = this.I.stages[id as BlockId].c, d = Math.hypot(c.x - p.x, c.z - p.z); if (d < bd) { bd = d; k = id as BlockId } } if (k === this.want || st().panel?.k === 'lab') return; this.want = k; if (!k) { this.drop(); return }
-    const id = k; makeLab(id).then(async (l) => { await l.build(); if (this.want !== id) { l.dispose(); return } this.drop(); this.lab = l; this.labId = id; l.g.position.copy(this.I.stages[id].c); l.refresh(); this.E.scene.add(l.g); l.tick(0.01) }).catch((e) => { console.error('lab', id, e); if (this.want === id) this.want = null })
+    const id = k; makeLab(id).then((l) => { if (this.want !== id) { l.dispose(); return } this.drop(); this.lab = l; this.labId = id; l.g.position.copy(this.I.stages[id].c); l.refresh(); this.E.scene.add(l.g); l.tick(0.01) }).catch((e) => { console.error('lab', id, e); if (this.want === id) this.want = null })
   }
   private drop() { this.lab?.dispose(); this.lab = null; this.labId = null }
   private enterLab(id: BlockId) { const E = this.E, L = this.lab; if (!L || this.labId !== id) return; E.rig.setOrbit(this.I.stages[id].c, L.r, L.rMin, L.rMax, L.yaw, L.pitch); this.view(0.15, 0.2); L.sound = this.S; E.player.av.root.visible = false; if (!st().save.parts[id]) check() }
