@@ -95,9 +95,9 @@ async function mulai() {
   const mulaiMain = (id) => { const q = geng.kursi[id]; memilih = false; m.mati = false; geng.pakai(id, p); P.isi = 0; p.pindah(q.x, -q.z, .02, q.h); k.yaw = q.h + Math.PI; k.pitch = -.05; k.mulai = true; $('#pilih').hidden = true; $('#hud').hidden = false; pesan(m.sentuh ? 'Tahan Serang untuk laser mata. Deretan bawah berisi kekuatan.' : 'Klik layar, lalu klik kiri untuk menyerang. Tab mengganti senjata, H membuka daftar kontrol.', 7); };
   if (geng.ada.length) { memilih = true; p.boneka.akar.visible = false; $('#pilih-daftar').innerHTML = TEMAN.filter(([id]) => geng.orang[id]).map(([id, b]) => `<button data-id="${id}"><b>${id}</b><span>${b}</span></button>`).join(''); document.querySelectorAll('#pilih-daftar button').forEach((b) => { b.onpointerenter = b.onfocus = () => { sorot = b.dataset.id; }; b.onpointerleave = b.onblur = () => { sorot = null; }; b.onclick = () => mulaiMain(b.dataset.id); }); $('#pilih').hidden = false; kameraPilih(-1); }
 
-  // resolusi menyesuaikan diri supaya mendekati 60 FPS
-  let rasio = Math.min(devicePixelRatio, 2), W = 1, H = 1; const ukur = () => { W = innerWidth; H = innerHeight; renderer.setPixelRatio(rasio); renderer.setSize(W, H, false); kam.aspect = W / H; kam.updateProjectionMatrix(); }; ukur(); addEventListener('resize', ukur);
-  let lalu = performance.now(), sisa = 0, n = 0, hitung = 0, waktuHitung = 0, lambat = 0, detail = 3, manual = false; const FPS = { nilai: 60 }, S = 1 / 60;
+  // kualitas selalu tertinggi; hanya ketajaman yang boleh turun sedikit (paling banyak seperempat) kalau perangkat kewalahan
+  const TAJAM = Math.min(devicePixelRatio, 2); let rasio = TAJAM, W = 1, H = 1; const ukur = () => { W = innerWidth; H = innerHeight; renderer.setPixelRatio(rasio); renderer.setSize(W, H, false); kam.aspect = W / H; kam.updateProjectionMatrix(); }; ukur(); addEventListener('resize', ukur);
+  let lalu = performance.now(), sisa = 0, n = 0, hitung = 0, waktuHitung = 0, lambat = 0, manual = false; const FPS = { nilai: 60 }, S = 1 / 60;
   const gambar = (dt) => { L.ikuti(p.tampil); D.pohon.waktu.value += dt; bersama.uW.value += dt; D.pohon.perbarui(kam.position); D.rumput.perbarui(dt, kam.position); pasca.gambar(dt, rusak.kejut); };
   const target = $('#target'); let targetB = null;
   // satu langkah permainan sesudah fisika: bidikan, senjata, kekuatan, teman, musuh, lalu misi
@@ -114,7 +114,7 @@ async function mulai() {
     if (!m.mati) { if (m.tekan('Space') && !p.terbang) p.lompat(); if (m.tekan('KeyF')) terbang(); if (m.tekan('KeyL')) alihLabel(); if (m.tekan('KeyH')) bukaBantuan(); if (m.tekan('KeyR')) pulihkan(); if (m.tekan('Tab')) gantiSenjata(1); if (m.tekan('Backquote')) gantiSenjata(-1); for (const q of KUASA) if (m.tekan(q[2])) kuasa.pakai(q[0]); for (let i = 1; i < 8; i++) if (m.tekan('Digit' + i)) ganti('P' + i); } if (m.tekan('KeyM') && !memilih) m.mati ? $('#peta').close() : bukaPeta();
     simulasi(jeda ? 0 : dt); gambar(jeda ? 0 : dt); if (!memilih) hud.perbarui(jeda ? 0 : dt, { misi, k, W, H });
     if (n % 2 === 0) mini.gambar(p.tampil.x, -p.tampil.z, k.yaw, p.hadap, p.terbang ? 150 : 85, memilih ? [] : tandaPeta(false)); label.perbarui(kam, W, H); if (n % 20 === 0) tempat(); if (pesanT > 0 && (pesanT -= dt) <= 0) $('#keadaan').classList.remove('tampil');
-    hitung++; waktuHitung += dt; if (waktuHitung > 1) { FPS.nilai = hitung / waktuHitung; hitung = waktuHitung = 0; if (FPS.nilai < 50 && rasio > .7 && n > 120) { if (++lambat >= 2) { rasio = Math.max(.7, rasio * .85); lambat = 0; ukur(); } } else if (FPS.nilai < 42 && n > 120 && detail > 1) { if (++lambat >= 3) { lambat = 0; detail--; D.pohon.setDetail(detail === 2 ? 42 : 22); } } else lambat = 0; }
+    hitung++; waktuHitung += dt; if (waktuHitung > 1) { FPS.nilai = hitung / waktuHitung; hitung = waktuHitung = 0; if (FPS.nilai < 45 && rasio > TAJAM * .75 && n > 120) { if (++lambat >= 3) { rasio = Math.max(TAJAM * .75, rasio * .9); lambat = 0; ukur(); } } else lambat = 0; }
   }
   renderer.compile(scene, kam); tempat(); $('#hud').hidden = memilih; $('#muat').classList.add('selesai'); if (!memilih) pesan(m.sentuh ? 'Geser layar untuk melihat, lingkaran kiri untuk berjalan.' : 'WASD berjalan, klik kiri laser mata, klik kanan bom, F terbang, M peta.', 6); requestAnimationFrame((t) => { lalu = t; bingkai(t); });
 
