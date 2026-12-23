@@ -46,22 +46,24 @@ export const QUALITY: Record<Quality, QualitySpec> = {
 }
 /** Handheld GPUs are strong but share memory bandwidth, so the costly extras shrink and the budget goes to sharpness. */
 const HAND: Record<Quality, Partial<QualitySpec>> = {
-  ultra: { shadow: 3072, shadowR: 56, ao: 2, shafts: 16, mirror: false, grass: 26000, nearTree: 26, npc: 16, aniso: 16, lamps: 3 },
-  high: { shadow: 2048, shadowR: 48, ao: 1, shafts: 10, mirror: false, grass: 24000, nearTree: 18, npc: 13, aniso: 8, lamps: 2 },
-  medium: { grass: 16000, npc: 11, aniso: 8, hair: 0.7 },
-  low: { shadow: 1536, aniso: 4, hair: 0.5 },
+  ultra: { shadow: 2048, shadowR: 46, ao: 1, shafts: 12, smaa: false, mirror: false, grass: 13000, nearTree: 16, farTree: 190, npc: 11, aniso: 8, lamps: 2, hair: 0.6, cars: 3 },
+  high: { shadow: 2048, shadowR: 38, ao: 1, shafts: 8, smaa: false, mirror: false, grass: 9000, nearTree: 9, farTree: 160, npc: 9, aniso: 8, lamps: 1, hair: 0.42, cars: 3 },
+  medium: { shadow: 1536, shadowR: 32, smaa: false, grass: 6000, nearTree: 6, farTree: 130, npc: 8, aniso: 4, lamps: 1, hair: 0.36, cars: 2 },
+  low: { shadow: 1024, shadowR: 28, nearTree: 4, farTree: 100, npc: 7, aniso: 4, hair: 0.3, cars: 1 },
 }
 export const specOf = (q: Quality, hand: boolean): QualitySpec => (hand ? { ...QUALITY[q], ...HAND[q] } : QUALITY[q])
 export class Post {
   composer!: EffectComposer; grade!: GradeEffect; private shafts: ShaftEffect | null = null; dof: DepthOfFieldEffect | null = null; private dofPass: EffectPass | null = null; ao: any = null
   constructor(private r: THREE.WebGLRenderer, private s: THREE.Scene, private c: THREE.PerspectiveCamera) {}
-  build(q: QualitySpec) {
+  build(q: QualitySpec, hand = false) {
     this.composer?.dispose(); const { r, s, c } = this, sz = r.getSize(new THREE.Vector2()); const cp = (this.composer = new EffectComposer(r, { frameBufferType: THREE.HalfFloatType, multisampling: 0 })); cp.addPass(new RenderPass(s, c)); this.shafts = null; this.dof = null; this.dofPass = null; this.ao = null
-    if (q.ao) { const ao = new N8AOPostPass(s, c, sz.x, sz.y); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 0.8; ao.configuration.intensity = 2.4; ao.configuration.color = new THREE.Color(0.05, 0.03, 0.03); ao.configuration.halfRes = true; ao.configuration.depthAwareUpsampling = true; ao.configuration.gammaCorrection = false; ao.setQualityMode(q.ao > 2 ? 'Medium' : q.ao > 1 ? 'Low' : 'Performance'); cp.addPass(ao); this.ao = ao }
+    if (q.ao) { const ao = new N8AOPostPass(s, c, sz.x, sz.y); ao.configuration.aoRadius = 1.6; ao.configuration.distanceFalloff = 0.8; ao.configuration.intensity = 2.4; ao.configuration.color = new THREE.Color(0.05, 0.03, 0.03); ao.configuration.halfRes = true; ao.configuration.depthAwareUpsampling = true; ao.configuration.gammaCorrection = false; if (hand) ao.configuration.transparencyAware = false; ao.setQualityMode(q.ao > 2 ? 'Medium' : q.ao > 1 ? 'Low' : 'Performance'); cp.addPass(ao); this.ao = ao }
     if (q.dof) { this.dof = new DepthOfFieldEffect(c, { worldFocusDistance: 2, worldFocusRange: 2.4, bokehScale: 2.6, resolutionScale: 0.5 } as any); this.dofPass = new EffectPass(c, this.dof); this.dofPass.enabled = false; cp.addPass(this.dofPass) }
-    const fx: Effect[] = []; if (q.shafts) fx.push((this.shafts = new ShaftEffect(q.shafts))); if (q.bloom) fx.push(new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.5, luminanceSmoothing: 0.5, intensity: 0.42, radius: 0.72, levels: 6 }))
+    const fx: Effect[] = []; if (q.shafts) fx.push((this.shafts = new ShaftEffect(q.shafts))); if (q.bloom) fx.push(new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.5, luminanceSmoothing: 0.5, intensity: 0.42, radius: 0.72, levels: hand ? 5 : 6 }))
     this.grade = new GradeEffect(); fx.push(this.grade); fx.push(new VignetteEffect({ offset: 0.28, darkness: 0.42 })); cp.addPass(new EffectPass(c, ...fx)); cp.addPass(new EffectPass(c, q.smaa ? new SMAAEffect({ preset: SMAAPreset.MEDIUM }) : new FXAAEffect())); cp.addPass(new SharpPass(0.13))
   }
+  /** Contact shading can be traded for sharpness on devices that cannot afford both. */
+  shade(on: boolean) { if (this.ao) this.ao.enabled = on }
   focus(on: boolean, dist = 2) { if (!this.dofPass) return; this.dofPass.enabled = on; if (on && this.dof) (this.dof as any).cocMaterial.focusDistance = (this.dof as any).cocMaterial.worldFocusDistance = dist }
   sun(dir: THREE.Vector3, tint: THREE.Color, k: number) { if (!this.shafts) return; const u = this.shafts.uniforms, v = _v.copy(dir).multiplyScalar(500).add(this.c.position).project(this.c), f = _v2.set(0, 0, -1).applyQuaternion(this.c.quaternion).dot(dir); (u.get('sunUv')!.value as THREE.Vector2).set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5); u.get('k')!.value = f > 0 ? k * THREE.MathUtils.smoothstep(f, 0.25, 0.7) : 0; (u.get('tint')!.value as THREE.Color).copy(tint) }
   set(n: 'fade' | 'flash' | 'exposureK' | 'sat', v: number) { this.grade.uniforms.get(n)!.value = v }

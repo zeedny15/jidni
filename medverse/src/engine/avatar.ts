@@ -139,6 +139,8 @@ export class Avatar {
   static thrift = false
   private hairMesh: THREE.Mesh | null = null; private hairHi: THREE.BufferGeometry | null = null; private hairLo: THREE.BufferGeometry | null = null
   private bodyMesh: THREE.Mesh | null = null; private bodyHi: THREE.BufferGeometry | null = null; private bodyLo: THREE.BufferGeometry | null = null
+  /** Fetch the remaining character types one at a time while nothing is happening, so nobody is unpacked mid-walk. */
+  static async preload(tex: (t: THREE.Texture) => void) { for (const k of Object.keys(npcInfo) as NpcKind[]) { if (protos.has(k)) continue; protos.set(k, proto(k)); const P = await protos.get(k)!; const m = (P.head as THREE.MeshStandardMaterial).map; if (m) tex(m); await new Promise((r) => setTimeout(r, 250)) } }
   static async npc(k: NpcKind, look: Look = {}) {
     if (!protos.has(k)) protos.set(k, proto(k)); const P = await protos.get(k)!, a = new Avatar(); a.C = (npcInfo as any)[k].clips; a.bind(skClone(P.scene), P.clips)
     const top = look.top ?? '#5c6b7a', pal = [SKIN[k], top, look.bottom ?? '#2b2e35', look.coat ?? '#eeece6', look.shoe ?? '#cfcac0', look.sole ?? '#e9e5dc', look.accent ?? '#7c2a34', '#1a1c20']
@@ -166,7 +168,8 @@ export class Avatar {
     for (const [n, m] of Object.entries(this.meshes)) { m.visible = on.has(n); const c = d.colors[n]; if (c) ((m.material as THREE.MeshStandardMaterial).color as THREE.Color).set(c) }
     if (this.meshes.shoe_lace) this.meshes.shoe_lace.visible = o !== 'formal'
   }
-  hairQuality(f: number) { for (const [m, k] of [[this.hairTop, 48], [this.hairSide, 18]] as const) if (m) { m.castShadow = !Avatar.thrift; const n = m.geometry.index!.count, s = Math.floor((n / k) * f) * k; m.geometry.setDrawRange(0, s) } }
+  /** Share of the strands that is drawn. The shadow only needs the silhouette, so it uses far fewer. */
+  hairQuality(f: number) { for (const [m, k] of [[this.hairTop, 48], [this.hairSide, 18]] as const) if (m) { const g = m.geometry, n = g.index!.count, part = (q: number) => Math.floor((n / k) * q) * k, full = part(f), lite = part(Math.min(f, 0.14)); g.setDrawRange(0, full); m.castShadow = true; m.onBeforeShadow = () => { g.setDrawRange(0, lite) }; m.onAfterShadow = () => { g.setDrawRange(0, full) } } }
   morph(n: string, v: number) { for (const m of this.morphMeshes) { const i = m.morphTargetDictionary![n]; if (i !== undefined) m.morphTargetInfluences![i] = v } }
   headPos(out: THREE.Vector3) { return out.setFromMatrixPosition(this.bones.Head.matrixWorld).add(v0.set(0, 0.09, 0)) }
 

@@ -3,7 +3,7 @@ import { Engine, type Interactable } from '../engine/Engine'
 import { Birds, Life, Traffic, type Npc } from '../engine/Life'
 import { Sound } from '../engine/Sound'
 import { QUALITY, specOf, type Quality } from '../engine/Post'
-import { OUTFITS, type Outfit } from '../engine/avatar'
+import { Avatar, OUTFITS, type Outfit } from '../engine/avatar'
 import { buildScreens, tickScreens } from '../engine/world/screens'
 import { buildInteriors, type InteriorOut } from '../engine/world/Interiors'
 import { FAC, HOS } from '../engine/world/Campus'
@@ -15,6 +15,7 @@ import { CARDS } from '../data/missions'
 import type { Lab, Part } from '../lab/core'
 import { makeLab } from '../lab'
 import { persist, useGame, type PageId, type Panel } from './store'
+import { camSide } from '../ui/screen'
 import { check, current, flag, setProgressSound, takeCard, tick, seePart } from './progress'
 const st = () => useGame.getState(), v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 export const ITEMS: Record<string, { p: [number, number, number]; name: string; note: string }> = { book: { p: [-81.6, 1.22, 4.6], name: 'Buku fisiologi milik Sinta', note: 'Ada catatan pinggir di hampir setiap halaman.' }, coffee: { p: [-37.5, 1.2, 50.5], name: 'Kopi panas untuk Ners Fajar', note: 'Kopi susu, tanpa gula.' }, steth: { p: [6.7, 0.62, 17.6], name: 'Stetoskop dr. Yudha', note: 'Ada inisial YM di tangkainya.' } }
@@ -27,11 +28,11 @@ class Game {
     if (this.booted) return; this.booted = true; const up = st().up, prog = (f: number, t: string) => up({ load: { f, t } })
     try {
       const q: Quality = this.pickQ(); const E = (this.E = new Engine(canvas)); E.renderer.localClippingEnabled = true; const wait = () => new Promise<void>((r) => setTimeout(r, 0)); await E.load(q, (f, t) => prog(f * 1.05, t)); prog(0.64, 'Menyalakan monitor rumah sakit'); await wait(); buildScreens(); prog(0.70, 'Membuka fakultas dan rumah sakit'); await wait(); this.I = buildInteriors(E); E.updaters.push({ update: tickScreens })
-      const L = (this.L = new Life(E, this.I.doors)); for (const r of castRoles(E, this.I)) L.add(r); L.init(); const T = new Traffic(E, E.spec.cars); E.updaters.push(L, T, new Birds(E)); E.finish(q); L.max = E.spec.npc; E.res = st().set.res; E.onSize = () => this.margins(); this.margins(); T.honk = (p) => this.S.honk(p, E.cam)
+      const L = (this.L = new Life(E, this.I.doors)); for (const r of castRoles(E, this.I)) L.add(r); L.init(); const T = new Traffic(E, E.spec.cars); E.updaters.push(L, T, new Birds(E)); E.finish(q); L.max = E.spec.npc; E.res = st().set.res; E.onSize = () => this.margins(); this.margins(); addEventListener('orientationchange', () => setTimeout(() => this.margins(), 80)); T.honk = (p) => this.S.honk(p, E.cam)
       this.I.doors.onMove = (p, o) => this.S.door(p, E.cam, o); this.I.lift.onChime = (k) => { const d = E.player.pos.distanceTo(v3(this.I.lift.x, this.I.lift.y, this.I.lift.z)); if (d < 9) this.S.lift(k) }; setProgressSound((k) => this.S.ui(k))
-      this.wire(); const s = st().save; this.outfit(s.outfit, true); this.acc(); E.player.teleport(...s.pos); prog(0.84, 'Memanggil warga kampus'); this.titleCam(); E.step(1 / 30); await L.warm(7); prog(0.97, 'Hampir siap'); E.setTod(st().set.tod, true); E.todAuto = false; await wait(); E.step(1 / 60); E.draw(1 / 60); await wait()
+      this.wire(); const s = st().save; this.outfit(s.outfit, true); this.acc(); E.player.teleport(...s.pos); prog(0.80, 'Memanggil warga kampus'); this.titleCam(); E.step(1 / 30); await L.warm(7); prog(0.86, 'Menyiapkan semua ruangan'); await wait(); if (!location.search.includes('lite')) await E.prime((f) => prog(0.86 + f * 0.11, 'Menyiapkan semua ruangan')); prog(0.97, 'Hampir siap'); E.setTod(st().set.tod, true); E.todAuto = false; await wait(); E.step(1 / 60); E.draw(1 / 60); await wait()
       let qn: Quality = q; if (!location.search.includes('test')) for (const next of ['medium', 'low'] as Quality[]) { if (await E.calibrate()) break; if (st().set.quality !== 'auto' || qn === 'low' || (next === 'medium' && qn === 'medium')) continue; qn = next; E.setQuality(qn); L.max = E.spec.npc; await wait() }
-      this.autoQ = st().set.quality === 'auto' ? qn : null; E.onFrame = (dt) => this.frame(dt); this.applySet(); E.start(); up({ load: { f: 1, t: 'Siap' }, screen: 'title', quality: qn })
+      this.autoQ = st().set.quality === 'auto' ? qn : null; E.onFrame = (dt) => this.frame(dt); this.applySet(); E.start(); up({ load: { f: 1, t: 'Siap' }, screen: 'title', quality: qn }); setTimeout(() => void Avatar.preload((t) => E.renderer.initTexture(t)), 1200)
     } catch (e) { console.error(e); up({ load: { f: 0, t: '', err: /webgl/i.test(String(e)) ? 'Browser ini tidak bisa membuka WebGL 2. Aktifkan akselerasi perangkat keras, atau coba Chrome, Edge, atau Safari terbaru.' : 'Aset game gagal dimuat. Periksa koneksi, lalu muat ulang halaman.' } }) }
   }
   private autoQ: Quality | null = null
@@ -65,11 +66,17 @@ class Game {
   }
   private keep() { const P = this.E.player; if (this.E.mode !== 'play') return; const s = this.seat; st().mut((q) => { q.pos = s ? [s.bx, P.pos.y, s.bz, s.yaw] : [P.pos.x, P.pos.y, P.pos.z, P.yaw] }); persist() }
   open(p: PageId | null) { const E = this.E; if (p) { this.S.ui('open'); this.keep(); E.input.unlock(); E.input.clear(); if (st().screen === 'play') E.busy = true; st().up({ page: p }); if (p === 'character') this.wardrobe(true); else if (st().screen === 'play') setTimeout(() => { if (st().page && st().page !== 'character') E.paused = true }, 350) } else { E.paused = false; const was = st().page; st().up({ page: null }); if (was === 'character') this.wardrobe(false); if (st().screen === 'play' && !st().panel) { E.busy = false; E.input.lock() } } }
-  private wardrobe(on: boolean) { const E = this.E; E.paused = false; if (on) { const P = E.player, c = v3(P.pos.x, P.pos.y + 0.98, P.pos.z); E.busy = st().screen === 'play'; E.rig.setOrbit(c, 3.0, 0.9, 4.2, P.yaw + 0.25, 0.05); this.view(this.side ? 0.2 : 0.16, 0.22) } else { this.view(0, 0); if (st().screen === 'play') E.rig.play(E.player.yaw + Math.PI); else this.titleCam() } }
+  private wardrobe(on: boolean) { const E = this.E; E.paused = false; if (on) { const P = E.player, c = v3(P.pos.x, P.pos.y + 0.98, P.pos.z); E.busy = st().screen === 'play'; E.rig.setOrbit(c, 3.0, 0.9, 4.2, P.yaw + 0.25, 0.05); this.view(this.beside(0.16), 0.22) } else { this.view(0, 0); if (st().screen === 'play') E.rig.play(E.player.yaw + Math.PI); else this.titleCam() } }
   /** Phone held sideways: panels sit beside the subject and nothing is drawn near the camera cut-out. */
   get side() { return this.E.W > this.E.H && this.E.H <= 520 }
+  /** How far to slide the picture so the subject stands in the middle of the free space left of a side panel (same width as in ui/Full). */
+  private beside(k: number, pw = 368) { if (!this.side) return k; const c = getComputedStyle(document.documentElement), W = this.E.W, px = Math.min(st().set.edge * 61, W * 0.215), right = this.E.input.touch ? px : 20, left = W - right - Math.min(pw, W * 0.44), cam = this.E.input.touch && c.getPropertyValue('--cl') !== '14px' ? 58 : 0; return 0.5 - (cam + left) / 2 / W }
   /** Handhelds report about 61 CSS pixels per physical centimetre; the player's margin is given in centimetres. */
-  margins() { const E = this.E, px = this.side && E.input.touch ? Math.min(st().set.edge * 61, E.W * 0.215) : 0; document.documentElement.style.setProperty('--edge', px.toFixed(0) + 'px') }
+  margins() {
+    const E = this.E, on = this.side && E.input.touch, px = on ? Math.min(st().set.edge * 61, E.W * 0.215) : 0, R = document.documentElement.style, c = on ? camSide() : null; R.setProperty('--edge', px.toFixed(0) + 'px')
+    // iOS reports the same inset on both sides; only the side with the camera has to stay empty
+    for (const [k, free] of [['--cl', c === 'r'], ['--cr', c === 'l']] as const) if (free) R.setProperty(k, '14px'); else R.removeProperty(k)
+  }
   /** Slide the picture so a side or bottom sheet does not cover the subject. Fractions of the viewport. */
   view(x: number, y: number) { this.shift = this.E.W < 640 ? [0, y || (x ? 0.2 : 0)] : [x, 0] }
   panel(p: Panel) {
@@ -88,7 +95,7 @@ class Game {
   private met(n: Npc) { if (!st().save.talked.includes(n.r.id)) st().mut((s) => { s.talked.push(n.r.id) }); tick('talk'); check() }
   private frameNpc(n: Npc, bed: boolean) {
     const E = this.E; if (n.av) { n.update(0.016, 2, E, 1); n.av.root.updateMatrixWorld(true) } else void n.load().then(() => { if (this.talk === n && st().panel) this.frameNpc(n, bed) }); const h = n.av ? n.av.headPos(v3()) : n.pos.clone().setY(n.pos.y + 1.6), P = E.player.pos, a0 = Math.atan2(P.x - h.x, P.z - h.z); let best = { d: 0, a: a0 }; const len = bed ? 1.75 : 1.5; for (const o of (bed ? [0.42, -0.42, 0.75, -0.75, 0.1, 1.2, -1.2, 1.9, -1.9] : [0.62, -0.62, 0.9, -0.9, 0.35, 1.2, -1.2, 1.9, -1.9])) { const a = a0 + o, dir = v3(Math.sin(a), bed ? 0.36 : 0.02, Math.cos(a)).normalize(), d = E.ph.sweep(h.clone().addScaledVector(dir, 0.3), dir, len, 0.15); if (d > best.d + 0.12) best = { d, a }; if (d > len - 0.05) break }
-    const d = Math.max(0.75, best.d + 0.2), y = bed ? 0.36 : 0.02, c = h.clone().add(v3(Math.sin(best.a) * d, y * d, Math.cos(best.a) * d)); E.rig.setFixed(c, h.clone().add(v3(0, bed ? -0.12 : -0.13, 0)), bed ? 40 : 34, 0.9); this.view(this.side ? (bed ? 0.2 : 0.26) : bed ? 0.23 : 0, bed ? 0.24 : 0.12)
+    const d = Math.max(0.75, best.d + 0.2), y = bed ? 0.36 : 0.02, c = h.clone().add(v3(Math.sin(best.a) * d, y * d, Math.cos(best.a) * d)); E.rig.setFixed(c, h.clone().add(v3(0, bed ? -0.12 : -0.13, 0)), bed ? 40 : 34, 0.9); this.view(this.side ? (bed ? this.beside(0) : 0.3) : bed ? 0.23 : 0, bed ? 0.24 : 0.12)
     // over-the-shoulder only when the shoulder stays clear of the face
     const u = h.clone().sub(c).normalize(), w = v3(P.x - c.x, 0, P.z - c.z), m = w.length(); E.hero = !bed && m > 0.7 && w.normalize().dot(v3(u.x, 0, u.z).normalize()) < 0.8
   }
@@ -101,7 +108,7 @@ class Game {
     const id = k; makeLab(id).then((l) => { if (this.want !== id) { l.dispose(); return } this.drop(); this.lab = l; this.labId = id; l.g.position.copy(this.I.stages[id].c); l.refresh(); this.E.scene.add(l.g); l.tick(0.01); const q = st().panel; if (q?.k === 'lab' && q.id === id) this.enterLab(id) }).catch((e) => { console.error('lab', id, e); if (this.want === id) this.want = null })
   }
   private drop() { this.lab?.dispose(); this.lab = null; this.labId = null }
-  private enterLab(id: BlockId) { const E = this.E, L = this.lab; if (!L || this.labId !== id) return; this.labView(); this.view(this.side ? 0.2 : 0.15, 0.2); L.sound = this.S; E.hero = false; if (!st().save.parts[id]) check() }
+  private enterLab(id: BlockId) { const E = this.E, L = this.lab; if (!L || this.labId !== id) return; this.labView(); this.view(this.beside(0.15, 264), 0.2); L.sound = this.S; E.hero = false; if (!st().save.parts[id]) check() }
   labView() { const L = this.lab; if (!L || !this.labId) return; const k = Math.max(1, Math.min(1.75, 1.15 / Math.max(0.3, this.E.W / this.E.H))); this.E.rig.setOrbit(this.I.stages[this.labId].c, L.r * k, L.rMin, L.rMax * k, L.yaw, L.pitch) }
   focus(id: string | null) { const L = this.lab; if (!L) return; L.setFocus(id); if (id && this.labId) { seePart(this.labId, id); const p = L.parts.find((x) => x.id === id); if (p) { const a = L.anchor(p, v3()); this.E.rig.orbit.c.lerp(a, 0.65) } } else if (this.labId) this.E.rig.orbit.c.copy(this.I.stages[this.labId].c) }
   private ray = new THREE.Raycaster()
@@ -126,7 +133,7 @@ class Game {
   private aim(dt: number) {
     const m = this.mark, E = this.E, s = st(); m.on = false; if (s.screen !== 'play' || s.panel || s.page) return; const c = current(s.save, this.pin), w = c && this.where(c.o.to); if (!w) return; const P = E.player.pos; let t = w.p; m.note = ''; const inH = (q: THREE.Vector3) => q.x > HOS.x0 && q.x < HOS.x1 && q.z > HOS.z0 && q.z < HOS.z1, fl = (y: number) => Math.max(0, Math.min(2, Math.round((y - HOS.y - 0.4) / HOS.h)))
     if (inH(t)) { const f = fl(t.y - 1.4), g = inH(P) ? fl(P.y) : 0; if (f !== g || !inH(P)) { if (inH(P)) { t = v3(this.I.lift.x - 1, FLOOR[g] + 1.9, this.I.lift.z); m.note = `Lantai ${f + 1}` } else if (f > 0) m.note = `Lantai ${f + 1}` } }
-    m.d = Math.hypot(t.x - P.x, t.z - P.z); if (m.d < 2.2 && !m.note) return; const v = t.clone().project(E.cam), W = this.E.W, H = this.E.H, back = v.z > 1; let x = (v.x + 1) * 0.5, y = (1 - v.y) * 0.5; if (back) { x = 1 - x; y = 1.2 } const mx = (46 + (this.side && E.input.touch ? Math.min(st().set.edge * 61, W * 0.215) - 20 : 0)) / W, my = 0.14; m.edge = back || x < mx || x > 1 - mx || y < my || y > 0.8; m.ang = Math.atan2(y - 0.5, x - 0.5); m.x = Math.min(1 - mx, Math.max(mx, x)) * W; m.y = Math.min(0.8, Math.max(my, y)) * H; m.on = true; void dt
+    m.d = Math.hypot(t.x - P.x, t.z - P.z); if (m.d < 2.2 && !m.note) return; const v = t.clone().project(E.cam), W = this.E.W, H = this.E.H, back = v.z > 1; let x = (v.x + 1) * 0.5, y = (1 - v.y) * 0.5; if (back) { x = 1 - x; y = 1.2 } const side = this.side && E.input.touch, mx = side ? Math.max(0.235, (st().set.edge * 61 + 20) / W) : 46 / W, my = side ? 0.34 : 0.14, By = side ? 0.7 : 0.8; m.edge = back || x < mx || x > 1 - mx || y < my || y > By; m.ang = Math.atan2(y - 0.5, x - 0.5); m.x = Math.min(1 - mx, Math.max(mx, x)) * W; m.y = Math.min(By, Math.max(my, y)) * H; m.on = true; void dt
   }
   private frame(dt: number) {
     const E = this.E, s = st(), P = E.player, W = this.E.W, H = this.E.H; const k = 1 - Math.exp(-5 * dt); this.shiftNow[0] += (this.shift[0] - this.shiftNow[0]) * k; this.shiftNow[1] += (this.shift[1] - this.shiftNow[1]) * k; if (Math.abs(this.shiftNow[0]) + Math.abs(this.shiftNow[1]) > 0.002) E.cam.setViewOffset(W, H, this.shiftNow[0] * W, this.shiftNow[1] * H, W, H); else if (E.cam.view?.enabled) E.cam.clearViewOffset()

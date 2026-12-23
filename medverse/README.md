@@ -27,7 +27,9 @@ MEDVERSE adalah alat belajar, bukan panduan tindakan medis untuk pasien sungguha
 | E | Interaksi |
 | Tab, M, P, Esc | Tas, peta, mode foto, jeda |
 
-Di HP dan tablet tersedia joystick yang mengikuti ibu jari, geser untuk kamera, cubit untuk zoom, serta tombol lari, lompat, dan interaksi. Saat HP mendatar, tampilan berjarak 3 cm dari tepi supaya tidak tertutup kamera. Jarak ini bisa diubah di Settings.
+Di HP dan tablet tersedia joystick, geser untuk kamera, cubit untuk zoom, serta tombol lari, lompat, dan interaksi. Saat HP mendatar, joystick dan tombol menempel di ujung layar, sisi yang memuat kamera dibiarkan kosong, dan hanya teks yang berjarak 3 cm dari tepi. Jarak teks bisa diubah di Settings.
+
+Untuk layar penuh di iPhone, buka link game di Safari, lalu Bagikan, Tambah ke Layar Utama. Ikon yang dibuat dari versi pertama menyisakan pita hitam di atas layar, jadi hapus dulu dan tambahkan ulang. Progres yang tersimpan di ikon lama ikut terhapus.
 
 Untuk layar penuh di iPhone: buka tautan di Safari, ketuk Bagikan, lalu Tambah ke Layar Utama. Ikon yang ditambahkan sebelum 23 Desember 2026 perlu dihapus dan ditambahkan ulang.
 

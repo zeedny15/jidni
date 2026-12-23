@@ -17,7 +17,7 @@ export interface Role {
   talk?: string; pri?: number; hidden?: () => boolean
 }
 export class Npc {
-  idx = (Math.random() * 60) | 0; av: Avatar | null = null; pos: THREE.Vector3; yaw: number; speed = 0; private wp = 0; private acc = 0; private gT = 0; active = false; loading = false; inside = false; talkTo = false; talking = false; blanket: THREE.Mesh | null = null; d = 1e9; private wait = 0; pause = 0; col: Box; lod = -1; react: Gesture | null = null; mood: number | null = null; private head = new THREE.Vector3()
+  idx = (Math.random() * 60) | 0; av: Avatar | null = null; pos: THREE.Vector3; yaw: number; speed = 0; private wp = 0; private acc = 0; private gT = 0; active = false; loading = false; inside = false; blocks = false; talkTo = false; talking = false; blanket: THREE.Mesh | null = null; d = 1e9; private wait = 0; pause = 0; col: Box; lod = -1; react: Gesture | null = null; mood: number | null = null; private head = new THREE.Vector3()
   constructor(public r: Role, private e: Engine) { this.pos = new THREE.Vector3(...r.pos); this.yaw = r.yaw; this.col = { x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, y1: 0, cam: false, on: () => this.active && !!this.av } }
   async load() {
     if (this.av || this.loading) return; this.loading = true; const a = await this.e.npc(this.r.kind, this.r.look ?? {}); this.av = a; this.loading = false; a.root.visible = false; this.e.scene.add(a.root)
@@ -68,10 +68,15 @@ export class Life implements Updatable {
   /** Load everyone around the player before the curtain goes up. */
   async warm(n = 6) { const p = this.e.player.pos, l = this.all.slice().sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p)).slice(0, n); for (const x of l) x.inside = this.zoneIn(x); await Promise.all(l.map((x) => x.load())); this.pick() }
   private zoneIn(n: Npc) { return this.e.zones.some((z) => z.indoor > 0.5 && n.pos.x > z.x0 && n.pos.x < z.x1 && n.pos.z > z.z0 && n.pos.z < z.z1 && n.pos.y > z.y0 - 0.5 && n.pos.y < z.y1) }
+  /** Someone standing between the camera and the hero is hidden, so the view never fills with the back of a head. */
+  private blocked(n: Npc, c: THREE.Vector3, p: THREE.Vector3) {
+    if (Math.abs(n.pos.y - p.y) > 1.2) return false; const dx = p.x - c.x, dz = p.z - c.z, l2 = dx * dx + dz * dz; if (l2 < 0.01) return false; const l = Math.sqrt(l2), ax = n.pos.x - c.x, az = n.pos.z - c.z, t = (ax * dx + az * dz) / l, s = Math.abs(ax * dz - az * dx) / l, w = n.blocks ? 0.62 : 0.48
+    return (t > -0.35 && t < l - 0.45 && s < w) || ax * ax + az * az < (n.blocks ? 0.8 : 0.6)
+  }
   init() { for (const n of this.all) n.inside = this.zoneIn(n) }
   update(dt: number) {
     const E = this.e; (E as any).tick++; if ((this.t -= dt) < 0) { this.t = 0.45; this.pick() } this.fr.setFromProjectionMatrix(this.m.multiplyMatrices(E.cam.projectionMatrix, E.cam.matrixWorldInverse)); const c = E.cam.position
-    for (const n of this.list) { if (!n.av || !n.active) continue; const d = n.pos.distanceTo(c); this.sp.center.copy(n.pos).y += 0.9; const vis = d < 2.5 || this.fr.intersectsSphere(this.sp); n.av.root.visible = vis; n.update(dt, d, E, vis ? (d < 14 ? 1 : d < 30 ? 2 : 3) : 6) }
+    for (const n of this.list) { if (!n.av || !n.active) continue; const d = n.pos.distanceTo(c); this.sp.center.copy(n.pos).y += 0.9; const vis = d < 2.5 || this.fr.intersectsSphere(this.sp); n.blocks = E.rig.mode === 'play' && E.mode === 'play' && !E.busy && this.blocked(n, c, E.player.pos); n.av.root.visible = vis && !n.blocks; n.update(dt, d, E, vis ? (d < 14 ? 1 : d < 30 ? 2 : 3) : 6) }
   }
 }
 
