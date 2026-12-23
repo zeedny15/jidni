@@ -10,6 +10,8 @@ export class Player {
   auto: { to: THREE.Vector3; yaw?: number; done?: () => void; t: number } | null = null
   constructor(public av: Avatar, private ph: Physics) { av.setGround((x, z, y) => ph.ground(x, z, y)); this.sync() }
   teleport(x: number, y: number, z: number, yaw: number) { this.pos.set(x, y, z); this.yaw = yaw; this.vel.set(0, 0, 0); this.vy = 0; this.auto = null; this.smoothY = y; this.av.sit = 0; this.sync(); this.av.resetSprings() }
+  /** Stick to a moving platform. */
+  ride(y: number) { if (!this.grounded) return; this.pos.y = this.smoothY = y; this.sync() }
   private sync() { this.av.root.position.set(this.pos.x, this.smoothY || this.pos.y, this.pos.z); this.av.root.rotation.y = this.yaw }
   walkTo(x: number, z: number, yaw?: number) { return new Promise<void>((res) => { this.auto = { to: new THREE.Vector3(x, this.pos.y, z), yaw, done: res, t: 0 } }) }
   update(dt: number, input: Input, camYaw: number) {

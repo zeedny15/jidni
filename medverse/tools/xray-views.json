@@ -1,0 +1,270 @@
+{
+"out": "public/assets/xr/",
+"shots": {
+"chest": {
+"bone": "^b_(cervical|thoracic|ribs|costal|sternum|clavicle|scapula|humerus|lumbar)",
+"bm": 9,
+"bs": 0.014,
+"soft": "^m_",
+"sm": 2.2,
+"heart": 1,
+"c": [
+0,
+1.25,
+0.05
+],
+"d": [
+0,
+0,
+1
+],
+"r": 0.235,
+"w": 640,
+"h": 640,
+"g": 1.1
+},
+"chest_big": {
+"bone": "^b_(cervical|thoracic|ribs|costal|sternum|clavicle|scapula|humerus|lumbar)",
+"bm": 9,
+"bs": 0.014,
+"soft": "^m_",
+"sm": 2.2,
+"heart": 1,
+"c": [
+0,
+1.25,
+0.05
+],
+"d": [
+0,
+0,
+1
+],
+"r": 0.235,
+"w": 640,
+"h": 640,
+"g": 1.1,
+"def": "({h_wall:def('h_wall',v=>{v.x=.012+(v.x-.012)*1.62;v.y=1.255+(v.y-1.255)*1.2;v.z=.075+(v.z-.075)*1.2})})"
+},
+"wrist": {
+"bone": "^b_(handR|radiusR|ulnaR)",
+"soft": "^m_(flexors|extensors)",
+"sm": 5,
+"bs": 0.05,
+"bm": 20,
+"c": [
+-0.262,
+0.8,
+0.14
+],
+"r": 0.115,
+"w": 480,
+"h": 600,
+"d": [
+0.2,
+0,
+1
+]
+},
+"colles": {
+"bone": "^b_(handR|radiusR|ulnaR)",
+"soft": "^m_(flexors|extensors)",
+"sm": 5,
+"bs": 0.05,
+"bm": 20,
+"c": [
+-0.262,
+0.8,
+0.14
+],
+"r": 0.115,
+"w": 480,
+"h": 600,
+"d": [
+0.2,
+0,
+1
+],
+"def": "({b_radiusR:def('b_radiusR',v=>{const y0=.846+(v.x+.25)*.25,k=THREE.MathUtils.smoothstep(y0-v.y,-.001,.0025);if(k>0){const q=-.42*k,dy=v.y-.846,dz=v.z-.108;v.y=.846+dy*Math.cos(q)-dz*Math.sin(q)+.004*k;v.z=.108+dy*Math.sin(-q)*-1+dz*Math.cos(q)-.006*k;v.x-=.004*k}}),b_handR:def('b_handR',v=>{const y0=.846+(v.x+.25)*.25,k=THREE.MathUtils.smoothstep(1,0,.5);if(k>0){const q=-.42*k,dy=v.y-.846,dz=v.z-.108;v.y=.846+dy*Math.cos(q)-dz*Math.sin(q)+.004*k;v.z=.108+dy*Math.sin(-q)*-1+dz*Math.cos(q)-.006*k;v.x-=.004*k}})})"
+},
+"colles_lat": {
+"bone": "^b_(handR|radiusR|ulnaR)",
+"soft": "^m_(flexors|extensors)",
+"sm": 5,
+"bs": 0.05,
+"bm": 20,
+"c": [
+-0.262,
+0.8,
+0.14
+],
+"r": 0.115,
+"w": 480,
+"h": 600,
+"d": [
+1,
+0,
+0.2
+],
+"def": "({b_radiusR:def('b_radiusR',v=>{const y0=.846+(v.x+.25)*.25,k=THREE.MathUtils.smoothstep(y0-v.y,-.001,.0025);if(k>0){const q=-.42*k,dy=v.y-.846,dz=v.z-.108;v.y=.846+dy*Math.cos(q)-dz*Math.sin(q)+.004*k;v.z=.108+dy*Math.sin(-q)*-1+dz*Math.cos(q)-.006*k;v.x-=.004*k}}),b_handR:def('b_handR',v=>{const y0=.846+(v.x+.25)*.25,k=THREE.MathUtils.smoothstep(1,0,.5);if(k>0){const q=-.42*k,dy=v.y-.846,dz=v.z-.108;v.y=.846+dy*Math.cos(q)-dz*Math.sin(q)+.004*k;v.z=.108+dy*Math.sin(-q)*-1+dz*Math.cos(q)-.006*k;v.x-=.004*k}})})"
+},
+"wrist_lat": {
+"bone": "^b_(handR|radiusR|ulnaR)",
+"soft": "^m_(flexors|extensors)",
+"sm": 5,
+"bs": 0.05,
+"bm": 20,
+"c": [
+-0.262,
+0.8,
+0.14
+],
+"r": 0.115,
+"w": 480,
+"h": 600,
+"d": [
+1,
+0,
+0.2
+]
+},
+"knee": {
+"bone": "^b_(femurR|tibiaR|fibulaR|patellaR)",
+"soft": "^m_",
+"c": [
+-0.085,
+0.405,
+0.07
+],
+"d": [
+0,
+0,
+1
+],
+"r": 0.095,
+"w": 480,
+"h": 600
+},
+"knee_oa": {
+"bone": "^b_(femurR|tibiaR|fibulaR|patellaR)",
+"soft": "^m_",
+"c": [
+-0.085,
+0.405,
+0.07
+],
+"d": [
+0,
+0,
+1
+],
+"r": 0.095,
+"w": 480,
+"h": 600,
+"def": "({b_femurR:def('b_femurR',v=>{const m=THREE.MathUtils.smoothstep(v.x,-.11,-.05);v.y-=.0012+m*.0040;const e=THREE.MathUtils.smoothstep(Math.abs(v.x+.083),.036,.044)*THREE.MathUtils.smoothstep(.435-v.y,0,.02);v.x+=Math.sign(v.x+.083)*e*.004}),b_tibiaR:def('b_tibiaR',v=>{const e=THREE.MathUtils.smoothstep(Math.abs(v.x+.082),.030,.037)*THREE.MathUtils.smoothstep(v.y,.376,.392);v.x+=Math.sign(v.x+.082)*e*.006;v.y+=e*.003})})"
+},
+"pelvis": {
+"bone": "^b_(hip|femur|sacrum|lumbar)",
+"soft": "^m_",
+"sm": 1.6,
+"bm": 10,
+"bs": 0.02,
+"c": [
+0,
+0.86,
+0.07
+],
+"d": [
+0,
+0,
+1
+],
+"r": 0.15,
+"w": 720,
+"h": 580
+},
+"hip_fx": {
+"bone": "^b_(hip|femur|sacrum|lumbar)",
+"soft": "^m_",
+"sm": 1.6,
+"bm": 10,
+"bs": 0.02,
+"c": [
+0,
+0.86,
+0.07
+],
+"d": [
+0,
+0,
+1
+],
+"r": 0.15,
+"w": 720,
+"h": 580,
+"def": "({b_femurR:def('b_femurR',v=>{const s=(v.x+.078)*.62+(v.y-.797)*.78,k=THREE.MathUtils.smoothstep(-s,-.001,.002);v.y+=.017*k;v.x-=.006*k})})"
+},
+"spine": {
+"bone": "^b_(lumbar|sacrum|thoracic|hip|ribs)",
+"soft": "^m_",
+"sm": 1.2,
+"bm": 12,
+"bs": 0.02,
+"c": [
+0,
+1.03,
+0.06
+],
+"d": [
+-1,
+0,
+0
+],
+"r": 0.13,
+"w": 480,
+"h": 600
+},
+"spine_fx": {
+"bone": "^b_(lumbar|sacrum|thoracic|hip|ribs)",
+"soft": "^m_",
+"sm": 1.2,
+"bm": 12,
+"bs": 0.02,
+"c": [
+0,
+1.03,
+0.06
+],
+"d": [
+-1,
+0,
+0
+],
+"r": 0.13,
+"w": 480,
+"h": 600,
+"def": "({b_lumbar:def('b_lumbar',v=>{const a=THREE.MathUtils.smoothstep(v.z,.055,.112),t=THREE.MathUtils.clamp((v.y-1.050)/.030,0,1);if(v.y>1.05&&v.y<1.0815)v.y-=a*t*.016;else if(v.y>=1.0815){const dy=v.y-1.05,dz=v.z-.055,q=.24;v.y=1.05+dy*Math.cos(q)-dz*Math.sin(q);v.z=.055+dy*Math.sin(q)+dz*Math.cos(q)}}),b_thoracic:def('b_thoracic',v=>{const a=THREE.MathUtils.smoothstep(v.z,.055,.112),t=THREE.MathUtils.clamp((v.y-1.050)/.030,0,1);if(v.y>1.05&&v.y<1.0815)v.y-=a*t*.016;else if(v.y>=1.0815){const dy=v.y-1.05,dz=v.z-.055,q=.24;v.y=1.05+dy*Math.cos(q)-dz*Math.sin(q);v.z=.055+dy*Math.sin(q)+dz*Math.cos(q)}}),b_discs:def('b_discs',v=>{const a=THREE.MathUtils.smoothstep(v.z,.055,.112),t=THREE.MathUtils.clamp((v.y-1.050)/.030,0,1);if(v.y>1.05&&v.y<1.0815)v.y-=a*t*.016;else if(v.y>=1.0815){const dy=v.y-1.05,dz=v.z-.055,q=.24;v.y=1.05+dy*Math.cos(q)-dz*Math.sin(q);v.z=.055+dy*Math.sin(q)+dz*Math.cos(q)}}),b_ribs:def('b_ribs',v=>{const a=THREE.MathUtils.smoothstep(v.z,.055,.112),t=THREE.MathUtils.clamp((v.y-1.050)/.030,0,1);if(v.y>1.05&&v.y<1.0815)v.y-=a*t*.016;else if(v.y>=1.0815){const dy=v.y-1.05,dz=v.z-.055,q=.24;v.y=1.05+dy*Math.cos(q)-dz*Math.sin(q);v.z=.055+dy*Math.sin(q)+dz*Math.cos(q)}})})"
+},
+"tibia_fx": {
+"bone": "^b_(femurR|tibiaR|fibulaR|patellaR|footR)",
+"soft": "^m_",
+"sm": 2.4,
+"bm": 14,
+"bs": 0.03,
+"c": [
+-0.09,
+0.22,
+0.07
+],
+"d": [
+0,
+0,
+1
+],
+"r": 0.22,
+"w": 420,
+"h": 680,
+"def": "({b_tibiaR:def('b_tibiaR',v=>{const k=THREE.MathUtils.smoothstep(.205+(v.x+.08)*.8-v.y,-.001,.002);if(k>0){const q=.13*k,dy=v.y-.2,dx=v.x+.08;v.x=-.08+dx*Math.cos(q)-dy*Math.sin(q)-.011*k;v.y=.2+dx*Math.sin(q)+dy*Math.cos(q)+.008*k}}),b_fibulaR:def('b_fibulaR',v=>{const k=THREE.MathUtils.smoothstep(.205+(v.x+.08)*.8-v.y,-.001,.002);if(k>0){const q=.13*k,dy=v.y-.2,dx=v.x+.08;v.x=-.08+dx*Math.cos(q)-dy*Math.sin(q)-.011*k;v.y=.2+dx*Math.sin(q)+dy*Math.cos(q)+.008*k}}),b_footR:def('b_footR',v=>{const k=THREE.MathUtils.smoothstep(.205+(v.x+.08)*.8-v.y,-.001,.002);if(k>0){const q=.13*k,dy=v.y-.2,dx=v.x+.08;v.x=-.08+dx*Math.cos(q)-dy*Math.sin(q)-.011*k;v.y=.2+dx*Math.sin(q)+dy*Math.cos(q)+.008*k}})})"
+}
+}
+}

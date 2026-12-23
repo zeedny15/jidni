@@ -81,6 +81,8 @@ export class Avatar {
   look: THREE.Vector3 | null = null
   gesture: Gesture = 'none'
   sit = 0; private sitW = 0
+  /** Semi-reclined in a bed: torso tilt from vertical in radians, 0 when not used. */
+  recline = 0
   talking = false; mood = 0
   t = Math.random() * 10
   onStep: (() => void) | null = null
@@ -179,7 +181,7 @@ export class Avatar {
     if (air) { this.addLocal('LeftUpLeg', -0.5, 0, 0); this.addLocal('LeftLeg', 0.7, 0, 0); this.addLocal('RightUpLeg', -0.12, 0, 0); this.addLocal('RightLeg', 0.45, 0, 0); this.addLocal('LeftArm', 0, 0, 0.35); this.addLocal('RightArm', 0, 0, -0.35) }
 
     // ---- sitting
-    this.sitW = damp(this.sitW, this.sit, 4.2, dt); if (this.sitW > 0.002) this.applySit(this.sitW)
+    this.sitW = damp(this.sitW, this.sit, 4.2, dt); if (this.recline) this.applyRecline(); else if (this.sitW > 0.002) this.applySit(this.sitW)
     // ---- arms
     if (this.gesture !== this.gCur) { this.gW = damp(this.gW, 0, 11, dt); if (this.gW < 0.04) this.gCur = this.gesture } else this.gW = damp(this.gW, this.gCur === 'none' ? 0 : 1, 6.5, dt)
     this.root.updateMatrixWorld(true)
@@ -206,6 +208,11 @@ export class Avatar {
     const pr = v1.set(-sg * 0.72, -0.55, 0.12); const f = new THREE.Vector3(...a.fing).normalize(), pa = new THREE.Vector3(...a.palm).normalize(); this.aim(S + 'Hand', f, w, { rest: pr.clone(), to: pa })
     for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) for (let j = 1; j <= 3; j++) { const b = this.bones[`${S}Hand${fn}${j}`]; if (!b) continue; const ax = v2.crossVectors(this.restDir[S + 'Hand'], pr).normalize(); q0.setFromAxisAngle(ax, a.curl * (j === 1 ? 0.7 : 1) * (fn === 'Index' && a.curl > 0.3 ? 0.75 : 1)); b.quaternion.slerp(q0, w) }
   }
+  private applyRecline() {
+    const B = this.bones; B.Hips.position.set(0, 0.80, -0.16); B.Hips.quaternion.setFromAxisAngle(X, -this.recline); B.Hips.updateMatrixWorld(true)
+    for (const S of ['Left', 'Right']) { const s = S === 'Left' ? 1 : -1; this.aim(S + 'UpLeg', v1.set(0.09 * s, 0.03, 0.99).normalize().clone(), 1); this.aim(S + 'Leg', v1.set(0.02 * s, -0.05, 1).normalize().clone(), 1); B[S + 'Foot'].quaternion.setFromEuler(e0.set(0.35, 0.15 * s, 0))
+      if (this.gCur === 'none' || this.gW < 0.5) this.arm(S as any, { p: [0.05 * s, -0.36, 0.30], pole: [0.9 * s, -0.4, -0.5], fing: [-0.35 * s, -0.15, 0.9], palm: [0, -1, -0.1], curl: 0.25 }, 1 - this.gW) }
+  }
   private applySit(w: number) {
     const B = this.bones; B.Hips.position.y = THREE.MathUtils.lerp(B.Hips.position.y, 0.545, w); B.Hips.position.z -= 0.05 * w; B.Hips.quaternion.slerp(qI, w * 0.9); B.Hips.updateMatrixWorld(true)
     for (const S of ['Left', 'Right']) { const s = S === 'Left' ? 1 : -1; this.aim(S + 'UpLeg', v1.set(0.17 * s, -0.10, 0.98).normalize().clone(), w); this.aim(S + 'Leg', v1.set(0.03 * s, -0.995, 0.05).normalize().clone(), w); this.bones[S + 'Foot'].quaternion.slerp(q0.setFromEuler(e0.set(0, 0.1 * s, 0)), w)
@@ -230,7 +237,7 @@ export class Avatar {
   }
   /** Plant the feet on uneven ground: lower the pelvis to the lowest foot, then bend the higher leg. */
   private feet(dt: number) {
-    if (!this.groundAt || this.sitW > 0.3) return; const B = this.bones, ry = this.root.position.y; this.root.updateMatrixWorld(true); const off: number[] = []
+    if (!this.groundAt || this.sitW > 0.3 || this.recline) return; const B = this.bones, ry = this.root.position.y; this.root.updateMatrixWorld(true); const off: number[] = []
     for (const S of ['Left', 'Right']) { v1.setFromMatrixPosition(B[S + 'Foot'].matrixWorld); off.push(THREE.MathUtils.clamp(this.groundAt(v1.x, v1.z, ry) - ry, -0.24, 0.24)) }
     for (let i = 0; i < 2; i++) this.footOff[i] = damp(this.footOff[i], off[i], 14, dt)
     this.hipOff = damp(this.hipOff, Math.min(0, this.footOff[0], this.footOff[1]), 12, dt); if (Math.abs(this.footOff[0]) + Math.abs(this.footOff[1]) < 0.004) return

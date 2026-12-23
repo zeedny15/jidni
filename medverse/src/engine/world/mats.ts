@@ -43,6 +43,7 @@ varying vec3 vWp; varying vec3 vWn; uniform float uNight; float hs( vec3 p ){ p 
   float dp = exp( -h.z * 1.1 ); float warm = .5 + .5 * r2; vec3 lampc = mix( vec3( .86, .94, 1. ), vec3( 1., .82, .58 ), warm );
   cc *= lit * lampc * ( .16 + .85 * uNight ) + ( 1. - uNight ) * dp * .10 * vec3( 1., .86, .7 );
   float bl = step( .72, hs( vec3( id, 21. ) ) ); float slat = .75 + .25 * step( .5, fract( vWp.y * 14. ) ); if ( bl > .5 && f.y > .35 + .5 * r2 ) cc = vec3( .55, .52, .47 ) * slat * ( ( 1. - uNight ) * .22 + lit * uNight * .35 );
+  float fd = smoothstep( 70., 230., distance( vWp, cameraPosition ) ); cc = mix( cc, vec3( .085, .08, .075 ) * ( 1. - uNight ) + lit * lampc * uNight * .55, fd );
   totalEmissiveRadiance += cc * .9; }`)
   }
   m.customProgramCacheKey = () => 'facade'; return m
@@ -64,7 +65,7 @@ export function buildMaterials(ext: { grass: THREE.Texture; barkC: THREE.Texture
   S('metal', mk({ roughness: 0.32, metalness: 0.9, color: 0xb9bcc0 })); S('dark', mk({ roughness: 0.42, metalness: 0.65, color: 0x2a2d31 })); S('bronze', mk({ roughness: 0.34, metalness: 0.95, color: 0xb38a55 }))
   S('paint', mk({ roughness: 0.55 })); S('gloss', mk({ roughness: 0.22 })); S('fabric', def(mk({ roughness: 0.92 }), { MV_CLOTH: '0.500' })); S('rubber', mk({ roughness: 0.85, color: 0x1b1c1e })); S('soil', mk({ ...rep(noisy(256, [70, 52, 38], 20, 26, 31, 2), 1.5), roughness: 1 }))
   S('car', new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.04 })); S('carglass', mk({ color: 0x0b0e11, roughness: 0.04, metalness: 0.1 }))
-  S('facade', facadeGlass())
+  S('facade', facadeGlass()); { const t = facadeGlass(); t.userData.noShadow = true; S('facadeT', t) }
   const gl = new THREE.MeshStandardMaterial({ color: 0x9fb4bd, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false }); gl.envMapIntensity = 1.3; gl.userData.noShadow = true; gl.userData.noReceive = true; S('glass', gl)
   const fr = gl.clone(); fr.opacity = 0.45; fr.roughness = 0.35; fr.color.set(0xe6efef); fr.userData = { noShadow: true, noReceive: true }; S('frost', fr)
   const lm = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffe2b8, emissiveIntensity: 0.5, vertexColors: true }); lm.userData.noShadow = true; lm.userData.lamp = [0.25, 5]; S('lamp', lm)
@@ -72,9 +73,9 @@ export function buildMaterials(ext: { grass: THREE.Texture; barkC: THREE.Texture
   const emc = new THREE.ShaderMaterial({ vertexColors: true, fog: false, vertexShader: 'varying vec3 vC; void main(){ vC=color; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 vC; void main(){ gl_FragColor=vec4(vC*1.6,1.); }' }); emc.userData.noShadow = true; emc.userData.noReceive = true; S('neon', emc)
   // interior surfaces
   S('wallp', mk({ ...rep(noisy(256, [236, 233, 226], 3, 4, 41, 0.3), 3), roughness: 0.85, normalScale: new THREE.Vector2(0.15, 0.15) }))
-  S('vinyl', mk({ ...rep(noisy(512, [206, 208, 206], 5, 12, 42, 0.15), 3), roughness: 0.26, normalScale: new THREE.Vector2(0.06, 0.06) }))
+  S('vinyl', mk({ ...rep(noisy(512, [206, 208, 206], 5, 12, 42, 0.15), 3), roughness: 0.40, normalScale: new THREE.Vector2(0.06, 0.06) }))
   { const n = 512, r = rngFrom(7), sp = new Float32Array(n * n), bcol: [number, number, number][] = [[196, 170, 140], [150, 140, 130], [232, 224, 210], [120, 104, 92]], id = new Int8Array(n * n).fill(-1); for (let k = 0; k < 2600; k++) { const x = r() * n, y = r() * n, s = 1 + r() * r() * 7, t = (r() * 4) | 0, a = r() * 3; for (let i = -s; i <= s; i++) for (let j = -s; j <= s; j++) if (Math.abs(i * Math.cos(a) + j * Math.sin(a)) + Math.abs(j) * 0.7 < s * 0.8) id[(((y + j) | 0) + n) % n * n + ((((x + i) | 0) + n) % n)] = t } const F = tileNoise(n, 8, 4, 2); S('terrazzo', mk({ map: (() => { const t = pixels(n, (_x, _y, i) => { const b = id[i] < 0 ? [222, 214, 202] : bcol[id[i]], k = (F[i] - 0.5) * 12; return [cl(b[0] + k), cl(b[1] + k), cl(b[2] + k)] }); t.repeat.set(1 / 2.2, 1 / 2.2); return t })(), roughness: 0.18 })); void sp }
-  S('ceil', mk({ ...rep(tiles(512, 4, 4, [238, 237, 233], 2, 1.6, 205, 44, 3), 2.4), roughness: 0.95, normalScale: new THREE.Vector2(0.5, 0.5) }))
+  S('ceil', mk({ emissive: 0xfff6ea, emissiveIntensity: 0.16, ...rep(tiles(512, 4, 4, [238, 237, 233], 2, 1.6, 205, 44, 3), 2.4), roughness: 0.95, normalScale: new THREE.Vector2(0.5, 0.5) }))
   S('carpet', def(mk({ ...rep(noisy(256, [120, 116, 112], 8, 40, 45, 2.4), 1.2), roughness: 1 }), { MV_CLOTH: '0.300' }))
   ext.grass.wrapS = ext.grass.wrapT = THREE.RepeatWrapping; const gm = mk({ map: ext.grass, roughness: 0.95 }); gm.color.setRGB(1.35, 1.5, 0.85)
   gm.onBeforeCompile = (sh) => { bindAtm(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGw = position.xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGw;').replace('#include <map_fragment>', 'vec4 g1 = texture2D( map, vGw / 3.7 ), g2 = texture2D( map, vGw.yx / 17.3 + .3 ), g3 = texture2D( map, vGw / 61. ); diffuseColor.rgb *= mix( g1.rgb, g2.rgb, .45 ) * ( .55 + 2.2 * g3.g );') }
@@ -85,11 +86,11 @@ export function buildMaterials(ext: { grass: THREE.Texture; barkC: THREE.Texture
 export function mat(k: string) { const m = lib.get(k); if (!m) throw new Error('material ' + k); return m }
 export function addMat(k: string, m: THREE.Material) { lib.set(k, m); return m }
 /** Same surface lit by the neutral interior probe instead of the sky. */
-export function imat(k: string) { let m = indoorLib.get(k); if (m) return m; const s = mat(k); if (!(s as any).isMeshStandardMaterial || s.userData.facade || k === 'glass') { return s } m = s.clone(); m.onBeforeCompile = s.onBeforeCompile; m.customProgramCacheKey = s.customProgramCacheKey; m.userData = { ...s.userData }; (m as THREE.MeshStandardMaterial).envMap = indoorEnv; (m as THREE.MeshStandardMaterial).envMapIntensity = 0.9; indoorLib.set(k, m); return m }
+export function imat(k: string) { let m = indoorLib.get(k); if (m) return m; const s = mat(k); if (!(s as any).isMeshStandardMaterial || s.userData.facade || k === 'glass') { return s } m = s.clone(); m.onBeforeCompile = s.onBeforeCompile; m.customProgramCacheKey = s.customProgramCacheKey; m.userData = { ...s.userData }; (m as THREE.MeshStandardMaterial).envMap = indoorEnv; (m as THREE.MeshStandardMaterial).envMapIntensity = 0.74; indoorLib.set(k, m); return m }
 export const allMats = () => [...lib.values(), ...indoorLib.values()]
 export function indoorProbe(r: THREE.WebGLRenderer) {
   const s = new THREE.Scene(), g = new THREE.BoxGeometry(12, 5, 12), c = (h: number, i = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(h).multiplyScalar(i), side: THREE.BackSide })
-  s.add(new THREE.Mesh(g, [c(0xe8e2d8, 0.60), c(0xffd9a8, 1.0), c(0xf4f4f2, 0.85), c(0x9a948a, 0.36), c(0xe8e4dc, 0.60), c(0xe8e4dc, 0.60)]))
+  s.add(new THREE.Mesh(g, [c(0xe8e2d8, 0.60), c(0xffd9a8, 1.0), c(0xf4f4f2, 0.85), c(0xb8b0a4, 0.62), c(0xe8e4dc, 0.60), c(0xe8e4dc, 0.60)]))
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(5.0, 4.9, 4.6) })); p.rotation.x = Math.PI / 2; p.position.set(i * 3.4, 2.4, j * 3.6); s.add(p) }
   const w = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.4), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 2.2, 1.35) })); w.position.set(-5.9, 0.3, 0); w.rotation.y = Math.PI / 2; s.add(w)
   const p = new THREE.PMREMGenerator(r), t = p.fromScene(s, 0.03, 0.1, 40).texture; p.dispose(); return t

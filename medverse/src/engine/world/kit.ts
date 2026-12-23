@@ -56,6 +56,8 @@ export interface Box { x0: number; x1: number; y0: number; y1: number; z0: numbe
 /** Static AABB world in a hashed grid; capsule push-out, ground probe and camera sweep. */
 export class Physics {
   private cell = 4; private grid = new Map<number, Box[]>(); boxes: Box[] = []
+  /** Colliders that move every frame (vehicles, people). */
+  dyn: Box[] = []
   private key(i: number, j: number) { return (i + 2048) * 4096 + (j + 2048) }
   add(b: Box) { this.boxes.push(b); const c = this.cell; for (let i = Math.floor(b.x0 / c); i <= Math.floor(b.x1 / c); i++) for (let j = Math.floor(b.z0 / c); j <= Math.floor(b.z1 / c); j++) { const k = this.key(i, j); let l = this.grid.get(k); if (!l) this.grid.set(k, (l = [])); l.push(b) } return b }
   box(x: number, y: number, z: number, w: number, h: number, d: number, ry = 0, cam = true) { if (ry) { const c = Math.abs(Math.cos(ry)), s = Math.abs(Math.sin(ry)), W = w * c + d * s, D = w * s + d * c; w = W; d = D } return this.add({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2, cam }) }
@@ -68,6 +70,7 @@ export class Physics {
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = this.grid.get(this.key(i, j)); if (!l) continue
         for (const b of l) { if (b.y1 <= p.y + step || b.y0 >= p.y + h) continue; if (b.on && !b.on()) continue; const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1)); let dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz; if (d2 >= r * r) continue
           if (d2 > 1e-9) { const d = Math.sqrt(d2), k = (r - d) / d; p.x += dx * k; p.z += dz * k } else { const a = p.x - b.x0, e = b.x1 - p.x, f = p.z - b.z0, g = b.z1 - p.z, m = Math.min(a, e, f, g); if (m === a) p.x = b.x0 - r; else if (m === e) p.x = b.x1 + r; else if (m === f) p.z = b.z0 - r; else p.z = b.z1 + r } any = hit = true } }
+      for (const b of this.dyn) { if (b.y1 <= p.y + step || b.y0 >= p.y + h || (b.on && !b.on())) continue; const cx = Math.max(b.x0, Math.min(p.x, b.x1)), cz = Math.max(b.z0, Math.min(p.z, b.z1)), dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz; if (d2 >= r * r) continue; if (d2 > 1e-9) { const d = Math.sqrt(d2), k = (r - d) / d; p.x += dx * k; p.z += dz * k } else { const a = p.x - b.x0, e = b.x1 - p.x, f = p.z - b.z0, g = b.z1 - p.z, m = Math.min(a, e, f, g); if (m === a) p.x = b.x0 - r; else if (m === e) p.x = b.x1 + r; else if (m === f) p.z = b.z0 - r; else p.z = b.z1 + r } any = hit = true }
       if (!any) break }
     return hit
   }

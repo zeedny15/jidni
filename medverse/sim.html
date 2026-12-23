@@ -1,0 +1,9 @@
+<!doctype html><body style="margin:0;background:#222"><script type="module">
+import * as D from '/src/sim/draw.ts'
+const q=new URLSearchParams(location.search).get('k'); const add=(w,h,f,t)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText='margin:2px;width:'+w*0.62+'px';f(c.getContext('2d'));document.body.append(c)}
+if(q==='smear')for(const k in D.SMEARS)add(480,360,g=>new D.Smear(k).draw(g,480,360,1300,1300,1.1))
+if(q==='fundus')for(const k in D.FUNDI)add(480,480,g=>D.drawFundus(g,480,k))
+if(q==='oto')for(const k in D.OTOS)add(480,480,g=>D.drawOto(g,480,k))
+if(q==='slit'){for(const k in D.SLITS)add(620,420,g=>D.drawSlit(g,620,420,k));add(620,420,g=>D.drawSlit(g,620,420,'kera',0,.5,true))}
+if(q==='skin')for(const k in D.LESIONS)add(480,480,g=>D.drawLesion(g,480,k))
+window.ready=1</script>
