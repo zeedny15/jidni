@@ -18,19 +18,20 @@ export const Bentuk = {
   obat: () => new THREE.CylinderGeometry(0.8, 0.8, 0.42, 6).toNonIndexed(),
   obatB: () => gabung([new THREE.CylinderGeometry(0.62, 0.62, 0.4, 6), pindah(new THREE.CylinderGeometry(0.62, 0.62, 0.4, 6), 1.02, 0, 0.12)]),
   obatC: () => gabung([new THREE.CylinderGeometry(0.62, 0.62, 0.4, 5), pindah(new THREE.BoxGeometry(0.7, 0.36, 0.7), 0.85, 0, 0)]),
-  debu: () => kerut(new THREE.IcosahedronGeometry(0.8, 1), 0.2, 3.1, 4),
+  debu: () => kerut(new THREE.IcosahedronGeometry(0.8, 4), 0.2, 3.1, 4),
   kokus: () => gabung([pindah(bola(0.6), -0.45, 0, 0), pindah(bola(0.6), 0.45, 0, 0)]),
   rantai: () => gabung([-1.35, -0.45, 0.45, 1.35].map((x, i) => pindah(bola(0.5), x, Math.sin(i * 1.7) * 0.16, 0))),
-  batang: () => new THREE.CapsuleGeometry(0.42, 1.3, 6, 14).toNonIndexed(),
-  eritrosit: () => { const g = new THREE.LatheGeometry([[0, 0.12], [0.25, 0.13], [0.5, 0.2], [0.72, 0.27], [0.9, 0.24], [1, 0.1], [1, -0.1], [0.9, -0.24], [0.72, -0.27], [0.5, -0.2], [0.25, -0.13], [0, -0.12]].map(([x, y]) => new THREE.Vector2(x, y)), 28); g.computeVertexNormals(); return g; },
-  /** leukosit: permukaan berkerut */ leukosit: () => kerut(new THREE.IcosahedronGeometry(1, 5), 0.07, 7.5, 1.3),
-  makrofag: () => kerut(new THREE.IcosahedronGeometry(1, 6), 0.17, 3.4, 2.1),
+  batang: () => new THREE.CapsuleGeometry(0.42, 1.3, 8, 20).toNonIndexed(),
+  /** cakram bikonkaf; `ringan` untuk adegan yang memuat ratusan sel kecil */
+  eritrosit: (ringan = false) => { const t = [[0, 0.12], [0.25, 0.13], [0.5, 0.2], [0.72, 0.27], [0.9, 0.24], [1, 0.1], [1, -0.1], [0.9, -0.24], [0.72, -0.27], [0.5, -0.2], [0.25, -0.13], [0, -0.12]].map(([x, y]) => new THREE.Vector2(x, y)); return ringan ? new THREE.LatheGeometry(t, 28) : new THREE.LatheGeometry(new THREE.SplineCurve(t).getPoints(26).map((q) => (q.x < 0.002 ? q.setX(0) : q)), 52); },
+  /** leukosit: permukaan berkerut */ leukosit: () => kerut(new THREE.IcosahedronGeometry(1, 11), 0.07, 7.5, 1.3),
+  makrofag: () => kerut(new THREE.IcosahedronGeometry(1, 12), 0.17, 3.4, 2.1),
   /** inti berlobus neutrofil */ intiLobus: () => gabung([pindah(bola(0.3, 2), -0.32, 0.12, 0), pindah(bola(0.32, 2), 0.05, -0.18, 0.08), pindah(bola(0.3, 2), 0.36, 0.14, 0)]),
   /** virus berselubung dengan dua jenis tonjolan */
   antibodi: () => gabung([pindah(new THREE.CapsuleGeometry(0.16, 0.8, 4, 8), 0, -0.45, 0), pindah(new THREE.CapsuleGeometry(0.16, 0.75, 4, 8), -0.4, 0.33, 0, 1, 0, 0, 0.75), pindah(new THREE.CapsuleGeometry(0.16, 0.75, 4, 8), 0.4, 0.33, 0, 1, 0, 0, -0.75)]),
   toksin: () => gabung([pindah(bola(0.55, 1), 0, 0, 0), pindah(new THREE.ConeGeometry(0.34, 0.8, 6), 0.72, 0, 0, 1, 0, 0, -Math.PI / 2)]),
   sitokin: () => new THREE.OctahedronGeometry(0.8, 0),
-  ion: () => bola(0.6, 1), trombosit: () => kerut(new THREE.IcosahedronGeometry(0.7, 3).scale(1, 0.45, 1), 0.06, 6, 3),
+  ion: () => bola(0.6, 1), trombosit: () => kerut(new THREE.IcosahedronGeometry(0.7, 5).scale(1, 0.45, 1), 0.06, 6, 3),
 };
 
 /** Bola bertonjolan (virus). Tonjolan dipisah supaya H dan N bisa beda warna dan bentuk. */

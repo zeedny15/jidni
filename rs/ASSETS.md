@@ -32,8 +32,8 @@ Status: **dipakai** = ada di situs. Kode pengolahnya ada di `scripts/` (`unduh_m
 - **URL:** [3DPX-013408](https://3d.nih.gov/entries/3DPX-013408), NIH 3D
 - **Pembuat:** Kristen Browne (NLM3D Project / NIAID)
 - **Lisensi:** CC BY 4.0
-- **Dipakai untuk:** lima lobus paru, mukosa trakea dan bronkus, serta peta normal paru 4K
-- **Perubahan:** diskalakan 0,8 dan digeser ke ruang HRA (orang yang sama, sisa selisih di laring <1 mm), dibagi menjadi 3 LOD, dan peta normalnya diubah ke KTX2 (1K, 2K, 4K)
+- **Dipakai untuk:** lima lobus paru, mukosa trakea dan bronkus, serta peta normal paru
+- **Perubahan:** diskalakan 0,8 dan digeser ke ruang HRA (orang yang sama, sisa selisih di laring <1 mm), dibagi menjadi 3 LOD, dan peta normalnya diperkecil ke 2K dan diubah ke KTX2
 - **Turunan:** rongga pleura = permukaan paru ini digeser 2,5 mm keluar. Jalur butir udara = kerangka pohon dari mukosa ini
 - **Status:** dipakai
 

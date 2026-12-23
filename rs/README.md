@@ -45,7 +45,9 @@ Berkas itu bisa dibuka langsung dengan klik dua kali dan tidak memerlukan intern
 | `npm run cek:layar` | Teks dan angka yang benar-benar tampil di 6 bagian tiap penyakit dibandingkan dengan `src/content/`. Jalankan `npm run build && npm run preview` lebih dulu. Butuh Playwright. |
 | `npm run cek:naskah` | Semua animasi, kuis, dan perbandingan: adegan, label, kamera, dan penunjuk teksnya harus ada. Jalankan `npm run dev` lebih dulu. Butuh Playwright. |
 
-Tambahan pada alamat untuk mencoba: `?mutu=0`, `1`, atau `2` memaksa tingkat gambar, dan `?tanpa3d` menampilkan versi untuk peramban tanpa WebGL. Letakkan sebelum tanda `#`, contohnya `http://localhost:5173/?mutu=0#/penyakit/asma`.
+Resolusi 3D mengikuti piksel asli layar (paling tinggi 3× di HP, 2,5× di laptop). Bila gerakannya tersendat, bayangan dikurangi dulu, lalu resolusi, paling rendah 70%. Saat dijeda, resolusinya selalu penuh. Aturannya ada di `src/three/kualitas.ts`.
+
+Tambahan pada alamat untuk mencoba: `?mutu=0`, `1`, atau `2` memaksa tingkat gambar dan mematikan penyesuaian itu, dan `?tanpa3d` menampilkan versi untuk peramban tanpa WebGL. Letakkan sebelum tanda `#`, contohnya `http://localhost:5173/?mutu=0#/penyakit/asma`.
 
 ## Susunan
 

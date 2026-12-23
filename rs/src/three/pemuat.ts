@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { hpKah } from './kualitas';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
@@ -57,14 +58,23 @@ export function kembalikanGeo(nama: string, lod: number) {
 
 let ktx: KTX2Loader | null = null;
 const simpananTeks = new Map<string, Promise<THREE.Texture>>();
-export function siapkanTekstur(gl: THREE.WebGLRenderer) { if (!ktx) ktx = new KTX2Loader().setTranscoderPath(alamat('basis/')).setWorkerLimit(2).detectSupport(gl); }
+let miring = 4;
+export function siapkanTekstur(gl: THREE.WebGLRenderer) { miring = Math.min(hpKah() ? 8 : 16, gl.capabilities.getMaxAnisotropy()); if (!ktx) ktx = new KTX2Loader().setTranscoderPath(alamat('basis/')).setWorkerLimit(2).detectSupport(gl); }
 export function tekstur(nama: string, ulang = true): Promise<THREE.Texture> {
   let p = simpananTeks.get(nama);
   if (!p) {
-    p = catat(ktx!.loadAsync(alamat(`tekstur/${nama}.ktx2`))).then((t) => { t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = ulang ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; });
+    p = catat(ktx!.loadAsync(alamat(`tekstur/${nama}.ktx2`))).then((t) => { t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = ulang ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = miring; t.needsUpdate = true; return t; });
     simpananTeks.set(nama, p); p.catch(() => simpananTeks.delete(nama));
   }
   return p;
+}
+/** Selesai setelah semua unduhan awal beres dan tenang sebentar. */
+let tenang: Promise<void> | null = null;
+const tungguTenang = () => (tenang ??= new Promise<void>((ok) => { let sepi = 0; const w = setInterval(() => { sepi = penghitung.total > 0 && penghitung.muat === penghitung.total ? sepi + 1 : 0; if (sepi >= 3) { clearInterval(w); ok(); } }, 500); }));
+const HD: Record<string, string> = { d_mukosa: 'd_mukosa_hd', d_otot: 'd_otot_hd', d_paru: 'd_paru_hd', d_tulang: 'd_tulang_hd', n_paru_2k: 'n_paru_hd' };
+/** Tekstur ringan dipasang dulu; versi halusnya menyusul supaya unduhan awal tetap kecil (dilewati bila pengguna menghemat data). */
+export function pasangTekstur(nama: string, pakai: (t: THREE.Texture) => void, gagal: () => void) {
+  tekstur(nama).then((t) => { pakai(t); if (!HD[nama] || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return; tungguTenang().then(() => tekstur(HD[nama])).then(pakai).catch(() => {}); }).catch(gagal);
 }
 let hdri: Promise<THREE.DataTexture> | null = null;
 export const studio = () => (hdri ??= catat(new EXRLoader().loadAsync(alamat('tekstur/studio.exr'))).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; return t; }));

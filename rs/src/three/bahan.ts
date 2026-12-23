@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLSL_MEDAN } from './medan';
-import { tekstur } from './pemuat';
+import { pasangTekstur } from './pemuat';
 
 /** Uniform bersama satu adegan: bidang potong, waktu, dan medan napas. */
 export function buatUniform() {
@@ -36,8 +36,8 @@ export function jaringan(u: UniformAdegan, o: OpsiBahan): Bahan {
     uSss: { value: new THREE.Color(o.sss ?? '#000') }, uKuatSss: { value: o.kuatSss ?? 0.35 }, uDalam: { value: new THREE.Color(o.dalam ?? o.warna) }, uAdaDalam: { value: o.dalam ? 1 : 0 }, uCampur: { value: o.detail ? o.campur ?? 0.8 : 0 },
     uXray: { value: o.xray ?? 0 }, uPetaUv: { value: kosong }, uKuatUv: { value: o.petaUv ? o.kuatUv ?? 1 : 0 }, ...o.uniform,
   };
-  if (o.detail) tekstur(o.detail).then((t) => { uni.uDetail.value = t; }).catch(() => { uni.uKuat.value = 0; });
-  if (o.petaUv) tekstur(o.petaUv).then((t) => { uni.uPetaUv.value = t; }).catch(() => { uni.uKuatUv.value = 0; });
+  if (o.detail) pasangTekstur(o.detail, (t) => { uni.uDetail.value = t; }, () => { uni.uKuat.value = 0; });
+  if (o.petaUv) pasangTekstur(o.petaUv, (t) => { uni.uPetaUv.value = t; }, () => { uni.uKuatUv.value = 0; });
   const medan = o.medan !== undefined;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uni, u);
@@ -65,7 +65,7 @@ export function jaringan(u: UniformAdegan, o: OpsiBahan): Bahan {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec2 a = txJ.xy*2.-1., b = tyJ.xy*2.-1., c = tzJ.xy*2.-1.;
           vec3 dJ = vec3(0.,a.y,a.x)*blJ.x + vec3(b.x,0.,b.y)*blJ.y + vec3(c.x,c.y,0.)*blJ.z;
-          ${o.petaUv ? `if(uKuatUv > 0.){ vec3 nU = texture2D(uPetaUv,vUv0).xyz*2.-1.; vec3 e1 = dFdx(vViewPosition), e2 = dFdy(vViewPosition); vec2 s1 = dFdx(vUv0), s2 = dFdy(vUv0); vec3 T = -(e1*s2.y - e2*s1.y), B = -(-e1*s2.x + e2*s1.x); float iJ = max(dot(T,T),dot(B,B)); if(iJ > 0.){ iJ = inversesqrt(iJ); float dt = sign(s1.x*s2.y - s1.y*s2.x); normal = normalize(normal + (T*nU.x + B*nU.y)*iJ*uKuatUv*dt); } }` : ''}
+          ${o.petaUv ? `if(uKuatUv > 0.){ vec3 nU = texture2D(uPetaUv,vUv0,-.2).xyz*2.-1.; vec3 e1 = dFdx(vViewPosition), e2 = dFdy(vViewPosition); vec2 s1 = dFdx(vUv0), s2 = dFdy(vUv0); vec3 T = -(e1*s2.y - e2*s1.y), B = -(-e1*s2.x + e2*s1.x); float iJ = max(dot(T,T),dot(B,B)); if(iJ > 0.){ iJ = inversesqrt(iJ); float dt = sign(s1.x*s2.y - s1.y*s2.x); normal = normalize(normal + (T*nU.x + B*nU.y)*iJ*uKuatUv*dt); } }` : ''}
           normal = normalize(normal + (normalMatrix*dJ)*uKuat*(gl_FrontFacing ? 1. : -1.)); }`)
       .replace('#include <clearcoat_normal_fragment_begin>', `vec3 clearcoatNormal = normalize(mix(nonPerturbedNormal, normal, .55));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

@@ -20,8 +20,10 @@ import sys, glob
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None; T = sys.argv[1]
 im = Image.open(glob.glob(T + '/vhm_peta/**/*-NM_u0_v0.tif', recursive=True)[0]).convert('RGB')
-for n in (4096, 2048, 1024): (im if im.width == n else im.resize((n, n), Image.LANCZOS)).save(f'{T}/tekstur/n_paru_{n // 1024}k.png', compress_level=1)
+im.resize((2048, 2048), Image.LANCZOS).save(f'{T}/tekstur/n_paru_2k.png', compress_level=1)
 PY
 e() { "$KTX" create --format R8G8B8_UNORM --assign-tf linear --generate-mipmap --encode basis-lz --clevel 2 --qlevel "$1" "$T/tekstur/$2.png" "public/tekstur/$2.ktx2"; }
-for n in 1k 2k 4k; do e 230 "n_paru_$n"; done
-for n in paru mukosa otot tulang; do e 180 "d_$n"; done
+# versi halus (UASTC), dipasang setelah adegan tampil
+h() { "$KTX" create --format R8G8B8_UNORM --assign-tf linear --generate-mipmap --encode uastc --uastc-quality 2 --uastc-rdo --uastc-rdo-l 1 --zstd 20 "$T/tekstur/$1.png" "public/tekstur/$2_hd.ktx2"; }
+e 230 n_paru_2k; h n_paru_2k n_paru
+for n in paru mukosa otot tulang; do e 180 "d_$n"; h "d_$n" "d_$n"; done

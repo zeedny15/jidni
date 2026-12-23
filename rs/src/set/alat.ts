@@ -21,6 +21,17 @@ export abstract class SetIlustrasi extends SetAdegan {
 }
 const a = V(), b = V(), c = V();
 /** Rombongan butir dari asal ke tujuan. m 0..1; setelah tiba, tetap di tujuan. */
+/** Penunjuk label yang menempel di salah satu butir: butir terdekat dari titik yang diminta, lalu diikuti sampai butir itu mengecil. */
+export function ikutButir(bt: Butir, mau: (o: THREE.Vector3, p: Param) => boolean, jauh = 1.6) {
+  const m = new THREE.Matrix4(), t = V(), q = V(); let kini = -1, besar = 0; const ukur = (i: number) => { bt.getMatrixAt(i, m); return m.getMaxScaleOnAxis(); };
+  return (o: THREE.Vector3, p: Param) => {
+    if (!mau(t, p)) { kini = -1; return false; }
+    if (kini >= 0 && ukur(kini) > besar * 0.5 && o.setFromMatrixPosition(m).distanceTo(t) < jauh) return true;
+    kini = -1; besar = 0; let dekat = Infinity; for (let i = 0; i < bt.count; i++) besar = Math.max(besar, ukur(i));
+    for (let i = 0; i < bt.count; i++) if (ukur(i) > besar * 0.7) { const d = q.setFromMatrixPosition(m).distanceTo(t); if (d < dekat) { dekat = d; kini = i; o.copy(q); } }
+    return kini >= 0 && besar > 1e-4;
+  };
+}
 export function kawanan(bt: Butir, m: number, asal: (i: number, o: THREE.Vector3) => void, tujuan: (i: number, o: THREE.Vector3) => void, ukuran: number, t: number, o: { sebar?: number; lengkung?: number; goyang?: number; jumlah?: number; pusing?: number } = {}) {
   const n = Math.min(bt.count, o.jumlah ?? bt.count);
   for (let i = 0; i < bt.count; i++) {

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { SetAdegan, acak, gelombangNapas, halus, klem, type Kam, type Param, type Waktu } from '../three/inti';
-import { WARNA, kedalaman, uniBahan, type OpsiBahan, type Bahan } from '../three/bahan';
+import { WARNA, kedalaman, type OpsiBahan, type Bahan } from '../three/bahan';
 import { JENIS, medanDada } from '../three/medan';
-import { json, kembalikanGeo, pinjamGeo, tekstur, type Geo } from '../three/pemuat';
+import { json, kembalikanGeo, pinjamGeo, type Geo } from '../three/pemuat';
 import { Bentuk, Butir, pusing } from '../three/bentuk';
 import type { Tingkat } from '../three/kualitas';
 
@@ -38,11 +38,8 @@ export class SetDada extends SetAdegan {
   async muat(tingkat: Tingkat) {
     this.tingkat = tingkat; this.lod = 2 - tingkat;
     const [g, j, jalur] = await Promise.all([this.ambil('dada'), this.ambil('jantung'), json<Jalur>('model/jalur.json')]); this.jalur = jalur;
-    this.akar.add(this.dg); const induk = this.dg, peta = tingkat === 1 ? 'n_paru_2k' : 'n_paru_1k';
-    const paru = (['paru_ka_atas', 'paru_ka_tengah', 'paru_ka_bawah', 'paru_ki_atas', 'paru_ki_bawah'] as const).map((n) => this.jaring(g[n], { warna: WARNA.paru, warna2: WARNA.paru2, kasar: 0.42, basah: 0.55, detail: 'd_paru', skala: 2.5, kuat: 0.2, campur: 0.72, sss: '#d8382f', kuatSss: 0.16, medan: D.paru, dalam: '#c4605f', bercak: true, petaUv: peta, kuatUv: 0.9 }));
-    if (tingkat === 2) { // tekstur 4K menyusul setelah adegan tampil, supaya unduhan awal kecil
-      let batal = false; const w = setTimeout(() => void tekstur('n_paru_4k').then((t) => { if (!batal) paru.forEach((m) => { uniBahan(m.material as Bahan).uPetaUv.value = t; }); }).catch(() => {}), 2500); this.lepas.push(() => { batal = true; clearTimeout(w); });
-    }
+    this.akar.add(this.dg); const induk = this.dg;
+    const paru = (['paru_ka_atas', 'paru_ka_tengah', 'paru_ka_bawah', 'paru_ki_atas', 'paru_ki_bawah'] as const).map((n) => this.jaring(g[n], { warna: WARNA.paru, warna2: WARNA.paru2, kasar: 0.42, basah: 0.55, detail: 'd_paru', skala: 2.5, kuat: 0.2, campur: 0.72, sss: '#d8382f', kuatSss: 0.16, medan: D.paru, dalam: '#c4605f', bercak: true, petaUv: 'n_paru_2k', kuatUv: 0.9 }));
     this.tambah('paru_ka', 'Paru kanan', paru.slice(0, 3), { induk, luar: true }); this.tambah('paru_ki', 'Paru kiri', paru.slice(3), { induk, luar: true });
     const lendir = this.jaring(g.mukosa_napas, { warna: '#e6aaa0', warna2: '#cf7f7c', kasar: 0.4, basah: 0.5, detail: 'd_mukosa', skala: 3, kuat: 0.25, sss: '#e0574a', kuatSss: 0.25, medan: D.saluran, dalam: '#b9545a' });
     this.tambah('saluran', 'Trakea dan bronkus', lendir, { induk });

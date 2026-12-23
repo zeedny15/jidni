@@ -42,7 +42,11 @@ export const LapisLabel = forwardRef<PelukisLabel, { saatPilih?: (id: string) =>
         for (const b of B) {
           const o = b.tampak ? mv : 0; b.el.style.opacity = b.g.style.opacity = b.g2.style.opacity = b.d.style.opacity = String(o); if (!b.tampak) continue;
           b.el.style.transform = `translate(${(b.sisi < 0 ? tKi : L - tKa - b.w).toFixed(1)}px,${(b.y - b.h / 2).toFixed(1)}px)`;
-          const siku = b.x + (b.sisi < 0 ? 12 : -12), pts = `${b.x.toFixed(1)},${b.y.toFixed(1)} ${siku.toFixed(1)},${b.y.toFixed(1)} ${b.ax.toFixed(1)},${b.ay.toFixed(1)}`; b.g.setAttribute('points', pts); b.g2.setAttribute('points', pts); b.d.setAttribute('cx', b.ax.toFixed(1)); b.d.setAttribute('cy', b.ay.toFixed(1));
+          const arah = b.sisi < 0 ? 1 : -1, jarak = (b.ax - b.x) * arah, dy = b.ay - b.y, tutup = jarak < 4 && Math.abs(dy) < b.h / 2 + 5;
+          // titik di balik label: garis keluar dari tepi atas atau bawah; titik yang sangat dekat: garis lurus tanpa siku
+          const awal = jarak < 4 ? [b.x - arah * Math.min(b.w - 12, Math.max(12, -jarak)), b.y + Math.sign(dy) * b.h / 2] : [b.x, b.y];
+          const pts = tutup ? '' : [awal, ...(jarak > 26 ? [[b.x + 12 * arah, b.y]] : []), [b.ax, b.ay]].map((q) => q.map((c) => c.toFixed(1)).join(',')).join(' ');
+          b.g.setAttribute('points', pts); b.g2.setAttribute('points', pts); b.d.setAttribute('cx', b.ax.toFixed(1)); b.d.setAttribute('cy', b.ay.toFixed(1)); if (tutup) b.d.style.opacity = '0';
         }
       },
     };

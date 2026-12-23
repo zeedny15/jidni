@@ -16,23 +16,23 @@ const kerja = [...Object.entries(RUAS).map(([id, r]) => ({ id, rute: `penyakit/$
 mkdirSync('public/gambar', { recursive: true }); const jenis = existsSync(catat) ? JSON.parse(readFileSync(catat, 'utf8')) : {}, galat = [];
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const simpan = async (p, nama) => {
-  const png = (await p.screenshot()).toString('base64');
-  const webp = await p.evaluate(async (d) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement('canvas'); c.width = 720; c.height = 450; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 720, 450); return c.toDataURL('image/webp', 0.8).split(',')[1]; }, png);
+  const png = (await p.screenshot({ timeout: 90000 })).toString('base64');
+  const webp = await p.evaluate(async (d) => { const i = new Image(); i.src = `data:image/png;base64,${d}`; await i.decode(); const c = document.createElement('canvas'); c.width = 1200; c.height = 750; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, 1200, 750); return c.toDataURL('image/webp', 0.84).split(',')[1]; }, png);
   writeFileSync(`public/gambar/${nama}.webp`, Buffer.from(webp, 'base64'));
 };
 const satu = async ({ rute, bidik }) => {
-  const p = await b.newPage({ viewport: { width: 1080, height: 675 } }); p.on('pageerror', (e) => galat.push(`${rute}: ${e.message}`));
-  await p.goto(`${asal}/?mutu=1#/${rute}`); await p.waitForFunction(() => window.__toko, null, { timeout: 60000 });
+  const p = await b.newPage({ viewport: { width: 1080, height: 675 }, deviceScaleFactor: 1.25 }); p.on('pageerror', (e) => galat.push(`${rute}: ${e.message}`));
+  await p.goto(`${asal}/?mutu=1#/${rute}`); await p.waitForFunction(() => window.__toko, null, { timeout: 60000 }); await p.evaluate(() => window.__toko.setState({ main: false }));
   await p.addStyleTag({ content: '.kepala,.panel,.fis-lanjut,.dok,.kaki,.pmt-kembali,.pmt-jenis,.lapis-label,.lapis,.grafik,.coba-hp{display:none!important}body{padding:0!important}.hal-adegan,.pemutar{display:block!important;height:100vh!important;min-height:0!important}.pmt-panggung{position:fixed!important;inset:0!important;height:100vh!important;z-index:99}' });
   for (const [n, nama] of bidik) {
     await p.evaluate((n) => { const t = window.__toko, r = t.getState().garis.ruas[n]; t.setState({ t: r.t0 + (r.t1 - r.t0) * 0.92, ruas: n, main: false, siap: false, label: false }); }, n);
-    await p.waitForFunction(() => window.__toko.getState().siap, null, { timeout: 60000 }).catch(() => galat.push(`${nama}: lama`)); await p.waitForTimeout(350);
+    await p.waitForFunction(() => window.__toko.getState().siap, null, { timeout: 60000 }).catch(() => galat.push(`${nama}: lama`)); await p.waitForTimeout(nama.endsWith('-0') || nama.startsWith('fisiologi') ? 5000 : 1500);
     jenis[nama] = await p.evaluate(() => window.__toko.getState().jenis); await simpan(p, nama);
   }
   await p.close();
 };
 const beranda = async () => {
-  const p = await b.newPage({ viewport: { width: 1080, height: 675 } }); p.on('pageerror', (e) => galat.push(`beranda: ${e.message}`)); await p.goto(`${asal}/?mutu=1#/`);
+  const p = await b.newPage({ viewport: { width: 1080, height: 675 }, deviceScaleFactor: 1.25 }); p.on('pageerror', (e) => galat.push(`beranda: ${e.message}`)); await p.goto(`${asal}/?mutu=1#/`);
   await p.addStyleTag({ content: '.kepala,.pembuka,.lokasi,.lapis-label{display:none!important}.beranda-atas>.panggung{position:fixed!important;inset:0!important;height:100vh!important;z-index:99}' });
   await p.waitForSelector('.panggung canvas', { timeout: 60000 }); await p.waitForFunction(() => !document.querySelector('.memuat'), null, { timeout: 60000 }); await p.waitForTimeout(6000); await simpan(p, 'beranda'); await p.close();
 };
