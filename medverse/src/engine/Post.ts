@@ -20,8 +20,8 @@ export interface QualitySpec { label: string; px: number; shadow: number; shadow
 export const QUALITY: Record<Quality, QualitySpec> = {
   ultra: { label: 'Ultra', px: 2, shadow: 4096, shadowR: 62, ao: 3, shafts: 26, dof: true, smaa: true, grass: 52000, nearTree: 34, farTree: 260, mirror: true, hair: 1, npc: 22, aniso: 16, bloom: true, cars: 5, lamps: 5 },
   high: { label: 'High', px: 1.5, shadow: 3072, shadowR: 55, ao: 2, shafts: 16, dof: true, smaa: true, grass: 28000, nearTree: 24, farTree: 220, mirror: true, hair: 0.85, npc: 18, aniso: 8, bloom: true, cars: 4, lamps: 4 },
-  medium: { label: 'Medium', px: 1, shadow: 2048, shadowR: 46, ao: 0, shafts: 0, dof: false, smaa: true, grass: 12000, nearTree: 14, farTree: 170, mirror: false, hair: 0.65, npc: 14, aniso: 4, bloom: true, cars: 3, lamps: 2 },
-  low: { label: 'Low', px: 0.8, shadow: 1024, shadowR: 34, ao: 0, shafts: 0, dof: false, smaa: false, grass: 0, nearTree: 7, farTree: 120, mirror: false, hair: 0.45, npc: 9, aniso: 2, bloom: false, cars: 2, lamps: 1 },
+  medium: { label: 'Medium', px: 1, shadow: 2048, shadowR: 46, ao: 0, shafts: 0, dof: false, smaa: true, grass: 12000, nearTree: 14, farTree: 170, mirror: false, hair: 0.6, npc: 14, aniso: 4, bloom: true, cars: 3, lamps: 2 },
+  low: { label: 'Low', px: 0.8, shadow: 1024, shadowR: 34, ao: 0, shafts: 0, dof: false, smaa: false, grass: 0, nearTree: 7, farTree: 120, mirror: false, hair: 0.4, npc: 9, aniso: 2, bloom: false, cars: 2, lamps: 1 },
 }
 export class Post {
   composer!: EffectComposer; grade!: GradeEffect; private shafts: ShaftEffect | null = null; dof: DepthOfFieldEffect | null = null; private dofPass: EffectPass | null = null; ao: any = null

@@ -8,6 +8,9 @@ const cache = new Map<string, THREE.BufferGeometry>()
 const G = (k: string, f: () => THREE.BufferGeometry) => { let g = cache.get(k); if (!g) cache.set(k, (g = f())); return g }
 
 /** Geometry accumulator: everything sharing a material in one region becomes a single draw call. */
+/** Curve resolution, set once from the quality tier before the world is built. */
+export const DETAIL = { k: 1 }
+const sg = (n: number, min: number) => (n <= min ? n : Math.max(min, Math.round(n * DETAIL.k)))
 export class Geo {
   b = new Map<string, Buf>()
   private get(m: string) { let x = this.b.get(m); if (!x) this.b.set(m, (x = { p: [], n: [], u: [], c: [], i: [] })); return x }
@@ -30,10 +33,10 @@ export class Geo {
     if (!skip.includes('d')) face(0, -1, 0, [[-X, 0, -Z], [X, 0, -Z], [X, 0, Z], [-X, 0, Z]], [[ox - X, oz - Z], [ox + X, oz - Z], [ox + X, oz + Z], [ox - X, oz + Z]])
     return this
   }
-  rbox(mat: string, x: number, y: number, z: number, w: number, h: number, d: number, r = 0.02, t?: Tint, ry = 0, rx = 0, rz = 0) { r = Math.min(r, w / 2.02, h / 2.02, d / 2.02); return this.geom(mat, G(`r${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, 2, r)), this.at(x, y + h / 2, z, rx, ry, rz), t) }
-  cyl(mat: string, x: number, y: number, z: number, r1: number, r2: number, h: number, t?: Tint, seg = 20, rx = 0, rz = 0, ry = 0) { const g = G(`c${r1},${r2},${h},${seg}`, () => new THREE.CylinderGeometry(r2, r1, h, seg)); return this.geom(mat, g, rx || rz || ry ? this.at(x, y, z, rx, ry, rz) : this.at(x, y + h / 2, z), t) }
-  sph(mat: string, x: number, y: number, z: number, r: number, t?: Tint, sy = 1, seg = 20, th = Math.PI) { const g = G(`s${r},${seg},${th}`, () => new THREE.SphereGeometry(r, seg, Math.max(8, seg * 0.7 | 0), 0, Math.PI * 2, 0, th)); return this.geom(mat, g, m4.compose(v.set(x, y, z), q.identity(), new THREE.Vector3(1, sy, 1)), t) }
-  tor(mat: string, x: number, y: number, z: number, R: number, r: number, t?: Tint, rx = 0, ry = 0, arc = Math.PI * 2, seg = 32) { return this.geom(mat, G(`t${R},${r},${arc},${seg}`, () => new THREE.TorusGeometry(R, r, 10, seg, arc)), this.at(x, y, z, rx, ry), t) }
+  rbox(mat: string, x: number, y: number, z: number, w: number, h: number, d: number, r = 0.02, t?: Tint, ry = 0, rx = 0, rz = 0) { r = Math.min(r, w / 2.02, h / 2.02, d / 2.02); return this.geom(mat, G(`r${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, r < 0.013 || DETAIL.k < 0.7 ? 1 : 2, r)), this.at(x, y + h / 2, z, rx, ry, rz), t) }
+  cyl(mat: string, x: number, y: number, z: number, r1: number, r2: number, h: number, t?: Tint, seg = 20, rx = 0, rz = 0, ry = 0) { seg = sg(seg, 5); const g = G(`c${r1},${r2},${h},${seg}`, () => new THREE.CylinderGeometry(r2, r1, h, seg)); return this.geom(mat, g, rx || rz || ry ? this.at(x, y, z, rx, ry, rz) : this.at(x, y + h / 2, z), t) }
+  sph(mat: string, x: number, y: number, z: number, r: number, t?: Tint, sy = 1, seg = 20, th = Math.PI) { seg = sg(seg, 8); const g = G(`s${r},${seg},${th}`, () => new THREE.SphereGeometry(r, seg, Math.max(8, seg * 0.7 | 0), 0, Math.PI * 2, 0, th)); return this.geom(mat, g, m4.compose(v.set(x, y, z), q.identity(), new THREE.Vector3(1, sy, 1)), t) }
+  tor(mat: string, x: number, y: number, z: number, R: number, r: number, t?: Tint, rx = 0, ry = 0, arc = Math.PI * 2, seg = 32) { seg = sg(seg, 12); const rs = r < 0.025 ? 5 : r < 0.05 ? 7 : 10; return this.geom(mat, G(`t${R},${r},${arc},${seg}`, () => new THREE.TorusGeometry(R, r, rs, seg, arc)), this.at(x, y, z, rx, ry), t) }
   lathe(mat: string, x: number, y: number, z: number, pts: [number, number][], t?: Tint, seg = 28) { return this.geom(mat, G('l' + pts.join('|') + seg, () => new THREE.LatheGeometry(pts.map((a) => new THREE.Vector2(...a)), seg)), this.at(x, y, z), t) }
   tube(mat: string, pts: [number, number, number][], r: number, t?: Tint, seg = 0, rs = 8) { const cv = new THREE.CatmullRomCurve3(pts.map((a) => new THREE.Vector3(...a)), false, 'catmullrom', 0.35); return this.geom(mat, new THREE.TubeGeometry(cv, seg || pts.length * 5, r, rs), m4.identity(), t) }
   bar(mat: string, a: [number, number, number], b: [number, number, number], r: number, t?: Tint, seg = 8) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(); return this.geom(mat, new THREE.CylinderGeometry(r, r, L, seg), new THREE.Matrix4().compose(A.add(B).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), one), t) }

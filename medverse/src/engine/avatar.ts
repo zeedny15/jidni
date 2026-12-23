@@ -34,17 +34,25 @@ function idCard() {
 }
 
 export type NpcKind = keyof typeof npcInfo
-interface Proto { scene: THREE.Object3D; clips: THREE.AnimationClip[]; head: THREE.Material; eye: THREE.Material; mouth: THREE.Material; hair: THREE.Material; lod: THREE.BufferGeometry | null }
+interface Proto { scene: THREE.Object3D; clips: THREE.AnimationClip[]; head: THREE.Material; eye: THREE.Material; mouth: THREE.Material; hair: THREE.Material; lod: THREE.BufferGeometry | null; hairLod: THREE.BufferGeometry | null }
 const protos = new Map<NpcKind, Promise<Proto>>()
 let npcEye: Promise<THREE.Texture> | null = null
 const SKIN: Record<string, string> = { stuM: '#b0785a', stuF: '#cf9d7d', stuH: '#c18d6c', docM: '#b57f5d', docF: '#c4906f', nurF: '#b88363', nurM: '#9f6b4a', prof: '#b98863', patM: '#a57452', patF: '#b27f5e' }
 export type Look = Partial<Record<'top' | 'bottom' | 'coat' | 'shoe' | 'sole' | 'accent' | 'hair', string>>
+/** A third of the strands on the same vertex buffers, for people further away. Strands are the connected pieces of the mesh. */
+function thin(scene: THREE.Object3D) {
+  let src: THREE.BufferGeometry | null = null; scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(m as THREE.SkinnedMesh).isSkinnedMesh && (m.material as THREE.Material).name === 'hair') src = m.geometry }); if (!src) return null
+  const g = src as THREE.BufferGeometry, ix = g.index!.array, up = new Int32Array(g.attributes.position.count).map((_, i) => i), find = (a: number) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a }
+  for (let i = 0; i < ix.length; i += 3) { const a = find(ix[i]); up[find(ix[i + 1])] = a; up[find(ix[i + 2])] = a }
+  const id = new Map<number, number>(), out: number[] = []; for (let i = 0; i < ix.length; i += 3) { const r = find(ix[i]); if (!id.has(r)) id.set(r, id.size); if (id.get(r)! % 3 === 0) out.push(ix[i], ix[i + 1], ix[i + 2]) }
+  const n = new THREE.BufferGeometry(); for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.setIndex(out); n.boundingSphere = g.boundingSphere; n.boundingBox = g.boundingBox; return id.size > 30 ? n : null
+}
 async function proto(k: NpcKind): Promise<Proto> {
   npcEye ??= loadTex('char/eye.webp')
   const [g, t, e] = await Promise.all([loadGLB(`npc/${k}.glb`), loadTex(`npc/${k}.webp`), npcEye]); let lod: THREE.BufferGeometry | null = null
   await MeshoptSimplifier.ready
   g.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).name === 'body') { const p = m.geometry.attributes.position, f = new Float32Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).toArray(f, i * 3); const [ix] = MeshoptSimplifier.simplify(new Uint32Array(m.geometry.index!.array), f, 3, Math.floor(m.geometry.index!.count * 0.22 / 3) * 3, 0.03); lod = new THREE.BufferGeometry(); for (const a in m.geometry.attributes) lod.setAttribute(a, m.geometry.attributes[a]); lod.setIndex(new THREE.BufferAttribute(ix, 1)) } })
-  const grey = k === 'prof'; return { scene: g.scene, clips: g.animations, head: skinMat({ map: t }), eye: eyeMat(e), mouth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, color: 0x999999 }), hair: hairMat(grey ? 0x6e6c6a : 0x0f0b09), lod }
+  const grey = k === 'prof'; return { scene: g.scene, clips: g.animations, head: skinMat({ map: t }), eye: eyeMat(e), mouth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, color: 0x999999 }), hair: hairMat(grey ? 0x6e6c6a : 0x0f0b09), lod, hairLod: thin(g.scene) }
 }
 const SLOPE = 0.0
 type Bones = Record<string, THREE.Bone>
@@ -127,16 +135,19 @@ export class Avatar {
   }
 
   private C: any = info.clips
+  /** Low and medium tiers: strands cast no shadow and thin out sooner. */
+  static thrift = false
+  private hairMesh: THREE.Mesh | null = null; private hairHi: THREE.BufferGeometry | null = null; private hairLo: THREE.BufferGeometry | null = null
   private bodyMesh: THREE.Mesh | null = null; private bodyHi: THREE.BufferGeometry | null = null; private bodyLo: THREE.BufferGeometry | null = null
   static async npc(k: NpcKind, look: Look = {}) {
     if (!protos.has(k)) protos.set(k, proto(k)); const P = await protos.get(k)!, a = new Avatar(); a.C = (npcInfo as any)[k].clips; a.bind(skClone(P.scene), P.clips)
     const top = look.top ?? '#5c6b7a', pal = [SKIN[k], top, look.bottom ?? '#2b2e35', look.coat ?? '#eeece6', look.shoe ?? '#cfcac0', look.sole ?? '#e9e5dc', look.accent ?? '#7c2a34', '#1a1c20']
     for (const m of Object.values(a.meshes)) { const n = (m.material as THREE.Material).name; m.receiveShadow = true; m.castShadow = n === 'body' || n === 'head' || n === 'hair'
-      m.material = n === 'body' ? bodyMat(pal) : n === 'head' ? P.head : n === 'eye' ? P.eye : n === 'mouth' ? P.mouth : look.hair ? hairMat(look.hair) : P.hair; if (n === 'body') { a.bodyMesh = m; a.bodyHi = m.geometry; a.bodyLo = P.lod } }
+      m.material = n === 'body' ? bodyMat(pal) : n === 'head' ? P.head : n === 'eye' ? P.eye : n === 'mouth' ? P.mouth : look.hair ? hairMat(look.hair) : P.hair; if (n === 'hair') { m.castShadow = !Avatar.thrift; if (P.hairLod && !(m as THREE.SkinnedMesh).isSkinnedMesh) { a.hairMesh = m; a.hairHi = m.geometry; a.hairLo = P.hairLod } } if (n === 'body') { a.bodyMesh = m; a.bodyHi = m.geometry; a.bodyLo = P.lod } }
     return a
   }
   /** 0 near, 1 mid, 2 far. Far figures drop strands, mouth and eyes. */
-  setLod(l: number) { if (this.bodyMesh && this.bodyLo) this.bodyMesh.geometry = l > 0 ? this.bodyLo : this.bodyHi!; for (const [n, m] of Object.entries(this.meshes)) { if (n.startsWith('eyeball') || n === 'mouth') m.visible = l < 2; if (n === 'hair') m.geometry.setDrawRange(0, Infinity) } }
+  setLod(l: number) { if (this.bodyMesh && this.bodyLo) this.bodyMesh.geometry = l > 0 ? this.bodyLo : this.bodyHi!; for (const [n, m] of Object.entries(this.meshes)) { if (n.startsWith('eyeball') || n === 'mouth') m.visible = l < 2; } if (this.hairMesh) this.hairMesh.geometry = l > (Avatar.thrift ? 0 : 1) ? this.hairLo! : this.hairHi! }
 
   bind(scene: THREE.Object3D, clips: THREE.AnimationClip[]) {
     this.root.add(scene)
@@ -155,7 +166,7 @@ export class Avatar {
     for (const [n, m] of Object.entries(this.meshes)) { m.visible = on.has(n); const c = d.colors[n]; if (c) ((m.material as THREE.MeshStandardMaterial).color as THREE.Color).set(c) }
     if (this.meshes.shoe_lace) this.meshes.shoe_lace.visible = o !== 'formal'
   }
-  hairQuality(f: number) { for (const [m, k] of [[this.hairTop, 48], [this.hairSide, 18]] as const) if (m) { const n = m.geometry.index!.count, s = Math.floor((n / k) * f) * k; m.geometry.setDrawRange(0, s) } }
+  hairQuality(f: number) { for (const [m, k] of [[this.hairTop, 48], [this.hairSide, 18]] as const) if (m) { m.castShadow = !Avatar.thrift; const n = m.geometry.index!.count, s = Math.floor((n / k) * f) * k; m.geometry.setDrawRange(0, s) } }
   morph(n: string, v: number) { for (const m of this.morphMeshes) { const i = m.morphTargetDictionary![n]; if (i !== undefined) m.morphTargetInfluences![i] = v } }
   headPos(out: THREE.Vector3) { return out.setFromMatrixPosition(this.bones.Head.matrixWorld).add(v0.set(0, 0.09, 0)) }
 

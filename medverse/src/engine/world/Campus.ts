@@ -14,7 +14,7 @@ export const LIB = { x0: -108, x1: -78, z0: -18, z1: 18, y: 0.45, h: 7.4 }
 export const CAF = { x0: -52, x1: -24, z0: 44, z1: 60, y: 0.15, h: 4.4 }
 export const ROAD = { x: 62, z: 98, w: 8 }
 
-export interface CampusOut { mask: THREE.Texture; pool: { x: number; z: number; w: number; d: number }; spots: { bench: [number, number, number][]; cafe: [number, number, number][] }; water: THREE.Mesh; map: HTMLCanvasElement; group: THREE.Group; lampPos: THREE.Vector3[]; facGlass: THREE.Group }
+export interface CampusOut { parked: { g: THREE.Object3D; box: THREE.Box3 }[]; mask: THREE.Texture; pool: { x: number; z: number; w: number; d: number }; spots: { bench: [number, number, number][]; cafe: [number, number, number][] }; water: THREE.Mesh; map: HTMLCanvasElement; group: THREE.Group; lampPos: THREE.Vector3[]; facGlass: THREE.Group }
 
 export function buildCampus(scene: THREE.Scene, ph: Physics, veg: Vegetation, low: boolean): CampusOut {
   const g = new Geo(), far = new Geo(), r = rngFrom(12), group = new THREE.Group(); group.name = 'campus'
@@ -50,7 +50,7 @@ export function buildCampus(scene: THREE.Scene, ph: Physics, veg: Vegetation, lo
   const park = (x0: number, z0: number, x1: number, z1: number, rows: [number, number][]) => { slab('asphalt', x0, z0, x1, z1, 0.01, '#5d5955'); for (const [z, n] of rows) for (let i = 0; i <= n; i++) g.box('paint', x0 + 3 + i * 2.8, 0.012, z, 0.1, 0.006, 5, '#e6dfd0', 0, 'dfblr') }
   park(-112, 34, -68, 76, [[39, 13], [54, 13], [71, 13]]); park(70, 52, 118, 84, [[57, 15], [78, 15]]); slab('asphalt', -68, 44, -66, 52, 0.0, '#5d5955'); slab('asphalt', 66, 64, 70, 71, 0.0, '#5d5955')
   const cols = ['#d8d4cc', '#1c1e22', '#7a1f1c', '#2a3f57', '#8c8f93', '#3b4a3d', '#b9b3a6', '#23262b']; const cars = [P.car('sedan'), P.car('suv')]
-  const pk = new Geo(); const lot = (x0: number, z: number, n: number, ry: number) => { for (let i = 0; i < n; i++) if (r() < 0.62) { const x = x0 + 4.4 + i * 2.8, c = cars[r() < 0.5 ? 0 : 1], q = new Geo(); q.stamp(c, 0, 0, 0); tintBody(q, cols[(r() * cols.length) | 0]); pk.stamp(q, x, 0, z + (r() - 0.5) * 0.3, ry); ph.box(x, 0, z, 1.9, 1.45, 4.5, 0, false) } }
+  const lots = [new Geo(), new Geo()], parked: CampusOut['parked'] = []; const lot = (x0: number, z: number, n: number, ry: number) => { for (let i = 0; i < n; i++) if (r() < 0.62) { const x = x0 + 4.4 + i * 2.8, c = cars[r() < 0.5 ? 0 : 1], q = new Geo(); q.stamp(c, 0, 0, 0); tintBody(q, cols[(r() * cols.length) | 0]); lots[x0 < 0 ? 0 : 1].stamp(q, x, 0, z + (r() - 0.5) * 0.3, ry); ph.box(x, 0, z, 1.9, 1.45, 4.5, 0, false) } }
   lot(-112, 39, 13, 0); lot(-112, 54, 13, Math.PI); lot(-112, 71, 13, 0); lot(70, 57, 15, 0); lot(70, 78, 15, Math.PI)
   // ---- hospital forecourt
   const H = HOS; slab('plaza', H.x0 - 10.6, -34, H.x0, 34, 0.09, '#c9b69a'); slab('asphalt', H.x0 - 8.6, -20, H.x0 - 4.2, 34, 0.10, '#5d5955'); slab('asphalt', 66, 26, H.x0 - 4, 33, 0.105, '#5d5955'); slab('stone', H.x0 - 0.4, H.z0 - 0.4, H.x1 + 0.4, H.z1 + 0.4, H.y, '#e0d8ca'); ph.box((H.x0 + H.x1) / 2, 0, 0, H.x1 - H.x0 + 0.8, H.y, H.z1 - H.z0 + 0.8, 0, false); hospitalShell(g, ph)
@@ -82,11 +82,11 @@ export function buildCampus(scene: THREE.Scene, ph: Physics, veg: Vegetation, lo
   for (const [x, z, w, d] of [[0, -112, 400, 2], [0, 108, 400, 2], [-126, 0, 2, 240], [126, 0, 2, 240]]) ph.box(x, 0, z, w, 30, d, 0, false)
   for (const [x, z, w, d] of [[0, -110, 250, 0.5], [-124.5, -4, 0.5, 212], [124.5, -4, 0.5, 212]]) { g.box('stone', x, 0, z, w, 0.7, d, '#d9ccb4'); g.box('dark', x, 0.7, z, w, 0.06, d * 0.7) ; const n = Math.max(w, d) / 0.35; for (let i = 0; i < n; i++) { const t = -0.5 + (i + 0.5) / n; g.box('dark', x + (w > d ? t * w : 0), 0.76, z + (w > d ? 0 : t * d), 0.03, 1.1, 0.03, undefined, 0, 'td') } g.box('dark', x, 1.8, z, w > d ? w : 0.05, 0.05, w > d ? 0.05 : d) }
   void low
-  const main = chunked(g); group.add(main); const pg2 = pk.build(mat, 'parked'); group.add(pg2); const fg = far.build(mat, 'skyline', false); group.add(fg); scene.add(group)
+  const main = chunked(g); group.add(main); for (const l of lots) { const pg = l.build(mat, 'parked'); group.add(pg); parked.push({ g: pg, box: new THREE.Box3().setFromObject(pg) }) } const fg = far.build(mat, 'skyline', false); group.add(fg); scene.add(group)
   // painted plan for the map screen
   pg.fillStyle = '#efe2c8'; for (const b of [F, H, LIB, CAF]) pg.fillRect(X(b.x0), X(b.z0), (b.x1 - b.x0) * k, (b.z1 - b.z0) * k)
   const mask = toTex(mc, false); mask.wrapS = mask.wrapT = THREE.ClampToEdgeWrapping; mask.flipY = false; mask.needsUpdate = true
-  return { mask, pool, spots, water, map: mapC, group, lampPos, facGlass: G2 }
+  return { parked, mask, pool, spots, water, map: mapC, group, lampPos, facGlass: G2 }
 }
 /** Split merged geometry into world tiles so the frustum can reject what is behind the player. */
 function chunked(g: Geo) { const out = new THREE.Group(), T = 56, cells = new Map<string, Geo>()

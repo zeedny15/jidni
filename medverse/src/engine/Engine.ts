@@ -6,7 +6,7 @@ import { CameraRig, Player } from './Player'
 import { Post, QUALITY, type Quality, type QualitySpec } from './Post'
 import { setAniso } from './tex'
 import { buildCampus, WATER, type CampusOut } from './world/Campus'
-import { Physics } from './world/kit'
+import { DETAIL, Physics } from './world/kit'
 import { allMats, buildMaterials, indoorProbe, NIGHT, setIndoorEnv, mat } from './world/mats'
 import { Vegetation } from './world/Vegetation'
 
@@ -16,6 +16,8 @@ export interface Updatable { update(dt: number, e: Engine): void }
 type Ev = { prompt: string | null; zone: Zone | null; tod: number; fps: { fps: number; scale: number }; key: string; lock: boolean; step: { indoor: boolean; run: boolean } }
 
 export class Engine {
+  /** Set false while the hero would stand between the camera and its subject. */
+  hero = true
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, 1, 0.12, 1600)
   atm!: Atmosphere; post!: Post; input: Input; ph = new Physics(); veg!: Vegetation; campus!: CampusOut; player!: Player; rig!: CameraRig
   quality: Quality = 'high'; spec: QualitySpec = QUALITY.high; dyn = true; private scale = 1; private acc = 0; private frames = 0; private slow = 0; fps = 60
@@ -42,13 +44,13 @@ export class Engine {
     prog(0.03, 'Menyalakan matahari sore'); await tick(); this.atm = new Atmosphere(this.renderer, this.scene); this.atm.set(TOD.golden)
     prog(0.08, 'Memuat karakter'); const [veg, grass, av] = await Promise.all([Vegetation.load(), loadTex('tex/grass_c.webp'), Avatar.player()]); this.veg = veg
     prog(0.38, 'Meracik material'); await tick(); buildMaterials({ grass, barkC: veg.barkC, barkN: veg.barkN }); this.envIndoor = indoorProbe(this.renderer); setIndoorEnv(this.envIndoor)
-    prog(0.55, 'Membangun kampus'); await tick(); this.campus = buildCampus(this.scene, this.ph, veg, q === 'low'); veg.build(); this.scene.add(veg.group)
+    prog(0.55, 'Membangun kampus'); await tick(); DETAIL.k = q === 'low' ? 0.5 : q === 'medium' ? 0.68 : 0.9; this.campus = buildCampus(this.scene, this.ph, veg, q === 'low'); for (const k of this.campus.parked) this.culls.push({ ...k, pad: q === 'low' ? 45 : q === 'medium' ? 65 : 90 }); veg.build(); this.scene.add(veg.group)
     this.player = new Player(av, this.ph); this.scene.add(av.root); this.rig = new CameraRig(this.cam, this.ph); this.key = new THREE.PointLight(0xfff1df, 0, 14, 1.6); this.scene.add(this.key)
     av.onStep = () => this.emit('step', { indoor: this.indoor > 0.5, run: this.player.speed > 3 })
   }
   finish(q: Quality) { this.post = new Post(this.renderer, this.scene, this.cam); this.setQuality(q); this.resize(); addEventListener('resize', () => this.resize()); this.input.onKey = (c) => { if (c === 'KeyE' && this.canAct()) this.act(); this.emit('key', c) } }
   setQuality(q: Quality) {
-    this.quality = q; const s = (this.spec = QUALITY[q]); this.scale = 1; this.atm.setShadow(s.shadow, s.shadowR); this.veg.nearR = s.nearTree; this.veg.farR = s.farTree; this.veg.setGrass(s.grass, this.campus.mask, q === 'ultra' ? 26 : q === 'high' ? 21 : 16); this.player.av.hairQuality(s.hair)
+    this.quality = q; const s = (this.spec = QUALITY[q]); this.scale = 1; this.atm.setShadow(s.shadow, s.shadowR); this.veg.nearR = s.nearTree; this.veg.farR = s.farTree; this.veg.setGrass(s.grass, this.campus.mask, q === 'ultra' ? 26 : q === 'high' ? 21 : 16); Avatar.thrift = q === 'low' || q === 'medium'; this.player.av.hairQuality(s.hair)
     this.mirror?.rt.dispose(); this.mirror = null; WATER.mirK.value = 0; if (s.mirror) { this.mirror = { rt: new THREE.WebGLRenderTarget(768, 432, { type: THREE.HalfFloatType }), cam: new THREE.PerspectiveCamera() }; WATER.tMir.value = this.mirror.rt.texture; WATER.mirK.value = 1 }
     while (this.lamps.length > s.lamps) this.scene.remove(this.lamps.pop()!); while (this.lamps.length < s.lamps) { const l = new THREE.PointLight(0xffc98c, 0, 22, 1.5); this.lamps.push(l); this.scene.add(l) }
     this.post.build(s); this.resize(); this.veg.update(this.player.pos, this.fwd, true)
@@ -70,7 +72,7 @@ export class Engine {
     this.rig.update(dt, this.input, P.av.root.position, P.speed, P.yaw, this.indoor); this.onFrame?.(dt); this.cam.updateMatrixWorld(); this.cam.getWorldDirection(this.fwd); const f2 = _f.set(this.fwd.x, 0, this.fwd.z).normalize()
     this.locate(dt); this.probe(); const c = this.cam.position, fp = this.rig.mode === 'fixed' && this.mode === 'menu' ? c : P.pos; this.atm.follow(fp, f2); this.veg.update(fp, f2)
     // the hero fades out when the camera is pushed against the back of the head
-    P.av.root.visible = !(this.rig.mode === 'play' && this.rig.near() < 0.62)
+    P.av.root.visible = this.hero && !(this.rig.mode === 'play' && this.rig.near() < 0.62)
   }
   private locate(dt: number) {
     const p = this.player.pos; let z: Zone | null = null, A = 1e12; for (const q of this.zones) if (p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1 && p.y > q.y0 - 0.5 && p.y < q.y1) { const a = (q.x1 - q.x0) * (q.z1 - q.z0); if (a < A) { A = a; z = q } } if (z !== this.zone) { this.zone = z; this.emit('zone', z) }
