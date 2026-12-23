@@ -5,6 +5,8 @@ Website belajar fisiologi jantung & vaskular dengan pola:
 
 Online: https://zeedny15.github.io/jidni/
 
+Game 3D MEDVERSE: https://zeedny15.github.io/jidni/medverse/ (sumber di folder `medverse/`)
+
 ## Cara membuka
 - **Online:** buka link di atas (GitHub Pages dari branch `gh-pages`).
 - **Offline:** buka `index.html` langsung di browser (klik dua kali). Tidak perlu instalasi.
