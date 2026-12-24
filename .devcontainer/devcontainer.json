@@ -1,0 +1,12 @@
+{
+  "name": "JARVIS",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "hostRequirements": { "cpus": 2 },
+  "containerEnv": { "ONNXRUNTIME_NODE_INSTALL": "skip", "NEXT_TELEMETRY_DISABLED": "1" },
+  "updateContentCommand": "npm ci --no-audit --no-fund && npm run build",
+  "postStartCommand": "bash .devcontainer/mulai.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "JARVIS", "onAutoForward": "openBrowser", "visibility": "private" }
+  }
+}

@@ -2,6 +2,17 @@
 
 **Just A Rather Very Intelligent System.** Sistem operasi AI pribadi untuk belajar: JARVIS membaca dokumen Anda sampai habis, menjelaskannya seperti dosen yang baik, menguji pemahaman Anda, dan menghubungkan gagasan antar dokumen. Antarmuka, suara, dan materi berbahasa Indonesia; bahasa Inggris tersedia di Pengaturan.
 
+## Buka lewat GitHub (bisa dari HP)
+
+**[▶ Buka JARVIS](https://codespaces.new/zeedny15/jidni/tree/jarvis?quickstart=1)**
+
+1. Ketuk link di atas, masuk ke GitHub, lalu pilih **Create codespace** (atau **Resume**).
+2. Tunggu. Pertama kali bisa beberapa menit.
+3. JARVIS terbuka di tab baru. Bila tidak, buka tab **Ports**, lalu ketuk ikon bola dunia pada port **3000**.
+4. Buat nama dan kata sandi, lalu (opsional) masukkan kunci API Claude.
+
+Codespace berhenti sendiri bila lama tidak dipakai; buka link yang sama untuk menyalakannya lagi. Kuota gratisnya terbatas per bulan, dan data ikut terhapus bila Codespace dihapus. Biarkan port 3000 tetap **private**.
+
 ## Mulai
 
 JARVIS berjalan di komputer Anda, lalu bisa dibuka dari HP dan tablet lewat [Tailscale](https://tailscale.com) (gratis untuk pribadi). Tidak perlu menyewa server.
