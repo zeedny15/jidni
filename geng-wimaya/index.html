@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#241713">
   <title>Geng Wimaya</title>
   <meta name="description" content="Permainan aksi buatan penggemar: tujuh teman menjelajahi kampus UPN &quot;Veteran&quot; Jawa Timur di Surabaya, dengan laser mata, bom, dan gedung yang bisa runtuh. Bukan situs resmi kampus.">
-  <script type="module" crossorigin src="./assets/index-DHMT3VQ1.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DBlMAGZ6.css">
+  <script type="module" crossorigin src="./assets/index-CVkuDGiC.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D2xMJnSD.css">
 </head>
 <body>
   <canvas id="layar" aria-label="Dunia 3D kampus"></canvas>
@@ -20,7 +20,11 @@
     <section id="tempat"><p id="tempat-nama"></p><p id="tempat-ket"></p></section>
     <section id="misi" aria-label="Misi"><ul></ul><p></p></section>
     <button id="mini" aria-label="Buka peta kampus"><canvas width="400" height="400"></canvas><span>U</span></button>
-    <nav id="tombol"><button data-aksi="suara">Suara <kbd>N</kbd></button><button data-aksi="lobi">Ganti tokoh</button><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button></nav>
+    <nav id="tombol"><button data-aksi="suara">Suara <kbd>N</kbd></button><button data-aksi="lobi">Ganti tokoh</button><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button><button data-aksi="foto">Foto <kbd>P</kbd></button><button data-aksi="mode">Mode main <kbd>O</kbd></button></nav>
+    <div id="cepat"><button data-aksi="mode" class="ikon" data-ikon="mode" aria-label="Mode main dan main bareng"></button><button data-aksi="foto" class="ikon" data-ikon="foto" aria-label="Mode foto"></button></div>
+    <div id="gelap" hidden></div>
+    <section id="papan" aria-label="Papan nilai" hidden><p><b id="papan-besar"></b><span id="papan-ket"></span></p><ul id="papan-isi"></ul></section>
+    <div id="aba" role="status" hidden></div>
     <div id="bidik" aria-hidden="true"><i></i></div>
     <div id="bos"><b>Raksasa Karat</b><i></i></div>
     <div id="target"><b></b><i></i><span></span></div>
@@ -29,8 +33,10 @@
     <section id="saya" aria-label="Keadaan tokoh"><p><b id="saya-nama"></b><span id="saya-status"></span></p><div id="hp"><em>HP</em><i></i><span></span></div><div id="en"><em>Energi</em><i></i><span></span></div></section>
     <div id="geng"></div>
     <div id="kuasa"></div>
+    <button id="ajak" hidden></button>
+    <p id="laju" aria-label="Kecepatan" hidden><b>0</b> km/jam</p>
     <div id="senjata"></div>
-    <div id="sentuh" hidden><div id="stik"><i></i></div><div id="aksi"><button data-s="menu">Menu</button><button data-s="lari">Lari</button><button data-s="senjata"></button><button data-s="terbang">Terbang</button><button data-s="turun">Turun</button><button data-s="bom">Bom</button><button data-s="lompat">Lompat</button><button data-s="serang">Serang</button></div></div>
+    <div id="sentuh" hidden><div id="stik"><i></i></div><div id="aksi"><button data-s="menu">Menu</button><button data-s="lari">Lari</button><button data-s="senjata"></button><button data-s="terbang">Terbang</button><button data-s="turun">Turun</button><button data-s="bom">Bom</button><button data-s="lompat">Lompat</button><button data-s="serang">Serang</button></div><div id="kemudi"><button data-s="menu2">Menu</button><button data-s="klakson">Klakson</button><button data-s="laser2">Laser</button><button data-s="turun2">Turun</button><button data-s="rem">Rem</button><button data-s="gas">Gas</button></div></div>
   </div>
   <section id="lobi" aria-label="Lobi" hidden>
     <header><h1>Geng Wimaya</h1><button data-aksi="suara" class="ikon" aria-label="Matikan suara"></button></header>
@@ -43,9 +49,18 @@
       <button id="lobi-main">Main</button>
     </article>
   </section>
+  <section id="foto" aria-label="Mode foto" hidden>
+    <div id="foto-bidang"></div>
+    <button id="foto-tutup" aria-label="Keluar dari mode foto"><kbd>P</kbd></button>
+    <div id="foto-alat"><button id="foto-gaya"><span>Gaya</span><b></b></button><button id="foto-jepret" aria-label="Ambil foto"><i></i></button><button id="foto-tempat"><span>Tempat</span><b></b></button></div>
+    <div id="foto-kilat"></div>
+  </section>
+  <dialog id="hasil" aria-label="Hasil foto"><img alt="Foto geng di kampus"><div><button id="hasil-kirim">Kirim</button><button id="hasil-simpan">Simpan</button><button data-tutup>Foto lagi</button><p></p></div></dialog>
   <dialog id="peta"><header><h2>Peta kampus</h2><button data-tutup aria-label="Tutup peta">Tutup</button></header><div id="peta-isi"><div id="peta-kanvas"><canvas></canvas></div><aside><div id="legenda"></div><h3>Pilih gedung untuk pergi ke sana</h3><ul id="daftar"></ul><p id="sumber">Data peta: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings, Meta/WRI, Sentinel-2.</p></aside></div></dialog>
   <dialog id="bantuan"><header><h2>Kontrol</h2><button data-tutup aria-label="Tutup kontrol">Tutup</button></header><div id="bantuan-isi"></div></dialog>
   <dialog id="banding"><header><h2>Perbandingan</h2><button data-tutup aria-label="Tutup perbandingan">Tutup</button></header></dialog>
+  <dialog id="mode"><header><h2>Mau main apa?</h2><button data-tutup aria-label="Tutup pilihan mode">Tutup</button></header><div id="mode-isi"></div></dialog>
+  <dialog id="skor"></dialog>
   <dialog id="usai"><h2></h2><p></p><dl></dl><button data-tutup>Lanjut bermain</button></dialog>
   <div id="muat"><p id="muat-judul">Geng Wimaya</p><p id="muat-ket">Memuat kampus…</p><div id="muat-bilah"><i></i></div></div>
 </body>
