@@ -1,0 +1,15 @@
+# docker compose up -d --build   lalu buka http://localhost:3000
+services:
+  jarvis:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+    volumes:
+      - jarvis-data:/data
+
+volumes:
+  jarvis-data:

@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+data
+public/pdfjs
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+tests/e2e/.artifacts
