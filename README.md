@@ -4,7 +4,41 @@
 
 ## Mulai
 
-Perlu [Node.js 22](https://nodejs.org) atau yang lebih baru.
+JARVIS berjalan di komputer Anda, lalu bisa dibuka dari HP dan tablet lewat [Tailscale](https://tailscale.com) (gratis untuk pribadi). Tidak perlu menyewa server.
+
+### 1. Di komputer (sekali saja)
+
+1. Pasang [Node.js](https://nodejs.org/id/download) versi LTS (22 atau lebih baru).
+2. Pasang [Tailscale](https://tailscale.com/download), lalu masuk, misalnya dengan akun Google.
+3. Taruh folder JARVIS di luar OneDrive atau iCloud, misalnya `C:\JARVIS`. Sinkronisasi bisa merusak datanya.
+4. Buka **Mulai JARVIS**:
+   - **Windows:** klik dua kali `Mulai JARVIS.bat`. Bila muncul “Windows protected your PC”, pilih *More info* → *Run anyway*.
+   - **Mac:** buka Terminal, ketik `bash ` (dengan spasi), seret `Mulai JARVIS.command` ke jendela itu, lalu tekan Enter.
+
+Pertama kali perlu beberapa menit untuk memasang komponen. Bila Tailscale meminta izin membuat alamat HTTPS, setujui di halaman yang terbuka. Nama komputer Anda lalu tercatat di daftar sertifikat publik; isi JARVIS tidak.
+
+Saat JARVIS terbuka: buat nama dan kata sandi, lalu masukkan kunci API Claude ([buat di sini](https://platform.claude.com/settings/keys)). Kunci boleh dilewati; membaca dokumen, OCR, dan pencarian tetap bekerja tanpanya.
+
+### 2. Di HP dan tablet
+
+1. Pasang aplikasi **Tailscale** dari App Store atau Play Store, lalu masuk dengan akun yang sama.
+2. Pindai kode QR di jendela **Mulai JARVIS**, atau di JARVIS: **Pengaturan → HP dan tablet**.
+3. Masuk dengan kata sandi JARVIS, lalu pilih **Tambahkan ke Layar Utama** di menu peramban.
+
+Dokumen, materi, dan percakapan sama di semua perangkat. Alamatnya hanya terbuka di perangkat yang masuk ke akun Tailscale Anda.
+
+### Supaya selalu bisa dibuka dari HP
+
+Komputer adalah mesinnya: HP dan tablet hanya bisa membuka JARVIS selama komputer menyala, tersambung ke internet, dan jendela **Mulai JARVIS** terbuka. Di Windows, atur **Settings → System → Power** agar komputer tidak tidur saat dicolok listrik.
+
+| Yang terlihat di HP | Artinya |
+| --- | --- |
+| Alamat tidak ditemukan | Tailscale di HP belum tersambung, atau komputer mati atau tidur |
+| Error 502 | Komputer menyala, tetapi **Mulai JARVIS** belum dibuka |
+
+Untuk berhenti membagikan alamatnya: `tailscale serve --https=443 off`.
+
+### Tanpa peluncur
 
 ```bash
 npm install
@@ -12,9 +46,7 @@ npm run build
 npm start          # buka http://localhost:3000
 ```
 
-1. Buat nama dan kata sandi. **Orang pertama yang membuka JARVIS menjadi pemiliknya**, jadi buka segera setelah dipasang di server.
-2. Masukkan kunci API Claude ([buat di sini](https://platform.claude.com/settings/keys)). Boleh dilewati; membaca dokumen, OCR, dan pencarian tetap bekerja tanpa kunci.
-3. Tekan **Unggah PDF**, atau **Coba contoh: Sistem Pernapasan** untuk memakai dokumen yang disertakan.
+Cara ini juga menerima sambungan dari jaringan sekitar. **Orang pertama yang membuka JARVIS menjadi pemiliknya**, jadi buka segera setelah dipasang di server.
 
 Untuk pengembangan: `npm run dev`.
 

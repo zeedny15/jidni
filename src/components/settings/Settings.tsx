@@ -1,9 +1,10 @@
 "use client";
 
-import { AudioLines, Bot, Check, CircleAlert, Database, HardDrive, KeyRound, LogOut, Mic, Monitor, Moon, Search, Sun, Trash2, Workflow as Flow, type LucideIcon } from "lucide-react";
+import { AudioLines, Bot, Check, CircleAlert, Copy, Database, HardDrive, KeyRound, LogOut, Mic, Monitor, Moon, Search, Smartphone, Sun, Trash2, Workflow as Flow, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import useSWR from "swr";
+import { encode } from "uqr";
 import { showError } from "@/client/actions";
 import { api } from "@/client/api";
 import { useBrowser } from "@/client/hooks";
@@ -35,7 +36,7 @@ const KEYS: Record<SecretName, { name: string; url: string; site: string; placeh
 export function Settings({ theme }: { theme: "light" | "dark" | "system" }) {
   const tr = useT();
   const router = useRouter();
-  const { data, error, mutate } = useSWR<SettingsData>("settings", { refreshInterval: (d) => (d?.status.search.state === "loading" ? 3000 : 0) });
+  const { data, error, mutate } = useSWR<SettingsData>("settings", { refreshInterval: (d) => (d?.status.search.state === "loading" ? 3000 : d && !d.status.link ? 10_000 : 0) });
   const jumped = useRef(false);
   useEffect(() => {
     if (!data || jumped.current) return;
@@ -68,6 +69,7 @@ export function Settings({ theme }: { theme: "light" | "dark" | "system" }) {
       ) : (
         <div className="space-y-5">
           <Ai {...props} />
+          <Devices link={data.status.link} />
           <Workflow {...props} />
           <Voice {...props} />
           <SearchService {...props} />
@@ -489,6 +491,62 @@ function SearchService({ data, change, refresh }: Part) {
           </Button>
           <span className="text-[0.875rem] text-faint">{search.mode === "local" ? tr("Dokumen lama dilengkapi sendiri saat Anda mencari.", "Older documents are completed by themselves when you search.") : tr("Perlu setelah mengganti layanan. Memakai kuota layanan itu.", "Needed after changing the service. Uses that service's quota.")}</span>
         </div>
+      )}
+    </Section>
+  );
+}
+
+/** Dark on white in both themes: scanners need the contrast. */
+function QrCode({ text, label }: { text: string; label: string }) {
+  const { size, data } = encode(text, { border: 3 });
+  const path = data.flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`M${x} ${y}h1v1h-1z`] : []))).join("");
+  return (
+    <svg role="img" aria-label={label} viewBox={`0 0 ${size} ${size}`} className="size-48 shrink-0 rounded-2xl bg-white" shapeRendering="crispEdges">
+      <path d={path} fill="#16181b" />
+    </svg>
+  );
+}
+
+function Devices({ link }: { link: string | null }) {
+  const tr = useT();
+  const toast = useJarvis((s) => s.toast);
+  // Opened over HTTPS, this very address is the one that works elsewhere.
+  const here = useBrowser(() => (location.protocol === "https:" ? location.origin : null), null);
+  const url = here ?? link;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url!);
+      toast({ tone: "success", text: tr("Alamat disalin.", "Address copied.") });
+    } catch (cause) {
+      showError(cause);
+    }
+  };
+  return (
+    <Section id="perangkat" icon={Smartphone} title={tr("HP dan tablet", "Phone and tablet")} status={<State ok={Boolean(url)}>{url ? tr("Siap", "Ready") : tr("Belum dibagikan", "Not shared yet")}</State>}>
+      {url ? (
+        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+          <QrCode text={url} label={tr("Kode QR alamat JARVIS", "QR code of the JARVIS address")} />
+          <div className="min-w-0 max-sm:w-full">
+            <p className="font-[540] break-all select-all">{url}</p>
+            <Button size="sm" icon={Copy} className="mt-2" onClick={() => void copy()}>
+              {tr("Salin alamat", "Copy the address")}
+            </Button>
+            <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-soft marker:text-faint">
+              <li>{tr("Pasang aplikasi Tailscale di HP atau tablet, lalu masuk dengan akun yang sama.", "Install the Tailscale app on the phone or tablet and sign in with the same account.")}</li>
+              <li>{tr("Pindai kode ini dengan kamera, atau buka alamatnya.", "Scan this code with the camera, or open the address.")}</li>
+              <li>{tr("Pilih “Tambahkan ke Layar Utama” supaya JARVIS terbuka seperti aplikasi.", "Choose “Add to Home Screen” so JARVIS opens like an app.")}</li>
+            </ol>
+            <p className="mt-4 text-[0.875rem] text-faint">{tr("Alamat ini hanya terbuka di perangkat Anda sendiri, selama komputer yang menjalankan JARVIS menyala.", "This address opens only on your own devices, while the computer that runs JARVIS is on.")}</p>
+          </div>
+        </div>
+      ) : (
+        <p className="text-soft">
+          {tr("Nyalakan JARVIS lewat “Mulai JARVIS” dan pasang ", "Start JARVIS with “Mulai JARVIS” and install ")}
+          <a href="https://tailscale.com/download" target="_blank" rel="noreferrer noopener" className="text-gold underline underline-offset-2">
+            Tailscale
+          </a>
+          {tr(" di komputer ini. Alamat dan kode QR untuk HP dan tablet muncul di sini.", " on this computer. The address and QR code for phones and tablets then appear here.")}
+        </p>
       )}
     </Section>
   );

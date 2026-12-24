@@ -211,4 +211,6 @@ export interface ServiceStatus {
   voice: { openai: boolean; elevenlabs: boolean };
   storage: { kind: "local" | "s3"; detail: string };
   database: { kind: "embedded" | "postgres"; detail: string };
+  /** The private address for the owner's other devices, once the launcher has set it up. */
+  link: string | null;
 }

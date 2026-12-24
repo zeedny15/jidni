@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { gte } from "drizzle-orm";
 import { estimateCost } from "@/lib/models";
 import type { ServiceStatus } from "@/lib/types";
@@ -7,8 +9,18 @@ import { searchStatus } from "./knowledge/embeddings";
 import { getSecret, getSetting, maskSecret, SECRET_NAMES, type SecretName } from "./settings";
 import { storage } from "./storage";
 
+/** Written by scripts/mulai.mjs after the address has answered. */
+async function deviceLink(): Promise<string | null> {
+  try {
+    const { url } = JSON.parse(await readFile(path.join(env.dataDir, "link.json"), "utf8"));
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function serviceStatus(): Promise<ServiceStatus> {
-  const [ai, model, search, openai, elevenlabs] = await Promise.all([getSecret("anthropic"), getSetting("model"), searchStatus(), getSecret("openai"), getSecret("elevenlabs")]);
+  const [ai, model, search, openai, elevenlabs, link] = await Promise.all([getSecret("anthropic"), getSetting("model"), searchStatus(), getSecret("openai"), getSecret("elevenlabs"), deviceLink()]);
   const files = storage();
   return {
     ai: { configured: Boolean(ai), source: ai?.source ?? null, model, hint: ai ? maskSecret(ai.value) : null },
@@ -16,6 +28,7 @@ export async function serviceStatus(): Promise<ServiceStatus> {
     voice: { openai: Boolean(openai), elevenlabs: Boolean(elevenlabs) },
     storage: { kind: files.kind, detail: files.detail },
     database: { kind: env.databaseUrl ? "postgres" : "embedded", detail: env.databaseUrl ? new URL(env.databaseUrl).host : `${env.dataDir}/db` },
+    link,
   };
 }
 

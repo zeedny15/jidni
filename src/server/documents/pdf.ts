@@ -48,7 +48,8 @@ const project = (m: Matrix, x0: number, y0: number, x1: number, y1: number): Box
 const loadPdfjs = () => import("pdfjs-dist/legacy/build/pdf.mjs");
 type Pdfjs = Awaited<ReturnType<typeof loadPdfjs>>;
 
-const assets = (dir: string) => path.join(process.cwd(), "node_modules", "pdfjs-dist", dir) + path.sep;
+/** pdf.js insists on a trailing "/", on Windows too. */
+const assets = (dir: string) => path.join(process.cwd(), "node_modules", "pdfjs-dist", dir) + "/";
 
 export async function openPdf(data: Uint8Array): Promise<PDFDocumentProxy> {
   const pdfjs = await loadPdfjs();

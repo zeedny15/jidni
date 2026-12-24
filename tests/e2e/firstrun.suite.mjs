@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { Jarvis, KEY, PASSWORD, fixture, suite } from "./lib.mjs";
 
 const j = await Jarvis.start({ key: null });
@@ -110,6 +112,24 @@ await suite("pertama", j, {
     const kinds = mine.map((a) => a.mode ?? a.kind);
     assert.equal(new Set(kinds).size, kinds.length, `written twice after the restart: ${kinds}`);
     assert.ok(mine.every((a) => a.status === "ready"), JSON.stringify(mine.map((a) => [a.kind, a.status])));
+  },
+  "alamat dan kode QR untuk HP muncul setelah dibagikan": async () => {
+    const page = await j.page({ width: 390, height: 844, mobile: true });
+    await page.open("/settings");
+    const card = page.locator("#perangkat");
+    await card.getByText("Belum dibagikan").waitFor();
+    await card.getByRole("link", { name: "Tailscale" }).waitFor();
+    const url = "https://laptop.contoh-uji.ts.net";
+    const file = path.join(j.dir, "link.json");
+    await writeFile(file, JSON.stringify({ url }));
+    await card.getByText(url).waitFor({ timeout: 15_000 });
+    await card.getByRole("img", { name: "Kode QR alamat JARVIS" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    // Anything but a private HTTPS address is ignored.
+    await writeFile(file, JSON.stringify({ url: "http://192.168.1.5:3000" }));
+    assert.equal((await j.api("settings")).status.link, null);
+    await rm(file);
+    assert.deepEqual(page.problems, []);
   },
   "masuk lagi dengan kata sandi": async () => {
     const page = await j.page({ signedIn: false });

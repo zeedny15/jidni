@@ -50,7 +50,7 @@ export class Jarvis {
     const env = { ...process.env, NODE_ENV: "production", PORT: String(this.port), HOSTNAME: "127.0.0.1", JARVIS_DATA_DIR: this.dir, ANTHROPIC_BASE_URL: this.stub.url, ANTHROPIC_API_KEY: this.key ?? "" };
     this.child = standalone
       ? spawn(process.execPath, [path.join(standalone, "server.js")], { cwd: standalone, env })
-      : spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "start", "-p", String(this.port)], { cwd: ROOT, env });
+      : spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "start", "-p", String(this.port), "--keepAliveTimeout", "120000"], { cwd: ROOT, env });
     for (const s of [this.child.stdout, this.child.stderr]) s.on("data", (d) => (this.log += d));
     for (let i = 0; i < 150; i++) {
       if (await fetch(`${this.base}/api/health`).then((r) => r.ok, () => false)) return;
