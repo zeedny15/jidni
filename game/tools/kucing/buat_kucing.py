@@ -17,9 +17,9 @@ def kikis(a, b, k):
     return -gabung(-a, b, k)
 
 def telinga(p, s):
-    a, b = V(s * .0235, .3440, .2230), V(s * .0375, .3990, .2150); ax = b - a; L = np.linalg.norm(ax); ax /= L
+    a, b = V(s * .0235, .3440, .2230), V(s * .0372, .3905, .2140); ax = b - a; L = np.linalg.norm(ax); ax /= L
     dep = V(s * .50, .05, 1.); dep -= ax * (dep @ ax); dep /= np.linalg.norm(dep); sam = np.cross(ax, dep)
-    q = p - a; t = q @ ax / L; u = q @ sam; v = q @ dep; tt = np.clip(t, -.25, 1); w = .0195 * np.power(np.clip(1 - tt, 0, 1.3), .72) + .0022
+    q = p - a; t = q @ ax / L; u = q @ sam; v = q @ dep; tt = np.clip(t, -.25, 1); w = .0188 * np.power(np.clip(1 - tt, 0, 1.3), .72) + .0022
     luar = (np.hypot(u / w, (v + .15 * w) / (w * .62)) - 1) * w * .62; luar = np.maximum(luar, np.maximum(t - 1, -.25 - t) * L)
     wi = np.maximum(w - .0034, .0006); dalam = (np.hypot(u / wi, (v - .62 * w) / (wi * .92)) - 1) * wi * .8; dalam = np.maximum(dalam, np.maximum(t - .93, .02 - t) * L)
     return luar, dalam
@@ -33,7 +33,7 @@ REKOR = [.0168, .0142, .0134, .0128, .0118, .0080]
 
 def jarak(p, bagian=False):
     dada = elips(p, V(0, .213, .080), (.045, .059, .088)); d = gabung(dada, elips(p, V(0, .216, -.025), (.0445, .051, .115)), .03); d = gabung(d, elips(p, V(0, .220, -.135), (.043, .053, .072)), .03)
-    d = gabung(d, elips(p, V(0, .206, .145), (.033, .040, .034)), .03); d = gabung(d, kerucut(p, V(0, .238, .128), V(0, .306, .204), .041, .031), .03)
+    d = gabung(d, elips(p, V(0, .206, .145), (.033, .040, .034)), .03); d = gabung(d, kerucut(p, V(0, .236, .126), V(0, .306, .204), .045, .0345), .03)
     for s in (1, -1):
         d = gabung(d, elips(p, V(s * .028, .206, .100), (.021, .046, .034)), .018); k = KAKI['dL' if s > 0 else 'dR']
         kk = gabung(kerucut(p, k[0], k[1], .0215, .0160), kerucut(p, k[1], k[2], .0158, .0116), .010); kk = gabung(kk, elips(p, V(s * .030, .0140, .1125), (.0148, .0132, .0205)), .010)
@@ -46,7 +46,7 @@ def jarak(p, bagian=False):
     for i in range(5): e = np.minimum(e, kerucut(p, EKOR[i], EKOR[i + 1], REKOR[i], REKOR[i + 1])) if i else kerucut(p, EKOR[0], EKOR[1], REKOR[0], REKOR[1])
     d = gabung(d, e, .018)
     k = elips(p, V(0, .3260, .2270), (.0355, .0330, .0420))
-    for s in (1, -1): k = gabung(k, elips(p, V(s * .0185, .3130, .2360), (.0205, .0205, .0255)), .012)
+    for s in (1, -1): k = gabung(k, elips(p, V(s * .0185, .3130, .2360), (.0222, .0208, .0255)), .012)
     k = gabung(k, elips(p, V(0, .3085, .2640), (.0175, .0140, .0200)), .012); k = gabung(k, kerucut(p, V(0, .3365, .2520), V(0, .3185, .2820), .0105, .0060), .010); k = gabung(k, np.linalg.norm(p - V(0, .2955, .2690), axis=-1) - .0082, .008)
     for s in (1, -1): k = gabung(k, elips(p, V(s * .0080, .3055, .2770), (.0098, .0088, .0100)), .0045); k = gabung(k, elips(p, V(s * .0165, .3385, .2500), (.0115, .0060, .0085)), .008)
     k = gabung(k, elips(p, V(0, .3142, .2868), (.0056, .0038, .0036)), .0025)
@@ -84,7 +84,7 @@ NAMA = [t[0] for t in TULANG]
 UJUNG = {'pinggul': (V(0, .225, -.050), .045), 'perut': (V(0, .226, .050), .045), 'dada': (V(0, .235, .130), .046), 'leher': (V(0, .300, .200), .033), 'kepala': (V(0, .312, .262), .030)}
 for n in ('L', 'R'):
     for a, b, k, r in (('lengan', 'hasta', 'd', .020), ('hasta', 'tapakD', 'd', .013), ('paha', 'betis', 'b', .028), ('betis', 'tapakB', 'b', .015)): UJUNG[a + n] = (KAKI[k + n][1 if a in ('lengan', 'paha') else 2], r)
-    UJUNG['tapakD' + n] = (KAKI['d' + n][3] + V(0, 0, .012), .012); UJUNG['tapakB' + n] = (KAKI['b' + n][3] + V(0, 0, .016), .012); s = 1 if n == 'L' else -1; UJUNG['telinga' + n] = (V(s * .0375, .3990, .2150), .010)
+    UJUNG['tapakD' + n] = (KAKI['d' + n][3] + V(0, 0, .012), .012); UJUNG['tapakB' + n] = (KAKI['b' + n][3] + V(0, 0, .016), .012); s = 1 if n == 'L' else -1; UJUNG['telinga' + n] = (V(s * .0372, .3905, .2140), .010)
 for i in range(5): UJUNG[f'ekor{i}'] = (EKOR[i + 1], .013)
 
 def bobot(v):
