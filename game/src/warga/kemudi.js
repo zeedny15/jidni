@@ -37,14 +37,15 @@ export const kursi = (u) => KURSI[u.rupa];
 export class Kemudi {
   /** alat: { F, G, kendaraan, warga, geng, p, k, m, kam, suara, efek, rusak, dekat, pesan } */
   constructor(alat) {
-    Object.assign(this, alat); const R = this.F.RAPIER; this.R = R; this.s = null; this.semua = []; this.luncur = []; this.calon = null; this.jejak = []; this.panjang = 0; this.kunci = false; this.tCari = 0; this.tTeman = 0; this.konvoi = true; this.temanIkut = true; this.sentuhan = [];
+    Object.assign(this, alat); const R = this.F.RAPIER; this.R = R; this.s = null; this.semua = []; this.mandiri = []; this.otomatis = null; this.tetap = false; this.luncur = []; this.calon = null; this.jejak = []; this.panjang = 0; this.kunci = false; this.tCari = 0; this.tTeman = 0; this.konvoi = true; this.temanIkut = true; this.sentuhan = [];
     this.bentuk = [new R.RoundCuboid(.15, .20, .82, .14), new R.RoundCuboid(.62, .16, 1.86, .2), new R.RoundCuboid(.61, .16, 1.56, .2), new R.RoundCuboid(.65, .16, 1.77, .2)]; this.sinar = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     this.kotak = this.F.dunia.createCollider(R.ColliderDesc.cuboid(.36, .6, 1), this.p.badan); this.kotak.setEnabled(false); this.F.pemilik.set(this.kotak.handle, { jenis: 'tanah', pemain: true }); this.kendaraan.saatTerlempar = (u, x, z, k, r) => this.terlempar(u, x, z, k, r);
   }
   get saya() { return this.geng.anggota[this.geng.dipakai]; }
 
   // ---------- naik dan turun ----------
-  siapkan(u) { this.kendaraan.ambil(u); const s = { u, j: u.j, isi: [], x: u.x, y: u.y, z: u.z, hadap: u.hadap, miring: u.miring, jungkit: 0, v: 0, vy: 0, w: 0, stir: 0, gas: 0, rem: 0, henti: 1, belok: 0, udara: 0, d: 0, macet: 0 }; this.salin(s); this.semua.push(s); return s; }
+  /** mandiri: kendaraan yang punya pengendali sendiri lewat s.kendali(s, dt), lepas dari rombongan pemain (lawan balap, pemain daring). */
+  siapkan(u, mandiri = false) { this.kendaraan.ambil(u); const s = { u, j: u.j, isi: [], x: u.x, y: u.y, z: u.z, hadap: u.hadap, miring: u.miring, jungkit: 0, v: 0, vy: 0, w: 0, stir: 0, gas: 0, rem: 0, henti: 1, belok: 0, udara: 0, d: 0, macet: 0 }; this.salin(s); (mandiri ? this.mandiri : this.semua).push(s); return s; }
   salin(s) { s.lx = s.x; s.ly = s.y; s.lz = s.z; s.lh = s.hadap; s.lm = s.miring; s.lj = s.jungkit; }
   duduki(a, s, i) { const o = a.o.akar; pasangSenjata(a, 'laser'); a.naik = { s, i, t: 0, lama: jepit(hypot(o.position.x - s.x, o.position.z - s.z) / 16, .42, .95), x: o.position.x, y: o.position.y, z: o.position.z, q: o.quaternion.clone(), d: { k: kursi(s.u)[i], w: 0, henti: 1, stir: 0, belok: 0, laju: 0, rebah: 0, tegak: 0 }, kepala: { x: 0, y: 0 } }; s.isi[i] = a; Object.assign(a, { vx: 0, vy: 0, vz: 0, terbang: false, lawan: null, laserT: 0, bid: 0, macet: 0 }); }
   /** Tokoh pemain naik sebagai pengemudi. */
@@ -55,7 +56,7 @@ export class Kemudi {
   }
   /** Turun semua. o.lontar: { x, z, k } bila terlempar ledakan; o.terbang: pemain langsung melesat ke atas. */
   turun(o = {}) {
-    const s = this.s, { p } = this; if (!s) return false; this.s = null; p.naik = null; Object.assign(this.m, { berkendara: false, gas: false, rem: false }); this.kotak.setEnabled(false); p.badan.setRotation(TEGAK, true); p.badan.setNextKinematicRotation(TEGAK); const L = this.semua; this.semua = []; for (const q of L) this.bubar(q, q === s ? o : {}); if (o.terbang) { p.v.set(sin(s.hadap) * s.v * .8, 5, cos(s.hadap) * s.v * .8); p.tanah = false; } this.mauTurun = false; this.saatTurun?.(s); return true;
+    const s = this.s, { p } = this; if (!s || this.tetap && !o.paksa) return false; this.s = null; p.naik = null; Object.assign(this.m, { berkendara: false, gas: false, rem: false }); this.kotak.setEnabled(false); p.badan.setRotation(TEGAK, true); p.badan.setNextKinematicRotation(TEGAK); const L = this.semua; this.semua = []; for (const q of L) this.bubar(q, q === s ? o : {}); if (o.terbang) { p.v.set(sin(s.hadap) * s.v * .8, 5, cos(s.hadap) * s.v * .8); p.tanah = false; } this.mauTurun = false; this.saatTurun?.(s); return true;
   }
   /** Lepaskan semua penumpang satu kendaraan ke tanah kosong di sampingnya. */
   bubar(s, o = {}) {
@@ -67,7 +68,7 @@ export class Kemudi {
     }); s.isi = [];
   }
   /** Ledakan di dekat kendaraan yang dinaiki. Mengembalikan true bila kendaraannya ikut terlempar. */
-  terlempar(u, x, z, k) { const s = this.semua.find((q) => q.u === u); if (!s) { this.luncur = this.luncur.filter((q) => q.u !== u); return true; } if (k < .34 || this.kebal) { u.gosong = max(u.gosong, .2); if (s === this.s) { this.k.guncang = min(1.6, this.k.guncang + .6); s.v *= .7; } return false; } if (s === this.s) this.turun({ lontar: { x, z, k } }); else { this.semua = this.semua.filter((q) => q !== s); this.bubar(s, { lontar: { x, z, k } }); } return true; }
+  terlempar(u, x, z, k) { if (this.mandiri.some((q) => q.u === u)) return false; const s = this.semua.find((q) => q.u === u); if (!s) { this.luncur = this.luncur.filter((q) => q.u !== u); return true; } if (k < .34 || this.kebal) { u.gosong = max(u.gosong, .2); if (s === this.s) { this.k.guncang = min(1.6, this.k.guncang + .6); s.v *= .7; } return false; } if (s === this.s) this.turun({ lontar: { x, z, k } }); else { this.semua = this.semua.filter((q) => q !== s); this.bubar(s, { lontar: { x, z, k } }); } return true; }
   /** Ganti tokoh sambil berkendara: yang dipilih pindah ke kursi pengemudi, yang lama mengisi kursinya. */
   tukar(id) {
     const s = this.s, a = this.saya, b = this.geng.anggota[id]; if (!s || !b || a === b || b.pingsan) return false; const n = b.naik; if (n) { this.duduki(a, n.s, n.i); } else { a.naik = null; a.o.akar.rotation.set(0, s.hadap, 0); const [x, y] = this.dekat(s.x + cos(s.hadap) * 1.4, -(s.z - sin(s.hadap) * 1.4)); Object.assign(a, { x, z: -y, y: this.tanahDi(x, -y, s.y) }); } this.duduki(b, s, 0); b.x = s.x; b.y = s.y; b.z = s.z; this.geng.pakai(id, this.p); this.p.naik = this; return true;
@@ -108,12 +109,13 @@ export class Kemudi {
   // ---------- pemain menyetir ----------
   /** Gas, rem, dan setir dari papan ketik, tombol sentuh, atau lingkaran kiri. */
   kendali(dt, m, s) {
+    if (this.otomatis) { s.kunci = this.kunci; this.otomatis(s, dt); return; }
     const kunci = this.kunci || m.mati, x = m.stik.x, y = m.stik.y, kb = (m.tahan('KeyD', 'ArrowRight') ? 1 : 0) - (m.tahan('KeyA', 'ArrowLeft') ? 1 : 0); let stir = jepit(kb + sign(x) * abs(x) ** 1.35 * 1.05, -1, 1), gas = max(m.tahan('KeyW', 'ArrowUp') || m.gas ? 1 : 0, jepit((y - .42) / .38, 0, 1)), rem = max(m.tahan('KeyS', 'ArrowDown', 'Space') || m.rem ? 1 : 0, y < -.62 ? 1 : 0); if (kunci) { stir = gas = 0; rem = 0; } if (this.mauTurun) { gas = 0; rem = abs(s.v) > .4 ? 1 : 0; } s.kunci = kunci && this.kunci;
     const cepat = abs(stir) > abs(s.stir) ? 5.2 : 8; s.stir += jepit(stir - s.stir, -cepat * dt, cepat * dt); s.gas += (gas - s.gas) * min(1, dt * 14); if (!gas && s.gas < .04) s.gas = 0; s.rem = rem;
   }
   /** Satu langkah fisika; menggantikan langkah kaki pemain. */
   langkah(dt, m) {
-    const s = this.s, { p } = this; this.waktu = (this.waktu ?? 0) + dt; this.kendali(dt, m, s); this.gerak(s, dt); if (this.mauTurun && abs(s.v) < 1.2) { this.turun(); return; }
+    const s = this.s, { p } = this; this.waktu = (this.waktu ?? 0) + dt; this.kendali(dt, m, s); this.gerak(s, dt); if (this.mauTurun && this.tetap) this.mauTurun = false; if (this.mauTurun && abs(s.v) < 1.2) { this.turun(); return; }
     p.lalu.copy(p.pos); p.pos.set(s.x, s.y + p.T, s.z); p.v.set(sin(s.hadap) * s.v, s.vy, cos(s.hadap) * s.v); p.hadap = s.hadap; p.tanah = s.udara < .1; p.sejakTanah = 0; p.badan.setNextKinematicTranslation(p.pos); p.badan.setNextKinematicRotation({ x: 0, y: sin(s.hadap / 2), z: 0, w: cos(s.hadap / 2) });
     const L = this.jejak, q = L[L.length - 1], l = hypot(s.x - q.x, s.z - q.z); if (l > .8) { this.panjang = q.d + l; L.push({ x: s.x, z: s.z, d: this.panjang }); if (L.length > 170) L.shift(); }
   }
@@ -171,9 +173,12 @@ export class Kemudi {
   perbarui(dt) {
     const { p, geng } = this; if (this.semua.length) for (const s of [...this.semua]) for (const a of [...s.isi]) if (a?.pingsan) this.lepas(a); if (this.s) { if ((this.tTeman -= dt) <= 0) { this.tTeman = .4; this.aturTeman(); } let no = 0; for (const s of this.semua) if (s !== this.s && s.ai) { if (dt > 0) { this.ikut(s, no, dt); this.tapak(s, dt); } no++; this.pasang(s, dt); for (const a of s.isi) if (a) this.tampilkan(a, dt); } this.orangDiJalan();
       const k = this.s.selip ?? 0; if (k && dt > 0) { this.tDecit = (this.tDecit ?? 0) - dt; if (this.tDecit <= 0) { this.tDecit = .13; this.suara.decit(k); } if (random() < dt * 26 * k) { const s = this.s, e = TENAGA[s.j].as; this.rusak.P.lahir(ASAP, s.x - sin(s.hadap) * e + ac(.1), s.y + .06, s.z - cos(s.hadap) * e + ac(.1), ac(.5), .5, ac(.5), .5 + random() * .5, .08, .5); } } }
+    for (const s of this.mandiri) { if (dt > 0) { s.kendali?.(s, dt); if (!s.jauh) this.tapak(s, dt); } this.pasang(s, dt); for (const a of s.isi) if (a) this.tampilkan(a, dt); }
     for (const s of this.luncur) { s.v *= exp(-dt * 2.4); s.x += sin(s.hadap) * s.v * dt; s.z += cos(s.hadap) * s.v * dt; s.gas = 0; s.rem = 1; if (!this.G.bebas(s.x + sin(s.hadap), s.z + cos(s.hadap))) s.v = 0; this.tapak(s, dt); this.pasang(s, dt); if (s.v < .4) { s.habis = true; this.kendaraan.parkirkan(s.u); } } if (this.luncur.length) this.luncur = this.luncur.filter((s) => !s.habis && s.u.st === 'dikendarai');
     if (!this.s && (this.tCari -= dt) <= 0) { this.tCari = .14; const a = this.saya, bisa = a && !p.pingsan && !p.terbang && a.skala < 1.2 && !this.larang; const u = bisa ? this.kendaraan.terdekat(p.pos.x, p.pos.z, 1.9) : null; this.calon = u && abs(u.y - (p.pos.y - p.T)) < 1.4 ? u : null; } void geng;
   }
+  /** Bubarkan satu kendaraan mandiri; pulang: kembalikan ke parkirannya semula. */
+  lepaskan(s, pulang = true) { this.mandiri = this.mandiri.filter((q) => q !== s); this.bubar(s); if (pulang) this.kendaraan.pulangkan(s.u); }
   /** Kembalikan semuanya ke keadaan awal (lobi, pindah tempat). */
   beres() { if (this.s) this.turun(); for (const s of this.luncur) this.kendaraan.parkirkan(s.u); this.luncur = []; this.calon = null; }
 }
