@@ -52,7 +52,7 @@ export class Kemudi {
   duduki(a, s, i) { const o = a.o.akar; pasangSenjata(a, 'laser'); a.naik = { s, i, t: 0, lama: jepit(hypot(o.position.x - s.x, o.position.z - s.z) / 16, .42, .95), x: o.position.x, y: o.position.y, z: o.position.z, q: o.quaternion.clone(), d: { k: kursi(s.u)[i], w: 0, henti: 1, stir: 0, belok: 0, laju: 0, rebah: 0, tegak: 0 }, kepala: { x: 0, y: 0 } }; s.isi[i] = a; Object.assign(a, { vx: 0, vy: 0, vz: 0, terbang: false, lawan: null, laserT: 0, bid: 0, macet: 0 }); }
   /** Tokoh pemain naik sebagai pengemudi. */
   naik(u = this.calon) {
-    const { p } = this, a = this.saya; if (this.s || !u || u.st !== 'parkir' || !a || p.pingsan) return false; if (a.skala > 1.2) { this.pesan('Kembali ke ukuran biasa dulu, baru bisa naik.', 2); return false; }
+    const { p } = this, a = this.saya; if (u?.st === 'rongsok') this.kendaraan.tegakkan(u); if (this.s || !u || u.st !== 'parkir' || !a || p.pingsan) return false; if (a.skala > 1.2) { this.pesan('Kembali ke ukuran biasa dulu, baru bisa naik.', 2); return false; }
     const s = this.s = this.siapkan(u), U = UK[u.j]; this.duduki(a, s, 0); this.calon = null; p.naik = this; this.m.berkendara = true; p.terbang = false; p.bidik = 0; p.v.set(0, 0, 0); this.kotak.setShape(new this.R.Cuboid(U.l, U.t - .1, U.p - .05)); this.kotak.setTranslationWrtParent({ x: 0, y: U.t + .15 - p.T, z: 0 }); this.kotak.setEnabled(true);
     this.jejak = [{ x: s.x, z: s.z, d: 0 }]; this.panjang = 0; this.tTeman = .15; this.k.tLihat = 0; this.suara.starter?.(u.j > 0); this.saatNaik?.(s); return true;
   }
@@ -85,7 +85,7 @@ export class Kemudi {
   tabrak(s) {
     const { F, R } = this, B = this.bentuk[s.j], L = this.sentuhan, rot = { x: 0, y: sin(s.hadap / 2), z: 0, w: cos(s.hadap / 2) }, pos = { x: s.x, y: s.y + .84, z: s.z }, k = F.diKawah(s.x, s.z); let keras = 0; void R;
     for (let ulang = 0; ulang < 3; ulang++) {
-      L.length = 0; F.dunia.intersectionsWithShape(pos, rot, B, (c) => { L.push(c); return L.length < 12; }, undefined, undefined, undefined, this.p.badan, (c) => c.handle !== F.tanah.handle && !(k && F.tipis.has(c.handle)) && F.pemilik.get(c.handle)?.u !== s.u); let kena = false;
+      L.length = 0; F.dunia.intersectionsWithShape(pos, rot, B, (c) => { L.push(c); return L.length < 12; }, undefined, undefined, undefined, this.p.badan, (c) => c.handle !== F.tanah.handle && !(k && F.tipis.has(c.handle)) && !((m) => m && (m.u === s.u || s.j && (m.grup || m.u && !m.u.j)))(F.pemilik.get(c.handle))); let kena = false;
       for (const c of L) {
         const q = c.contactShape(B, pos, rot, .01); if (!q || !(q.distance < -.001)) continue; const l = hypot(q.normal1.x, q.normal1.z); if (l < .3) continue; const nx = q.normal1.x / l, nz = q.normal1.z / l, d = min(.4, -q.distance / l + .002); s.x += nx * d; s.z += nz * d; pos.x = s.x; pos.z = s.z; kena = true; const fx = sin(s.hadap), fz = cos(s.hadap), m = F.pemilik.get(c.handle), u2 = m?.u, bx = u2?.st === 'jalan' ? sin(u2.hadap) * u2.v : 0, bz = u2?.st === 'jalan' ? cos(u2.hadap) * u2.v : 0, vn = (fx * s.v - bx) * nx + (fz * s.v - bz) * nz; if (vn >= -.05) continue;
         const b = -vn, lurus = -(fx * nx + fz * nz) * sign(s.v || 1); if (b > keras) { keras = b; s.kena = { x: q.point1.x, y: q.point1.y, z: q.point1.z, nx, nz, m }; } s.v *= lurus > .78 ? -.16 : 1 - max(0, lurus) * .72; // benturan lurus memantul, benturan menyamping menggeser
@@ -93,10 +93,24 @@ export class Kemudi {
       } if (!kena) break;
     } return keras;
   }
+  /** Mobil menyapu motor di depannya: motornya terpental, mobilnya nyaris tidak melambat. Dipanggil sebelum tabrakan biasa dihitung. */
+  sapu(s, dt) {
+    const v = s.v, l = abs(v); if (!s.j || l < .06) return; const V = this.kendaraan, A = UK[s.j], M = UK[0], ar = sign(v), fx = sin(s.hadap) * ar, fz = cos(s.hadap) * ar, maju = l * dt + .10, cx = s.x + fx * maju / 2, cz = s.z + fz * maju / 2, ap = A.p + maju / 2 + .04, al = A.l + .05, t = this.waktu ?? 0; let n = 0, X = 0, Y = 0, Z = 0;
+    for (const u of V.unit) {
+      if (u.j || u.hilang || abs(u.x - s.x) > 5.5 || abs(u.z - s.z) > 5.5 || !(u.st === 'parkir' || u.st === 'jalan' || u.st === 'rongsok') || t < (u.tSapu ?? -1) || abs(u.y - s.y) > 1.1) continue;
+      // dua kotak miring dilihat dari atas: terpisah bila ada satu sumbu yang memisahkannya
+      const dx = u.x - cx, dz = u.z - cz, gx = sin(u.hadap), gz = cos(u.hadap), c = abs(fx * gx + fz * gz), q = abs(fx * gz - fz * gx), rebah = u.st === 'rongsok' ? .16 : 0, mp = M.p - .06, ml = M.l + rebah, f = dx * fx + dz * fz, g = dx * fz - dz * fx;
+      if (abs(f) > ap + mp * c + ml * q || abs(g) > al + mp * q + ml * c || abs(dx * gx + dz * gz) > mp + ap * c + al * q || abs(dx * gz - dz * gx) > ml + ap * q + al * c) continue; if (f < -A.p * .5 && u.st !== 'rongsok') continue;
+      const lagi = u.st === 'rongsok', samping = jepit(g / al, -1, 1), k = lagi ? .8 : 1.04 + random() * .16, kv = max(l * k, .9); u.tSapu = t + (lagi ? .30 : .55);
+      V.pentalkan(u, fx * kv + fz * samping * (.6 + l * .22), fz * kv - fx * samping * (.6 + l * .22), lagi ? .5 + l * .05 : min(8.5, .7 + l * .30 + random() * l * .06), min(9, .7 + l * .36) * (lagi ? .6 : 1), fx, fz, l); s.v *= lagi ? .996 : .97; n++; X += u.x - fx * .4; Y += u.y + .5; Z += u.z - fz * .4;
+    }
+    if (!n) return; X /= n; Y /= n; Z /= n; const P = this.rusak.P, saya = s === this.s; if (l > 2.5) for (let i = 0; i < min(26, 5 + l * n * .7); i++) P.lahir(PERCIK, X + ac(.35), Y + ac(.3), Z + ac(.35), fx * l * .7 + ac(5), 1.2 + random() * 5, fz * l * .7 + ac(5), .3 + random() * .45, .017, .012); if (l > 6) for (let i = 0; i < 3; i++) P.lahir(ASAP, X + ac(.4), Y, Z + ac(.4), fx * l * .3 + ac(1), .8, fz * l * .3 + ac(1), 1.0, .22, .7);
+    if (saya) { if (t - (s.tSapu ?? -9) > .10) { s.tSapu = t; this.suara.brak(0, min(1.25, .18 + l / 15)); } this.k.guncang = min(.8, this.k.guncang + min(.38, l * .018)); } this.saatSapu?.(s, l, n);
+  }
   gerak(s, dt) {
     const T = TENAGA[s.j], mak = T.mak * (s.kali ?? 1); this.salin(s); let a = -s.v * .26 - sign(s.v) * min(.6, abs(s.v) / dt); if (s.udara <= .12) { if (s.gas > 0) a += s.v < -.2 ? T.rem : T.tarik * s.gas * (s.kali ?? 1) * max(-.5, 1 - (max(0, s.v) / mak) ** 1.7) + s.v * .26; if (s.rem > 0) a = s.v > .35 ? -T.rem * s.rem : s.rem < .5 ? a : -T.tarik * .55 * max(0, 1 + s.v / T.mundur); } s.v += a * dt; if (!s.gas && !s.rem && abs(s.v) < .12) s.v = 0; if (s.kunci) s.v = 0;
     const laju = abs(s.v), w = s.w = s.stir * min(laju / T.R, T.pegang / max(laju, 1)) * sign(s.v || 1); s.hadap -= w * dt; const mr = s.j ? jepit(-s.v * w * .0052, -.05, .05) : jepit(atan(abs(s.v) * w * sign(s.v || 1) / 9.8) * .96, -.68, .68); s.miring += (mr - s.miring) * min(1, dt * (s.j ? 6 : 7.5)); s.selip = s.udara > .1 ? 0 : max(s.rem > 0 && s.v > 6 ? .75 : 0, abs(s.stir) > .92 && laju > 13 ? .45 : 0); s.belok += (-s.stir * lerp(.52, .10, min(1, laju / 14)) - s.belok) * min(1, dt * 12); s.henti += ((laju < 1.1 ? 1 : 0) - s.henti) * min(1, dt * 7);
-    const n = max(1, ceil(laju * dt / .2)); let keras = 0; for (let i = 0; i < n; i++) { s.x += sin(s.hadap) * s.v * dt / n; s.z += cos(s.hadap) * s.v * dt / n; keras = max(keras, this.tabrak(s)); } if (keras > 2.2) this.benturan(s, keras); s.x = jepit(s.x, -383, 423); s.z = jepit(s.z, -288, 248); this.tapak(s, dt);
+    this.sapu(s, dt); const n = max(1, ceil(laju * dt / .2)); let keras = 0; for (let i = 0; i < n; i++) { s.x += sin(s.hadap) * s.v * dt / n; s.z += cos(s.hadap) * s.v * dt / n; keras = max(keras, this.tabrak(s)); } if (keras > 2.2) this.benturan(s, keras); s.x = jepit(s.x, -383, 423); s.z = jepit(s.z, -288, 248); this.tapak(s, dt);
   }
   /** Roda depan dan belakang mengikuti permukaan; kendaraan jatuh bila tanahnya hilang. */
   tapak(s, dt) {
