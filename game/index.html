@@ -44,6 +44,13 @@
       <button id="lobi-main">Main</button>
     </article>
   </section>
+  <section id="foto" aria-label="Mode foto" hidden>
+    <div id="foto-bidang"></div>
+    <button id="foto-tutup" aria-label="Keluar dari mode foto"><kbd>P</kbd></button>
+    <div id="foto-alat"><button id="foto-gaya"><span>Gaya</span><b></b></button><button id="foto-jepret" aria-label="Ambil foto"><i></i></button><button id="foto-tempat"><span>Tempat</span><b></b></button></div>
+    <div id="foto-kilat"></div>
+  </section>
+  <dialog id="hasil" aria-label="Hasil foto"><img alt="Foto geng di kampus"><div><button id="hasil-kirim">Kirim</button><button id="hasil-simpan">Simpan</button><button data-tutup>Foto lagi</button><p></p></div></dialog>
   <dialog id="peta"><header><h2>Peta kampus</h2><button data-tutup aria-label="Tutup peta">Tutup</button></header><div id="peta-isi"><div id="peta-kanvas"><canvas></canvas></div><aside><div id="legenda"></div><h3>Pilih gedung untuk pergi ke sana</h3><ul id="daftar"></ul><p id="sumber">Data peta: © kontributor OpenStreetMap (ODbL), Overture Maps, Google Open Buildings, Meta/WRI, Sentinel-2.</p></aside></div></dialog>
   <dialog id="bantuan"><header><h2>Kontrol</h2><button data-tutup aria-label="Tutup kontrol">Tutup</button></header><div id="bantuan-isi"></div></dialog>
   <dialog id="banding"><header><h2>Perbandingan</h2><button data-tutup aria-label="Tutup perbandingan">Tutup</button></header></dialog>

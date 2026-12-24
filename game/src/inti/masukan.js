@@ -8,7 +8,7 @@ export class Masukan {
     this.bebas = false; document.addEventListener('pointerlockerror', () => { this.bebas = true; });
     addEventListener('mousedown', (e) => { if (document.pointerLockElement !== kanvas && !(this.bebas && e.target === kanvas)) return; if (e.button === 0) this.kiri = true; if (e.button === 2) this.kanan = true; }); addEventListener('mouseup', (e) => { if (e.button === 0) this.kiri = false; if (e.button === 2) this.kanan = false; }); document.addEventListener('pointerlockchange', () => { this.kunci = document.pointerLockElement === kanvas; if (this.kunci) this.bebas = false; else this.kiri = this.kanan = false; });
     let seret = null;
-    kanvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { if (document.pointerLockElement !== kanvas) { try { kanvas.requestPointerLock?.()?.catch?.(() => { this.bebas = true; }); } catch { this.bebas = true; } } } if (seret === null) { seret = e.pointerId; this.px = e.clientX; this.py = e.clientY; } });
+    kanvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !this.mati) { if (document.pointerLockElement !== kanvas) { try { kanvas.requestPointerLock?.()?.catch?.(() => { this.bebas = true; }); } catch { this.bebas = true; } } } if (seret === null) { seret = e.pointerId; this.px = e.clientX; this.py = e.clientY; } });
     addEventListener('pointermove', (e) => {
       if (document.pointerLockElement === kanvas) { this.lihat.x += e.movementX; this.lihat.y += e.movementY; return; }
       if (this.bebas && e.pointerType === 'mouse' && e.target === kanvas) { this.lihat.x += e.movementX; this.lihat.y += e.movementY; return; }

@@ -56,7 +56,7 @@ export class Orang {
     this.pinggul0 = t.hips.position.clone(); this.arah = {}; for (const s of 'LR') { this.arah['arm' + s] = w('fore' + s).sub(w('arm' + s)).normalize(); this.arah['fore' + s] = w('hand' + s).sub(w('fore' + s)).normalize(); const H = w('hand' + s), n = w('f2a' + s).sub(H).cross(w('f5a' + s).sub(H)).normalize(); if (n.y > 0) n.negate(); this.telapak ??= {}; { const f = this.arah['fore' + s], u = s === 'R' ? new THREE.Vector3().crossVectors(f, n) : new THREE.Vector3().crossVectors(n, f); this.telapak[s] = { f: f.clone(), n: n.clone(), u: u.normalize() }; }
       for (let i = 1; i < 6; i++) { const f = w(`f${i}b${s}`).sub(w(`f${i}a${s}`)).normalize(), ke = i === 1 ? w('f3b' + s).sub(w('f1b' + s)).normalize().addScaledVector(n, .45) : n; this.arah[`f${i}${s}`] = new THREE.Vector3().crossVectors(f, ke).normalize(); } }
     const a = w('thighL'), b = w('shinL'), c = w('footL'), d = w('toeL'); this.paha = a.y - b.y; this.betis = b.y - c.y; this.tapak = c.y - d.y; this.ujung = d.z - c.z; this.mata = w('head').add(new THREE.Vector3(0, .085, .1));
-    this.kakiDasar = {}; for (const s of 'LR') { const p = w('shin' + s).sub(w('thigh' + s)), q = w('foot' + s).sub(w('shin' + s)); this.kakiDasar[s] = { a: p.length(), b: q.length(), p: bingkai(p.normalize(), X, new THREE.Quaternion()).invert(), q: bingkai(q.normalize(), X, new THREE.Quaternion()).invert() }; } this.lenganPanjang = t.foreL.position.length(); this.hastaPanjang = t.handL.position.length();
+    this.kakiDasar = {}; for (const s of 'LR') { const p = w('shin' + s).sub(w('thigh' + s)), q = w('foot' + s).sub(w('shin' + s)); this.kakiDasar[s] = { a: p.length(), b: q.length(), p: bingkai(p.normalize(), X, new THREE.Quaternion()).invert(), q: bingkai(q.normalize(), X, new THREE.Quaternion()).invert() }; } this.bahu = { L: w('armL'), R: w('armR') }; this.lenganPanjang = t.foreL.position.length(); this.hastaPanjang = t.handL.position.length();
     this.fase = Math.random(); this.waktu = Math.random() * 10; this.b = { gerak: 0, lari: 0, udara: 0, terbang: 0, laju: 0, laser: 0, miring: 0, jatuh: 0, bidik: 0, pingsan: 0, genggam: 0, duduk: 0 }; this.tempat = null; this.pose = null; this.aksi = null; this.aksiT = 0; this.kepala = { x: 0, y: 0 }; this.adaKepala = { x: 0, y: 0 };
   }
   mulaiAksi(nama) { if (nama === 'kena' && this.aksi) return; this.aksi = nama; this.aksiT = 0; }
@@ -97,12 +97,12 @@ export class Orang {
       if (b.bidik > .02) this.poseBidik(S, sg, b.bidik); if (pg > .02) this.lengan(S, i ? v1.set(-.30, -.80, .52) : v1.set(.30, -.62, .70), i ? v2.set(.05, -1, .22) : v2.set(-.05, -.25, .95), pg); const pt = max(pegangS, 0) * (1 - pg); if (pt > .02) this.t['hand' + S].quaternion.setFromAxisAngle(this.arah['fore' + S], -sg * 72 * D * pt);
     });
     if (s.duduk) { this.tempat = s.duduk; b.duduk = s.duduk.w; } else if (b.duduk > 0) { b.duduk = max(0, b.duduk - dt * 5); if (!b.duduk) this.tempat = null; } if (b.duduk > .004 && this.tempat) this.poseDuduk(this.tempat, halus(b.duduk));
-    this.gerakAksi(dt); this.akar.updateMatrixWorld(true);
+    if (s.foto?.w > .004) this.poseFoto(s.foto, halus(s.foto.w)); this.gerakAksi(dt); this.akar.updateMatrixWorld(true);
   }
   /** Kaki menjangkau pergelangan di titik A (ruang akar) dengan telapak menunduk tp derajat. Pinggul harus sudah diatur dan matriksnya diperbarui ke m1. */
-  injak(S, A, J, tp, w) {
+  injak(S, A, J, tp, w, ty = 0) {
     const t = this.t, K = this.kakiDasar[S], T = v1.copy(A).applyMatrix4(m1).sub(t['thigh' + S].position); q6.copy(t.hips.quaternion).invert(); jangkau(T, K.a, K.b, v2.copy(J).applyQuaternion(q6)); const h = v2.crossVectors(w5, w4).normalize(); // engsel lutut
-    const Qp = bingkai(d1, h, q4).multiply(K.p), Qb = bingkai(d2, h, q5).multiply(K.q); t['thigh' + S].quaternion.slerp(Qp, w); q3.copy(Qp).invert().multiply(Qb); t['shin' + S].quaternion.slerp(q3, w); q3.copy(Qb).invert().multiply(q6).multiply(q1.setFromAxisAngle(X, tp * D)); t['foot' + S].quaternion.slerp(q3, w); t['toe' + S].quaternion.slerp(q3.identity(), w);
+    const Qp = bingkai(d1, h, q4).multiply(K.p), Qb = bingkai(d2, h, q5).multiply(K.q); t['thigh' + S].quaternion.slerp(Qp, w); q3.copy(Qp).invert().multiply(Qb); t['shin' + S].quaternion.slerp(q3, w); q3.copy(Qb).invert().multiply(q6).multiply(q1.setFromEuler(e1.set(tp * D, ty * D, 0, 'YXZ'))); t['foot' + S].quaternion.slerp(q3, w); t['toe' + S].quaternion.slerp(q3.identity(), w);
   }
   /** Tangan menjangkau pergelangan di titik W (ruang akar). J: arah siku. putar: telungkup derajat. */
   raih(S, W, J, putar, jari, w) {
@@ -116,6 +116,31 @@ export class Orang {
     t.hips.updateWorldMatrix(true, false); m1.copy(t.hips.matrixWorld).invert().multiply(this.akar.matrixWorld);
     for (const S of 'LR') { const sg = S === 'L' ? 1 : -1, k = K.kk, n = K.tapak ? diam : 0, A = w1.set(x0 + sg * lerp(k[0], .30, n), lerp(k[1], .098, n), lerp(k[2], K.h[2] + .26, n)); this.injak(S, v3.copy(A), w2.set(sg * K.lt[0], K.lt[1], K.lt[2]), lerp(K.tp, 4, n), w); }
     for (const S of 'LR') { const sg = S === 'L' ? 1 : -1, g = K.tg; atur('shoulder' + S, 0, 0, 0); let W; if (K.setir) { const a = (S === 'L' ? 28 : 152) * D + (d.stir ?? 0) * .9, R = K.setir; W = v3.set(R.x + cos(a) * R.r, R.y + sin(a) * R.r * cos(R.miring) - .015, R.z + sin(a) * R.r * sin(R.miring) - .055); } else { const a = K.stang ? (d.belok ?? 0) * .8 : 0, x = sg * g[0], z = g[2] - (K.stang ?? 0); W = v3.set(x0 + cos(a) * x + sin(a) * z, g[1], -sin(a) * x + cos(a) * z + (K.stang ?? 0)); if (K.pegang && d.laju !== undefined) { const q = K.pegang, e = d.laju; W.set(lerp(W.x, x0 + sg * q[0], e), lerp(W.y, q[1], e), lerp(W.z, q[2], e)); } } this.raih(S, w6.copy(W), w7.set(sg * K.sk[0], K.sk[1], K.sk[2]), K.pr, K.jr, w); }
+  }
+  /** Kelima jari diatur sendiri-sendiri: jempol, telunjuk, tengah, manis, kelingking (derajat tekuk); renggang membuka telunjuk dan tengah. */
+  jari5(S, k, w, renggang = 0) {
+    const sg = S === 'L' ? 1 : -1; for (let i = 1; i < 6; i++) { const u = (i === 1 ? 14 + k[0] * .5 : k[i - 1]) * D, ax = this.arah[`f${i}${S}`]; q1.setFromAxisAngle(ax, u * .9); if (renggang && i > 1) q1.premultiply(q2.setFromAxisAngle(this.telapak[S].n, sg * [1, -.55, -1.1, -1.7][i - 2] * renggang * D)); this.t[`f${i}a${S}`].quaternion.slerp(q1, w); this.t[`f${i}b${S}`].quaternion.slerp(q1.setFromAxisAngle(ax, u * 1.15), w); }
+  }
+  /** Arahkan telapak: F arah jari, N arah telapak, dalam ruang dada. Separuh puntirannya ditanggung lengan bawah supaya pergelangan tetap wajar. */
+  telapakKe(S, F, N, w) {
+    const t = this.t, { f, n } = this.telapak[S], A = t['fore' + S].quaternion; w1.copy(n).addScaledVector(f, -n.dot(f)).normalize(); w2.crossVectors(f, w1); m1.makeBasis(f, w1, w2).transpose(); w3.copy(F).normalize(); w6.copy(N).addScaledVector(w3, -N.dot(w3)).normalize(); w7.crossVectors(w3, w6); m2.makeBasis(w3, w6, w7).multiply(m1); q5.setFromRotationMatrix(m2);
+    q4.copy(t['arm' + S].quaternion).multiply(A).invert().multiply(q5); let p = 2 * Math.atan2(q4.x * f.x + q4.y * f.y + q4.z * f.z, q4.w); if (p > PI) p -= 2 * PI; if (p < -PI) p += 2 * PI; A.multiply(q6.setFromAxisAngle(f, p * .55 * w)); t['hand' + S].quaternion.slerp(q6.setFromAxisAngle(f, -p * .55).multiply(q4), w);
+  }
+  /** Sikap berfoto dari gaya.js. d: { g, naik, W: { L, R } jangkauan khusus (ruang akar) }. */
+  poseFoto(d, w) {
+    const t = this.t, g = d.g, B = g.badan ?? {}, x = B.x ?? [0, 0, 0], y = B.y ?? [0, 0, 0], z = B.z ?? [0, 0, 0], N3 = ['hips', 'spine', 'chest'], atur = (n, a, b, c) => t[n].quaternion.slerp(q1.setFromEuler(e1.set(a * D, b * D, c * D, 'YXZ')), w), nafas = sin(this.waktu * 1.7) * .8, P = this.pinggul0, sk = this.lenganPanjang / .28;
+    if (!g.tangan) { if (g.duduk) v1.set(g.duduk[0], g.duduk[1] * P.y / .95, g.duduk[2]); else v1.set(P.x + (g.pg?.[0] ?? 0), P.y - (g.pg?.[1] ?? 0) + (g.naik ? g.naik + (d.t ?? 0) : 0), P.z + (g.pg?.[2] ?? 0)); t.hips.position.lerp(v1, w);
+    N3.forEach((n, i) => atur(n, x[i] + (i === 2 ? nafas : 0), y[i], z[i])); const kx = this.kepala.x / D - x[0] - x[1] - x[2], ky = this.kepala.y / D - y[0] - y[1] - y[2], kz = (g.kp ?? 0) - z[0] - z[1] - z[2]; atur('neck', kx * .42, ky * .42, kz * .4); atur('head', kx * .58, ky * .58, kz * .6);
+    t.hips.updateWorldMatrix(true, true); m1.copy(t.hips.matrixWorld).invert().multiply(this.akar.matrixWorld);
+    for (const S of 'LR') { const sg = S === 'L' ? 1 : -1; if (g.sendi) { const [p, l, k] = g.sendi[S]; atur('thigh' + S, -p, 0, sg * (g.sendi.buka ?? 5)); atur('shin' + S, l, 0, 0); atur('foot' + S, -k, 0, 0); continue; } if (!g.kaki) continue; const K = g.kaki[S], J = g['lutut' + S] ?? (g.lutut ? [sg * g.lutut[0], g.lutut[1], g.lutut[2]] : [sin(K[2] * D) * .8, .1, 1]); m1.copy(t.hips.matrixWorld).invert().multiply(this.akar.matrixWorld); this.injak(S, v3.set(K[0], K[4] ?? .098, K[1]), w2.set(...J), K[3] ?? 0, w, K[2]); } }
+    t.hips.updateWorldMatrix(false, true);
+    for (const S of 'LR') {
+      const h = g[S], sg = S === 'L' ? 1 : -1, W = d.W?.[S]; if (!h && !W) continue; atur('shoulder' + S, 0, 0, sg * (W?.naik ?? 0)); const F = w1.set(0, 0, 0), Nn = w2.set(0, 0, 0); let ruang = false;
+      if (W) { this.raih(S, d1.copy(W.p), d2.set(...W.J), 0, undefined, w); F.set(...W.F); Nn.set(...W.N); ruang = true; } else if (h.lutut) { t['shin' + S].getWorldPosition(v1); this.akar.worldToLocal(v1); v1.x += h.lutut[0]; v1.y += h.lutut[1]; v1.z += h.lutut[2]; this.raih(S, d1.copy(v1), d2.set(...h.J), 0, undefined, w); F.set(...h.F); Nn.set(...h.N); ruang = true; }
+      else { if (h.W) { const b = this.bahu[S]; v1.set(h.W[0] - sg * .17, h.W[1] - 1.42, h.W[2]).multiplyScalar(sk); void b; jangkau(v1, this.lenganPanjang, this.hastaPanjang, v2.set(...h.J)); v1.copy(d1); v2.copy(d2); } else { v1.set(...h.a); v2.set(...h.b); if (g.ayun && S === (g.R.s ? 'R' : 'L')) v2.x += sin(this.waktu * 5.4) * .16; } this.lengan(S, v1, v2, w); F.set(...h.F); Nn.set(...h.N); }
+      if (ruang) { const b = t['shoulder' + S]; b.updateWorldMatrix(true, false); m2.copy(b.matrixWorld).invert().multiply(this.akar.matrixWorld); F.transformDirection(m2); Nn.transformDirection(m2); }
+      this.telapakKe(S, v1.copy(F), v2.copy(Nn), w); const j = W?.j ?? h.j; if (j) this.jari5(S, j, w, W ? 0 : h.s ?? 0);
+    }
   }
   /** Pose membidik tiap senjata; pitch mengikuti arah pandang. */
   poseBidik(S, sg, w) {
