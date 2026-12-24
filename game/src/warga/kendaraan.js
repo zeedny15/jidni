@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { bahanKaca, bahanKendaraan, kabin, MOBIL, mobil, motor, vespa } from './rakit.js';
 import { BALENO, baleno } from './baleno.js';
+import { MERCEDES, mercedes } from './mercedes.js';
 import { acak, didalam } from './petak.js';
 import { GERAK, tanpaBayanganJauh } from './tubuh.js';
 import { API, ASAP, PERCIK } from '../aksi/partikel.js';
@@ -9,21 +10,21 @@ import { API, ASAP, PERCIK } from '../aksi/partikel.js';
 const { min, max, hypot, atan2, sin, cos, floor, PI, exp, abs, random } = Math, lur = (a) => atan2(sin(a), cos(a)), jepit = (v, a, b) => max(a, min(b, v)), ac = (n) => (random() * 2 - 1) * n;
 const CAT = [['#0e0f11', '#0e0f11', '#7d1519', '#d6d8d9', '#1c2c4d', '#4b5054', '#8c8f92', '#5a1f22', '#c9c3b2'], ['#d4d6d7', '#d4d6d7', '#a6abae', '#17191c', '#17191c', '#4e5358', '#6d1a1d', '#1d2a40', '#a89d86']].map((l) => l.map((h) => new THREE.Color(h)));
 /** Letak pinggul tiap baris kursi mobil (z, dari depan ke belakang). */
-export const KABIN = [null, [-.02, -.90, -1.52], [-.08, -.90], [-.08, -.90]];
-/** Ukuran tiap jenis: p setengah panjang, l setengah lebar, t setengah tinggi, R jari-jari belok, laju. 0 motor, 1 mobil keluarga, 2 mobil kota, 3 Baleno. */
-export const UK = [{ p: 1.05, l: .36, t: .6, R: 2.4, laju: 7.4 }, { p: 2.1, l: .84, t: .8, R: 4.4, laju: 6 }, { p: 1.8, l: .83, t: .72, R: 4.0, laju: 6.2 }, { p: 2.0, l: .875, t: .73, R: 4.1, laju: 6.2 }], TERBUKA = 8, Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0), _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _m = new THREE.Matrix4(), _p = new THREE.Vector3(), SATU = new THREE.Vector3(1, 1, 1);
+export const KABIN = [null, [-.02, -.90, -1.52], [-.08, -.90], [-.08, -.90], [-.05, -.97]];
+/** Ukuran tiap jenis: p setengah panjang, l setengah lebar, t setengah tinggi, R jari-jari belok, laju. 0 motor, 1 mobil keluarga, 2 mobil kota, 3 Baleno, 4 Mercedes. */
+export const UK = [{ p: 1.05, l: .36, t: .6, R: 2.4, laju: 7.4 }, { p: 2.1, l: .84, t: .8, R: 4.4, laju: 6 }, { p: 1.8, l: .83, t: .72, R: 4.0, laju: 6.2 }, { p: 2.0, l: .875, t: .73, R: 4.1, laju: 6.2 }, { p: 2.46, l: .925, t: .73, R: 4.7, laju: 6.2 }], TERBUKA = 8, Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0), _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _m = new THREE.Matrix4(), _p = new THREE.Vector3(), SATU = new THREE.Vector3(1, 1, 1);
 
 export class Kendaraan {
   constructor({ scene, F, K, G, rusak }) {
     Object.assign(this, { scene, F, K, G, rusak }); this.R = acak(7291); this.unit = []; this.jalanan = []; this.lempar = []; this.antre = []; this.rantai = 0; this.suaraDekat = null; this.baris = []; this.dikendarai = []; this.pindahan = []; this.rubuh = [];
-    const kap = [[70, 90, 420], [26, 60, 130], [26, 60, 130], [2, 2, 2], [2, 2, 2]], bentuk = [[motor(0), motor(1), motor(2)], ...MOBIL.map((C) => [mobil(C, 0), mobil(C, 1), mobil(C, 2)]), [vespa(0), vespa(1), vespa(2)], [baleno(0), baleno(1), baleno(2)]], bahan = [null, ...MOBIL].map(bahanKendaraan); bahan.push(bahan[0], bahanKendaraan(BALENO)); // rupa: 0 motor, 1 dan 2 mobil, 3 Vespa, 4 Baleno
+    const kap = [[70, 90, 420], [26, 60, 130], [26, 60, 130], [2, 2, 2], [2, 2, 2], [2, 2, 2]], bentuk = [[motor(0), motor(1), motor(2)], ...MOBIL.map((C) => [mobil(C, 0), mobil(C, 1), mobil(C, 2)]), [vespa(0), vespa(1), vespa(2)], [baleno(0), baleno(1), baleno(2)], [mercedes(0), mercedes(1), mercedes(2)]], bahan = [null, ...MOBIL].map(bahanKendaraan); bahan.push(bahan[0], bahanKendaraan(BALENO), bahanKendaraan(MERCEDES)); // rupa: 0 motor, 1 dan 2 mobil, 3 Vespa, 4 Baleno, 5 Mercedes
     const buat = (g, mat, n, bayang) => { const m = new THREE.InstancedMesh(g, mat, n); if (bayang) m.customDepthMaterial = bayang; m.castShadow = m.receiveShadow = !!bayang; m.frustumCulled = false; m.count = 0; m.name = 'kendaraan'; tanpaBayanganJauh(m); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.userData.a = ['iW', 'iV', 'iHelm'].map((k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); return a; }); scene.add(m); return m; };
     this.mesh = bentuk.map((L, j) => L.map((g, l) => buat(g, bahan[j].m, kap[j][l], bahan[j].d)));
     // mobil yang dinaiki: kacanya bening dan isi kabinnya digambar
-    const salin = (g) => { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'aK', 'aRoda']) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); return q; }; this.isi = [...MOBIL, BALENO].map((C, i) => { const r = i < 2 ? i + 1 : 4, n = i < 2 ? TERBUKA : 2; return [buat(kabin(C, KABIN[i + 1]), bahan[r].m, n, bahan[r].d), buat(salin(bentuk[r][0]), bahanKaca(C), n, null)]; }); for (const [, q] of this.isi) q.renderOrder = 4;
-    this.parkir(); this.vespa = this.taruhMilik(0, { rupa: 3, cat: [.008, .150, .262], y: .14, miring: -.13, belok: .42 }, 146, 30.6, -1.94); this.baleno = this.taruhMilik(3, { rupa: 4, cat: [.64, .64, .622], y: .14 }, 150.6, 33.6, -1.20); // di pelataran, beberapa langkah dari titik mulai
+    const salin = (g) => { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'aK', 'aRoda']) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); return q; }; this.isi = [...MOBIL, BALENO, MERCEDES].map((C, i) => { const r = i < 2 ? i + 1 : i + 2, n = i < 2 ? TERBUKA : 2; return [buat(kabin(C, KABIN[i + 1]), bahan[r].m, n, bahan[r].d), buat(salin(bentuk[r][0]), bahanKaca(C), n, null)]; }); for (const [, q] of this.isi) q.renderOrder = 4;
+    this.parkir(); this.vespa = this.taruhMilik(0, { rupa: 3, cat: [.008, .150, .262], y: .14, miring: -.13, belok: .42 }, 146, 30.6, -1.94); this.baleno = this.taruhMilik(3, { rupa: 4, cat: [.64, .64, .622], y: .14 }, 150.6, 33.6, -1.20); this.mercedes = this.taruhMilik(4, { rupa: 5, cat: [.0205, .0212, .0228], y: .14 }, 151.9, 37.1, -1.20); // di pelataran, beberapa langkah dari titik mulai
   }
-  /** Kendaraan milik geng (Vespa biru dan Baleno putih), diparkir di (x,z). */
+  /** Kendaraan milik geng (Vespa biru, Baleno putih, dan Mercedes hitam), diparkir di (x,z). */
   taruhMilik(j, sifat, x, z, hadap) { const u = this.baru(j, x, z, hadap), U = UK[j]; Object.assign(u, sifat); u.awal = { x, y: u.y, z, hadap, miring: u.miring }; u.kol = { jenis: 'tanah', u }; this.tata(u); this.pasangKotak(u); for (let a = -U.p - .2; a <= U.p + .2; a += .5) for (let b = -U.l - .3; b <= U.l + .3; b += .5) { const i = this.G.indeks(x + sin(hadap) * a + cos(hadap) * b, z + cos(hadap) * a - sin(hadap) * b); if (i >= 0) this.G.biaya[i] = 0; } return u; }
   baru(j, x, z, hadap) { const c = CAT[j ? 1 : 0][floor(this.R() * 9)], g = .85 + this.R() * .3, u = { j, rupa: j, x, y: 0, z, hadap, cat: [c.r * g, c.g * g, c.b * g], gosong: 0, st: 'parkir', M: new THREE.Matrix4(), q: new THREE.Quaternion(), putar: this.R() * 6, belok: 0, rem: 0, lampu: 0, miring: 0, jungkit: 0, v: 0, orang: null, awal: null, rumah: null, pindah: false, terbuka: false }; this.unit.push(u); return u; }
   tata(u) { u.q.setFromAxisAngle(Y, u.hadap); if (u.jungkit) u.q.multiply(_q.setFromAxisAngle(X, -u.jungkit)); if (u.miring) u.q.multiply(_q.setFromAxisAngle(Z, u.miring)); u.M.compose(_p.set(u.x, u.y, u.z), u.q, SATU); }

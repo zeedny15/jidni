@@ -31,7 +31,7 @@ export class Pemain {
   }
   lompat() { if (!this.pingsan && !this.naik) this.mintaLompat = .14; }
   alihTerbang() { if (this.pingsan) return this.terbang; this.terbang = !this.terbang; if (this.terbang) this.v.y = Math.max(this.v.y, 6); return this.terbang; }
-  gambar(dt, alfa) { if (this.naik) { this.naik.gambar(dt, alfa); return; } this.tampil.lerpVectors(this.lalu, this.pos, alfa); const b = this.boneka; b.akar.position.set(this.tampil.x, this.tampil.y - this.T, this.tampil.z); b.akar.rotation.y = this.hadap; b.akar.scale.setScalar(this.skala); b.perbarui(dt * (1 - Math.min(.35, (this.skala - 1) * .09)), { ...this.gaya, pingsan: this.pingsan, laju: Math.min(13, Math.hypot(this.v.x, this.v.z) / this.skala), vy: this.v.y, terbang: this.terbang, udara: !this.tanah && this.sejakTanah > .1, laser: this.laser, kepala: this.kepala }); }
+  gambar(dt, alfa) { if (this.naik) { this.naik.gambar(dt, alfa); return; } this.tampil.lerpVectors(this.lalu, this.pos, alfa); const b = this.boneka; b.akar.position.set(this.tampil.x, this.tampil.y - this.T, this.tampil.z); b.akar.rotation.y = this.hadap; b.akar.scale.setScalar(this.skala); b.perbarui(dt * (1 - Math.min(.35, (this.skala - 1) * .09)), { ...this.gaya, pingsan: this.pingsan, laju: Math.min(13, Math.hypot(this.v.x, this.v.z) / this.skala), vy: this.v.y, terbang: this.terbang, udara: !this.tanah && this.sejakTanah > .1, laser: this.laser, kepala: this.kepala, foto: this.sikap ?? null }); }
   /** Ganti tokoh tanpa memindahkan posisi. */
   pakai(boneka) { if (this.boneka) this.scene.remove(this.boneka.akar); this.boneka = boneka; this.scene.add(boneka.akar); }
   tinggi() { return this.T; }

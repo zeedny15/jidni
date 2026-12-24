@@ -33,7 +33,7 @@ export class Geng {
   perbarui(dt, p, X) {
     this.X = X; this.selaras(p); let no = 0; const h = p.hadapJalan ?? p.hadap; if (hypot(p.v.x, p.v.z) > 1.5) p.hadapJalan = putar(h, atan2(p.v.x, p.v.z), min(1, dt * 2)); else p.hadapJalan ??= p.hadap;
     if (X.kam) { this.kam = X.kam; this.kam.getWorldDirection(this.pandang ??= V()); }
-    for (const a of this.daftar) { this.urus(a, dt, X); if (a.id === this.dipakai || a.naik || a.jauh || a.absen) continue; this.pikir(a, no++, dt, p, X); }
+    for (const a of this.daftar) { this.urus(a, dt, X); if (a.id === this.dipakai || a.naik || a.jauh || a.absen) continue; if (a.mandor) { a.mandor(a, dt, X); continue; } this.pikir(a, no++, dt, p, X); }
   }
   /** Nyawa, bangkit, zirah, dan ukuran untuk semua anggota termasuk pemain. */
   urus(a, dt, X) {
@@ -62,6 +62,8 @@ export class Geng {
     const m = a.sasar && a.bid > 0 ? a.sasar : null, lh = m ? { x: m.x, y: m.y + m.tinggi * .6, z: m.z } : dp < 12 ? { x: P.x, y: P.y + .74 * p.skala, z: P.z } : null; let hx = 0, hy = 0; if (lh) { const s = atan2(lh.x - a.x, lh.z - a.z) - a.hadap; hy = atan2(sin(s), cos(s)); hx = -atan2(lh.y - a.y - 1.6, hypot(lh.x - a.x, lh.z - a.z)); if (abs(hy) > 1.5) hx = hy = 0; } a.kepala.x = hx; a.kepala.y = hy;
     this.gambarTeman(a, dt, { laju: hypot(a.vx, a.vz) / a.skala, vy: a.vy, terbang: a.terbang, udara: !a.tanah && !a.terbang, laser: a.laserT > 0, kepala: a.kepala, pose: ['blaster', 'busur', 'roket'].includes(a.senjata) ? a.senjata : null, bidik: a.bid > 0, pitch: a.pitchS ?? 0, senjata: a.senjata !== 'laser' && a.senjata !== 'roket', tarik: a.senjata === 'busur' && a.bid > 0 ? min(1, max(0, 1 - a.jeda / .8)) : 0, sentak: a.sentak }); a.sentak = false; S.tampil(a, dt, a.senjata === 'busur' && a.bid > 0 ? min(1, max(0, 1 - a.jeda / .8)) : 0);
   }
+  /** Gerakkan anggota yang dikendalikan sebuah mode bermain: arah (ix,iz), laju, dan sikap tubuhnya. */
+  jalankan(a, ix, iz, laju, dt, s = null) { if (dt <= 0) return; const k = min(1, dt * (a.tanah ? 10 : 3)); a.terbang = false; a.vx += (ix * laju - a.vx) * k; a.vz += (iz * laju - a.vz) * k; if (laju > 2 && (a.maju ?? 1) < .28) { a.macet = (a.macet ?? 0) + dt; if (a.macet > .3 && a.tanah) { a.vy = 8.6; a.tanah = a.menapak = false; a.macet = 0; } } else a.macet = 0; if (laju > .3) a.hadap = putar(a.hadap, atan2(ix, iz), min(1, dt * 9)); this.X.gerak.langkah(a, dt); if (laju > .3 && !s) a.kepala.x *= 1 - min(1, dt * 5); this.gambarTeman(a, dt, { laju: hypot(a.vx, a.vz), vy: a.vy, udara: !a.tanah, kepala: a.kepala, ...s }); }
   gambarTeman(a, dt, s) { const o = a.o, k = this.kam; let tampak = true; if (k) { const x = a.x - k.position.x, y = a.y + 1.1 * a.skala - k.position.y, z = a.z - k.position.z, m = x * this.pandang.x + y * this.pandang.y + z * this.pandang.z; tampak = !(m > -.8 && m < 2.5 && hypot(x, y * .5, z) ** 2 - m * m < .95); } o.akar.visible = tampak; o.akar.position.set(a.x, a.y, a.z); o.akar.rotation.y = a.hadap; o.akar.scale.setScalar(a.skala); o.perbarui(dt, s); }
   serangTeman(a, m, ux, uy, uz, l, dt, X) {
     const { P: S, efek, T, suara, rusak } = X, t = V(m.x, m.y + m.tinggi * .55, m.z); if (a.laserT > 0) { a.laserT -= dt; const k = V(), q = V(); if (a.o.posisiMata) a.o.posisiMata(k, q); else { k.set(a.x, a.y + 1.6, a.z); q.copy(k); } const w = [1, .10, .04]; efek.garis(k, t, .035, w, 1.1); efek.garis(q, t, .035, w, 1.1); T.lukai(m, 46 * mahir(a, 'laser').daya * dt, { dari: a }); if (random() < dt * 40) rusak.P.lahir(3, t.x, t.y, t.z, (random() - .5) * 8, random() * 6, (random() - .5) * 8, .4, .014, .01); }

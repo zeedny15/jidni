@@ -9,7 +9,7 @@ export class Kamera {
     if (N) { // di atas kendaraan kamera kembali ke belakang sendiri bila tidak digeser
       this.tLihat = geser ? 1.25 : Math.max(0, (this.tLihat ?? 0) - dt); if (!this.tLihat && !m.laser()) { const laju = Math.abs(N.v); let d = p.hadap + (N.v < -1.2 ? 0 : Math.PI) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * (.9 + Math.min(3.6, laju * .34))); this.pitch += (.17 - this.pitch) * Math.min(1, dt * 1.6); }
     }
-    const S = p.skala, f = p.tampil, y = f.y + (B ? B.fokus : .72) * S; if (this.mulai) { this.fokus.set(f.x, y, f.z); this.mulai = false; } this.fokus.x = f.x; this.fokus.z = f.z; this.fokus.y += (y - this.fokus.y) * Math.min(1, dt * 16);
+    const S = p.skala, f = p.tampil, y = f.y + (B ? B.fokus : .72) * S - (p.rendah ?? 0); if (this.mulai) { this.fokus.set(f.x, y, f.z); this.mulai = false; } this.fokus.x = f.x; this.fokus.z = f.z; this.fokus.y += (y - this.fokus.y) * Math.min(1, dt * 16);
     const c = Math.cos(this.pitch), dx = Math.sin(this.yaw) * c, dy = Math.sin(this.pitch), dz = Math.cos(this.yaw) * c; Object.assign(this.sinar.origin, { x: this.fokus.x, y: this.fokus.y, z: this.fokus.z }); Object.assign(this.sinar.dir, { x: dx, y: dy, z: dz });
     const kx = Math.cos(this.yaw), kz = -Math.sin(this.yaw), J = this.jarak * (1 + (S - 1) * .72) * this.tambah, bahu = N ? 0 : Math.min(.62, this.jarak * .13) * S; this.sinar.origin.x += kx * bahu; this.sinar.origin.z += kz * bahu; this.sinar.origin.y += .12;
     const h = this.w.castRay(this.sinar, J + .3, true, undefined, undefined, undefined, p.badan, (c) => c.handle !== p.F.tanah.handle), b = h ? Math.max(.6, h.timeOfImpact - .3) : J; this.kini = b < this.kini ? b : this.kini + (b - this.kini) * Math.min(1, dt * 6);

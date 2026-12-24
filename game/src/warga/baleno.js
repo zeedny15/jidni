@@ -2,10 +2,9 @@
 import * as THREE from 'three';
 import { lonjong, Rakitan, selubung } from './rakit.js';
 import { HURUF_S, tempelPoligon, tulis } from './lambang.js';
+import { halus, jala, kurva, L, lereng, pahat, pipa, smax } from './pahat.js';
 
-const { abs, atan2, cos, floor, hypot, max, min, PI, sign, sin, sqrt } = Math, L = (a, b, t) => a + (b - a) * t, halus = (x) => { x = min(1, max(0, x)); return x * x * (3 - 2 * x); };
-/** Kurva halus lewat titik [t, v]. Mengembalikan nilai; kemiringannya disimpan di `lereng`. */
-let lereng = 0; const kurva = (P) => { const n = P.length, d = P.slice(1).map((p, i) => (p[1] - P[i][1]) / (p[0] - P[i][0])), m = P.map((_, i) => { if (!i) return d[0]; if (i === n - 1) return d[n - 2]; const a = P[i][0] - P[i - 1][0], b = P[i + 1][0] - P[i][0]; return (d[i - 1] * b + d[i] * a) / (a + b); }); return (t) => { if (t <= P[0][0]) { lereng = m[0]; return P[0][1] + m[0] * (t - P[0][0]); } if (t >= P[n - 1][0]) { lereng = m[n - 1]; return P[n - 1][1] + m[n - 1] * (t - P[n - 1][0]); } let i = 0; while (t > P[i + 1][0]) i++; const h = P[i + 1][0] - P[i][0], u = (t - P[i][0]) / h, v = u * u, w = v * u; lereng = ((6 * v - 6 * u) * P[i][1] + (6 * u - 6 * v) * P[i + 1][1]) / h + (3 * v - 4 * u + 1) * m[i] + (3 * v - 2 * u) * m[i + 1]; return (2 * w - 3 * v + 1) * P[i][1] + (w - 2 * v + u) * h * m[i] + (3 * v - 2 * w) * P[i + 1][1] + (w - v) * h * m[i + 1]; }; };
+const { abs, atan2, cos, max, min, PI, sign, sin, sqrt } = Math;
 
 // ukuran nyata dalam meter: panjang 3,99, lebar 1,75, tinggi 1,49, jarak sumbu roda 2,52
 const AS = [1.195, -1.325], RODA = .31, LEBAR = .8725;
@@ -14,7 +13,6 @@ const sisi = kurva([[.10, .74], [.18, .808], [.24, .842], [.34, .858], [.48, .86
 const depan = kurva([[.10, 1.80], [.20, 1.900], [.26, 1.950], [.34, 1.980], [.44, 1.993], [.54, 1.995], [.64, 1.989], [.72, 1.970], [.78, 1.940], [.84, 1.87], [.92, 1.72], [1.02, 1.5]]);
 const buntut = kurva([[.16, -1.82], [.27, -1.918], [.34, -1.962], [.44, -1.992], [.55, -2.0], [.64, -1.994], [.70, -1.976], [.738, -1.952], [.762, -1.930], [.80, -1.930], [.87, -1.931], [.95, -1.921], [1.0, -1.908], [1.05, -1.885], [1.15, -1.80]]);
 const dasar = kurva([[-2.0, .315], [-1.85, .285], [-1.62, .245], [-1.0, .205], [0, .195], [1.0, .20], [1.6, .212], [1.85, .230], [2.0, .262]]);
-const smax = (a, b, k) => { const h = max(0, k - abs(a - b)); return max(a, b) + h * h / (4 * k); };
 /** Jarak bertanda (perkiraan) ke kulit badan mobil. */
 function badan(x, y, z) {
   const ax = abs(x), q = min(1.3, ax / LEBAR), x2 = ax * ax, s = z > 0 ? .28 * halus((z - .15) / .5) - .17 * halus((z - 1.15) / .6) : -.10 * halus((-z - 1.2) / .4);
@@ -23,24 +21,7 @@ function badan(x, y, z) {
   const kd = .50 * q ** 3.4, ld = .50 * 3.4 * q ** 2.4 / LEBAR, dF = (z - depan(y) + kd) / sqrt(1 + ld * ld * .8 + min(4, lereng * lereng)), kb = .34 * q ** 4, lb = .34 * 4 * q ** 3 / LEBAR, dR = (buntut(y) + kb - z) / sqrt(1 + lb * lb * .8 + min(4, lereng * lereng));
   let f = smax(dT, dS, L(.10, .24, halus((y - 1.0) / .3))); f = smax(f, dF, .12); f = smax(f, dR, L(.05, .15, halus((y - .98) / .12))); return smax(f, dasar(z) - y, .07);
 }
-/** Titik kulit yang dikenai garis dari o ke arah d (d satuan), beserta normalnya. */
-function tembak(ox, oy, oz, dx, dy, dz, jauh = 1.7) { let a = .02, b = jauh; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; badan(ox + dx * m, oy + dy * m, oz + dz * m) > 0 ? b = m : a = m; } let fa = badan(ox + dx * a, oy + dy * a, oz + dz * a), fb = badan(ox + dx * b, oy + dy * b, oz + dz * b), s = b; for (let i = 0; i < 3; i++) { s = a - fa * (b - a) / (fb - fa || 1); const f = badan(ox + dx * s, oy + dy * s, oz + dz * s); if (f > 0) { b = s; fb = f; } else { a = s; fa = f; } } return [ox + dx * s, oy + dy * s, oz + dz * s]; }
-function arah([x, y, z]) { const e = .002, a = badan(x + e, y, z) - badan(x - e, y, z), b = badan(x, y + e, z) - badan(x, y - e, z), c = badan(x, y, z + e) - badan(x, y, z - e), l = hypot(a, b, c) || 1; return [a / l, b / l, c / l]; }
-const diBelakang = (x, y) => tembak(x, y, -1.15, 0, 0, -1), diDepan = (x, y) => tembak(x, y, 1.15, 0, 0, 1), diSisi = (s, y, z) => tembak(0, y, z, s, 0, 0), diAtas = (x, z) => tembak(x, .75, z, 0, 1, 0);
-
-const jala = (b, kelas, nu, nv, titik, { balik = false, uv = null, roda, halusi = false } = {}) => { // kisi (nu+1) x (nv+1); titik(u, v) -> [posisi, normal]
-  const p = [], n = [], ix = [], c = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const u = i / nu, v = j / nv, [q, m] = titik(u, v); p.push(...q); n.push(...(m ?? [0, 0, 0])); if (uv) { const t = uv === true ? [u, v] : uv(u, v); c.push(t[0], t[1]); } } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, d = a + nu + 1; balik ? ix.push(a, d, a + 1, a + 1, d, d + 1) : ix.push(a, a + 1, d, a + 1, d + 1, d); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix); if (halusi) g.computeVertexNormals(); b.tambah(g, kelas, { cincin: uv ? c : null, ...(roda ? { roda } : {}) }); };
-const pipa = (b, k, T, r, n, m) => b.tambah(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(T.map((q) => new THREE.Vector3(...q))), n, r, m), k);
-
-function kulit(b, nb, nz, nf) {
-  const ring = []; const cincin = (o, dir) => { const R = []; for (let i = 0; i <= nf; i++) { const a = -PI / 2 + PI * i / nf, d = dir(cos(a), sin(a)), q = tembak(...o, ...d); R.push([q, arah(q)]); } return R; }; const T = 1.42, y0 = .62;
-  for (let i = 0; i < nb; i++) { const e = (i + .02) / nb * PI / 2; ring.push(cincin([0, y0, -T], (c, s) => [c * sin(e), s * sin(e), -cos(e)])); } for (let i = 0; i <= nz; i++) { const z = L(-T, T, i / nz); ring.push(cincin([0, y0, z], (c, s) => [c, s, 0])); } for (let i = nb - 1; i >= 0; i--) { const e = (i + .02) / nb * PI / 2; ring.push(cincin([0, y0, T], (c, s) => [c * sin(e), s * sin(e), cos(e)])); }
-  const p = [], n = [], ix = [], N = nf * 2; for (const R of ring) for (let i = 0; i < N; i++) { const kiri = i <= nf, [q, m] = R[kiri ? i : N - i], s = kiri ? 1 : -1; p.push(q[0] * s, q[1], q[2]); n.push(m[0] * s, m[1], m[2]); } for (let j = 0; j < ring.length - 1; j++) for (let i = 0; i < N; i++) { const k = (i + 1) % N, a = j * N + i, c = j * N + k, d = a + N, e = c + N; ix.push(a, c, d, c, e, d); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(ix); b.tambah(g, 20);
-}
-
-/** Lampu: petak yang menempel di kulit badan. sudut(u, v) dan y(u, v) menentukan letaknya, o pusat garis bidiknya. */
-const lampu = (b, kelas, s, nu, nv, z0, dz, sudut, ketinggian, tebal) => jala(b, kelas, nu, nv, (u, v) => { const a = sudut(u, v), y = ketinggian(u, v), q = tembak(0, y, z0, s * sin(a), 0, dz * cos(a)), m = arah(q), t = min(1, min(u, 1 - u) * 7) * min(1, min(v, 1 - v) * 5), k = -.004 + (tebal + .004) * sqrt(t); return [[q[0] + m[0] * k, q[1] + m[1] * k, q[2] + m[2] * k], m]; }, { uv: true, balik: s * dz < 0, halusi: true });
+const { arah, diBelakang, diDepan, diSisi, diAtas, kulit, lampu } = pahat(badan, { T: 1.42, bidik: 1.15 });
 
 function rodaBaleno(b, s, z, dep, tingkat) {
   const rd = [RODA, z, dep ? 2 : 1], x0 = s * .752, seg = tingkat === 0 ? 40 : tingkat === 1 ? 18 : 9, putar = (P, k, n = seg) => { const g = new THREE.LatheGeometry(P.map(([r, a]) => new THREE.Vector2(max(.0005, r), a)), n); g.rotateZ(-PI / 2); if (s < 0) g.scale(-1, 1, 1); g.translate(x0, RODA, z); if (s < 0) { const i = g.index.array; for (let a = 0; a < i.length; a += 3) { const t = i[a]; i[a] = i[a + 1]; i[a + 1] = t; } } b.tambah(g, k, { roda: rd }); };

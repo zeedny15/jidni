@@ -5,6 +5,7 @@ import { WARNA } from '../aksi/efek.js';
 import { KABIN, UK } from './kendaraan.js';
 import { MOBIL, setirMobil } from './rakit.js';
 import { BALENO } from './baleno.js';
+import { MERCEDES } from './mercedes.js';
 import { pasangSenjata } from '../aksi/senjata.js';
 
 const { abs, atan, atan2, ceil, cos, exp, hypot, max, min, PI, random, sign, sin } = Math, lur = (a) => atan2(sin(a), cos(a)), jepit = (v, a, b) => max(a, min(b, v)), halus = (x) => { x = jepit(x, 0, 1); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t, ac = (n) => (random() * 2 - 1) * n;
@@ -16,19 +17,20 @@ export const TENAGA = [
   { nama: 'mobil', mak: 23, tarik: 6.2, rem: 12, mundur: 5.5, R: 4.7, pegang: 8.4, as: 1.31, roda: .305, kamera: 7.4, fokus: .62 },
   { nama: 'mobil', mak: 24, tarik: 6.8, rem: 12, mundur: 5.5, R: 4.2, pegang: 9, as: 1.15, roda: .305, kamera: 6.8, fokus: .56 },
   { nama: 'mobil', mak: 25, tarik: 7.2, rem: 12.5, mundur: 5.5, R: 4.3, pegang: 9.4, as: 1.26, roda: .31, kamera: 7.0, fokus: .57 },
+  { nama: 'mobil', mak: 28, tarik: 8.4, rem: 13.5, mundur: 6, R: 4.8, pegang: 9.8, as: 1.47, roda: .334, kamera: 7.8, fokus: .57 },
 ];
 // Kursi. h pinggul, c condong pinggul/pinggang/dada (derajat), kk pergelangan kaki dan lt arah lutut, tg pergelangan tangan dan sk arah siku (sisi kiri; sisi kanan dicerminkan), pr telungkup tangan, jr genggaman jari.
 const jok = (C, x, y, z, kaki, L = {}) => ({ h: [x, y - (C.rendah ?? 0), z], c: [-13, 5, 5], kk: [.11, .315, z + kaki], lt: [.10, .9, .45], tp: -14, tg: [.115, .705, z + .27], sk: [.75, -.45, -.35], pr: 78, jr: 24, sisi: x < -.1 ? -1 : x > .1 ? 1 : 0, ...L });
-// bangku belakang Baleno diisi berempat: bahu bergantian maju dan mundur supaya muat
+// bangku belakang Baleno dan Mercedes diisi berempat: bahu bergantian maju dan mundur supaya muat
 const EMPAT = [[-.450, 0, [-12, 4, 4]], [.450, .13, [-5, 8, 6]], [-.150, .13, [-5, 8, 6]], [.150, 0, [-12, 4, 4]]];
-const kursiMobil = (i) => { const C = [...MOBIL, BALENO][i - 1], [a, b, c] = KABIN[i], K = [jok(C, -.36, .62, a, .68, { setir: setirMobil(C), sk: [.55, -.8, -.15], pr: 34, jr: 74, tp: -24 }), jok(C, .36, .62, a, .66), ...(i < 3 ? [jok(C, -.42, .63, b, .50), jok(C, .42, .63, b, .50), jok(C, 0, .63, b, .50)] : EMPAT.map(([x, dz, c]) => jok(C, x, .63, b + dz, .50 - dz * .6, { c, tg: [.085, .715, b + .30 + dz * .5], sk: [.42, -.75, -.5] })))]; if (c !== undefined) K.push(jok(C, -.30, .64, c, .38), jok(C, .30, .64, c, .38)); return K; };
+const kursiMobil = (i) => { const C = [...MOBIL, BALENO, MERCEDES][i - 1], [a, b, c] = KABIN[i], K = [jok(C, -.36, .62, a, .68, { setir: setirMobil(C), sk: [.55, -.8, -.15], pr: 34, jr: 74, tp: -24 }), jok(C, .36, .62, a, .66), ...(i < 3 ? [jok(C, -.42, .63, b, .50), jok(C, .42, .63, b, .50), jok(C, 0, .63, b, .50)] : EMPAT.map(([x, dz, c]) => jok(C, x, .63, b + dz, .50 - dz * .6, { c, tg: [.085, .715, b + .30 + dz * .5], sk: [.42, -.75, -.5] })))]; if (c !== undefined) K.push(jok(C, -.30, .64, c, .38), jok(C, .30, .64, c, .38)); return K; };
 export const KURSI = [[
   { h: [0, .855, -.20], c: [7, 4, 3], kk: [.115, .405, .12], lt: [.30, .8, .55], tp: 0, tg: [.300, 1.062, .165], sk: [.62, -.72, -.30], pr: 78, jr: 74, stang: .36, tapak: true, sisi: 1 },
   { h: [0, .925, -.62], c: [9, 4, 1], kk: [.195, .345, -.27], lt: [.55, .7, .55], tp: -8, tg: [.185, .965, -.30], pegang: [.170, 1.045, -.215], sk: [.70, -.55, -.40], pr: 60, jr: 34, sisi: -1 },
 ], kursiMobil(1), kursiMobil(2), [ // Vespa: jok lebih datar, kaki di dek
   { h: [0, .885, -.21], c: [4, 4, 3], kk: [.108, .392, .20], lt: [.26, .8, .55], tp: 0, tg: [.298, 1.090, .200], sk: [.62, -.72, -.30], pr: 78, jr: 74, stang: .36, tapak: true, sisi: 1 },
   { h: [0, .905, -.60], c: [8, 4, 1], kk: [.215, .345, -.25], lt: [.62, .65, .5], tp: -6, tg: [.185, .985, -.30], pegang: [.170, 1.060, -.225], sk: [.70, -.55, -.40], pr: 60, jr: 34, sisi: -1 },
-], kursiMobil(3)];
+], kursiMobil(3), kursiMobil(4)];
 /** Barisan teman yang membawa motor sendiri: [geser ke samping, jarak di belakang pemain], di luar garis pandang kamera. */
 const BARISAN = [[[-1.55, 1.5], [1.6, 2.3], [-.9, 8.6], [.9, 10.8]], [[-1.95, 3.2], [1.95, 4], [-.9, 11], [.9, 13.2]]];
 /** Kursi satu kendaraan. */
@@ -38,7 +40,7 @@ export class Kemudi {
   /** alat: { F, G, kendaraan, warga, geng, p, k, m, kam, suara, efek, rusak, dekat, pesan } */
   constructor(alat) {
     Object.assign(this, alat); const R = this.F.RAPIER; this.R = R; this.s = null; this.semua = []; this.mandiri = []; this.otomatis = null; this.tetap = false; this.luncur = []; this.calon = null; this.jejak = []; this.panjang = 0; this.kunci = false; this.tCari = 0; this.tTeman = 0; this.konvoi = true; this.temanIkut = true; this.sentuhan = [];
-    this.bentuk = [new R.RoundCuboid(.15, .20, .82, .14), new R.RoundCuboid(.62, .16, 1.86, .2), new R.RoundCuboid(.61, .16, 1.56, .2), new R.RoundCuboid(.65, .16, 1.77, .2)]; this.sinar = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
+    this.bentuk = [new R.RoundCuboid(.15, .20, .82, .14), new R.RoundCuboid(.62, .16, 1.86, .2), new R.RoundCuboid(.61, .16, 1.56, .2), new R.RoundCuboid(.65, .16, 1.77, .2), new R.RoundCuboid(.70, .16, 2.22, .2)]; this.sinar = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     this.kotak = this.F.dunia.createCollider(R.ColliderDesc.cuboid(.36, .6, 1), this.p.badan); this.kotak.setEnabled(false); this.F.pemilik.set(this.kotak.handle, { jenis: 'tanah', pemain: true }); this.kendaraan.saatTerlempar = (u, x, z, k, r) => this.terlempar(u, x, z, k, r);
   }
   get saya() { return this.geng.anggota[this.geng.dipakai]; }
