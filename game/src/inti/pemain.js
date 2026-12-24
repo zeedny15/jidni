@@ -11,6 +11,7 @@ export class Pemain {
   ukuran(s) { if (Math.abs(s - this.skala) < 1e-4) return; const T = .86 * s, r = Math.min(.3 * s, .3 + (s - 1) * .16); this.pos.y += T - this.T; this.lalu.y += T - this.T; this.skala = s; this.T = T; this.kapsul.setRadius(r); this.kapsul.setHalfHeight(T - r); this.k.enableAutostep(.45 * s, .2, false); this.badan.setTranslation(this.pos, true); this.badan.setNextKinematicTranslation(this.pos); }
   pindah(x, y, h = 0, hadap = this.hadap) { this.pos.set(x, h + this.T + .05, -y); this.v.set(0, 0, 0); this.hadap = hadap; this.lalu.copy(this.pos); this.tampil.copy(this.pos); this.badan.setTranslation(this.pos, true); this.badan.setNextKinematicTranslation(this.pos); }
   langkah(dt, m, yaw) {
+    if (this.naik) { this.naik.langkah(dt, m); return; }
     const T = this.T, sk = Math.sqrt(this.skala), a = this.pingsan ? { x: 0, y: 0 } : m.arah(), s = Math.sin(yaw), c = Math.cos(yaw), lari = m.tahan('ShiftLeft', 'ShiftRight') || m.lari, ada = Math.hypot(a.x, a.y) > .05, gx = a.x * c - a.y * s, gz = -a.x * s - a.y * c;
     this.lalu.copy(this.pos); const naik = m.tahan('Space') || m.naik, turun = m.tahan('KeyC', 'ControlLeft') || m.turun;
     if (this.terbang) { const q = (lari ? TERBANG_CEPAT : TERBANG) * this.sifat.terbang * (this.kali > 1 ? 1.5 : 1), k = Math.min(1, dt * 5); this.v.x += (gx * q - this.v.x) * k; this.v.z += (gz * q - this.v.z) * k; this.v.y += (((naik ? 1 : 0) - (turun ? 1 : 0)) * q * .65 - this.v.y) * k; }
@@ -28,9 +29,9 @@ export class Pemain {
     if (this.dorong) { this.dorong.multiplyScalar(Math.exp(-dt * 3)); }
     this.badan.setNextKinematicTranslation(this.pos); if (this.bidik > 0) { this.bidik -= dt; let d = yaw + Math.PI - this.hadap; d = Math.atan2(Math.sin(d), Math.cos(d)); this.hadap += d * Math.min(1, dt * 16); } else if (ada) { let d = Math.atan2(gx, gz) - this.hadap; d = Math.atan2(Math.sin(d), Math.cos(d)); this.hadap += d * Math.min(1, dt * 11); }
   }
-  lompat() { if (!this.pingsan) this.mintaLompat = .14; }
+  lompat() { if (!this.pingsan && !this.naik) this.mintaLompat = .14; }
   alihTerbang() { if (this.pingsan) return this.terbang; this.terbang = !this.terbang; if (this.terbang) this.v.y = Math.max(this.v.y, 6); return this.terbang; }
-  gambar(dt, alfa) { this.tampil.lerpVectors(this.lalu, this.pos, alfa); const b = this.boneka; b.akar.position.set(this.tampil.x, this.tampil.y - this.T, this.tampil.z); b.akar.rotation.y = this.hadap; b.akar.scale.setScalar(this.skala); b.perbarui(dt * (1 - Math.min(.35, (this.skala - 1) * .09)), { ...this.gaya, pingsan: this.pingsan, laju: Math.min(13, Math.hypot(this.v.x, this.v.z) / this.skala), vy: this.v.y, terbang: this.terbang, udara: !this.tanah && this.sejakTanah > .1, laser: this.laser, kepala: this.kepala }); }
+  gambar(dt, alfa) { if (this.naik) { this.naik.gambar(dt, alfa); return; } this.tampil.lerpVectors(this.lalu, this.pos, alfa); const b = this.boneka; b.akar.position.set(this.tampil.x, this.tampil.y - this.T, this.tampil.z); b.akar.rotation.y = this.hadap; b.akar.scale.setScalar(this.skala); b.perbarui(dt * (1 - Math.min(.35, (this.skala - 1) * .09)), { ...this.gaya, pingsan: this.pingsan, laju: Math.min(13, Math.hypot(this.v.x, this.v.z) / this.skala), vy: this.v.y, terbang: this.terbang, udara: !this.tanah && this.sejakTanah > .1, laser: this.laser, kepala: this.kepala }); }
   /** Ganti tokoh tanpa memindahkan posisi. */
   pakai(boneka) { if (this.boneka) this.scene.remove(this.boneka.akar); this.boneka = boneka; this.scene.add(boneka.akar); }
   tinggi() { return this.T; }

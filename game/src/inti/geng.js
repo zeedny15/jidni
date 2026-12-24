@@ -33,7 +33,7 @@ export class Geng {
   perbarui(dt, p, X) {
     this.X = X; this.selaras(p); let no = 0; const h = p.hadapJalan ?? p.hadap; if (hypot(p.v.x, p.v.z) > 1.5) p.hadapJalan = putar(h, atan2(p.v.x, p.v.z), min(1, dt * 2)); else p.hadapJalan ??= p.hadap;
     if (X.kam) { this.kam = X.kam; this.kam.getWorldDirection(this.pandang ??= V()); }
-    for (const a of this.daftar) { this.urus(a, dt, X); if (a.id === this.dipakai) continue; this.pikir(a, no++, dt, p, X); }
+    for (const a of this.daftar) { this.urus(a, dt, X); if (a.id === this.dipakai || a.naik || a.jauh || a.absen) continue; this.pikir(a, no++, dt, p, X); }
   }
   /** Nyawa, bangkit, zirah, dan ukuran untuk semua anggota termasuk pemain. */
   urus(a, dt, X) {

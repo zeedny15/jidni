@@ -12,11 +12,13 @@ const IKON = {
   laser: p('M2.800 12c2.500-4 5.600-6 9.200-6s6.700 2 9.200 6c-2.500 4-5.600 6-9.200 6s-6.700-2-9.200-6zM12 9.400a2.600 2.600 0 1 0 0 5.200 2.600 2.600 0 0 0 0-5.200'), pedang: p('M20.500 3.500l-10.800 10.800M20.500 3.500l-1 4.200-8 8M20.500 3.500l-4.200 1-8 8M6.600 11.500l5.900 5.900M9 15l-5 5'), blaster: p('M3 8h17v4h-7l-1 2.500H9L7.500 19.500H3.800L5.500 12H3zM20 10h1.500'), busur: p('M6 3c7 2 11 6 12 15M6 3l12 15M4 20L19 5M19 5h-4M19 5v4'), palu: p('M4.500 8.500l5-5 8 8-5 5zM11 12.500L4 20'), roket: p('M3 14.500L14.500 3c2.500-.500 4.500-.500 6.500 0 .500 2 .500 4 0 6.500L9.500 21zM14 6.500l3.500 3.500M3 14.500l6.500 6.500M6 18l-2.500 2.500'), bom: p('M10.500 8a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15 9.800l2-2M17 7.800c0-2 1-3 3-3'),
 };
 Object.assign(IKON, { ahli: p('M12 2.800l8 4.600v9.200l-8 4.600-8-4.600V7.400zM8.300 13.800L12 10l3.700 3.800'), suara: p('M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.700 7.700 0 0 1 0 11'), bisu: p('M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9.500l5 5M20.500 9.500l-5 5') });
+Object.assign(IKON, { foto: p('M4.500 8h3.200l1.600-2.300h5.400L16.300 8h3.200a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500v-8A1.500 1.500 0 0 1 4.500 8zM12 9.800a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z'), mode: p('M6 21V4M6 4.500h12.500l-2.700 4 2.700 4H6M9.500 4.500v8M13.500 4.500v8M6 8.500h10') });
 export const ikon = (n) => svg(IKON[n]);
 const css = (w, k = 1) => `rgb(${w.map((v) => Math.round(255 * Math.min(1, v * .75 + .25) * k)).join(' ')})`;
 
 export class Hud {
   constructor({ geng, T, kam, sentuh, ganti, kuasa, senjata }) {
+    this.sentuh = sentuh;
     Object.assign(this, { geng, T, kam, sentuh }); this.nilai = new Map(); this.v = new THREE.Vector3();
     $('#geng').innerHTML = geng.ada.map((id) => `<button data-id="${id}" aria-label="Pakai ${julukan(id)}" style="--w:${css(WARNA[id])}"><span>${julukan(id)}</span><i></i></button>`).join(''); this.bGeng = [...document.querySelectorAll('#geng button')]; this.bGeng.forEach((b) => { b.onclick = () => { ganti(b.dataset.id); b.blur(); }; });
     $('#kuasa').innerHTML = KUASA.map(([id, nama, , t]) => `<button data-k="${id}" aria-label="${nama}">${svg(IKON[id])}<b></b>${sentuh ? '' : `<kbd>${t}</kbd>`}<span>${nama}</span></button>`).join(''); this.bKuasa = Object.fromEntries([...document.querySelectorAll('#kuasa button')].map((b) => [b.dataset.k, b])); for (const id in this.bKuasa) { const b = this.bKuasa[id]; b.addEventListener(sentuh ? 'pointerdown' : 'click', (e) => { e.preventDefault(); kuasa(id); b.blur(); }); }
@@ -27,6 +29,8 @@ export class Hud {
   isi(k, v, f) { if (this.nilai.get(k) === v) return; this.nilai.set(k, v); f(v); }
   ikon(n) { return svg(IKON[n]); }
   senjataAktif(id, andalan = false) { this.bSenjata.forEach((b) => b.classList.toggle('aktif', b.dataset.w === id)); $('#senjata p b').textContent = SENJATA.find((s) => s[0] === id)[1] + (andalan ? ' (andalan)' : ''); const t = $('#aksi [data-s=senjata]'); if (t) { t.innerHTML = svg(IKON[id]); t.setAttribute('aria-label', 'Ganti senjata'); } }
+  /** Tombol ajakan di dekat benda (naik, turun, elus) dan penunjuk kecepatan. */
+  ajak(q, s) { const nyetir = !!s; this.isi('aj', q ? q[0] : '', () => { const b = $('#ajak'); b.hidden = !q || nyetir && this.sentuh; if (q) b.innerHTML = q[1] + (this.sentuh ? '' : '<kbd>Enter</kbd>'); }); this.isi('ny', nyetir, (n) => { $('#hud').classList.toggle('naik', n); $('#laju').hidden = !n; }); this.isi('ajk', !!q && !nyetir, (n) => $('#hud').classList.toggle('ajakan', n)); if (s) this.isi('lj', Math.round(Math.abs(s.v) * 3.6), (n) => { $('#laju b').textContent = n; }); }
   tolak(id) { const b = this.bKuasa[id]; b.classList.remove('tolak'); void b.offsetWidth; b.classList.add('tolak'); }
   judul(besar, kecil, w, lama = 2.4) { const k = this.kabar; k.firstElementChild.textContent = besar; k.lastElementChild.textContent = kecil ?? ''; k.style.setProperty('--w', css(w ?? [1, .7, .25])); k.classList.remove('tampil'); void k.offsetWidth; k.classList.add('tampil'); this.tKabar = lama; }
 

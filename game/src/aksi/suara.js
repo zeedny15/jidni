@@ -20,6 +20,13 @@ export class Suara {
   turunTerbang() { if (!this.siap) return; this.nada(220, 84, .5, .16); this.bising(.5, 1800, 260, .28, 0, 'bandpass'); }
   melesat() { if (!this.siap) return; this.bising(.55, 700, 4200, .42, 0, 'bandpass'); this.nada(110, 48, .5, .5); this.bising(.5, 420, 70, .5, .05); }
   // ---------- kampus ----------
+  starter(mobil = false) { if (!this.siap) return; for (let i = 0; i < (mobil ? 5 : 3); i++) { this.nada(mobil ? 92 : 150, mobil ? 74 : 118, .075, .16, 'sawtooth', i * .085); this.bising(.06, 900, 400, .14, i * .085, 'bandpass'); } const t = mobil ? .42 : .26; this.nada(mobil ? 38 : 62, mobil ? 78 : 170, .32, .34, 'sawtooth', t); this.bising(.30, 420, 1100, .22, t, 'bandpass'); }
+  /** Ban berdecit saat mengerem keras atau menikung kencang. */
+  decit(k = 1) { if (!this.siap) return; const f = 1250 + Math.random() * 260; this.bising(.20, f, f * .9, .20 * k, 0, 'bandpass'); this.nada(f * .8, f * .74, .17, .018 * k, 'triangle'); }
+  /** Rana kamera. */
+  jepret() { if (!this.siap) return; this.bising(.028, 6800, 2600, .55, 0, 'bandpass'); this.nada(1900, 900, .02, .10, 'square'); this.bising(.045, 4200, 1500, .50, .085, 'bandpass'); this.nada(1200, 500, .03, .08, 'square', .085); }
+  /** Hitung mundur: t true untuk nada mulai. */
+  aba(t = false) { if (!this.siap) return; const f = t ? 1047 : 523; this.nada(f, f, t ? .55 : .16, .17, 'triangle'); this.nada(f * 2, f * 2, t ? .42 : .10, .05, 'sine'); }
   klakson(d = 0, mobil = false) { if (!this.siap) return; const k = this.jauh(d, .07) * .11, L = mobil ? [392, 494] : [612, 640], n = Math.random() < .5 ? 2 : 1; for (let i = 0; i < n; i++) for (const f of L) { this.nada(f, f * .995, .17, k, 'square', i * .24); this.nada(f * 2, f * 1.99, .15, k * .35, 'sawtooth', i * .24); } }
   brak(d = 0, k = 1) { if (!this.siap) return; const v = this.jauh(d) * Math.min(1.2, k); this.nada(96, 38, .30, .55 * v); this.bising(.34, 3400, 260, .6 * v); for (let i = 0; i < 5; i++) { const f = 700 + Math.random() * 1900; this.nada(f, f * .82, .10 + Math.random() * .22, .07 * v, 'square', Math.random() * .16); } this.bising(.5, 7500, 3200, .22 * v, .04, 'highpass'); }
   /** Orang menjerit kaget: sumber suara serak lewat dua ruang gema mulut "aa", nadanya naik lalu turun. */

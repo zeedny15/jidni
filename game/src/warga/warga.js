@@ -62,7 +62,7 @@ export class Warga {
   bahaya(x, z, r, R = 0) {
     this.bahayaAktif.push({ x, z, r, t: 0 }); if (this.bahayaAktif.length > 24) this.bahayaAktif.shift();
     if (R) { let kena = false; for (const b of this.bangku) if (!b.hilang && hypot(b.x - x, b.z - z) < R * .9) { b.hilang = true; this.F.cabut(b); this.saatBangkuHancur?.(b, x, z); kena = true; } if (kena) this.tulisBangku(); }
-    for (const o of this.orang) { const d = hypot(o.x - x, o.z - z); if (d > r) continue; const lama = o.takut; o.takut = 0; o.bx = x; o.bz = z; if (R && d < R * 1.7 && o.st !== 'jatuh' && !o.naik) { this.lempar(o, x, z, (1 - d / (R * 1.7)) * 9 + 2.5); continue; } if (o.st === 'santai' || o.st === 'jalan' || o.st === 'henti' || o.st === 'kembali' || o.st === 'duduk') { if (!(o.reaksi > 0)) o.reaksi = lama < 6 ? .1 + Math.random() * .3 : .10 + d * .010 + Math.random() * .55; } else if (o.st === 'ringkuk' && d < 9) this.lari(o); }
+    for (const o of this.orang) { const d = hypot(o.x - x, o.z - z); if (d > r) continue; const lama = o.takut; o.takut = 0; o.bx = x; o.bz = z; if (o.tepi) { o.tepi = false; o.batas = o.batas0; o.sabar = o.sabar0; } if (R && d < R * 1.7 && o.st !== 'jatuh' && !o.naik) { this.lempar(o, x, z, (1 - d / (R * 1.7)) * 9 + 2.5); continue; } if (o.st === 'santai' || o.st === 'jalan' || o.st === 'henti' || o.st === 'kembali' || o.st === 'duduk') { if (!(o.reaksi > 0)) o.reaksi = lama < 6 ? .1 + Math.random() * .3 : .10 + d * .010 + Math.random() * .55; } else if (o.st === 'ringkuk' && d < 9) this.lari(o); }
   }
   lempar(o, x, z, v) { const l = hypot(o.x - x, o.z - z) || 1; o.vx = (o.x - x) / l * v; o.vz = (o.z - z) / l * v; o.hadap = atan2(o.vx, o.vz); this.tapak(o); o.st = 'jatuh'; o.t = 1 + Math.random() * 1.4; o.reaksi = 0; this.mainkan(o, 'jatuh', { lebur: .10 }); }
   tapak(o) { const j = o.jejak, q = j[j.length - 1]; if (!q || hypot(q[0] - o.x, q[1] - o.z) > 2.2) j.push([o.x, o.z]); if (j.length > 60) j.splice(1, 1); }
@@ -70,9 +70,14 @@ export class Warga {
     o.reaksi = 0; const d = hypot(o.x - o.bx, o.z - o.bz); o.batas = 24 + Math.random() * 24; o.sabar = 5 + Math.random() * 4; if (o.st === 'santai' && !o.jejak.length) o.jejak.push([o.asal.x, o.asal.z]); const b = o.st === 'santai' ? BANGUN[o.nk] : null;
     if (b) { o.st = 'bangun'; this.mainkan(o, b, { lebur: .12, laju: 1.45 + Math.random() * .4 }); if (o.bangku) o.maju = .34; return; } if (d > 13 && o.acak < .24) this.ringkuk(o); else this.lari(o);
   }
-  lari(o) { o.st = 'lari'; o.arahT = 0; this.tapak(o); this.mainkan(o, o.acak > .55 ? 'panik' : 'lari', { fase: Math.random(), lebur: .22 }); }
+  /** Menyingkir dari kendaraan yang melaju dari (x,z) ke arah (fx,fz): lari sedikit ke samping, menengok, lalu kembali. */
+  minggir(o, x, z, fx, fz) {
+    if (o.naik || o.sembunyi || o.st === 'jatuh' || o.st === 'ringkuk' && o.takut < 1) return; const f = (o.x - x) * fx + (o.z - z) * fz, g = (o.x - x) * fz - (o.z - z) * fx, s = abs(g) < .12 ? (o.acak < .5 ? .3 : -.3) : 0; o.bx = x + fx * f - fz * s; o.bz = z + fz * f + fx * s; if (o.tepi && (o.st === 'lari' || o.st === 'bangun' || o.reaksi > 0)) return; if (o.st === 'lari') return;
+    o.tepi = true; o.batas0 ??= o.batas; o.sabar0 ??= o.sabar; o.batas = 2.6 + o.acak * 1.6; o.sabar = 1.8 + o.acak * 2; o.takut = 0; if (o.st === 'toleh' || o.st === 'berdiri' || o.st === 'ringkuk') this.lari(o); else if (!(o.reaksi > 0)) o.reaksi = .02 + o.acak * .12;
+  }
+  lari(o) { o.st = 'lari'; o.arahT = 0; this.tapak(o); this.mainkan(o, o.acak > .55 && !o.tepi ? 'panik' : 'lari', { fase: Math.random(), lebur: .22 }); }
   ringkuk(o) { o.st = 'ringkuk'; o.v = 0; this.mainkan(o, 'turunRingkuk', { lebur: .15 }); }
-  pulang(o) { if (o.jalan) { o.jejak.length = 0; o.st = 'jalan'; this.mainkan(o, 'jalan', { fase: Math.random(), lebur: .35 }); return; } o.st = 'kembali'; this.mainkan(o, 'jalan', { fase: Math.random(), lebur: .35 }); }
+  pulang(o) { if (o.tepi) { o.tepi = false; o.batas = o.batas0; o.sabar = o.sabar0; } if (o.jalan) { o.jejak.length = 0; o.st = 'jalan'; this.mainkan(o, 'jalan', { fase: Math.random(), lebur: .35 }); return; } o.st = 'kembali'; this.mainkan(o, 'jalan', { fase: Math.random(), lebur: .35 }); }
 
   langkah(o, dt, dx, dz, v) { const G = this.G, nx = o.x + dx * v * dt, nz = o.z + dz * v * dt; if (G.bebas(nx, nz) || !G.bebas(o.x, o.z)) { o.x = nx; o.z = nz; return true; } if (G.bebas(nx, o.z)) { o.x = nx; return true; } if (G.bebas(o.x, nz)) { o.z = nz; return true; } return false; }
   putar(o, ke, dt, k = 7) { o.hadap += lur(ke - o.hadap) * min(1, dt * k); }
@@ -87,7 +92,7 @@ export class Warga {
       case 'bangun': if (o.maju) { o.x += sin(o.hadap) * o.maju * dt * 2.2; o.z += cos(o.hadap) * o.maju * dt * 2.2; } if (o.selesai) { o.maju = 0; hypot(o.x - o.bx, o.z - o.bz) > 13 && o.acak < .24 ? this.ringkuk(o) : this.lari(o); } break;
       case 'lari': {
         const d = hypot(o.x - o.bx, o.z - o.bz); if ((o.arahT -= dt) <= 0) { o.arahT = .28 + Math.random() * .2; let b = -9; const ax = (o.x - o.bx) / (d || 1), az = (o.z - o.bz) / (d || 1); for (let i = 0; i < 12; i++) { const a = o.hadap + i / 12 * 2 * PI, x = sin(a), z = cos(a), l = G.lapang(o.x, o.z, x, z, 7.5); let s = (x * ax + z * az) * 1.5 + cos(a - o.hadap) * .55 + l * .16 + Math.random() * .35; for (const q of this.bahayaAktif) { const e = hypot(o.x + x * 5 - q.x, o.z + z * 5 - q.z); if (e < 14) s -= (14 - e) * .12; } if (s > b) { b = s; o.arah = a; } } }
-        this.putar(o, o.arah, dt, 8); o.v += (o.laju - o.v) * min(1, dt * 5); if (!this.langkah(o, dt, sin(o.hadap), cos(o.hadap), o.v)) { o.v *= .4; o.arahT = 0; } this.tapak(o); this.naikTurun(o, dt); if (d > o.batas && o.takut > .9 || o.takut > 9) { if (o.acak < .5 && o.takut < 6) this.ringkuk(o); else { o.st = 'toleh'; o.v = 0; o.t = 1 + Math.random() * 1.5; this.mainkan(o, 'toleh', { lebur: .3 }); } } break;
+        this.putar(o, o.arah, dt, 8); o.v += (o.laju - o.v) * min(1, dt * 5); if (!this.langkah(o, dt, sin(o.hadap), cos(o.hadap), o.v)) { o.v *= .4; o.arahT = 0; } this.tapak(o); this.naikTurun(o, dt); if (d > o.batas && o.takut > .9 || o.takut > 9) { if (o.acak < .5 && o.takut < 6 && !o.tepi) this.ringkuk(o); else { o.st = 'toleh'; o.v = 0; o.t = 1 + Math.random() * 1.5; this.mainkan(o, 'toleh', { lebur: .3 }); } } break;
       }
       case 'ringkuk': if (o.selesai && o.nk === 'turunRingkuk') this.mainkan(o, 'meringkuk', { fase: Math.random(), lebur: .12 }); if (o.takut > o.sabar) { o.st = 'berdiri'; this.mainkan(o, 'bangkit', { fase: .55, lebur: .2, laju: .8 }); } break;
       case 'berdiri': if (o.selesai) { o.st = 'toleh'; o.t = .8 + Math.random() * 1.2; this.mainkan(o, 'toleh', { lebur: .25 }); } break;
@@ -120,7 +125,7 @@ export class Warga {
     const e = kam.matrixWorld.elements, cx = kam.position.x, cy = kam.position.y, cz = kam.position.z, fx = -e[8], fy = -e[9], fz = -e[10], fl = hypot(fx, fz) || 1; this.kamera = { x: cx, z: cz, fx: fx / fl, fz: fz / fl }; const T = Math.tan(kam.fov * PI / 360) * hypot(1, kam.aspect), S = this.gambarnya; S.mulai(); let ramai = 0, panik = 0; this.n = (this.n ?? 0) + 1; const dekat = [];
     for (const o of this.orang) {
       const dx = o.x - cx, dz = o.z - cz, dy = o.y + .9 - cy, d2 = dx * dx + dz * dz; if (o.sembunyi) continue; if (d2 > 27000) { if (o.jalan && o.st === 'jalan') this.pindahkan(o); else if (o.st !== 'santai') this.satu(o, dt); continue; }
-      this.satu(o, dt); const d = Math.sqrt(d2 + dy * dy); if (d2 < 900) { dekat.push(o); ramai += o.st === 'santai' || o.st === 'jalan' || o.st === 'henti' ? 1 : 0; panik += o.st === 'lari' || o.st === 'bangun' ? 1 : 0; }
+      this.satu(o, dt); const d = Math.sqrt(d2 + dy * dy); if (d2 < 900) { dekat.push(o); ramai += o.st === 'santai' || o.st === 'jalan' || o.st === 'henti' ? 1 : 0; panik += (o.st === 'lari' || o.st === 'bangun') && !o.tepi ? 1 : 0; }
       const f = dx * fx + dy * fy + dz * fz, s = d * d - f * f; if (d > 20) { const l = max(0, f) * T + 1.6; if (f < -1.5 || s > l * l) continue; } S.taruh(o, d < 13 ? 0 : d < 44 ? 1 : 2); if (d < 60) { const l = o.st === 'jatuh' ? 1.7 : o.dasar === 'diam' || o.st !== 'santai' ? .74 : 1.35; S.bercak(o.x, o.y, o.z, l, l); }
     }
     this.kendaraan?.perbarui(dt, S, kam, this.kamera, T, orangGeng, this.orang, this.data.bentuk);

@@ -18,7 +18,7 @@ export class Kuasa {
   arah(a) { const h = this.serang.sasaran, k = a.skala; return h ? V(h.titik.x - a.x, h.titik.y - a.y - 1.3 * k, h.titik.z - a.z).normalize() : V(sin(a.hadap), 0, cos(a.hadap)); }
   /** Dipanggil saat pemain menekan tombol kekuatan. */
   pakai(id) {
-    const a = this.T.pemain, [, nama, , , cd, biaya] = DATA[id]; if (!a || a.pingsan) return; if (id === 'raksasa' && a.raksasa > 0) { a.raksasa = .001; return; } if (id === 'cepat' && a.cepat) { a.cepat = false; return; } if (a.cd[id] > 0) { this.tolak?.(id, `${nama} siap lagi dalam ${Math.ceil(a.cd[id])} detik.`); return; } if (a.energi < biaya) { this.tolak?.(id, 'Energi belum cukup.'); return; }
+    const a = this.T.pemain, [, nama, , , cd, biaya] = DATA[id]; if (!a || a.pingsan) return; { const l = this.larang?.(id); if (l) { this.tolak?.(id, l); return; } } if (id === 'raksasa' && a.raksasa > 0) { a.raksasa = .001; return; } if (id === 'cepat' && a.cepat) { a.cepat = false; return; } if (a.cd[id] > 0) { this.tolak?.(id, `${nama} siap lagi dalam ${Math.ceil(a.cd[id])} detik.`); return; } if (a.energi < biaya) { this.tolak?.(id, 'Energi belum cukup.'); return; }
     if (this[id](a) === false) return; a.cd[id] = cd; this.serang.pakai(biaya); this.dipakai?.(id);
   }
 
