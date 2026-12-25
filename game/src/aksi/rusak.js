@@ -1,4 +1,5 @@
 // Kerusakan dunia: ledakan, kawah, lubang dinding, kebakaran, pohon tumbang, dan gedung runtuh.
+import { lapor } from '../jaring/kait.js';
 import * as THREE from 'three';
 import { bersama } from '../dunia/bahan.js';
 import { kotakPutar } from '../dunia/massa.js';
@@ -89,7 +90,7 @@ export class Rusak {
     // satu potongan per bingkai dikirim ke kartu grafis, belum digambar
     do { const m = q.rt.mesh[q.antre++]; if (m) this.scene.add(m); else { this.scene.add(q.gunduk); q.jadi = true; } } while (this.cepat && !q.jadi); return q.jadi;
   }
-  runtuhkan(b, x, z) { if (b.roboh) return; b.roboh = true; { const [a, e, c, f] = b.batas; this.saatBahaya?.((a + e) / 2, 0, -(c + f) / 2, 42 + hypot(e - a, f - c) * .6, 0); } if (!b.siap) this.siapkan(b, x, z); this.jatuh.push({ b, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8); }
+  runtuhkan(b, x, z) { if (b.roboh) return; b.roboh = true; lapor('g', this.D.bangunan.indexOf(b), x, z); { const [a, e, c, f] = b.batas; this.saatBahaya?.((a + e) / 2, 0, -(c + f) / 2, 42 + hypot(e - a, f - c) * .6, 0); } if (!b.siap) this.siapkan(b, x, z); this.jatuh.push({ b, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8); }
   langkahRuntuh(j, dt) {
     const { b } = j, [a, e, c, f] = b.batas, cx = (a + e) / 2, cz = -(c + f) / 2, D = this.D, laju = (n) => floor(n * dt + random()); j.t += dt;
     if (j.tahap === 'retak') {
@@ -115,7 +116,7 @@ export class Rusak {
 
   // ---------- pohon dan api ----------
   bakar(p, laju) { if (p.hilang || p.bakar >= 1) return; p.laju = max(p.laju, laju); if (p.bakar === 0) p.bakar = .001; this.pohonAktif.add(p); }
-  tumbangkan(p, arah, dorong = 1) { if (p.tumbang || p.hilang) return; p.tumbang = true; p.arah = arah; p.vS = .25 * dorong; this.pohonAktif.add(p); this.F.cabut(p); this.puing.P.lahir(DEBU, p.x, p.dasar + .3, -p.y, 0, 1, 0, 2, .4, 1.8); }
+  tumbangkan(p, arah, dorong = 1) { if (p.tumbang || p.hilang) return; lapor('p', this.D.pohon.daftar.indexOf(p), arah, dorong); p.tumbang = true; p.arah = arah; p.vS = .25 * dorong; this.pohonAktif.add(p); this.F.cabut(p); this.puing.P.lahir(DEBU, p.x, p.dasar + .3, -p.y, 0, 1, 0, 2, .4, 1.8); }
   nyala(x, y, z, r, umur, b = null, n = null) { if (this.api.length > 70) this.api.shift(); this.api.push({ x, y, z, r, umur, mulai: umur, b, n, s: random() }); }
   semburApi(x, y, z, r, k, dt, n = null) { // nyala satu sumber: api, asap, bara
     const P = this.P, nx = n ? n.x * (.5 + random() * .9) : 0, nz = n ? n.z * (.5 + random() * .9) : 0; for (let i = random() < dt * 44 * k ? 1 : 0; i > 0; i--) { const q = random(); P.lahir(LIDAH, x + ac(r * .75), y - r * .12 + random() * r * .15, z + ac(r * .75), ac(.25) + nx * .7, .2 + random() * .5, ac(.25) + nz * .7, .50 + random() * .60, r * (.55 + q * .5), r * (.85 + q * .9)); } if (random() < dt * 5 * k) P.lahir(API, x + ac(r * .5), y + random() * r * .3, z + ac(r * .5), ac(.5) + nx, .8 + random() * 1.4, ac(.5) + nz, .45 + random() * .5, r * .35, r * (.55 + random() * .4)); if (random() < dt * 4.2 * k) P.lahir(ASAP, x + ac(r * .3) + nx, y + r * 1.3, z + ac(r * .3) + nz, ac(.4) + nx, 1.6 + random(), ac(.4) + nz, 5 + random() * 5, r * .5, r * (1.7 + random() * 1.6)); if (random() < dt * 5 * k) P.lahir(BARA, x + ac(r * .5), y + r * .6, z + ac(r * .5), ac(1), 1.5 + random() * 2, ac(1), 1.6 + random() * 1.6, .035, .02);
