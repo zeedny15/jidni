@@ -11,14 +11,14 @@ const POSE = ['blaster', 'busur', 'roket'];
 
 export class Lobi {
   /** pusat: titik peta barisan; arah: sudut (radian, searah jarum jam dari utara) ke kamera. */
-  constructor({ geng, kam, efek, suara, serang, P, ikon, kanvas, pusat, arah, main }) {
-    Object.assign(this, { geng, kam, efek, suara, serang, P, ikon, main }); this.aktif = false; this.id = null; this.putar = 0; this.waktu = 0; this.maju = V(sin(arah), 0, -cos(arah)); this.kanan = V(cos(arah), 0, sin(arah)).negate(); this.O = V(pusat[0], 0, -pusat[1]); this.hadap = atan2(this.maju.x, this.maju.z);
+  constructor({ geng, kam, efek, suara, serang, P, ikon, kanvas, pusat, arah, main, terpakai, saatPilih, teksMain }) {
+    Object.assign(this, { geng, kam, efek, suara, serang, P, ikon, main, terpakai, saatPilih, teksMain }); this.aktif = false; this.id = null; this.putar = 0; this.waktu = 0; this.maju = V(sin(arah), 0, -cos(arah)); this.kanan = V(cos(arah), 0, sin(arah)).negate(); this.O = V(pusat[0], 0, -pusat[1]); this.hadap = atan2(this.maju.x, this.maju.z);
     this.kP = V(); this.kT = V(); this.fov = 34; this.gerak = new Map(); this.bola = serang.buatBom(); this.bola.scale.setScalar(.62); this.bola.visible = false; geng.scene.add(this.bola);
     geng.baris((i, n) => { const q = i - (n - 1) / 2, x = this.O.x + this.kanan.x * q * .94 - this.maju.x * (i % 2) * .34, z = this.O.z + this.kanan.z * q * .94 - this.maju.z * (i % 2) * .34; return [x, -z, this.hadap]; });
     $('#lobi-daftar').innerHTML = geng.ada.map((id) => `<button role="radio" aria-checked="false" data-id="${id}" style="--w:${css(WARNA[id])}" aria-label="${TOKOH[id].nama}, ${TOKOH[id].gelar}"><canvas width="144" height="144" hidden></canvas><b>${TOKOH[id].nama}</b></button>`).join('');
-    this.kartu = [...document.querySelectorAll('#lobi-daftar button')]; this.kartu.forEach((b) => { b.onclick = () => { this.pilih(b.dataset.id); b.blur(); }; b.ondblclick = () => this.mulai(); }); $('#lobi-main').onclick = () => this.mulai();
+    this.kartu = [...document.querySelectorAll('#lobi-daftar button')]; this.kartu.forEach((b) => { b.onclick = () => { this.pilih(b.dataset.id); this.saatPilih?.(this.id); b.blur(); }; b.ondblclick = () => this.mulai(); }); $('#lobi-main').onclick = () => this.mulai();
     let x = null; kanvas.addEventListener('pointerdown', (e) => { if (this.aktif) x = e.clientX; }); addEventListener('pointermove', (e) => { if (x === null || !this.aktif) return; this.putar += (e.clientX - x) * .011; x = e.clientX; }); for (const v of ['pointerup', 'pointercancel']) addEventListener(v, () => { x = null; });
-    addEventListener('keydown', (e) => { if (!this.aktif || document.querySelector('dialog[open]')) return; const n = geng.ada.length, i = geng.ada.indexOf(this.id); if (e.code === 'ArrowRight' || e.code === 'KeyD') this.pilih(geng.ada[(i + 1) % n]); else if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.pilih(geng.ada[(i + n - 1) % n]); else if (/^Digit[1-7]$/.test(e.code)) this.pilih('P' + e.code[5]); else if (e.code === 'Enter' && document.activeElement?.tagName !== 'BUTTON') this.mulai(); });
+    addEventListener('keydown', (e) => { if (!this.aktif || document.querySelector('dialog[open]')) return; const L = geng.ada.filter((q) => q === this.id || !this.terpakai?.(q)), n = L.length, i = L.indexOf(this.id), ke = (id) => { this.pilih(id); this.saatPilih?.(this.id); }; if (e.code === 'ArrowRight' || e.code === 'KeyD') ke(L[(i + 1) % n]); else if (e.code === 'ArrowLeft' || e.code === 'KeyA') ke(L[(i + n - 1) % n]); else if (/^Digit[1-7]$/.test(e.code)) ke('P' + e.code[5]); else if (e.code === 'Enter' && document.activeElement?.tagName !== 'BUTTON') this.mulai(); });
   }
   /** Potret wajah untuk kartu, diambil dari model 3D-nya sendiri. */
   potret(renderer, gambar) {
@@ -28,12 +28,14 @@ export class Lobi {
     this.aktif = true; this.gerak.clear(); for (const a of this.geng.daftar) { this.geng.taruh(a.id); a.o.akar.visible = true; a.o.akar.scale.setScalar(1); pasangSenjata(a, 'laser'); } this.id = null; $('#lobi').hidden = false; this.pilih(id, true); this.kamera(-1);
   }
   tutup() { this.aktif = false; this.bola.visible = false; $('#lobi').hidden = true; }
-  mulai() { if (!this.aktif || !this.id) return; const id = this.id; this.main(id); }
+  /** Tandai tokoh yang sudah dipakai teman satu ruang. */
+  tandai() { for (const b of this.kartu) { const v = !!this.terpakai?.(b.dataset.id); b.disabled = v; b.classList.toggle('dipakai', v); } if (this.id) $('#lobi-main').textContent = this.teksMain(this.id); }
+  mulai() { if (!this.aktif || !this.id || this.terpakai?.(this.id)) return; const id = this.id; this.main(id); }
   pilih(id, langsung = false) {
-    if (id === this.id || !this.geng.anggota[id]) return; const lama = this.geng.anggota[this.id]; if (lama) pasangSenjata(lama, 'laser'); this.id = id; this.putar = 0; this.tiba = false; this.tAksi = 0; const t = TOKOH[id], a = this.geng.anggota[id]; pasangSenjata(a, t.andalan); if (langsung) { const k = this.tuju(id); Object.assign(a, { x: k.x, z: k.z, hadap: this.hadap }); } else this.suara.pilih();
+    if (id === this.id || !this.geng.anggota[id] || this.terpakai?.(id)) return; const lama = this.geng.anggota[this.id]; if (lama) pasangSenjata(lama, 'laser'); this.id = id; this.putar = 0; this.tiba = false; this.tAksi = 0; const t = TOKOH[id], a = this.geng.anggota[id]; pasangSenjata(a, t.andalan); if (langsung) { const k = this.tuju(id); Object.assign(a, { x: k.x, z: k.z, hadap: this.hadap }); } else this.suara.pilih();
     this.kartu.forEach((b) => b.setAttribute('aria-checked', b.dataset.id === id)); const w = css(WARNA[id]); $('#lobi').style.setProperty('--w', w); $('#lobi-id').textContent = t.nama; $('#lobi-gelar').textContent = t.gelar; $('#lobi-baju').textContent = t.baju;
     $('#lobi-ahli').innerHTML = [[t.andalan, 'Senjata andalan', NAMA[t.andalan], t.bonus], ['jurus', 'Jurus khas', t.jurus, t.ketJurus], ['ahli', 'Keahlian', t.ahli, '']].map(([i, q, n, k]) => `<li>${this.ikon(i)}<div><span>${q}</span><b>${n}</b>${k ? `<p>${k}</p>` : ''}</div></li>`).join('');
-    $('#lobi-ukuran').innerHTML = ukuran(id).map(([n, v]) => `<dt>${n}</dt><dd aria-label="${Math.round(v * 100)} persen"><i style="--n:${v.toFixed(3)}"></i></dd>`).join(''); $('#lobi-main').textContent = `Main sebagai ${t.nama}`;
+    $('#lobi-ukuran').innerHTML = ukuran(id).map(([n, v]) => `<dt>${n}</dt><dd aria-label="${Math.round(v * 100)} persen"><i style="--n:${v.toFixed(3)}"></i></dd>`).join(''); $('#lobi-main').textContent = this.teksMain(id);
   }
   tuju(id) { const k = this.geng.kursi[id]; if (id !== this.id) return { x: k.x, z: k.z }; return { x: this.O.x + this.maju.x * 1.75, z: this.O.z + this.maju.z * 1.75 }; }
   tegak() { return innerWidth < innerHeight * .95; }

@@ -7,6 +7,7 @@ import { MOBIL, setirMobil } from './rakit.js';
 import { BALENO } from './baleno.js';
 import { MERCEDES } from './mercedes.js';
 import { pasangSenjata } from '../aksi/senjata.js';
+import { meniru } from '../jaring/kait.js';
 
 const { abs, atan, atan2, ceil, cos, exp, hypot, max, min, PI, random, sign, sin } = Math, lur = (a) => atan2(sin(a), cos(a)), jepit = (v, a, b) => max(a, min(b, v)), halus = (x) => { x = jepit(x, 0, 1); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t, ac = (n) => (random() * 2 - 1) * n;
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), TEGAK = { x: 0, y: 0, z: 0, w: 1 };
@@ -43,6 +44,8 @@ export class Kemudi {
     this.bentuk = [new R.RoundCuboid(.15, .20, .82, .14), new R.RoundCuboid(.62, .16, 1.86, .2), new R.RoundCuboid(.61, .16, 1.56, .2), new R.RoundCuboid(.65, .16, 1.77, .2), new R.RoundCuboid(.70, .16, 2.22, .2)]; this.sinar = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
     this.kotak = this.F.dunia.createCollider(R.ColliderDesc.cuboid(.36, .6, 1), this.p.badan); this.kotak.setEnabled(false); this.F.pemilik.set(this.kotak.handle, { jenis: 'tanah', pemain: true }); this.kendaraan.saatTerlempar = (u, x, z, k, r) => this.terlempar(u, x, z, k, r);
   }
+  /** Pemain sedang duduk di kendaraan, menyetir atau menumpang. */
+  get duduk() { return this.s ?? this.tp?.s ?? null; }
   get saya() { return this.geng.anggota[this.geng.dipakai]; }
 
   // ---------- naik dan turun ----------
@@ -58,7 +61,7 @@ export class Kemudi {
   }
   /** Turun semua. o.lontar: { x, z, k } bila terlempar ledakan; o.terbang: pemain langsung melesat ke atas. */
   turun(o = {}) {
-    const s = this.s, { p } = this; if (!s || this.tetap && !o.paksa) return false; this.s = null; p.naik = null; Object.assign(this.m, { berkendara: false, gas: false, rem: false }); this.kotak.setEnabled(false); p.badan.setRotation(TEGAK, true); p.badan.setNextKinematicRotation(TEGAK); const L = this.semua; this.semua = []; for (const q of L) this.bubar(q, q === s ? o : {}); if (o.terbang) { p.v.set(sin(s.hadap) * s.v * .8, 5, cos(s.hadap) * s.v * .8); p.tanah = false; } this.mauTurun = false; this.saatTurun?.(s); return true;
+    if (this.tp) return this.turunTumpang(o); const s = this.s, { p } = this; if (!s || this.tetap && !o.paksa) return false; this.s = null; p.naik = null; Object.assign(this.m, { berkendara: false, gas: false, rem: false }); this.kotak.setEnabled(false); p.badan.setRotation(TEGAK, true); p.badan.setNextKinematicRotation(TEGAK); const L = this.semua; this.semua = []; for (const q of L) this.bubar(q, q === s ? o : {}); if (o.terbang) { p.v.set(sin(s.hadap) * s.v * .8, 5, cos(s.hadap) * s.v * .8); p.tanah = false; } this.mauTurun = false; this.saatTurun?.(s); return true;
   }
   /** Lepaskan semua penumpang satu kendaraan ke tanah kosong di sampingnya. */
   bubar(s, o = {}) {
@@ -74,6 +77,21 @@ export class Kemudi {
   /** Ganti tokoh sambil berkendara: yang dipilih pindah ke kursi pengemudi, yang lama mengisi kursinya. */
   tukar(id) {
     const s = this.s, a = this.saya, b = this.geng.anggota[id]; if (!s || !b || a === b || b.pingsan) return false; const n = b.naik; if (n) { this.duduki(a, n.s, n.i); } else { a.naik = null; a.o.akar.rotation.set(0, s.hadap, 0); const [x, y] = this.dekat(s.x + cos(s.hadap) * 1.4, -(s.z - sin(s.hadap) * 1.4)); Object.assign(a, { x, z: -y, y: this.tanahDi(x, -y, s.y) }); } this.duduki(b, s, 0); b.x = s.x; b.y = s.y; b.z = s.z; this.geng.pakai(id, this.p); this.p.naik = this; return true;
+  }
+
+  // ---------- menumpang kendaraan teman (main bareng) ----------
+  /** Kendaraan yang disetir teman, hampir berhenti di dekat pemain, dan masih punya kursi. */
+  cariTumpangan() {
+    const { p } = this; let b = null, j = 1.7; for (const s of this.mandiri) { if (!s.jauh || !s.isi[0] || abs(s.v) > 4 || abs(s.y - (p.pos.y - p.T)) > 1.5 || !this.kursiKosong(s)) continue; const U = UK[s.j], c = cos(s.hadap), q = sin(s.hadap), dx = p.pos.x - s.x, dz = p.pos.z - s.z, d = hypot(max(0, abs(dx * c - dz * q) - U.l), max(0, abs(dx * q + dz * c) - U.p)); if (d < j) { j = d; b = s; } } return b;
+  }
+  kursiKosong(s) { for (let i = 1; i < kursi(s.u).length; i++) if (!s.isi[i]) return i; return 0; }
+  tumpang(s, i = this.kursiKosong(s)) {
+    const { p } = this, a = this.saya; if (!i || this.duduk || !a || p.pingsan) return false; if (a.skala > 1.2) { this.pesan('Kembali ke ukuran biasa dulu, baru bisa naik.', 2); return false; } this.duduki(a, s, i); this.tp = { s, i }; this.calonT = this.calon = null; this.m.berkendara = true; p.terbang = false; p.bidik = 0; p.v.set(0, 0, 0); this.k.tLihat = 0;
+    p.naik = { s, langkah: () => { p.lalu.copy(p.pos); p.pos.set(s.x, s.y + p.T, s.z); p.v.set(sin(s.hadap) * s.v, 0, cos(s.hadap) * s.v); p.hadap = s.hadap; p.tanah = true; p.sejakTanah = 0; p.badan.setNextKinematicTranslation(p.pos); }, gambar: (dt) => { s.kendali?.(s, dt); p.tampil.set(s.x, s.y + p.T, s.z); p.hadap = s.hadap; } }; return true;
+  }
+  turunTumpang(o = {}) {
+    const { p, tp } = this, a = this.saya; if (!tp) return false; const { s, i } = tp, K = kursi(s.u)[i], c = cos(s.hadap), q = sin(s.hadap), x = (K.sisi || 1) * (UK[s.j].l + .55), z = K.h[2]; this.tp = null; p.naik = null; Object.assign(this.m, { berkendara: false, gas: false, rem: false }); if (s.isi[i] === a) s.isi[i] = null; a.naik = null; a.o.akar.rotation.set(0, s.hadap, 0); a.o.akar.visible = true; let wx = s.x + c * x + q * z, wz = s.z - q * x + c * z; if (!o.terbang) { const [e, f] = this.dekat(wx, -wz); wx = e; wz = -f; }
+    p.pindah(wx, -wz, o.terbang ? s.y + 1.2 : this.tanahDi(wx, wz, s.y), s.hadap); if (o.terbang) { p.v.set(q * s.v * .8, 5, c * s.v * .8); p.tanah = false; } this.mauTurun = false; return true;
   }
 
   // ---------- fisika ----------
@@ -94,10 +112,10 @@ export class Kemudi {
     } return keras;
   }
   /** Mobil menyapu motor di depannya: motornya terpental, mobilnya nyaris tidak melambat. Dipanggil sebelum tabrakan biasa dihitung. */
-  sapu(s, dt) {
+  sapu(s, dt, hanyaLalin = false) {
     const v = s.v, l = abs(v); if (!s.j || l < .06) return; const V = this.kendaraan, A = UK[s.j], M = UK[0], ar = sign(v), fx = sin(s.hadap) * ar, fz = cos(s.hadap) * ar, maju = l * dt + .10, cx = s.x + fx * maju / 2, cz = s.z + fz * maju / 2, ap = A.p + maju / 2 + .04, al = A.l + .05, t = this.waktu ?? 0; let n = 0, X = 0, Y = 0, Z = 0;
     for (const u of V.unit) {
-      if (u.j || u.hilang || abs(u.x - s.x) > 5.5 || abs(u.z - s.z) > 5.5 || !(u.st === 'parkir' || u.st === 'jalan' || u.st === 'rongsok') || t < (u.tSapu ?? -1) || abs(u.y - s.y) > 1.1) continue;
+      if (u.j || u.hilang || hanyaLalin && u.awal || abs(u.x - s.x) > 5.5 || abs(u.z - s.z) > 5.5 || !(u.st === 'parkir' || u.st === 'jalan' || u.st === 'rongsok') || t < (u.tSapu ?? -1) || abs(u.y - s.y) > 1.1) continue;
       // dua kotak miring dilihat dari atas: terpisah bila ada satu sumbu yang memisahkannya
       const dx = u.x - cx, dz = u.z - cz, gx = sin(u.hadap), gz = cos(u.hadap), c = abs(fx * gx + fz * gz), q = abs(fx * gz - fz * gx), rebah = u.st === 'rongsok' ? .16 : 0, mp = M.p - .06, ml = M.l + rebah, f = dx * fx + dz * fz, g = dx * fz - dz * fx;
       if (abs(f) > ap + mp * c + ml * q || abs(g) > al + mp * q + ml * c || abs(dx * gx + dz * gz) > mp + ap * c + al * q || abs(dx * gz - dz * gx) > ml + ap * q + al * c) continue; if (f < -A.p * .5 && u.st !== 'rongsok') continue;
@@ -142,8 +160,8 @@ export class Kemudi {
   tampilkan(a, dt) {
     const n = a.naik, s = n.s, u = s.u, K = n.d.k, o = a.o, saya = a.id === this.geng.dipakai; if (n.t < 1) n.t = min(1, n.t + dt / n.lama); const w = halus(n.t); if (w < 1) { _p.set(lerp(n.x, u.x, w), lerp(n.y, u.y, w) + sin(n.t * PI) * (.35 + n.lama * .9), lerp(n.z, u.z, w)); _q.copy(n.q).slerp(u.q, w); } else { _p.set(u.x, u.y, u.z); _q.copy(u.q); } o.akar.position.copy(_p); o.akar.quaternion.copy(_q); o.akar.scale.setScalar(a.skala);
     const c = cos(u.hadap), q = sin(u.hadap); if (!saya) { a.x = _p.x + (c * K.h[0] + q * K.h[2]) * w; a.z = _p.z + (-q * K.h[0] + c * K.h[2]) * w; a.y = _p.y; a.hadap = u.hadap; a.tanah = a.menapak = true; } a.vx = q * s.v; a.vz = c * s.v; const d = n.d, dg = u.miring * 180 / PI; d.w = n.t; d.henti = s.henti; d.stir = s.stir; d.belok = u.belok; d.laju = halus((abs(s.v) - 3) / 6); d.rebah = s.j ? 0 : dg * .10; d.tegak = s.j ? 0 : dg * .62;
-    const h = n.kepala, T = this.waktuKepala = (this.waktuKepala ?? 0) + dt * .14; if (saya) { h.x = this.p.kepala.x; h.y = this.p.kepala.y - s.stir * .34 * (1 - (this.p.laser ? 1 : 0)); } else { h.y += ((n.i ? sin(T * 1.7 + a.i * 2.3) * .62 + sin(T * .61 + a.i) * .35 : -s.stir * .3) - h.y) * min(1, dt * 3); h.x = sin(T * .9 + a.i * 1.3) * .07; }
-    const kk = this.kam?.position; o.akar.visible = !kk || hypot(a.x - kk.x, a.y + 1.2 - kk.y, a.z - kk.z) > .85; o.perbarui(dt, { laju: 0, vy: 0, duduk: d, kepala: h, laser: saya && this.p.laser, senjata: false });
+    const h = n.kepala, T = this.waktuKepala = (this.waktuKepala ?? 0) + dt * .14; if (saya) { h.x = this.p.kepala.x; h.y = this.p.kepala.y - s.stir * .34 * (1 - (this.p.laser ? 1 : 0)); } else if (a.jauh) { h.x += (a.kepala.x - h.x) * min(1, dt * 10); h.y += (a.kepala.y - h.y) * min(1, dt * 10); } else { h.y += ((n.i ? sin(T * 1.7 + a.i * 2.3) * .62 + sin(T * .61 + a.i) * .35 : -s.stir * .3) - h.y) * min(1, dt * 3); h.x = sin(T * .9 + a.i * 1.3) * .07; }
+    const kk = this.kam?.position; o.akar.visible = !kk || hypot(a.x - kk.x, a.y + 1.2 - kk.y, a.z - kk.z) > .85; o.perbarui(dt, { laju: 0, vy: 0, duduk: d, kepala: h, laser: saya && this.p.laser || !!a.laserJauh, senjata: false });
   }
 
   // ---------- teman ----------
@@ -184,17 +202,17 @@ export class Kemudi {
   /** Teman yang pingsan jatuh dari kendaraannya. */
   lepas(a) { const n = a.naik; if (!n) return; if (n.s === this.s && n.i === 0) { this.turun(); return; } if (n.i === 0) { this.semua = this.semua.filter((q) => q !== n.s); this.bubar(n.s); return; } const s = n.s, c = cos(s.hadap), q = sin(s.hadap), l = (n.d.k.sisi || 1) * (UK[s.j].l + .6), [x, y] = this.dekat(s.x + c * l, -(s.z - q * l)); s.isi[n.i] = null; a.naik = null; a.o.akar.rotation.set(0, s.hadap, 0); Object.assign(a, { x, z: -y, y: this.tanahDi(x, -y, s.y), hadap: s.hadap, vx: 0, vy: 0, vz: 0, tanah: true, menapak: true }); }
   /** Suara mesin kendaraan sendiri; mobil berganti gigi. */
-  mesin() { const s = this.s; if (!s) return null; let v = abs(s.v); if (s.j) { const G = [0, 6.5, 12, 18, 40]; let g = 0; while (v > G[g + 1]) g++; v = 3 + g * 1.4 + (v - G[g]) / (G[g + 1] - G[g]) * (g === 3 ? 26 : 15); } return { d: 1.2, laju: v + s.gas * 2.2, mobil: s.j > 0, pan: 0 }; }
+  mesin() { const s = this.duduk; if (!s) return null; let v = abs(s.v); if (s.j) { const G = [0, 6.5, 12, 18, 40]; let g = 0; while (v > G[g + 1]) g++; v = 3 + g * 1.4 + (v - G[g]) / (G[g + 1] - G[g]) * (g === 3 ? 26 : 15); } return { d: 1.2, laju: v + s.gas * 2.2, mobil: s.j > 0, pan: 0 }; }
   /** Dipanggil tiap bingkai sesudah kamera. */
   perbarui(dt) {
-    const { p, geng } = this; if (this.semua.length) for (const s of [...this.semua]) for (const a of [...s.isi]) if (a?.pingsan) this.lepas(a); if (this.s) { if ((this.tTeman -= dt) <= 0) { this.tTeman = .4; this.aturTeman(); } let no = 0; for (const s of this.semua) if (s !== this.s && s.ai) { if (dt > 0) { this.ikut(s, no, dt); this.tapak(s, dt); } no++; this.pasang(s, dt); for (const a of s.isi) if (a) this.tampilkan(a, dt); } this.orangDiJalan();
+    const { p, geng } = this; if (this.semua.length) for (const s of [...this.semua]) for (const a of [...s.isi]) if (a?.pingsan && !a.jauh) this.lepas(a); if (this.s) { if ((this.tTeman -= dt) <= 0) { this.tTeman = .4; this.aturTeman(); } let no = 0; for (const s of this.semua) if (s !== this.s && s.ai) { if (dt > 0) { this.ikut(s, no, dt); this.tapak(s, dt); } no++; this.pasang(s, dt); for (const a of s.isi) if (a) this.tampilkan(a, dt); } this.orangDiJalan();
       const k = this.s.selip ?? 0; if (k && dt > 0) { this.tDecit = (this.tDecit ?? 0) - dt; if (this.tDecit <= 0) { this.tDecit = .13; this.suara.decit(k); } if (random() < dt * 26 * k) { const s = this.s, e = TENAGA[s.j].as; this.rusak.P.lahir(ASAP, s.x - sin(s.hadap) * e + ac(.1), s.y + .06, s.z - cos(s.hadap) * e + ac(.1), ac(.5), .5, ac(.5), .5 + random() * .5, .08, .5); } } }
-    for (const s of this.mandiri) { if (dt > 0) { s.kendali?.(s, dt); if (!s.jauh) this.tapak(s, dt); } this.pasang(s, dt); for (const a of s.isi) if (a) this.tampilkan(a, dt); }
+    for (const s of this.mandiri) { if (dt > 0) { s.kendali?.(s, dt); if (!s.jauh) this.tapak(s, dt); else if (s.j) meniru(() => this.sapu(s, dt, true)); } this.pasang(s, dt); for (const a of s.isi) if (a) this.tampilkan(a, dt); }
     for (const s of this.luncur) { s.v *= exp(-dt * 2.4); s.x += sin(s.hadap) * s.v * dt; s.z += cos(s.hadap) * s.v * dt; s.gas = 0; s.rem = 1; if (!this.G.bebas(s.x + sin(s.hadap), s.z + cos(s.hadap))) s.v = 0; this.tapak(s, dt); this.pasang(s, dt); if (s.v < .4) { s.habis = true; this.kendaraan.parkirkan(s.u); } } if (this.luncur.length) this.luncur = this.luncur.filter((s) => !s.habis && s.u.st === 'dikendarai');
-    if (!this.s && (this.tCari -= dt) <= 0) { this.tCari = .14; const a = this.saya, bisa = a && !p.pingsan && !p.terbang && a.skala < 1.2 && !this.larang; const u = bisa ? this.kendaraan.terdekat(p.pos.x, p.pos.z, 1.9) : null; this.calon = u && abs(u.y - (p.pos.y - p.T)) < 1.4 ? u : null; } void geng;
+    if (!this.duduk && (this.tCari -= dt) <= 0) { this.tCari = .14; const a = this.saya, bisa = a && !p.pingsan && !p.terbang && a.skala < 1.2 && !this.larang; this.calonT = bisa ? this.cariTumpangan() : null; const u = bisa ? this.kendaraan.terdekat(p.pos.x, p.pos.z, 1.9) : null; this.calon = u && abs(u.y - (p.pos.y - p.T)) < 1.4 ? u : null; } void geng;
   }
   /** Bubarkan satu kendaraan mandiri; pulang: kembalikan ke parkirannya semula. */
   lepaskan(s, pulang = true) { this.mandiri = this.mandiri.filter((q) => q !== s); this.bubar(s); if (pulang) this.kendaraan.pulangkan(s.u); }
   /** Kembalikan semuanya ke keadaan awal (lobi, pindah tempat). */
-  beres() { if (this.s) this.turun(); for (const s of this.luncur) this.kendaraan.parkirkan(s.u); this.luncur = []; this.calon = null; }
+  beres() { if (this.s || this.tp) this.turun({ paksa: true }); for (const s of this.luncur) this.kendaraan.parkirkan(s.u); this.luncur = []; this.calon = null; }
 }

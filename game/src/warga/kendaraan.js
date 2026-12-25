@@ -1,4 +1,5 @@
 // Motor dan mobil: parkiran yang terisi, lalu lintas di jalan kampus, dan nasib mereka saat ada ledakan.
+import { kait, lapor } from '../jaring/kait.js';
 import * as THREE from 'three';
 import { bahanKaca, bahanKendaraan, kabin, MOBIL, mobil, motor, vespa } from './rakit.js';
 import { BALENO, baleno } from './baleno.js';
@@ -110,6 +111,7 @@ export class Kendaraan {
   }
   /** Motor diseruduk mobil: terlempar searah laju mobil tanpa terbakar, pengendaranya ikut jatuh. ax, az: arah mobil; l: lajunya. */
   pentalkan(u, vx, vz, vy, w, ax, az, l) {
+    if (kait.aktif && u.awal) lapor('x', this.unit.indexOf(u), u.x, u.z, vx, vz, vy, w, ax, az, l);
     if (u.st === 'parkir') { this.rubuh = this.rubuh.filter((q) => q.u !== u); this.lepasKotak(u); this.tata(u); } this.simpanBadan(u); if (u.st === 'jalan' && u.orang) { const o = u.orang; Object.assign(o, { sembunyi: false, naik: false, x: u.x, z: u.z, y: .05, st: 'jalan', bx: u.x - ax * 3, bz: u.z - az * 3, medan: null }); o.jejak.length = 0; this.warga.lempar(o, u.x - ax * 2 + ac(.7), u.z - az * 2 + ac(.7), min(9.5, 1.6 + l * .42)); }
     u.st = 'lempar'; u.jungkit = 0; u.vx = vx + ac(.3); u.vz = vz + ac(.3); u.vy = vy; u.y = max(u.y, this.G.tinggi(u.x, u.z) + .03); (u.sumbu ??= new THREE.Vector3()).set(az + ac(.35), ac(.45), -ax + ac(.35)).normalize(); u.w = w * (random() < .5 ? .75 : 1.1); u.t = 0; u.lampu = 0; u.rem = 0; u.v = 0; u.bakar = false; u.gosong = max(u.gosong, min(.2, l * .010)); if (!this.lempar.includes(u)) this.lempar.push(u);
   }
@@ -124,7 +126,7 @@ export class Kendaraan {
   }
   pulihkan() { this.antre = []; this.rantai = 0; this.rubuh = []; for (const u of this.unit) { if (u.awal && u.st !== 'dikendarai' && (u.st !== 'parkir' || u.pindah)) this.pulangkan(u); u.gosong = 0; } for (const u of this.lempar) if (!u.awal && u.st !== 'dikendarai') this.taruhDiJalan(u, this.kam); this.lempar = []; this.pindahan = this.pindahan.filter((u) => u.st === 'dikendarai'); }
   /** Kendaraan yang ditinggal jauh dikembalikan diam-diam ke parkirannya, supaya kampus tidak berantakan. */
-  bereskan(K) { this.lempar = this.lempar.filter((u) => { if (!u.awal || u.st !== 'rongsok' || u.t < 35 || hypot(u.x - K.x, u.z - K.z) < 130 || hypot(u.awal.x - K.x, u.awal.z - K.z) < 90) return true; this.pulangkan(u); return false; }); this.pindahan = this.pindahan.filter((u) => { if (u.st !== 'parkir') return u.st !== 'lempar' && u.st !== 'rongsok'; if (hypot(u.x - K.x, u.z - K.z) < 150 || hypot(u.awal.x - K.x, u.awal.z - K.z) < 90) return true; this.pulangkan(u); return false; }); }
+  bereskan(K) { if (kait.aktif) return; this.lempar = this.lempar.filter((u) => { if (!u.awal || u.st !== 'rongsok' || u.t < 35 || hypot(u.x - K.x, u.z - K.z) < 130 || hypot(u.awal.x - K.x, u.awal.z - K.z) < 90) return true; this.pulangkan(u); return false; }); this.pindahan = this.pindahan.filter((u) => { if (u.st !== 'parkir') return u.st !== 'lempar' && u.st !== 'rongsok'; if (hypot(u.x - K.x, u.z - K.z) < 150 || hypot(u.awal.x - K.x, u.awal.z - K.z) < 90) return true; this.pulangkan(u); return false; }); }
 
   perbarui(dt, S, kam, K, T, tokoh, orang, bentuk) {
     this.kam = K; this.nn = (this.nn ?? 0) + 1; for (const a of this.antre) if ((a.t -= dt) <= 0) { const u = a.u; if (u.j && u.gosong < 1) { u.gosong = 1; this.rusak.ledak(u.x, this.G.tinggi(u.x, u.z) + .6, u.z, 4.2); } a.habis = true; } this.antre = this.antre.filter((a) => !a.habis); if (!this.antre.length && this.rantai && (this.tRantai = (this.tRantai ?? 0) + dt) > 5) { this.rantai = 0; this.tRantai = 0; }

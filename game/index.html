@@ -13,13 +13,14 @@
   <div id="hud" hidden>
     <div id="darah" aria-hidden="true"></div>
     <div id="palang" aria-hidden="true"></div>
+    <div id="nama" aria-hidden="true"></div>
     <div class="penunjuk" id="tuju" hidden><i></i><span></span></div>
     <div class="penunjuk" id="tuju-bos" hidden><i></i><span></span></div>
     <section id="tempat"><p id="tempat-nama"></p><p id="tempat-ket"></p></section>
     <section id="misi" aria-label="Misi"><ul></ul><p></p></section>
     <button id="mini" aria-label="Buka peta kampus"><canvas width="400" height="400"></canvas><span>U</span></button>
-    <nav id="tombol"><button data-aksi="suara">Suara <kbd>N</kbd></button><button data-aksi="lobi">Ganti tokoh</button><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button><button data-aksi="foto">Foto <kbd>P</kbd></button><button data-aksi="mode">Mode main <kbd>O</kbd></button></nav>
-    <div id="cepat"><button data-aksi="mode" class="ikon" data-ikon="mode" aria-label="Mode main dan main bareng"></button><button data-aksi="foto" class="ikon" data-ikon="foto" aria-label="Mode foto"></button></div>
+    <nav id="tombol"><button data-aksi="suara">Suara <kbd>N</kbd></button><button data-aksi="lobi">Ganti tokoh</button><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button><button data-aksi="foto">Foto <kbd>P</kbd></button><button data-aksi="mode">Mode main <kbd>O</kbd></button><button data-aksi="ruang" class="lebar">Main bareng</button></nav>
+    <div id="cepat"><button data-aksi="ruang" class="ikon" data-ikon="bareng" aria-label="Main bareng"></button><button data-aksi="mode" class="ikon" data-ikon="mode" aria-label="Mode main"></button><button data-aksi="foto" class="ikon" data-ikon="foto" aria-label="Mode foto"></button></div>
     <div id="gelap" hidden></div>
     <section id="papan" aria-label="Papan nilai" hidden><p><b id="papan-besar"></b><span id="papan-ket"></span></p><ul id="papan-isi"></ul></section>
     <div id="aba" role="status" hidden></div>
@@ -37,7 +38,7 @@
     <div id="sentuh" hidden><div id="stik"><i></i></div><div id="aksi"><button data-s="menu">Menu</button><button data-s="lari">Lari</button><button data-s="senjata"></button><button data-s="terbang">Terbang</button><button data-s="turun">Turun</button><button data-s="bom">Bom</button><button data-s="lompat">Lompat</button><button data-s="serang">Serang</button></div><div id="kemudi"><button data-s="menu2">Menu</button><button data-s="klakson">Klakson</button><button data-s="laser2">Laser</button><button data-s="turun2">Turun</button><button data-s="rem">Rem</button><button data-s="gas">Gas</button></div></div>
   </div>
   <section id="lobi" aria-label="Lobi" hidden>
-    <header><h1>Geng Wimaya</h1><button data-aksi="suara" class="ikon" aria-label="Matikan suara"></button></header>
+    <header><h1>Geng Wimaya</h1><button data-aksi="suara" class="ikon" aria-label="Matikan suara"></button><button data-aksi="ruang" id="lobi-ruang">Main bareng</button></header>
     <div id="lobi-daftar" role="radiogroup" aria-label="Pilih karakter"></div>
     <article id="lobi-info">
       <header><h2><span id="lobi-id"></span> <span id="lobi-gelar"></span></h2><button data-aksi="banding">Foto asli</button></header>
@@ -58,6 +59,7 @@
   <dialog id="bantuan"><header><h2>Kontrol</h2><button data-tutup aria-label="Tutup kontrol">Tutup</button></header><div id="bantuan-isi"></div></dialog>
   <dialog id="banding"><header><h2>Perbandingan</h2><button data-tutup aria-label="Tutup perbandingan">Tutup</button></header></dialog>
   <dialog id="mode"><header><h2>Mau main apa?</h2><button data-tutup aria-label="Tutup pilihan mode">Tutup</button></header><div id="mode-isi"></div></dialog>
+  <dialog id="ruang"><header><h2>Main bareng</h2><button data-tutup aria-label="Tutup main bareng">Tutup</button></header><div id="ruang-isi"></div></dialog>
   <dialog id="skor"></dialog>
   <dialog id="usai"><h2></h2><p></p><dl></dl><button data-tutup>Lanjut bermain</button></dialog>
   <div id="muat"><p id="muat-judul">Geng Wimaya</p><p id="muat-ket">Memuat kampus…</p><div id="muat-bilah"><i></i></div></div>

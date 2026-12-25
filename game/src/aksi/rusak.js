@@ -1,5 +1,5 @@
 // Kerusakan dunia: ledakan, kawah, lubang dinding, kebakaran, pohon tumbang, dan gedung runtuh.
-import { lapor } from '../jaring/kait.js';
+import { lapor, laporDunia } from '../jaring/kait.js';
 import * as THREE from 'three';
 import { bersama } from '../dunia/bahan.js';
 import { kotakPutar } from '../dunia/massa.js';
@@ -90,7 +90,7 @@ export class Rusak {
     // satu potongan per bingkai dikirim ke kartu grafis, belum digambar
     do { const m = q.rt.mesh[q.antre++]; if (m) this.scene.add(m); else { this.scene.add(q.gunduk); q.jadi = true; } } while (this.cepat && !q.jadi); return q.jadi;
   }
-  runtuhkan(b, x, z) { if (b.roboh) return; b.roboh = true; lapor('g', this.D.bangunan.indexOf(b), x, z); { const [a, e, c, f] = b.batas; this.saatBahaya?.((a + e) / 2, 0, -(c + f) / 2, 42 + hypot(e - a, f - c) * .6, 0); } if (!b.siap) this.siapkan(b, x, z); this.jatuh.push({ b, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8); }
+  runtuhkan(b, x, z) { if (b.roboh) return; b.roboh = true; laporDunia('g', this.D.bangunan.indexOf(b), x, z); { const [a, e, c, f] = b.batas; this.saatBahaya?.((a + e) / 2, 0, -(c + f) / 2, 42 + hypot(e - a, f - c) * .6, 0); } if (!b.siap) this.siapkan(b, x, z); this.jatuh.push({ b, tahap: 'retak', t: 0 }); this.roboh++; this.guncang(.8); }
   langkahRuntuh(j, dt) {
     const { b } = j, [a, e, c, f] = b.batas, cx = (a + e) / 2, cz = -(c + f) / 2, D = this.D, laju = (n) => floor(n * dt + random()); j.t += dt;
     if (j.tahap === 'retak') {

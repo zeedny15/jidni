@@ -28,7 +28,7 @@ export class Musuh {
   }
   titik(n, x, y, z, v = V()) { return v.set(x, y, z).applyMatrix4(this.b.t[n].matrixWorld); }
   dibekukan(d) { if (this.jenis === 'bos') d *= .3; this.beku = max(this.beku, d); this.bakar = 0; if (this.jenis !== 'bos') { this.aksi = null; this.tanda && (this.tanda.batal = true); } }
-  pilihTarget() { let b = null, j = 1e9; const P = this.T.pemain; for (const a of this.T.geng.daftar) { if (a.pingsan) continue; const d = hypot(a.x - this.x, a.y - this.y, a.z - this.z) * (a === P ? .85 : 1); if (d < j) { j = d; b = a; } } this.target = b; this.tl = .5 + random() * .4; if (b) this.lihat = this.T.gerak.lihat({ x: this.x, y: this.y + this.J.dada, z: this.z }, { x: b.x, y: b.y + 1.1, z: b.z }); }
+  pilihTarget() { let b = null, j = 1e9; const P = this.T.pemain; for (const a of this.T.geng.daftar) { if (a.pingsan || a.jauh || a.absen) continue; const d = hypot(a.x - this.x, a.y - this.y, a.z - this.z) * (a === P ? .85 : 1); if (d < j) { j = d; b = a; } } this.target = b; this.tl = .5 + random() * .4; if (b) this.lihat = this.T.gerak.lihat({ x: this.x, y: this.y + this.J.dada, z: this.z }, { x: b.x, y: b.y + 1.1, z: b.z }); }
 
   langkah(dt) {
     const { b, J, T } = this, u = b.u; this.waktu += dt; this.kena = max(0, this.kena - dt * 7); u.uKena.value = this.kena * this.kena * .8;
@@ -135,7 +135,7 @@ export class Kawanan {
   bantuan(m, n) { for (let i = 0; i < n; i++) { const q = this.tempat(m.x, m.z, m.y, 9, 18); if (q) this.tambah(i % 2 ? 'perayap' : 'dron', ...q); } }
   mulaiGelombang() { const p = this.T.p.pos, n = this.gelombang++, k = min(this.batas, 4 + Math.floor(n / 2)), udara = p.y > 18, D = udara ? ['dron'] : n < 1 ? ['robot', 'perayap'] : n < 3 ? ['robot', 'dron', 'perayap', 'perayap'] : ['robot', 'dron', 'perayap', 'golem', 'robot']; let ada = 0; for (let i = 0; i < k; i++) { const q = this.tempat(p.x, p.z, this.T.F.tinggiTanah(p.x, p.z), 16, 34); if (!q) continue; const m = this.tambah(D[(i + n) % D.length], ...q); if (udara) m.y = p.y + 3; ada++; } if (ada) this.T.suara?.gerbang(); return ada; }
   perbarui(dt) {
-    const T = this.T, p = T.p.pos; for (const m of T.musuh) { m.langkah(dt); if (!m.mati && m.jenis !== 'bos' && hypot(m.x - p.x, m.z - p.z) > 120) { m.hilang(); m.selesai = false; m.buang = true; } if (m.y < -20) { m.hilang(); m.buang = true; } }
+    const T = this.T, p = T.p.pos; for (const m of T.musuh) { if (m.jenis === 'pemain') continue; m.langkah(dt); if (!m.mati && m.jenis !== 'bos' && hypot(m.x - p.x, m.z - p.z) > 120) { m.hilang(); m.selesai = false; m.buang = true; } if (m.y < -20) { m.hilang(); m.buang = true; } }
     for (const m of T.musuh) if (m.selesai) { m.hilang(); m.buang = true; if (m === this.bos) { this.bos = null; this.saatBosKalah?.(m); } } T.musuh = T.musuh.filter((m) => !m.buang);
     if (!this.aktif || this.bos) return; if (!T.musuh.length) { this.jeda -= dt; if (this.jeda <= 0) { this.jeda = this.mulaiGelombang() ? 20 + random() * 12 : 2; } }
   }

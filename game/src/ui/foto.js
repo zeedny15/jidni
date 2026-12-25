@@ -30,7 +30,7 @@ export class Foto {
   buka() {
     if (this.aktif) return; this.petir = []; const asal = [...document.querySelectorAll('#hud [data-aksi=foto]')].map((b) => b.getBoundingClientRect()).find((r) => r.width > 0); this.tutupB.style.cssText = asal ? `left:${asal.left}px;top:${asal.top}px;width:${asal.width}px;height:${asal.height}px;right:auto` : '';
     const { p, k, kam, geng } = this; document.exitPointerLock?.(); this.aktif = true; document.body.classList.add('berfoto'); this.el.hidden = false; this.bangun(); this.alih = 1; this.dariP.copy(kam.position); this.dariQ.copy(kam.quaternion); this.dariF = kam.fov; this.jari.clear(); this.tp = 0; this.tamu.clear();
-    const T = geng.anggota[geng.dipakai], ramai = this.T.musuh.some((q) => !q.mati && hypot(q.x - T.x, q.z - T.z) < 32); this.adegan = !!this.kemudi.s || p.terbang || !p.tanah || T.pingsan > 0 || ramai; for (const a of geng.daftar) this.tamu.set(a.id, { x: a.x, y: a.y, z: a.z, h: a.hadap, v: 0, w: 0, g: null, no: -1 });
+    const T = geng.anggota[geng.dipakai], ramai = this.T.musuh.some((q) => !q.mati && hypot(q.x - T.x, q.z - T.z) < 32); this.adegan = !!this.kemudi.duduk || p.terbang || !p.tanah || T.pingsan > 0 || ramai; for (const a of geng.daftar) this.tamu.set(a.id, { x: a.x, y: a.y, z: a.z, h: a.hadap, v: 0, w: 0, g: null, no: -1 });
     this.arah = this.mau.yaw = this.kini.yaw = k.yaw; this.mulaiSusun(true); if (this.adegan) { this.alih = 0; }
   }
   tutup() {
@@ -53,7 +53,7 @@ export class Foto {
     if (baru && this.tp) this.samakan();
   }
   /** Pemain di urutan pertama supaya mendapat tempat paling depan. */
-  ikut() { const g = this.geng; return [g.anggota[g.dipakai], ...g.daftar.filter((a) => a.id !== g.dipakai && !a.jauh && !a.absen)]; }
+  ikut() { const g = this.geng; return [g.anggota[g.dipakai], ...g.daftar.filter((a) => a.id !== g.dipakai && !a.absen)]; }
   samakan() { const { kini, mau } = this; Object.assign(kini, { yaw: mau.yaw, v: mau.v, d: mau.d, fov: mau.fov }); kini.T.copy(mau.T); }
   /** Tempat lapang terdekat yang muat satu geng dan tidak ada orang duduk di tengahnya. */
   taruhDi(x, z, yaw = null) {
