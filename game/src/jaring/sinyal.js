@@ -10,15 +10,21 @@ export const LAYANAN = {
 };
 const JENIS = 24117, detik = () => Math.floor(Date.now() / 1000), biner = (h) => String.fromCharCode(...bin(h));
 
+/** HP yang baru dibuka lagi (misalnya sehabis mengirim link lewat WhatsApp): soketnya sering sudah mati tanpa kabar, jadi semuanya disambung ulang saat itu juga. */
+const HIDUP = new Set(); let tSembunyi = 0;
+export function bangunkan() { for (const s of [...HIDUP]) s.segarkan(); }
+if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', () => { if (document.hidden) tSembunyi = Date.now(); else if (tSembunyi && Date.now() - tSembunyi > 1500) bangunkan(); }); addEventListener('pageshow', (e) => { if (e.persisted) bangunkan(); }); addEventListener('online', bangunkan); }
+
 /** Soket yang menyambung ulang sendiri selama masih dibutuhkan. */
 class Soket {
-  constructor(url, { buka, pesan, tutup, ulang = true }) { Object.assign(this, { url, saatBuka: buka, saatPesan: pesan, saatTutup: tutup, ulang }); this.tunggu = 700; this.mati = false; this.mulai(); }
+  constructor(url, { buka, pesan, tutup, ulang = true }) { Object.assign(this, { url, saatBuka: buka, saatPesan: pesan, saatTutup: tutup, ulang }); this.tunggu = 700; this.mati = false; HIDUP.add(this); this.mulai(); }
+  segarkan() { if (this.mati || !this.ulang) return; const w = this.w; clearTimeout(this.jam); this.w = null; this.terbuka = false; this.tunggu = 700; try { w?.close(); } catch { /* sudah tertutup */ } this.mulai(); }
   mulai() {
     if (this.mati) return; let w; try { w = this.w = new WebSocket(typeof this.url === 'function' ? this.url() : this.url); } catch { this.gagal = true; this.saatTutup?.(); return; }
     w.onopen = () => { if (w !== this.w || this.mati) return w.close(); this.terbuka = true; this.pernah = true; this.tunggu = 700; this.saatBuka?.(); }; w.onmessage = (e) => { if (w !== this.w || this.mati || typeof e.data !== 'string' || e.data.length > 200000) return; let d; try { d = JSON.parse(e.data); } catch { return; } this.saatPesan?.(d); }; w.onclose = () => { if (w !== this.w) return; this.terbuka = false; this.gagal = !this.pernah; this.saatTutup?.(); if (this.ulang && !this.mati) { this.jam = setTimeout(() => this.mulai(), this.tunggu); this.tunggu = Math.min(15000, this.tunggu * 1.8); } };
   }
   kirim(o) { if (this.terbuka && this.w.readyState === 1) { this.w.send(JSON.stringify(o)); return true; } return false; }
-  tutup() { this.mati = true; clearTimeout(this.jam); try { this.w?.close(); } catch { /* sudah tertutup */ } }
+  tutup() { this.mati = true; HIDUP.delete(this); clearTimeout(this.jam); try { this.w?.close(); } catch { /* sudah tertutup */ } }
 }
 
 /** Ketuk pintu ketua: rapat di awal, karena ketua yang baru menggantikan mungkin belum sempat mendengarkan. Mengembalikan penghentinya. */
@@ -37,7 +43,7 @@ const JALUR = {
   nostr(url) {
     const sk = bin(acakHex(32)), pk = hex(schnorr.getPublicKey(sk));
     const surat = async (topik, isi) => { const q = { pubkey: pk, created_at: detik(), kind: JENIS, tags: [['x', topik]], content: isi }; q.id = await sidik(JSON.stringify([0, q.pubkey, q.created_at, q.kind, q.tags, q.content])); q.sig = hex(await schnorr.signAsync(bin(q.id), sk)); return ['EVENT', q]; };
-    const langganan = (topik, saat, siap) => { const id = acakHex(6), lihat = new Set(), s = new Soket(url, { buka: () => { s.kirim(['REQ', id, { kinds: [JENIS], '#x': [topik], since: detik() - 20 }]); siap?.(); }, pesan: (d) => { if (d[0] !== 'EVENT' || d[1] !== id || lihat.has(d[2]?.id)) return; lihat.add(d[2].id); saat(d[2]); } }); return s; };
+    const langganan = (topik, saat, siap) => { const id = acakHex(6), lihat = new Set(), s = new Soket(url, { buka: () => { s.kirim(['REQ', id, { kinds: [JENIS], '#x': [topik], limit: 0 }]); siap?.(); }, pesan: (d) => { if (d[0] !== 'EVENT' || d[1] !== id || lihat.has(d[2]?.id)) return; lihat.add(d[2].id); saat(d[2]); } }); return s; };
     return {
       dengar(alamat, saat, siap) { const s = langganan(alamat, (e) => saat(e.content, async (isi) => s.kirim(await surat(alamat + e.pubkey.slice(0, 16), isi))), siap); return s; },
       hubungi(alamat, isi, saat) { let jam = () => {}; const kirim = async () => s.kirim(await surat(alamat, isi)), s = langganan(alamat + pk.slice(0, 16), (e) => saat(e.content), () => { jam(); jam = ketuk(kirim); }), t = s.tutup.bind(s); s.tutup = () => { jam(); t(); }; return s; },

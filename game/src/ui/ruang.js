@@ -8,13 +8,13 @@ const $ = (s, e = document) => e.querySelector(s), RUMAH = 'https://zeedny15.git
 export const warnaTokoh = (id) => `rgb(${WARNA[id].map((v) => round(255 * min(1, v * .75 + .25))).join(' ')})`;
 const disini = /(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname), alamat = (kode) => { const u = new URL(disini ? location.pathname : RUMAH, disini ? location.origin : RUMAH); u.searchParams.set('ruang', kode); return u.href; };
 const GALAT = {
-  kode: 'Kodenya lima huruf atau angka, tanpa huruf I, O, L, dan angka 0 atau 1.', kosong: 'Ruang itu tidak ditemukan. Cek lagi kodenya, dan pastikan temanmu masih membuka permainannya.', penuh: 'Ruangnya sudah penuh, tujuh orang.', versi: 'Versi permainannya berbeda. Kalian berdua muat ulang halamannya, lalu coba lagi.',
+  kode: 'Kodenya lima huruf atau angka, tanpa huruf I, O, L, dan angka 0 atau 1.', kosong: 'Ruang itu tidak ditemukan. Cek lagi kodenya, dan pastikan temanmu sedang membuka gamenya.', penuh: 'Ruangnya sudah penuh, tujuh orang.', versi: 'Versi permainannya berbeda. Kalian berdua muat ulang halamannya, lalu coba lagi.',
   tembus: 'Ruangnya ketemu, tapi sambungan antar HP tidak tembus. Coba ganti jaringan, misalnya dari Wi-Fi ke paket data.', jaringan: disini ? 'Tidak bisa menghubungi layanan penghubung. Cek internetmu, lalu coba lagi.' : `Main bareng hanya jalan di link GitHub: ${RUMAH.slice(8)}`,
 };
 
 export class DialogRuang {
   /** alat: { ruang, bersama, tokoh(), diLobi(), pilihMode(), siap() } */
-  constructor(alat) { Object.assign(this, alat); this.d = $('#ruang'); this.isi = $('#ruang-isi'); this.galat = ''; this.sibuk = ''; this.kode = ''; }
+  constructor(alat) { Object.assign(this, alat); this.d = $('#ruang'); this.isi = $('#ruang-isi'); this.galat = ''; this.sibuk = ''; this.kode = ''; this.ruang.on('cari', () => { if (!this.sibuk) return; const t = `Ruang ${this.kode} belum menjawab, masih dicari. Cek kodenya, dan minta temanmu membuka gamenya lagi.`; if (t !== this.sibuk) { this.sibuk = t; this.tulis(); } }); }
   get terbuka() { return this.d.open; }
   buka() { document.exitPointerLock?.(); this.galat = ''; this.tulis(); if (!this.d.open) this.d.showModal(); this.isi.scrollTop = 0; }
   tutup() { if (this.d.open) this.d.close(); }
@@ -37,7 +37,7 @@ export class DialogRuang {
       const n = $('input', isi); n.value = this.kode; n.oninput = () => { n.value = rapikanKode(n.value).slice(0, 5); }; $('form', isi).onsubmit = (e) => { e.preventDefault(); n.blur(); this.masuk(n.value); }; $('[data-t=buat]', isi).onclick = () => this.buat(); if (ketik) n.focus(); return;
     }
     const L = [...R.anggota.values()].sort((a, b) => a.n - b.n), lobi = this.diLobi(), ulang = R.status === 'menyambung ulang';
-    isi.innerHTML = `${ulang ? '<p class="galat" role="status">Sambungan terputus. Mencoba menyambung lagi…</p>' : ''}<article class="kodenya"><div><span>Kode ruang</span><b>${R.kode}</b></div><div class="tombol"><button class="utama" data-t="ajak">Ajak teman</button><button data-t="salin">Salin link</button></div></article><article><h3>${L.length} dari 7 orang</h3><ul>${L.map((a) => `<li style="--w:${warnaTokoh(a.tokoh)}"><b>${nama(a.tokoh)}</b><span>${a.n === R.n ? 'Kamu' : ''}</span><em>${a.putus ? 'terputus' : a.main ? 'di kampus' : 'di lobi'}</em></li>`).join('')}</ul></article><div class="tombol akhir"><button class="utama" data-t="lanjut">${lobi ? 'Pilih karakter' : 'Pilih permainan'}</button><button data-t="keluar">Keluar dari ruang</button></div>`;
+    isi.innerHTML = `${ulang ? '<p class="galat" role="status">Sambungan terputus. Mencoba menyambung lagi…</p>' : ''}<article class="kodenya"><div><span>Kode ruang</span><b>${R.kode}</b></div><div class="tombol"><button class="utama" data-t="ajak">Ajak teman</button><button data-t="salin">Salin link</button></div></article><article><h3>${L.length} dari 7 orang</h3><ul>${L.map((a) => `<li style="--w:${warnaTokoh(a.tokoh)}"><b>${nama(a.tokoh)}</b><span>${a.n === R.n ? 'Kamu' : ''}</span><em>${a.putus ? 'terputus' : a.main ? 'di kampus' : 'di lobi'}</em></li>`).join('')}</ul>${L.length < 2 ? '<p>Sehabis mengirim link, kembali ke game ini supaya temanmu bisa masuk.</p>' : ''}</article><div class="tombol akhir"><button class="utama" data-t="lanjut">${lobi ? 'Pilih karakter' : 'Pilih permainan'}</button><button data-t="keluar">Keluar dari ruang</button></div>`;
     $('[data-t=ajak]', isi).onclick = () => this.ajak(R.kode); $('[data-t=salin]', isi).onclick = (e) => this.salin(R.kode, e.currentTarget); $('[data-t=lanjut]', isi).onclick = () => { this.tutup(); if (!lobi) this.pilihMode(); }; $('[data-t=keluar]', isi).onclick = () => this.keluar();
   }
 }
