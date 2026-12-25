@@ -32,7 +32,7 @@ export class Ruang {
   async sambungKe(masa, lama) {
     const giliran = this.giliran, tolak = (m) => { throw new Error(m); }; let siap; const salam = new Promise((r) => { siap = r; }); const s = new Sambungan({ ice: this.uji.ice, buka: () => {}, tutup: () => { siap(null); this.putus(s); }, andal: (d) => { if (d[0] === 'S' && !s.disalami) { s.disalami = true; if (this.giliran !== giliran) { s.akhiri(); return; } this.terimaSalam(s, d[1]); siap(true); } else if (s.disalami) this.dariKetua(d); }, cepat: (b) => { if (s.disalami) this.bongkar(b); } }); this.calon?.akhiri(); this.calon = s;
     try {
-      const sdp = await s.tawar(); if (this.giliran !== giliran) tolak('batal'); const h = this.panggilan = hubungi(this.sandi, await this.sandi.alamat(masa), { v: VERSI, uid: this.uid, tokoh: this.aku?.tokoh ?? this.pilihan, main: !!this.aku?.main, sdp }, { lama, layanan: this.uji.layanan }), j = await h.hasil.catch((e) => tolak(e)); if (j.tolak) tolak(j.tolak); await s.terima(j.sdp);
+      const sdp = await s.tawar(); if (this.giliran !== giliran) tolak('batal'); const h = this.panggilan = hubungi(this.sandi, await this.sandi.alamat(masa), { v: VERSI, uid: this.uid, tokoh: this.aku?.tokoh ?? this.pilihan, main: !!this.aku?.main, sdp }, { lama, layanan: this.uji.layanan, sabar: this.menata }), j = await h.hasil.catch((e) => tolak(e)); if (j.tolak) tolak(j.tolak); await s.terima(j.sdp);
       const ok = await Promise.race([salam, new Promise((r) => setTimeout(() => r(null), 12000))]); if (!ok) tolak('tembus'); if (this.giliran !== giliran) tolak('batal'); this.masa = Math.max(this.masa, masa);
     } catch (e) { s.saatTutup = null; s.akhiri(); throw e; } finally { this.panggilan = null; if (this.calon === s) this.calon = null; }
   }
@@ -46,11 +46,12 @@ export class Ruang {
   async pasangTelinga(masa) { const t = dengar(this.sandi, await this.sandi.alamat(masa), (m) => this.tamu(m), this.uji.layanan); if (!this.sandi || this.n < 0) { t.tutup(); return; } (this.telinga ??= []).push(t); }
   /** Surat dari orang yang mau masuk (atau anggota yang menyambung ulang). */
   async tamu(m) {
-    if (!this.ketua || typeof m.sdp !== 'string' || typeof m.uid !== 'string' || m.uid.length > 40) return null; if (m.v !== VERSI) return { tolak: 'versi' }; if (m.uid === this.uid) return null; const lama = [...this.anggota.values()].find((a) => a.uid === m.uid); if (!lama && this.anggota.size + this.pesanan() >= MAKS) return { tolak: 'penuh' };
-    const s = new Sambungan({ ice: this.uji.ice, buka: () => this.sambut(s, m), tutup: () => this.lepas(s), andal: (d) => this.dariTamu(s, d), cepat: (b) => { if (s.n !== undefined) this.keadaan.set(s.n, b); if (document.hidden) this.bagikan(); } }); s.calon = true; (this.calonTamu ??= new Set()).add(s); setTimeout(() => { if (!s.terbuka) s.akhiri(); }, 20000);
+    if (!this.ketua || typeof m.sdp !== 'string' || typeof m.uid !== 'string' || m.uid.length > 40) return null; if (m.v !== VERSI) return { tolak: 'versi' }; if (m.uid === this.uid) return null; const lama = [...this.anggota.values()].find((a) => a.uid === m.uid); for (const q of this.calonTamu ?? []) if (q.mati) this.calonTamu.delete(q); else if (q.uid === m.uid && !q.terbuka) q.akhiri(); if (!lama && this.anggota.size + this.pesanan() >= MAKS) return { tolak: 'penuh' };
+    const s = new Sambungan({ ice: this.uji.ice, buka: () => this.sambut(s, m), tutup: () => this.lepas(s), andal: (d) => this.dariTamu(s, d), cepat: (b) => { if (s.n !== undefined) this.keadaan.set(s.n, b); if (document.hidden) this.bagikan(); } }); s.calon = true; s.uid = m.uid; (this.calonTamu ??= new Set()).add(s); setTimeout(() => { if (!s.terbuka) s.akhiri(); }, 20000);
     try { return { sdp: await s.jawab(m.sdp) }; } catch { s.akhiri(); return null; }
   }
-  pesanan() { let n = 0; for (const s of this.calonTamu ?? []) if (!s.terbuka && !s.mati) n++; return n; }
+  /** Orang baru yang sedang menyambung. Anggota yang menyambung ulang tidak memakan tempat lagi. */
+  pesanan() { const ada = new Set([...this.anggota.values()].map((a) => a.uid)), Q = new Set(); for (const s of this.calonTamu ?? []) if (!s.terbuka && !s.mati && !ada.has(s.uid)) Q.add(s.uid); return Q.size; }
   sambut(s, m) {
     this.calonTamu?.delete(s); if (!this.ketua) { s.akhiri(); return; } let a = [...this.anggota.values()].find((q) => q.uid === m.uid); const baru = !a; if (!a) { if (this.anggota.size >= MAKS) { s.akhiri(); return; } let n = 0; while (this.anggota.has(n)) n++; a = { n, uid: m.uid, tokoh: null, main: false }; this.anggota.set(n, a); a.tokoh = this.bebas(m.tokoh, n); a.main = !!m.main; } const L = this.sambung.get(a.n); if (L && L !== s) { L.saatTutup = null; L.akhiri(); }
     s.n = a.n; a.putus = 0; this.sambung.set(a.n, s); s.kirim(['S', { n: a.n, masa: this.masa, jam: this.jam(), L: this.daftar(), k: this.n }]); this.siarkanDaftar(); this.picu('anggota'); this.picu(baru ? 'datang' : 'kembali', a);
