@@ -69,7 +69,7 @@ Kemajuan misi tersimpan di peramban. Tombol untuk mengulang dari awal dan memati
 2. Kirim link atau kode lima hurufnya. Tiap teman membuka link itu dari HP atau laptopnya sendiri, memilih karakter, lalu menekan Main.
 3. Di kampus kalian menjelajah bersama. Buka mode main untuk memulai balapan, petak umpet, atau **saling serang** (KO terbanyak menang). Semua yang ada di kampus ikut; yang datang belakangan ikut ronde berikutnya.
 
-Permainannya tersambung langsung antar perangkat lewat WebRTC (`src/jaring/`), tanpa server sendiri. Pertemuan pertamanya lewat penghubung umum yang gratis (PeerJS, relai Nostr, dan pelacak WebTorrent), dan isinya dienkripsi dengan kunci dari kode ruang. Kalau pembuat ruang keluar, orang lain otomatis menggantikannya. Beberapa jaringan kantor atau kampus memblokir sambungan langsung; pakai paket data kalau begitu.
+Permainannya tersambung langsung antar perangkat lewat WebRTC (`src/jaring/`), tanpa server sendiri. Pertemuan pertamanya lewat penghubung umum yang gratis (PeerJS, relai Nostr, dan pelacak WebTorrent), dan kode ruang serta siapa yang masuk dienkripsi dengan kunci dari kode itu. PeerJS juga menerima data teknis sambungannya (alamat jaringan), seperti pada aplikasi PeerJS lain. Kalau pembuat ruang keluar, orang lain otomatis menggantikannya. Beberapa jaringan kantor atau kampus memblokir sambungan langsung; pakai paket data kalau begitu.
 
 ## Lobi dan keahlian
 

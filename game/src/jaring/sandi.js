@@ -1,5 +1,5 @@
 // Kode ruang: lima huruf dan angka yang tidak mudah tertukar. Alamat ruang dan kunci penyandian diturunkan dari kode itu,
-// jadi layanan penghubung tidak pernah melihat kodenya maupun isi pesannya.
+// jadi layanan penghubung tidak pernah melihat kodenya maupun siapa yang masuk. Data teknis sambungan (sdp) hanya terbaca oleh PeerJS.
 const HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', T = new TextEncoder(), U = new TextDecoder(), GARAM = 'geng-wimaya/ruang/1/';
 export const PANJANG = 5;
 export const acakHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');

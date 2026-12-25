@@ -1,4 +1,4 @@
-// Mempertemukan ketua ruang dan tamu lewat layanan gratis di internet. Hanya surat pembuka yang lewat sini (tersandi);
+// Mempertemukan ketua ruang dan tamu lewat layanan gratis di internet. Hanya surat pembuka yang lewat sini, tersandi (PeerJS juga menerima data teknis sambungannya, sdp, tanpa sandi);
 // setelah itu HP mereka saling tersambung langsung. Tiga layanan dipakai bersamaan supaya satu yang mati tidak menggagalkan semuanya.
 import { schnorr } from '@noble/secp256k1';
 import { acakHex, bin, hex, sidik } from './sandi.js';
@@ -21,13 +21,15 @@ class Soket {
   tutup() { this.mati = true; clearTimeout(this.jam); try { this.w?.close(); } catch { /* sudah tertutup */ } }
 }
 
-/** Tiap jalur: dengar(alamat, saat(isi, balas)) untuk ketua, hubungi(alamat, isi, saat(isi), kosong()) untuk tamu. Isi selalu berupa teks tersandi. */
+/** Tiap jalur: dengar(alamat, saat(isi, balas(isi, sdp))) untuk ketua, hubungi(alamat, isi, saat(isi), kosong(), sdp) untuk tamu. Isi selalu berupa teks tersandi. */
 const JALUR = {
+  /** Server PeerJS hanya meneruskan surat WebRTC berformat resminya: sdp yang sebenarnya, dengan data tambahan aplikasi di metadata. Yang dipakai penerima tetap isi tersandi di metadata. */
   peerjs(url) {
+    const surat = (jenis, dst, sdp, isi, k) => ({ type: jenis.toUpperCase(), dst, payload: { sdp: { type: jenis, sdp }, type: 'data', connectionId: k, label: k, metadata: { s: isi }, reliable: true, serialization: 'json' } });
     const masuk = (id, o) => { const token = acakHex(8); let detak = 0; const s = new Soket(`${url}&id=${id}&token=${token}&version=1.5.5`, { ...o, buka: () => { clearInterval(detak); detak = setInterval(() => s.kirim({ type: 'HEARTBEAT' }), 5000); o.buka?.(); } }), t = s.tutup.bind(s); s.tutup = () => { clearInterval(detak); s.kirim({ type: 'LEAVE' }); t(); }; return s; };
     return {
-      dengar(alamat, saat, siap) { let ditolak = false; const s = masuk('gw-' + alamat, { buka: () => { ditolak = false; setTimeout(() => { if (!ditolak && s.terbuka) siap(); }, 900); }, pesan: (d) => { if (d.type === 'ID-TAKEN') { ditolak = true; s.tunggu = 5000; } else if (d.type === 'OPEN') siap(); else if (d.type === 'OFFER' && typeof d.src === 'string') saat(d.payload?.s, (isi) => s.kirim({ type: 'ANSWER', dst: d.src, payload: { s: isi } })); } }); return s; },
-      hubungi(alamat, isi, saat, kosong) { let jam = 0; const kirim = () => s.kirim({ type: 'OFFER', dst: 'gw-' + alamat, payload: { s: isi } }), s = masuk('gt-' + acakHex(12), { buka: () => { clearInterval(jam); kirim(); jam = setInterval(kirim, 3500); }, pesan: (d) => { if (d.type === 'ANSWER') saat(d.payload?.s); else if (d.type === 'EXPIRE') kosong(); } }), t = s.tutup; s.tutup = () => { clearInterval(jam); t(); }; return s; },
+      dengar(alamat, saat, siap) { let ditolak = false; const s = masuk('gw-' + alamat, { buka: () => { ditolak = false; setTimeout(() => { if (!ditolak && s.terbuka) siap(); }, 900); }, pesan: (d) => { if (d.type === 'ID-TAKEN') { ditolak = true; s.tunggu = 5000; } else if (d.type === 'OPEN') siap(); else if (d.type === 'OFFER' && typeof d.src === 'string') saat(d.payload?.metadata?.s, (isi, sdp) => { if (sdp) s.kirim(surat('answer', d.src, sdp, isi, String(d.payload.connectionId))); }); } }); return s; },
+      hubungi(alamat, isi, saat, kosong, sdp) { let jam = 0; const k = 'dc_' + acakHex(6), kirim = () => s.kirim(surat('offer', 'gw-' + alamat, sdp, isi, k)), s = masuk('gt-' + acakHex(12), { buka: () => { clearInterval(jam); kirim(); jam = setInterval(kirim, 3500); }, pesan: (d) => { if (d.type === 'ANSWER') saat(d.payload?.metadata?.s); else if (d.type === 'EXPIRE') kosong(); } }), t = s.tutup; s.tutup = () => { clearInterval(jam); t(); }; return s; },
     };
   },
   nostr(url) {
@@ -51,13 +53,13 @@ const semua = (L) => Object.entries(L).flatMap(([j, U]) => U.map((u) => JALUR[j]
 
 /** Ketua: terima surat tamu dari semua jalur. saat(pesan) mengembalikan jawaban (atau null untuk diam); surat yang sama dijawab sama. */
 export function dengar(sandi, alamat, saat, layanan = LAYANAN) {
-  const jawaban = new Map(); let siap; const p = new Promise((r) => { siap = r; }), terima = async (isi, balas) => { const m = await sandi.buka(isi); if (!m || typeof m.surat !== 'string') return; if (!jawaban.has(m.surat)) { jawaban.set(m.surat, Promise.resolve(saat(m))); if (jawaban.size > 80) jawaban.delete(jawaban.keys().next().value); } const j = await jawaban.get(m.surat); if (j) balas(await sandi.bungkus({ ...j, surat: m.surat })); };
+  const jawaban = new Map(); let siap; const p = new Promise((r) => { siap = r; }), terima = async (isi, balas) => { const m = await sandi.buka(isi); if (!m || typeof m.surat !== 'string') return; if (!jawaban.has(m.surat)) { jawaban.set(m.surat, Promise.resolve(saat(m))); if (jawaban.size > 80) jawaban.delete(jawaban.keys().next().value); } const j = await jawaban.get(m.surat); if (j) balas(await sandi.bungkus({ ...j, surat: m.surat }), j.sdp); };
   const S = semua(layanan).map((q) => q.dengar(alamat, terima, () => siap(true))); return { siap: p, tutup: () => S.forEach((s) => s.tutup()), get tersambung() { return S.some((s) => s.terbuka); } };
 }
 /** Tamu: kirim surat lewat semua jalur, pakai jawaban yang datang pertama. Menolak dengan 'kosong' (ruang tidak ada) atau 'jaringan' (tidak satu pun layanan terjangkau). */
 export function hubungi(sandi, alamat, pesan, { lama = 11000, layanan = LAYANAN } = {}) {
   let batal; const p = new Promise((ya, tidak) => {
     const surat = acakHex(8), S = []; let usai = false, tKosong = 0; const beres = (f, v) => { if (usai) return; usai = true; clearTimeout(jam); clearTimeout(tKosong); setTimeout(() => S.forEach((s) => s.tutup()), 50); f(v); }; batal = () => beres(tidak, 'batal'); const jam = setTimeout(() => beres(tidak, S.some((s) => s.pernah) ? 'kosong' : 'jaringan'), lama);
-    sandi.bungkus({ ...pesan, surat }).then((isi) => { if (usai) return; const saat = async (t) => { const m = await sandi.buka(t); if (m?.surat === surat) beres(ya, m); }, kosong = () => { tKosong ||= setTimeout(() => beres(tidak, 'kosong'), 3500); }; for (const q of semua(layanan)) S.push(q.hubungi(alamat, isi, saat, kosong)); });
+    sandi.bungkus({ ...pesan, surat }).then((isi) => { if (usai) return; const saat = async (t) => { const m = await sandi.buka(t); if (m?.surat === surat) beres(ya, m); }, kosong = () => { tKosong ||= setTimeout(() => beres(tidak, 'kosong'), 3500); }; for (const q of semua(layanan)) S.push(q.hubungi(alamat, isi, saat, kosong, pesan.sdp)); });
   }); return { hasil: p, batal: () => batal() };
 }
