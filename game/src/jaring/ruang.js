@@ -37,7 +37,7 @@ export class Ruang {
       const ok = await Promise.race([salam, new Promise((r) => setTimeout(() => r(null), 12000))]); if (!ok) tolak('tembus'); if (this.giliran !== giliran) tolak('batal'); this.masa = Math.max(this.masa, masa);
     } catch (e) { s.saatTutup = null; s.akhiri(); throw e; } finally { this.panggilan = null; if (this.calon === s) this.calon = null; }
   }
-  terimaSalam(s, q) { this.pusat?.akhiri(); this.pusat = s; this.n = q.n; this.masa = q.masa; this.ukur = []; const j = q.jam - kini() / 1000 + .04; if (Math.abs(j - this.geser) > .5 || !this.pernahUkur) this.geser = j; this.pasangDaftar(q.L, q.k); this.tDetak = 0; this.ping = 0; }
+  terimaSalam(s, q) { this.pusat?.akhiri(); this.pusat = s; this.n = q.n; this.masa = q.masa; this.ukur = []; this.lihatDaftar = 0; this.teksDaftar = null; const j = q.jam - kini() / 1000 + .04; if (Math.abs(j - this.geser) > .5 || !this.pernahUkur) this.geser = j; this.pasangDaftar(q.L, q.k); this.tDetak = 0; this.ping = 0; }
   keluar() { if (this.ketua) this.siarkan(['B']); else this.pusat?.kirim(['K']); simpan('ruang-' + this.kode, null); setTimeout(() => {}, 0); const S = [...this.sambung.values(), this.pusat]; this.tutup(true); setTimeout(() => S.forEach((s) => s?.akhiri()), 250); }
   tutup(lembut = false) {
     this.giliran = {}; this.panggilan?.batal(); this.panggilan = null; this.calon?.akhiri(); this.calon = null; clearInterval(this.jamKerja); for (const t of this.telinga ?? []) t.tutup(); this.telinga = []; const S = [...this.sambung.values(), this.pusat]; for (const s of S) if (s) { s.saatTutup = null; if (!lembut) s.akhiri(); } this.sambung = new Map(); this.pusat = null; this.anggota = new Map(); this.keadaan = new Map(); this.n = this.nKetua = -1; this.suratAkhir = null; this.kode = null; this.pernahUkur = false; this.menata = false; this.setStatus('kosong'); this.picu('anggota');
@@ -60,7 +60,8 @@ export class Ruang {
   /** Tokoh yang diminta bila masih bebas, atau tokoh bebas pertama. */
   bebas(mau, n) { const pakai = new Set([...this.anggota.values()].filter((a) => a.n !== n).map((a) => a.tokoh)); return TOKOH_ADA.includes(mau) && !pakai.has(mau) ? mau : TOKOH_ADA.find((t) => !pakai.has(t)); }
   daftar() { return [...this.anggota.values()].map((a) => [a.n, a.uid, a.tokoh, +!!a.main, +!!a.putus]); }
-  siarkanDaftar() { this.siarkan(['L', this.daftar(), this.n]); }
+  /** Bernomor urut dan diulang berkala, supaya daftar di tiap layar selalu kembali sama walau ada yang terlewat. */
+  siarkanDaftar(baru = true) { if (baru) this.urutDaftar = (this.urutDaftar ?? 0) + 1; this.siarkan(['L', this.daftar(), this.n, this.urutDaftar ?? 0]); }
   siarkan(d, kecuali = -1) { const t = JSON.stringify(d); for (const [n, s] of this.sambung) if (n !== kecuali) s.kirim(t); }
   dariTamu(s, d) {
     const n = s.n; if (n === undefined) return; if (d[0] === 'p') { s.kirim(['P', d[1], this.jam()]); return; } if (d[0] === 'a') { this.siarkan(['a', n, ...d.slice(1)], n); this.picu('acara', n, d.slice(1)); } else if (d[0] === 'u') { const t = this.sambung.get(d[1]); if (d[1] === this.n) this.picu('acara', n, d.slice(2)); else t?.kirim(['a', n, ...d.slice(2)]); } else if (d[0] === 't') this.ubahTokoh(n, d[1]); else if (d[0] === 'm') this.ubahMain(n, !!d[1]); else if (d[0] === 'M') this.picu('minta', n, d.slice(1)); else if (d[0] === 'K') { s.saatTutup = null; s.akhiri(); this.sambung.delete(n); this.buang(n); }
@@ -75,7 +76,7 @@ export class Ruang {
     if (!Array.isArray(L)) return; const baru = new Map(); for (const q of L.slice(0, MAKS)) { const [n, uid, tokoh, main, putus] = q; if (!(n >= 0 && n < 32) || !TOKOH_ADA.includes(tokoh)) continue; const a = this.anggota.get(n), o = a && a.uid === uid ? a : { n, uid }; o.tokoh = tokoh; o.main = !!main; o.putus = putus ? kini() : 0; baru.set(n, o); } const lama = this.anggota; this.anggota = baru; this.nKetua = k; for (const [n, a] of lama) if (!baru.has(n) || baru.get(n).uid !== a.uid) this.picu('pergi', a); for (const [n, a] of baru) if (!lama.has(n) && n !== this.n) this.picu('datang', a); this.picu('anggota');
   }
   dariKetua(d) {
-    if (d[0] === 'P') { const t = kini(), r = t - d[1]; if (!(r >= 0 && r < 8000) || typeof d[2] !== 'number') return; this.ukur.push([r, d[2] + r / 2000 - t / 1000]); if (this.ukur.length > 9) this.ukur.shift(); const b = this.ukur.reduce((x, y) => (y[0] < x[0] ? y : x)); this.rtt = b[0]; const e = b[1] - this.geser; this.geser += !this.pernahUkur || Math.abs(e) > .25 ? e : e * .3; this.pernahUkur = true; } else if (d[0] === 'a') this.picu('acara', d[1], d.slice(2)); else if (d[0] === 'L') this.pasangDaftar(d[1], d[2]); else if (d[0] === 'B') this.ketuaPergi = true, this.pusat?.akhiri();
+    if (d[0] === 'P') { const t = kini(), r = t - d[1]; if (!(r >= 0 && r < 8000) || typeof d[2] !== 'number') return; this.ukur.push([r, d[2] + r / 2000 - t / 1000]); if (this.ukur.length > 9) this.ukur.shift(); const b = this.ukur.reduce((x, y) => (y[0] < x[0] ? y : x)); this.rtt = b[0]; const e = b[1] - this.geser; this.geser += !this.pernahUkur || Math.abs(e) > .25 ? e : e * .3; this.pernahUkur = true; } else if (d[0] === 'a') this.picu('acara', d[1], d.slice(2)); else if (d[0] === 'L') { const u = +d[3] || 0; if (u < (this.lihatDaftar ?? 0)) return; this.lihatDaftar = u; const t = JSON.stringify([d[1], d[2]]); if (u && t === this.teksDaftar) return; this.teksDaftar = t; this.pasangDaftar(d[1], d[2]); } else if (d[0] === 'B') this.ketuaPergi = true, this.pusat?.akhiri();
   }
   putus(s) { if (s !== this.pusat) return; this.pusat = null; if (this.n >= 0 && this.status !== 'kosong') this.tataUlang(this.ketuaPergi); this.ketuaPergi = false; }
   /** Sambungan ke ketua hilang: coba lagi ke ketua yang sama, lalu anggota berikutnya menjadi ketua. */
@@ -115,7 +116,7 @@ export class Ruang {
   jalankan() { clearInterval(this.jamKerja); this.tik = kini(); this.jamKerja = setInterval(() => this.detak(), 250); }
   detak() {
     const t = kini(), jeda = t - this.tik > 3000; this.tik = t; if (jeda) { for (const s of [...this.sambung.values(), this.pusat]) if (s) s.dengar = Math.max(s.dengar, t - DIAM + 2500); }
-    if (this.ketua) { for (const [, s] of this.sambung) if (t - s.dengar > DIAM) s.akhiri(); for (const a of [...this.anggota.values()]) if (a.putus && a.n !== this.n && t - a.putus > TENGGANG) this.buang(a.n); if (t - (this.tHidup ?? 0) > 1500) { this.tHidup = t; this.siarkan(['h']); } if (jeda) setTimeout(() => this.periksaPindah(), 3000); if (document.hidden) this.bagikan(); }
+    if (this.ketua) { for (const [, s] of this.sambung) if (t - s.dengar > DIAM) s.akhiri(); for (const a of [...this.anggota.values()]) if (a.putus && a.n !== this.n && t - a.putus > TENGGANG) this.buang(a.n); if (t - (this.tHidup ?? 0) > 1500) { this.tHidup = t; this.siarkan(['h']); if ((this.kaliHidup = (this.kaliHidup ?? 0) + 1) % 2 === 0) this.siarkanDaftar(false); } if (jeda) setTimeout(() => this.periksaPindah(), 3000); if (document.hidden) this.bagikan(); }
     else if (this.pusat) { if (t - this.pusat.dengar > DIAM) { this.pusat.akhiri(); return; } if (t > this.tDetak) { this.ping = (this.ping ?? 0) + 1; this.tDetak = t + (this.ping < 6 ? 220 : 1500); this.pusat.kirim(['p', t]); } }
   }
 }
