@@ -48,7 +48,7 @@ export class Ruang {
   /** Surat dari orang yang mau masuk (atau anggota yang menyambung ulang). Relai umum bisa mengantar surat basi, jadi surat yang lebih tua dari orang yang sama diabaikan. */
   async tamu(m) {
     if (!this.ketua || typeof m.sdp !== 'string' || typeof m.uid !== 'string' || m.uid.length > 40) return null; if (m.v !== VERSI) return { tolak: 'versi' }; if (m.uid === this.uid) return null; const ke = +m.ke || 0, S = this.suratAkhir ??= new Map(); if (ke < (S.get(m.uid) ?? 0)) return null; S.set(m.uid, ke); const lama = [...this.anggota.values()].find((a) => a.uid === m.uid); for (const q of this.calonTamu ?? []) if (q.mati) this.calonTamu.delete(q); else if (q.uid === m.uid && !q.terbuka) q.akhiri(); if (!lama && this.anggota.size + this.pesanan() >= MAKS) return { tolak: 'penuh' };
-    const s = new Sambungan({ ice: this.uji.ice, buka: () => this.sambut(s, m), tutup: () => this.lepas(s), andal: (d) => this.dariTamu(s, d), cepat: (b) => { if (s.n !== undefined) this.keadaan.set(s.n, b); if (document.hidden) this.bagikan(); } }); s.calon = true; s.uid = m.uid; (this.calonTamu ??= new Set()).add(s); setTimeout(() => { if (!s.terbuka) s.akhiri(); }, 20000);
+    const s = new Sambungan({ ice: this.uji.ice, buka: () => this.sambut(s, m), tutup: () => this.lepas(s), andal: (d) => this.dariTamu(s, d), cepat: (b) => { if (s.n !== undefined) this.keadaan.set(s.n, b); this.bagikan(); } }); s.calon = true; s.uid = m.uid; (this.calonTamu ??= new Set()).add(s); setTimeout(() => { if (!s.terbuka) s.akhiri(); }, 20000);
     try { return { sdp: await s.jawab(m.sdp) }; } catch { s.akhiri(); return null; }
   }
   /** Orang baru yang sedang menyambung. Anggota yang menyambung ulang tidak memakan tempat lagi. */

@@ -45,9 +45,10 @@ Model dan foto karakter **tidak ada di repo ini** karena repo ini publik. Tanpa 
 | Tetikus, roda | melihat, jarak kamera |
 | M | peta kampus dan pindah tempat |
 | L | tampilkan atau sembunyikan label |
+| Y | mic obrolan suara, di ruang main bareng |
 | H | bantuan |
 
-Di layar sentuh: lingkaran kiri untuk berjalan, geser layar untuk melihat, tombol kanan untuk aksi (geser jari di tombol Serang untuk membidik), dan deretan bawah untuk kekuatan.
+Di layar sentuh: lingkaran kiri untuk berjalan, geser layar untuk melihat, tombol kanan untuk aksi (geser jari di tombol Serang untuk membidik), dan tombol petir untuk membuka deretan kekuatan, yang menutup sendiri setelah dipakai. Tombol Turun muncul saat terbang.
 
 ## Misi
 
@@ -70,6 +71,10 @@ Kemajuan misi tersimpan di peramban. Tombol untuk mengulang dari awal dan memati
 3. Di kampus kalian menjelajah bersama. Buka mode main untuk memulai balapan, petak umpet, atau **saling serang** (KO terbanyak menang). Semua yang ada di kampus ikut; yang datang belakangan ikut ronde berikutnya.
 
 Permainannya tersambung langsung antar perangkat lewat WebRTC (`src/jaring/`), tanpa server sendiri. Pertemuan pertamanya lewat penghubung umum yang gratis (PeerJS, relai Nostr, dan pelacak WebTorrent), dan kode ruang serta siapa yang masuk dienkripsi dengan kunci dari kode itu. PeerJS juga menerima data teknis sambungannya (alamat jaringan), seperti pada aplikasi PeerJS lain. Kalau pembuat ruang keluar, orang lain otomatis menggantikannya. Beberapa jaringan kantor atau kampus memblokir sambungan langsung; pakai paket data kalau begitu.
+
+Saat balapan, posisi tiap teman dihitung maju sesuai jeda jaringannya, dan satu perangkat yang menentukan urutannya, jadi semua layar menampilkan peringkat yang sama.
+
+**Obrolan suara**: ketuk ikon mic (atau tekan Y) di dalam ruang. Mic selalu mati sampai dinyalakan sendiri, dan peramban meminta izin dulu. Suaranya dikirim langsung antar perangkat dan terenkripsi (`src/jaring/obrolan.js`), dan permainan ini tidak merekamnya. Kalau dua jaringan tidak bisa tersambung langsung, suaranya lewat relai TURN umum, tetap terenkripsi. Teman yang mic-nya mati tetap mendengar, dan suara tiap teman bisa dibisukan di jendela Main bareng. Keluar dari ruang mematikan mic.
 
 ## Lobi dan keahlian
 

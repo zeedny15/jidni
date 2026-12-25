@@ -1,4 +1,4 @@
-// Kendali layar sentuh: lingkaran gerak di kiri, tombol serang besar di kanan, dan deretan kekuatan di bawah.
+// Kendali layar sentuh: lingkaran gerak di kiri, tombol serang besar di kanan, dan tombol petir untuk membuka deretan kekuatan.
 export function pasangSentuh(el, m, aksi) {
   el.hidden = false; const s = el.querySelector('#stik'), k = s.firstElementChild; let id = null; const atur = (e) => { const r = s.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } m.stik.x = x; m.stik.y = -y; k.style.transform = `translate(${x * R * .62}px,${y * R * .62}px)`; };
   s.addEventListener('pointerdown', (e) => { id = e.pointerId; s.setPointerCapture(id); atur(e); }); s.addEventListener('pointermove', (e) => { if (e.pointerId === id) atur(e); }); const lepas = () => { id = null; m.stik.x = m.stik.y = 0; k.style.transform = ''; }; s.addEventListener('pointerup', lepas); s.addEventListener('pointercancel', lepas);
@@ -7,5 +7,5 @@ export function pasangSentuh(el, m, aksi) {
   tahan('serang', () => { m.sSerang = true; }, () => { m.sSerang = false; }, true); tahan('bom', () => { m.sBom = true; }, () => { m.sBom = false; }, true); // serang sambil menggeser jari untuk membidik
   tahan('gas', () => { m.gas = true; }, () => { m.gas = false; }); tahan('rem', () => { m.rem = true; }, () => { m.rem = false; }); tahan('laser2', () => { m.sSerang = true; }, () => { m.sSerang = false; }, true); tahan('klakson', () => aksi.klakson(), () => {}); t('turun2').onclick = () => aksi.turun(); t('menu2').onclick = () => aksi.menu();
   t('lari').onclick = () => { m.lari = !m.lari; t('lari').classList.toggle('aktif', m.lari); }; t('terbang').onclick = () => aksi.terbang(); t('senjata').onclick = () => aksi.senjata(); t('menu').onclick = () => aksi.menu();
-  return (terbang) => { t('terbang').classList.toggle('aktif', terbang); t('turun').disabled = !terbang; t('lompat').textContent = terbang ? 'Naik' : 'Lompat'; };
+  return (terbang) => { t('terbang').classList.toggle('aktif', terbang); t('turun').hidden = !terbang; el.classList.toggle('terbang', terbang); t('lompat').textContent = terbang ? 'Naik' : 'Lompat'; };
 }

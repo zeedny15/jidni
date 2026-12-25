@@ -20,9 +20,10 @@
     <section id="tempat"><p id="tempat-nama"></p><p id="tempat-ket"></p></section>
     <section id="misi" aria-label="Misi"><ul></ul><p></p></section>
     <button id="mini" aria-label="Buka peta kampus"><canvas width="400" height="400"></canvas><span>U</span></button>
-    <nav id="tombol"><button data-aksi="suara">Suara <kbd>N</kbd></button><button data-aksi="lobi">Ganti tokoh</button><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button><button data-aksi="foto">Foto <kbd>P</kbd></button><button data-aksi="mode">Mode main <kbd>O</kbd></button><button data-aksi="ruang" class="lebar">Main bareng</button></nav>
-    <div id="cepat"><button data-aksi="ruang" class="ikon" data-ikon="bareng" aria-label="Main bareng"></button><button data-aksi="mode" class="ikon" data-ikon="mode" aria-label="Mode main"></button><button data-aksi="foto" class="ikon" data-ikon="foto" aria-label="Mode foto"></button></div>
+    <nav id="tombol"><button data-aksi="suara">Suara <kbd>N</kbd></button><button data-aksi="lobi">Ganti tokoh</button><button data-aksi="peta">Peta <kbd>M</kbd></button><button data-aksi="label">Label <kbd>L</kbd></button><button data-aksi="bantuan">Kontrol <kbd>H</kbd></button><button data-aksi="pulih">Pulihkan <kbd>R</kbd></button><button data-aksi="foto">Foto <kbd>P</kbd></button><button data-aksi="mode">Mode main <kbd>O</kbd></button><button data-aksi="ruang" class="lebar">Main bareng</button><button data-aksi="mic" class="lebar" hidden></button></nav>
+    <div id="cepat"><button data-aksi="mic" class="ikon" hidden></button><button data-aksi="ruang" class="ikon" data-ikon="bareng" aria-label="Main bareng"></button><button data-aksi="mode" class="ikon" data-ikon="mode" aria-label="Mode main"></button><button data-aksi="foto" class="ikon" data-ikon="foto" aria-label="Mode foto"></button></div>
     <div id="gelap" hidden></div>
+    <p id="bicara" aria-label="Yang sedang bicara"></p>
     <section id="papan" aria-label="Papan nilai" hidden><p><b id="papan-besar"></b><span id="papan-ket"></span></p><ul id="papan-isi"></ul></section>
     <div id="aba" role="status" hidden></div>
     <div id="bidik" aria-hidden="true"><i></i></div>
@@ -36,10 +37,10 @@
     <button id="ajak" hidden></button>
     <p id="laju" aria-label="Kecepatan" hidden><b>0</b> km/jam</p>
     <div id="senjata"></div>
-    <div id="sentuh" hidden><div id="stik"><i></i></div><div id="aksi"><button data-s="menu">Menu</button><button data-s="lari">Lari</button><button data-s="senjata"></button><button data-s="terbang">Terbang</button><button data-s="turun">Turun</button><button data-s="bom">Bom</button><button data-s="lompat">Lompat</button><button data-s="serang">Serang</button></div><div id="kemudi"><button data-s="menu2">Menu</button><button data-s="klakson">Klakson</button><button data-s="laser2">Laser</button><button data-s="turun2">Turun</button><button data-s="rem">Rem</button><button data-s="gas">Gas</button></div></div>
+    <div id="sentuh" hidden><div id="stik"><i></i></div><div id="aksi"><button data-s="menu">Menu</button><button data-s="lari">Lari</button><button data-s="senjata"></button><button data-s="terbang">Terbang</button><button data-s="turun">Turun</button><button data-s="kuasa" aria-label="Kekuatan" aria-expanded="false"></button><button data-s="bom">Bom</button><button data-s="lompat">Lompat</button><button data-s="serang">Serang</button></div><div id="kemudi"><button data-s="menu2">Menu</button><button data-s="klakson">Klakson</button><button data-s="laser2">Laser</button><button data-s="turun2">Turun</button><button data-s="rem">Rem</button><button data-s="gas">Gas</button></div></div>
   </div>
   <section id="lobi" aria-label="Lobi" hidden>
-    <header><h1>Geng Wimaya</h1><button data-aksi="suara" class="ikon" aria-label="Matikan suara"></button><button data-aksi="ruang" id="lobi-ruang">Main bareng</button></header>
+    <header><h1>Geng Wimaya</h1><button data-aksi="suara" class="ikon" aria-label="Matikan suara"></button><button data-aksi="ruang" id="lobi-ruang">Main bareng</button><button data-aksi="mic" class="ikon" hidden></button></header>
     <div id="lobi-daftar" role="radiogroup" aria-label="Pilih karakter"></div>
     <article id="lobi-info">
       <header><h2><span id="lobi-id"></span> <span id="lobi-gelar"></span></h2><button data-aksi="banding">Foto asli</button></header>

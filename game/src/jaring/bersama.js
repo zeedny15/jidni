@@ -28,6 +28,8 @@ export class Bersama {
   /** Sedang bermain bersama di kampus (bukan di lobi). */
   get aktif() { return this.main && this.ada; }
   jam() { return this.ruang.jam(); }
+  /** Jam bersama saat gerak sendiri terakhir dihitung. Di HP yang lambat, letak yang dikirim bisa seumur satu bingkai. */
+  jamGerak() { const t = this.tGerak; return t && performance.now() - t < 700 ? this.ruang.geser + t / 1000 : this.jam(); }
   tokohDi(n) { return this.ruang.anggota.get(n)?.tokoh ?? null; }
   nomor(id) { for (const a of this.ruang.anggota.values()) if (a.tokoh === id) return a.n; return -1; }
   /** Tokoh yang dipegang orang lain. */
@@ -99,11 +101,11 @@ export class Bersama {
   keadaanKu() {
     const { T, p, m, serang: S, P, kemudi: K } = this, a = T.pemain; if (!a) return null; const s = K.duduk, i = K.tp?.i ?? 0, h = S.sasaran, arah = p.bidik > 0 || p.laser; let f = 0; const y = (k, n) => { if (k) f |= n; };
     y(p.terbang, B.terbang); y(p.tanah, B.tanah); y(p.bidik > 0, B.bidik); y(p.laser, B.laser); y(a.pingsan > 0, B.pingsan); y(a.cepat, B.cepat); y(a.perisai > 0, B.perisai); y(a.armor > 0, B.armor); y(a.raksasa > 0, B.raksasa); y(arah && h, B.tuju); y(m.tenang || this.menyimpan?.(), B.simpan); y(a.kebal > 0, B.kebal); y(s, B.naik); y(p.jongkok || a.jongkok, B.mundur);
-    return kemas({ t: this.jam(), f, x: s ? s.x : p.pos.x, y: s ? s.y : p.pos.y - p.T, z: s ? s.z : p.pos.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, hadap: s ? s.hadap : p.hadap, kx: p.kepala.x, ky: p.kepala.y, pitch: S.pitch, hp: max(0, a.hp / a.hpMaks), skala: a.skala, senjata: m.senjata ?? 'laser', tarik: P.isi, w: S.isi, tx: h?.titik.x, ty: h?.titik.y, tz: h?.titik.z, unit: s ? this.kendaraan.unit.indexOf(s.u) : 0, kursi: i, miring: s?.miring ?? 0, jungkit: s?.jungkit ?? 0, stir: s?.stir ?? 0, belok: s?.belok ?? 0, pedal: s ? round(max(0, s.gas) * 15) | (s.rem > 0 ? 16 : 0) : 0 });
+    return kemas({ t: this.jamGerak(), f, x: s ? s.x : p.pos.x, y: s ? s.y : p.pos.y - p.T, z: s ? s.z : p.pos.z, vx: p.v.x, vy: p.v.y, vz: p.v.z, hadap: s ? s.hadap : p.hadap, kx: p.kepala.x, ky: p.kepala.y, pitch: S.pitch, hp: max(0, a.hp / a.hpMaks), skala: a.skala, senjata: m.senjata ?? 'laser', tarik: P.isi, w: S.isi, tx: h?.titik.x, ty: h?.titik.y, tz: h?.titik.z, unit: s ? this.kendaraan.unit.indexOf(s.u) : 0, kursi: i, miring: s?.miring ?? 0, jungkit: s?.jungkit ?? 0, stir: s?.stir ?? 0, belok: s?.belok ?? 0, pedal: s ? round(max(0, s.gas) * 15) | (s.rem > 0 ? 16 : 0) : 0 });
   }
   /** Awal bingkai: baca keadaan halus semua teman, lalu putar kejadian yang sudah datang. */
   baca(dt) {
-    if (!this.aktif) return; const jam = this.jam(); for (const r of this.jauh.values()) r.st = r.J.baca(jam, dt); if (!this.antre.length && !this.dunia.length) return;
+    if (!this.aktif) return; const jam = this.jam(); const M = this.mode.kini; for (const r of this.jauh.values()) { r.st = r.J.baca(jam, dt); if (r.st && M?.ramal) M.ramal(r.n, r.st, r.J.L, jam, dt); } if (!this.antre.length && !this.dunia.length) return;
     const t = performance.now(), sisa = []; let berat = 0; for (const q of this.antre) { const k = q[2][0]; if (berat >= 3 && k === 'l') { sisa.push(q); continue; } if (TONTONAN.has(k) && t - q[0] > 1500) continue; if (k === 'l' || k === 'g') berat++; try { this.ulang(q[1], q[2]); } catch (e) { console.warn('kejadian teman gagal diputar', k, e); } } this.antre = sisa;
     this.tDunia = (this.tDunia ?? 0) - dt; let n = 0; while (this.dunia.length && this.tDunia <= 0 && n++ < 12) { const [l, f] = this.dunia.shift(); menerapkan(f); this.tDunia += l; } if (this.tDunia < 0) this.tDunia = 0;
   }

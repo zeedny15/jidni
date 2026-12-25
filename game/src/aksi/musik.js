@@ -9,7 +9,7 @@ const PERLU = { lobi: ['lobi', 'suasana', 'gumam'], jelajah: ['jelajah', 'suasan
 
 export class Musik {
   constructor(suara, dasar = './musik/') {
-    this.S = suara; this.dasar = dasar; this.t = {}; this.sedang = new Set(); this.keadaan = 'lobi'; this.sepi = 0; this.menunduk = 0; suara.saatSiap = () => { this.siapkan(); };
+    this.S = suara; this.dasar = dasar; this.t = {}; this.sedang = new Set(); this.keadaan = 'lobi'; this.sepi = 0; this.menunduk = 0; this.obrol = false; this.pelan = 0; suara.saatSiap = () => { this.siapkan(); };
   }
   siapkan() {
     const c = this.c = this.S.c; this.induk = c.createGain(); this.induk.gain.value = 1; this.induk.connect(this.S.gain); this.saring = c.createBiquadFilter(); this.saring.type = 'lowpass'; this.saring.frequency.value = 18000; this.saring.connect(this.induk);
@@ -27,8 +27,8 @@ export class Musik {
   ganti(k) { if (k === this.keadaan) return; const dulu = this.keadaan; this.keadaan = k; if (!this.c) return; this.muat(PERLU[k]); if (k === 'tempur' && dulu !== 'bos') this.ulang('tempur'); if (k === 'bos' && dulu !== 'tempur') this.ulang('tempur'); if (k === 'lobi') this.ulang('lobi'); }
   /** Dipanggil tiap bingkai. ramai 0..1 = banyaknya orang yang mengobrol di sekitar pemain. */
   perbarui(dt, { ramai = 0, terbang = false, laju = 0, tinggi = 0, jeda = false, panik = 0, mesin = null } = {}) {
-    if (!this.c || this.c.state !== 'running') return; const C = CAMPUR[this.keadaan]; this.menunduk = Math.max(0, this.menunduk - dt * .55); const tunduk = 1 - .55 * Math.min(1, this.menunduk);
-    for (const n in this.t) { const q = this.t[n]; if (!q.g) continue; let v = C[n] ?? 0; if (n === 'gumam') v = this.keadaan === 'lobi' ? .10 : Math.min(1, ramai * .85 + panik * .3); else if (n === 'suasana') v *= 1 + Math.min(.6, tinggi * .01); else v *= tunduk * (jeda ? .5 : 1); const laj = v > q.v ? (this.keadaan === 'tempur' || this.keadaan === 'bos' ? 1.4 : .5) : (n === 'lobi' || n === 'tempur' || n === 'bos' ? .55 : .9); q.v += (v - q.v) * Math.min(1, dt * laj * 2); if (Math.abs(v - q.v) < .002) q.v = v; if (q.v === 0 && !PERLU[this.keadaan].includes(n)) { q.s.stop(); q.g.disconnect(); delete this.t[n]; continue; } if (q.v !== q.w) { q.g.gain.setTargetAtTime(q.v, this.c.currentTime, .03); q.w = q.v; } }
+    if (!this.c || this.c.state !== 'running') return; const C = CAMPUR[this.keadaan]; this.menunduk = Math.max(0, this.menunduk - dt * .55); this.pelan += ((this.obrol ? 1 : 0) - this.pelan) * Math.min(1, dt * (this.obrol ? 6 : 1.4)); const obrol = 1 - .55 * this.pelan, tunduk = (1 - .55 * Math.min(1, this.menunduk)) * obrol; // musik mengecil saat teman bicara
+    for (const n in this.t) { const q = this.t[n]; if (!q.g) continue; let v = C[n] ?? 0; if (n === 'gumam') v = this.keadaan === 'lobi' ? .10 : Math.min(1, ramai * .85 + panik * .3) * obrol; else if (n === 'suasana') v *= 1 + Math.min(.6, tinggi * .01); else v *= tunduk * (jeda ? .5 : 1); const laj = v > q.v ? (this.keadaan === 'tempur' || this.keadaan === 'bos' ? 1.4 : .5) : (n === 'lobi' || n === 'tempur' || n === 'bos' ? .55 : .9); q.v += (v - q.v) * Math.min(1, dt * laj * 2); if (Math.abs(v - q.v) < .002) q.v = v; if (q.v === 0 && !PERLU[this.keadaan].includes(n)) { q.s.stop(); q.g.disconnect(); delete this.t[n]; continue; } if (q.v !== q.w) { q.g.gain.setTargetAtTime(q.v, this.c.currentTime, .03); q.w = q.v; } }
     this.saring.frequency.setTargetAtTime(jeda ? 900 : 18000, this.c.currentTime, .12); this.terbang(dt, terbang, laju); this.mesin(jeda ? null : mesin);
   }
   /** Ledakan besar menekan musik sebentar supaya dentumannya terasa. */
