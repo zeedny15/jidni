@@ -122,7 +122,7 @@ export class Warga {
 
   perbarui(dt, kam, orangGeng, musuh = []) {
     this.waktu += dt; if (this.antreMedan.length) { const t = this.antreMedan.shift(); this.G.medanKe(t.nama, t.x, t.z); }
-    for (const q of this.bahayaAktif) q.t += dt; this.bahayaAktif = this.bahayaAktif.filter((q) => q.t < 7); if ((this.tMusuh = (this.tMusuh ?? 0) - dt) < 0) { this.tMusuh = .45; for (const m of musuh) if (!m.mati && m.y - this.G.tinggi(m.x, m.z) < 14) this.bahaya(m.x, m.z, 19 + (m.r ?? .5) * 3); }
+    for (const q of this.bahayaAktif) q.t += dt; this.bahayaAktif = this.bahayaAktif.filter((q) => q.t < 7); if ((this.tMusuh = (this.tMusuh ?? 0) - dt) < 0) { this.tMusuh = .45; for (const m of musuh) if (!m.mati && m.jenis !== 'pemain' && m.y - this.G.tinggi(m.x, m.z) < 14) this.bahaya(m.x, m.z, 19 + (m.r ?? .5) * 3); }
     const e = kam.matrixWorld.elements, cx = kam.position.x, cy = kam.position.y, cz = kam.position.z, fx = -e[8], fy = -e[9], fz = -e[10], fl = hypot(fx, fz) || 1; this.kamera = { x: cx, z: cz, fx: fx / fl, fz: fz / fl }; const T = Math.tan(kam.fov * PI / 360) * hypot(1, kam.aspect), S = this.gambarnya; S.mulai(); let ramai = 0, panik = 0; this.n = (this.n ?? 0) + 1; const dekat = [];
     for (const o of this.orang) {
       const dx = o.x - cx, dz = o.z - cz, dy = o.y + .9 - cy, d2 = dx * dx + dz * dz; if (o.sembunyi) continue; if (d2 > 27000) { if (o.jalan && o.st === 'jalan') this.pindahkan(o); else if (o.st !== 'santai') this.satu(o, dt); continue; }

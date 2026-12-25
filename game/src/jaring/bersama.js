@@ -20,7 +20,7 @@ export class Bersama {
   constructor(alat) {
     Object.assign(this, alat); this.jauh = new Map(); this.main = false; this.antre = []; this.dunia = []; this.tKirim = 0; this.pemroses = new Map(); this.waktu = 0; const R = this.ruang;
     kait.lapor = (...e) => this.lapor(...e);
-    R.on('anggota', () => this.atur()); R.on('status', (s) => { if (s === 'kosong') this.bubar(); this.saatBerubah?.(); }); R.on('keadaan', (n, b) => { const r = this.jauh.get(n); if (!r) return; const o = buka(b, R.jam()); if (o) r.J.masuk(o, R.jam()); }); R.on('acara', (n, e) => { if (Array.isArray(e) && (this.main || e[0][0] === '!')) this.antre.push([performance.now(), n, e]); });
+    R.on('anggota', () => this.atur()); R.on('status', (s) => { if (s === 'kosong') this.bubar(); this.saatBerubah?.(); }); R.on('keadaan', (n, b) => { const r = this.jauh.get(n); if (!r) return; const o = buka(b, R.jam()); if (o) r.J.masuk(o, R.jam()); }); R.on('acara', (n, e) => { if (!Array.isArray(e) || typeof e[0] !== 'string') return; if (e[0][0] === '!') this.pemroses.get(e[0])?.(n, ...e.slice(1)); else if (this.main) this.antre.push([performance.now(), n, e]); });
     R.on('pergi', (a) => { if (a.main && this.main) this.pesan(`${nama(a.tokoh)} keluar.`, 2.4); }); R.on('ketua', () => this.saatBerubah?.());
   }
   /** Sedang berada di sebuah ruang. */
@@ -132,10 +132,12 @@ export class Bersama {
   }
 
   // ---------- kendaraan ----------
-  lepasKendaraan(r) { const s = r.s; if (!s) return; r.s = null; const K = this.kemudi; if (K.tp?.s === s) { K.turun(); this.pesan(`${nama(r.id)} turun dari kendaraan.`, 2.2); } for (const q of this.jauh.values()) if (q.a.naik?.s === s && q !== r) { s.isi[q.a.naik.i] = null; q.a.naik = null; q.a.o.akar.rotation.set(0, s.hadap, 0); } s.v = 0; K.lepaskan(s, false); }
+  /** Semua teman turun: kampus akan dirapikan untuk permainan baru. Kabar kendaraan yang masih di jalan diabaikan sebentar. */
+  lepasSemua() { for (const r of this.jauh.values()) { this.lepasKendaraan(r); if (r.a.naik) { const n = r.a.naik; if (n.s.isi[n.i] === r.a) n.s.isi[n.i] = null; r.a.naik = null; r.a.o.akar.rotation.set(0, r.a.hadap, 0); } } this.tahanNaik = performance.now() + 1300; }
+  lepasKendaraan(r) { const s = r.s; if (!s) return; r.s = null; const K = this.kemudi; if (K.tp?.s === s) { K.turun(); this.pesan(`${nama(r.id)} turun dari kendaraan.`, 2.2); } for (const q of this.jauh.values()) if (q.a.naik?.s === s && q !== r) { s.isi[q.a.naik.i] = null; q.a.naik = null; q.a.o.akar.rotation.set(0, s.hadap, 0); } s.v = 0; const w = s.u.sewa; K.lepaskan(s, !!w); if (w) { s.u.cat = w.cat; s.u.sewa = null; } }
   /** Atur kendaraan seorang teman. Mengembalikan true bila ia sedang duduk, jadi tidak perlu digambar berdiri. */
   duduki(r, st) {
-    const { kemudi: K, kendaraan: U, ruang: R } = this, a = r.a, naik = !!(st.f & B.naik), u = naik ? U.unit[st.unit] : null;
+    const { kemudi: K, kendaraan: U, ruang: R } = this, a = r.a, naik = !!(st.f & B.naik) && performance.now() > (this.tahanNaik ?? 0), u = naik ? U.unit[st.unit] : null;
     if (!naik || !u?.awal || st.kursi >= kursi(u).length) { if (r.s) this.lepasKendaraan(r); else if (a.naik) { const n = a.naik; if (n.s.isi[n.i] === a) n.s.isi[n.i] = null; a.naik = null; a.o.akar.rotation.set(0, st.hadap, 0); } return false; }
     if (!st.kursi) {
       if (r.s && r.s.u !== u) this.lepasKendaraan(r); if (!r.s) {

@@ -178,3 +178,4 @@ dialog header { display: flex; align-items: center; justify-content: space-betwe
   #hud #cepat { gap: 5px; } #hud.daring #saya { top: calc(var(--a) + 26px); } #hud.daring #geng { top: calc(var(--a) + 62px); }
   #ruang { max-height: calc(100dvh - 12px); width: min(700px, calc(100vw - 130px)); } #ruang header { padding: 9px 14px 8px 18px; } #ruang-isi { padding: 0 14px 14px; gap: 9px; } #ruang article { padding: 11px 14px 12px; } #ruang .kodenya b { font-size: 46px; } #ruang ul { grid-template-columns: 1fr 1fr; gap: 0 22px; } #ruang li { padding: 4px 0; } #ruang .tombol { margin-top: 9px; }
 }
+#tuju-lawan { --w: #ff6a3d; } #hud.m-serang #tempat { display: none; }

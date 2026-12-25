@@ -6,7 +6,7 @@ export const simpanan = { baca: (k, a) => { try { return JSON.parse(localStorage
 
 export class Pengatur {
   /** alat: semua bagian permainan yang boleh dipakai sebuah mode. */
-  constructor(alat) { this.alat = alat; this.kini = null; this.nilai = new Map(); this.el = { papan: $('#papan'), besar: $('#papan-besar'), ket: $('#papan-ket'), isi: $('#papan-isi'), aba: $('#aba'), skor: $('#skor') }; }
+  constructor(alat) { this.alat = alat; this.kini = null; $('#skor').addEventListener('cancel', (e) => e.preventDefault()); this.nilai = new Map(); this.el = { papan: $('#papan'), besar: $('#papan-besar'), ket: $('#papan-ket'), isi: $('#papan-isi'), aba: $('#aba'), skor: $('#skor') }; }
   get nama() { return this.kini?.nama ?? null; }
   isi(k, v, f) { if (this.nilai.get(k) === v) return; this.nilai.set(k, v); f(v); }
   /** Mulai sebuah mode. Yang lama dibereskan dulu, jalan dan kampus dirapikan. */
