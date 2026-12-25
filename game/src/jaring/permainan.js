@@ -23,7 +23,7 @@ export class Permainan {
   putuskan(n, nm, opsi) {
     const { ruang: R, daring: D } = this, tolak = (t) => { if (n === R.n) this.kata(t); else R.kirimKe(n, '!kata', t); }; if (!JUDUL[nm]) return; const K = this.kini; if (K && [...K.masih].some((q) => !K.beres.has(q))) { tolak(`${JUDUL[K.nama]} masih berjalan. Tunggu sampai selesai.`); return; }
     const P = D.pemain().filter((a) => !a.putus); if (P.length < 2) { tolak('Butuh paling sedikit dua orang di kampus. Tunggu temanmu menekan Main dulu.'); return; } if (!P.some((a) => a.n === n)) return;
-    const urut = P.map((a) => a.n); for (let i = urut.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [urut[i], urut[j]] = [urut[j], urut[i]]; } const o = opsi && typeof opsi === 'object' ? opsi : {}, d = { id: `${R.masa}.${R.n}.${++this.no}`, nama: nm, o: { motor: o.motor === 'vespa' ? 'vespa' : 'motor', peran: ['acak', 'jaga'].includes(o.peran) ? o.peran : 'acak', lama: +o.lama === 5 ? 5 : 3 }, t0: R.jam() + SELA[nm] + (nm === 'umpet' ? SEMBUNYI : 0), ikut: urut, tokoh: urut.map((q) => D.tokohDi(q)), oleh: n };
+    const urut = P.map((a) => a.n); for (let i = urut.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [urut[i], urut[j]] = [urut[j], urut[i]]; } const o = opsi && typeof opsi === 'object' ? opsi : {}, d = { id: `${R.masa}.${R.n}.${++this.no}`, nama: nm, o: { motor: o.motor === 'vespa' ? 'vespa' : 'motor', peran: ['acak', 'jaga'].includes(o.peran) ? o.peran : 'acak', lama: +o.lama === 5 ? 5 : 3 }, t0: R.jam() + SELA[nm] + (nm === 'umpet' ? SEMBUNYI : 0), ikut: urut, tokoh: urut.map((q) => D.tokohDi(q)), oleh: n }; if (nm === 'balap' && d.o.motor === 'vespa') d.vespa = urut.includes(o.vespa) ? o.vespa : n;
     if (nm === 'umpet') { const L = P.map((a) => a.n), i = L.findIndex((q) => q > (this.jagaLalu ?? -1)); d.jaga = d.o.peran === 'jaga' ? n : this.jagaLalu === undefined ? urut[0] : L[i < 0 ? 0 : i]; this.jagaLalu = d.jaga; }
     R.kirim('!mode', d); this.pasang(d);
   }
@@ -36,7 +36,7 @@ export class Permainan {
   alat(d) {
     const { ruang: R, daring: D } = this, id = (n) => d.tokoh[d.ikut.indexOf(n)], ikut = d.ikut.filter((n) => D.tokohDi(n) === id(n) && (n === R.n || D.jauh.has(n)));
     return { d, nomor: ikut, ikut: ikut.map(id), saya: R.n, penjaga: d.jaga !== undefined ? id(d.jaga) : null, petak: (t) => d.tokoh.indexOf(t), nomorDari: (t) => d.ikut[d.tokoh.indexOf(t)], oleh: d.oleh, jam: () => R.jam() - d.t0, kirim: (...e) => R.kirim('m', d.id, ...e), kirimKe: (n, ...e) => R.kirimKe(n, 'm', d.id, ...e), jauh: (n) => D.jauh.get(n) ?? null, ada: (n) => n === R.n || D.jauh.has(n) && (this.kini?.id !== d.id || this.kini.masih.has(n)), beres: () => { if (this.kini?.id !== d.id) return; this.kini.beres.add(R.n); R.kirim('!beres', d.id); },
-      tombol: [['Main lagi', () => this.minta(d.nama, d.o)], ['Ganti permainan', () => { this.mode.berhenti(true); setTimeout(() => this.pilihMode()); }], ['Jelajah bebas', () => this.mode.berhenti()]] };
+      tombol: [['Main lagi', () => this.minta(d.nama, { ...d.o, peran: 'acak', vespa: d.vespa })], ['Ganti permainan', () => { this.mode.berhenti(true); setTimeout(() => this.pilihMode()); }], ['Jelajah bebas', () => this.mode.berhenti()]] };
   }
 
   // ---------- selesai ----------

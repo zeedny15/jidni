@@ -39,7 +39,7 @@ export class Balap {
   // ---------- mulai dan selesai ----------
   /** Motor untuk tiap petak start saat main bareng: sama di semua HP. Catnya dipinjamkan dan dikembalikan begitu pengendaranya turun. */
   sewakan(d) {
-    const V = this.kendaraan, [x, z] = this.L.titik(0), M = V.unit.filter((u) => u.j === 0 && u.awal && u !== V.vespa && hypot(u.awal.x - x, u.awal.z - z) > 45); return d.ikut.map((n, i) => { const u = d.o.motor === 'vespa' && n === d.oleh ? V.vespa : M[i * 5 % M.length], id = d.tokoh[i]; u.sewa ??= { cat: u.cat }; if (u.rupa === 0) u.cat = WARNA[id].map((v) => min(.75, v * .42 + .02)); return u; });
+    const V = this.kendaraan, [x, z] = this.L.titik(0), M = V.unit.filter((u) => u.j === 0 && u.awal && u !== V.vespa && hypot(u.awal.x - x, u.awal.z - z) > 45); return d.ikut.map((n, i) => { const u = n === d.vespa ? V.vespa : M[i * 5 % M.length], id = d.tokoh[i]; u.sewa ??= { cat: u.cat }; if (u.rupa === 0) u.cat = WARNA[id].map((v) => min(.75, v * .42 + .02)); return u; });
   }
   /** opsi: { motor: 'motor' | 'vespa', daring: lihat Permainan.alat } */
   mulai(opsi) {

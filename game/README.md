@@ -2,7 +2,7 @@
 
 Game 3D open-world di kampus UPN "Veteran" Jawa Timur, Surabaya. Buatan penggemar, bukan situs resmi kampus. Dibuat dengan Three.js, Rapier, dan Vite.
 
-**Yang sudah ada:** peta kampus saat matahari terbenam, tujuh karakter 3D yang bertarung bersama, enam senjata, delapan kekuatan, satu jurus khas per tokoh, mode raksasa dan armor, lima jenis musuh fiksi, misi, dan kerusakan (kawah, lubang dinding, kebakaran, pohon tumbang, gedung runtuh).
+**Yang sudah ada:** peta kampus saat matahari terbenam, tujuh karakter 3D yang bertarung bersama, enam senjata, delapan kekuatan, satu jurus khas per tokoh, mode raksasa dan armor, lima jenis musuh fiksi, misi, kerusakan (kawah, lubang dinding, kebakaran, pohon tumbang, gedung runtuh), kampus yang ramai, motor dan mobil yang bisa dinaiki, kucing kampus, mode foto, balapan, petak umpet, dan main bareng online sampai tujuh orang.
 **Yang belum:** siklus siang-malam.
 
 ## Menjalankan
@@ -37,7 +37,11 @@ Model dan foto karakter **tidak ada di repo ini** karena repo ini publik. Tanpa 
 | U, I | mode raksasa, mode armor |
 | F | terbang atau mendarat |
 | C | turun saat terbang |
-| R | memulihkan kampus yang rusak |
+| R | memulihkan kampus yang rusak (kembali ke lintasan saat balapan) |
+| Enter | naik atau turun dari motor dan mobil, menumpang kendaraan teman, atau mengelus kucing |
+| J, K | klakson, memanggil kucing |
+| O | mode main: balapan, petak umpet, main bareng |
+| P | mode foto |
 | Tetikus, roda | melihat, jarak kamera |
 | M | peta kampus dan pindah tempat |
 | L | tampilkan atau sembunyikan label |
@@ -52,6 +56,20 @@ Di layar sentuh: lingkaran kiri untuk berjalan, geser layar untuk melihat, tombo
 3. Setelah 12 kristal, bos Raksasa Karat muncul di Lapangan Menara Wimaya.
 
 Kemajuan misi tersimpan di peramban. Tombol untuk mengulang dari awal dan mematikan musuh ada di jendela Kontrol (H, atau Menu di ponsel). Serangan geng tidak melukai sesama anggota.
+
+## Mode main
+
+- **Balapan motor**: dua putaran keliling kampus, sekitar 1,5 km. Catatan waktu terbaik disimpan di peramban.
+- **Petak umpet**: satu orang jaga, yang lain sembunyi di sekitar Menara Wimaya. Menyentuh Pos sebelum tertangkap berarti selamat. Jongkok (C) supaya susah terlihat.
+- **Mode foto**: semua tombol hilang, geng berpose, dan hasilnya bisa disimpan atau dikirim. Ketuk layar untuk memunculkan tombolnya lagi.
+
+## Main bareng online
+
+1. Buka **Main bareng** di lobi atau di mode main (O), lalu pilih **Buat ruang**.
+2. Kirim link atau kode lima hurufnya. Tiap teman membuka link itu dari HP atau laptopnya sendiri, memilih karakter, lalu menekan Main.
+3. Di kampus kalian menjelajah bersama. Buka mode main untuk memulai balapan, petak umpet, atau **saling serang** (KO terbanyak menang). Semua yang ada di kampus ikut; yang datang belakangan ikut ronde berikutnya.
+
+Permainannya tersambung langsung antar perangkat lewat WebRTC (`src/jaring/`), tanpa server sendiri. Pertemuan pertamanya lewat penghubung umum yang gratis (PeerJS, relai Nostr, dan pelacak WebTorrent), dan isinya dienkripsi dengan kunci dari kode ruang. Kalau pembuat ruang keluar, orang lain otomatis menggantikannya. Beberapa jaringan kantor atau kampus memblokir sambungan langsung; pakai paket data kalau begitu.
 
 ## Lobi dan keahlian
 
@@ -71,10 +89,13 @@ Permainan dibuka di lobi. Tiap tokoh punya senjata andalan, jurus khas, dan keah
 | `src/dunia/` | gedung, tanah, pohon, langit, bahan |
 | `src/inti/` | cahaya, efek layar, fisika, kamera, masukan, karakter |
 | `src/aksi/` | pertempuran: senjata, kekuatan, musuh, misi, laser, bom, api, kawah, runtuhan, suara |
-| `src/ui/` | HUD, peta, label |
+| `src/ui/` | HUD, peta, label, dialog |
+| `src/mode/` | balapan, petak umpet, saling serang |
+| `src/jaring/` | main bareng: ruang, sambungan, dan penyamaan keadaan |
+| `src/warga/` | mahasiswa, kendaraan, kemudi, kucing |
 
 ## Warga kampus dan kendaraan
-Tubuh mahasiswa di `public/warga/` dirakit dari MakeHuman (aset CC0) dengan wajah acak, bukan wajah siapa pun. Pose dan geraknya direkam sekali saat memuat, lalu semua orang digambar bersama lewat *instancing* (`src/warga/`). Motor dan mobil dirakit dari kode tanpa merek apa pun, dan berjalan di jaringan jalan OpenStreetMap dengan lajur kiri.
+Tubuh mahasiswa di `public/warga/` dirakit dari MakeHuman (aset CC0) dengan wajah acak, bukan wajah siapa pun. Pose dan geraknya direkam sekali saat memuat, lalu semua orang digambar bersama lewat *instancing* (`src/warga/`). Motor dan mobil dirakit dari kode. Kendaraan biasa tidak bermerek; Vespa biru, Baleno putih, dan Mercedes hitam dimodelkan khusus dengan pelat nomor karangan. Lalu lintasnya berjalan di jaringan jalan OpenStreetMap dengan lajur kiri.
 
 ## Musik
 

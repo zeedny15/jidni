@@ -66,7 +66,7 @@ export class Duel {
       const kirim = (this.tDorong -= dt) <= 0; if (kirim) this.tDorong = .1; for (const m of L) { m.jatah = m.mati ? JATAH : min(JATAH, m.jatah + ISI * dt); m.q.t += dt; if (m.q.n > 0 && m.q.t > .12) this.kirimKena(m); else if (!m.q.n) m.q.t = 0; if (kirim) { if (abs(m.dx) + abs(m.dz) + max(0, m.vy) > .25 && !m.mati && !(m.a.perisai > 0)) this.daring.kirimKe(m.n, 'dorong', dua(m.dx * 1.6), dua(m.dz * 1.6), dua(max(0, m.vy))); m.dx = m.dz = m.vy = 0; } }
       const s = ceil(this.lama - t); if (s !== this.sisaLalu) { this.sisaLalu = s; if (s <= 5 && s > 0) { suara.aba(false); atur.aba(String(s), .9); } } if (t >= this.lama) this.usai();
       // panah ke lawan terdekat bila semuanya jauh
-      let b = null, j = 1e9; for (const m of L) { if (m.mati) continue; const d = hypot(m.x - a.x, m.y - a.y, m.z - a.z); if (d < j) { j = d; b = m; } } this.hud.tunjuk('#tuju-lawan', b && j > 40 ? { x: b.x, y: b.y + 1.4, z: b.z } : null, innerWidth, innerHeight);
+      let b = null, j = 1e9; for (const m of L) { if (m.mati) continue; const d = hypot(m.x - a.x, m.y - a.y, m.z - a.z); if (d < j) { j = d; b = m; } } this.hud.tunjuk('#tuju-lawan', b && j > 40 ? { x: b.x, y: b.y + 1.4, z: b.z } : null, innerWidth, innerHeight, true);
     }
     if (this.fase !== 'aba' && (this.tSiar = (this.tSiar ?? 3) - dt) <= 0) { this.tSiar = 3; this.daring.kirim('nilai', this.saya.ko, this.saya.mati); }
     if (this.fase === 'usai' && (this.tHasil -= dt) <= 0 && !this.tampil) { this.tampil = true; this.hasil(); }
