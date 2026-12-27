@@ -1,7 +1,7 @@
 // Pemanasan: semua efek yang baru muncul di tengah permainan digambar sekali di balik layar muat, supaya shader, tekstur, dan bentuknya
 // sudah siap. Tanpa ini, ledakan, gedung runtuh, atau musuh pertama membuat permainan tersendat sementara kartu grafis menyusun shader.
 import * as THREE from 'three';
-import { gelembung, Jejak, pusaran, WARNA } from '../aksi/efek.js';
+import { gelembung, Jejak, kepalan, pusaran, WARNA } from '../aksi/efek.js';
 import { bersama } from '../dunia/bahan.js';
 import { lepas } from './hemat.js';
 import { siapkanMusuh } from '../aksi/musuh.js';
@@ -21,7 +21,7 @@ export async function panaskan({ renderer, scene, kam, pasca, L, D, rusak, efek,
   const tex = new THREE.DataTexture(new Float32Array(3 * 256 * 4), 768, 1, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true; const g = kepingan([['aI', 1], ['aT', 2]]), rt = rusak.rt.rakit({ hasil: [...jenis.values()].map((m) => [m, g, true]), tex }); rt.mulai(); rt.mesh.forEach((m) => taruh(m)); SIMPAN.push(...rt.mesh.flatMap((m) => [m.material, m.customDepthMaterial])); buang.push(() => { g.dispose(); tex.dispose(); });
   for (const n of ['rongga', 'puing', 'polos', 'genteng', 'dalam', 'tanahKawah']) if (D.bahan[n]) { const m = new THREE.Mesh(kepingan([['aPusat', 4]]), D.bahan[n].mat); m.receiveShadow = true; m.castShadow = true; taruh(m); buang.push(() => m.geometry.dispose()); }
   // 3. efek kekuatan, jejak senjata, proyektil, dan zirah
-  const w = [.5, .5, 1], bola = gelembung(w), a1 = pusaran(w), a2 = pusaran(w, true); [bola, a1, a2].forEach((o) => { taruh(o); o.visible = true; }); const j = new Jejak(efek, w, { n: 6, umur: 1 }); if (j.mesh.parent !== scene) taruh(j.mesh); j.mesh.visible = true; buang.push(() => { j.mesh.removeFromParent(); j.mesh.geometry.dispose(); const i = efek.jejak.indexOf(j); if (i >= 0) efek.jejak.splice(i, 1); });
+  const w = [.5, .5, 1], bola = gelembung(w), a1 = pusaran(w), a2 = pusaran(w, true); [bola, a1, a2, kepalan(w)].forEach((o) => { taruh(o); o.visible = true; }); const j = new Jejak(efek, w, { n: 6, umur: 1 }); if (j.mesh.parent !== scene) taruh(j.mesh); j.mesh.visible = true; buang.push(() => { j.mesh.removeFromParent(); j.mesh.geometry.dispose(); const i = efek.jejak.indexOf(j); if (i >= 0) efek.jejak.splice(i, 1); });
   for (const f of Object.values(T.buat ?? {})) taruh(f()); taruh(serang.buatBom()); const terpasang = []; geng.daftar.forEach((a, i) => { terpasang.push(a); pasangSenjata(a, SENJATA[1 + i % (SENJATA.length - 1)][0]); a.o.zirah?.(1, w0(a)); });
   // 4. musuh: bentuk dan kulitnya dirakit sekarang, bukan saat gelombang pertama datang
   const musuh = siapkanMusuh(); musuh.forEach((b, i) => { b.akar.position.set((i % 5) * .5 - 1, -1, 0); b.akar.scale.setScalar(.2); b.akar.visible = true; taruh(b.akar); }); await lapor(.3);

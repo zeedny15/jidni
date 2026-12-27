@@ -62,8 +62,8 @@ export class Foto {
   hadapMobil() { const u = this.mobil; return u.hadap + (u.rupa === 3 ? .62 : .52); }
   /** Susunan di sekitar kendaraan yang diparkir, menghadap kamera di depan kirinya. Dua orang pertama naik Vespa. */
   susunMobil() {
-    const S = (x, z, g, h = 0, c = false) => ({ x, z, g, h, c }); return this.mobil.rupa === 3 ? [{ ...S(.55, .78, null), kursi: 0 }, { ...S(.95, .45, 'boncengDamai'), kursi: 1 }, S(-1.04, -.12, 'silang', 12), S(1.16, .02, 'jempol', -10, true), S(-1.52, .52, 'jongkok', 14), S(1.62, .46, 'jongkokJempol', -14, true), S(-.52, -1.00, 'kepal', 4)]
-      : [S(1.32, .46, 'jempol', -8, true), S(-2.10, .30, 'silang', 14), S(-2.24, 1.72, 'jongkok', 14), S(.62, 1.80, 'jongkokJempol', -6, true), S(1.88, -.06, 'damai', -12, true), S(2.42, -.56, 'metal', -16, true), S(-1.56, -.36, 'duaDamai', 8)];
+    const S = (x, z, g, h = 0, c = false) => ({ x, z, g, h, c }); return this.mobil.rupa === 3 ? [{ ...S(.55, .78, null), kursi: 0 }, { ...S(.95, .45, 'boncengDamai'), kursi: 1 }, S(-1.04, -.12, 'silang', 12), S(1.16, .02, 'jempol', -10, true), S(-1.52, .52, 'jongkok', 14), S(1.62, .46, 'jongkokJempol', -14, true), S(-.52, -1.00, 'kepal', 4), S(.06, -1.16, 'damai', 0)]
+      : [S(1.32, .46, 'jempol', -8, true), S(-2.10, .30, 'silang', 14), S(-2.24, 1.72, 'jongkok', 14), S(.62, 1.80, 'jongkokJempol', -6, true), S(1.88, -.06, 'damai', -12, true), S(2.42, -.56, 'metal', -16, true), S(-1.56, -.36, 'duaDamai', 8), S(-2.72, -.40, 'kepal', 16)];
   }
 
   // ---------- tiap bingkai ----------

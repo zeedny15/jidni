@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { muatOrang, Orang } from './inti/orang.js';
 import { TEMAN } from './inti/geng.js';
 
-const TINGGI = { P1: 1.71, P2: 1.71, P3: 1.74, P4: 1.69, P5: 1.68, P6: 1.70, P7: 1.72 }, daftar = document.querySelector('#daftar'); let mode = 'wajah';
+const TINGGI = { P1: 1.71, P2: 1.71, P3: 1.74, P4: 1.69, P5: 1.68, P6: 1.70, P7: 1.72, P8: 1.72 }, daftar = document.querySelector('#daftar'); let mode = 'wajah';
 const r = new THREE.WebGLRenderer({ antialias: true, alpha: false }); r.toneMapping = THREE.NeutralToneMapping; r.setClearColor('#5b646c');
 const s = new THREE.Scene(); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .46; const d = new THREE.DirectionalLight('#fff6ec', .74); d.position.set(1, 2, 4); s.add(d); const k = new THREE.PerspectiveCamera(20, 1, .05, 50), semua = [];
 

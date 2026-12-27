@@ -2,7 +2,7 @@
 import { lapor } from '../jaring/kait.js';
 import { sifat } from '../inti/tokoh.js';
 import * as THREE from 'three';
-import { gelembung, Jejak, pusaran, WARNA } from './efek.js';
+import { gelembung, Jejak, kepalan, pusaran, WARNA } from './efek.js';
 import { API, ASAP, BARA, DEBU, KILAT, PERCIK } from './partikel.js';
 
 const { random, hypot, max, min, sin, cos, atan2, asin, PI, exp } = Math, ac = (a = 1) => (random() - .5) * 2 * a, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = V(), B = V(), halus = (x) => { x = min(1, max(0, x)); return x * x * (3 - 2 * x); };
@@ -12,7 +12,7 @@ export const LAMA = { raksasa: 22, armor: 28, perisai: 7 };
 const DATA = Object.fromEntries(KUASA.map((k) => [k[0], k]));
 
 export class Kuasa {
-  constructor(o) { Object.assign(this, o); this.aktif = []; this.kulit = new Map(); this.pusar = []; }
+  constructor(o) { Object.assign(this, o); this.aktif = []; this.kulit = new Map(); this.pusar = []; this.tinju = []; }
   get E() { return this.efek; }
   get R() { return this.rusak; }
   jalankan(lama, f, akhir) { this.aktif.push({ t: 0, lama, f, akhir }); }
@@ -92,7 +92,7 @@ export class Kuasa {
       if (!pm) return; if (!a.jauh) for (const p of this.D.pohon.daftar) { if (p.hilang || p.tumbang) continue; const l = hypot(p.x - x, -p.y - z); if (l < 17) this.E.nanti(l * .028, () => this.R.tumbangkan(p, atan2(p.x - x, -p.y - z), 2.2)); } for (const { b, d } of this.R.gedungDekat(x, y + 1, z, 15)) this.R.lukai(b, 95 * (1 - d / 18), x, y + 1.5, z, 3, d); });
   }
   jurus_P5(a, t, pm, w) { // Lubang Hitam
-    const T = this.T, y = max(t.y + 2.4, this.F.tinggiTanah(t.x, t.z) + 3), o = this.pusar.pop() ?? (() => { const m = pusaran(w, true); this.scene.add(m); return m; })(); a.o.lamaDorong = 1; a.o.mulaiAksi?.('dorong'); this.suara?.lubang(3.6); o.visible = true; let j = 0; const c = V(t.x, y, t.z);
+    const T = this.T, y = max(t.y + 2.4, this.F.tinggiTanah(t.x, t.z) + 3), o = this.pusar.pop() ?? this.simpan(pusaran(w, true)); a.o.lamaDorong = 1; a.o.mulaiAksi?.('dorong'); this.suara?.lubang(3.6); o.visible = true; let j = 0; const c = V(t.x, y, t.z);
     this.jalankan(3.7, (q, dt, s) => { const k = halus(q * 5) * (1 - halus((q - .93) / .07)), u = o.material.uniforms; o.position.copy(c); o.quaternion.copy(this.kam.quaternion); o.scale.setScalar(max(.01, 4.3 * k)); u.uT.value = s; u.uK.value = 1; this.E.cahaya(c, 18, w, 4 * k); for (let i = 0; i < 12; i++) { const b = i * .52 + s * (3 + i % 3), r = (1.7 + (i % 4) * .7) * k, e = (i % 5 - 2) * .22; this.E.garis(V(c.x + cos(b) * r, c.y + sin(b * 1.0) * r * e, c.z + sin(b) * r), V(c.x + cos(b + .5) * r, c.y + sin(b + .5) * r * e, c.z + sin(b + .5) * r), .06, w, .9 * k); }
       for (let i = 0; i < 70 * dt * k; i++) { const b = random() * 6.28, e = ac(1.1), r = 6 + random() * 6, x = cos(b) * cos(e) * r, yy = sin(e) * r, z = sin(b) * cos(e) * r; if (c.y + yy < .3) continue; this.R.P.lahir(random() < .6 ? BARA : DEBU, c.x + x, c.y + yy, c.z + z, -x * 1.7 - z * .8, -yy * 1.7, -z * 1.7 + x * .8, .55, .10, .03); }
       if (!a.jauh) for (const m of T.musuh) { if (m.mati) continue; const x = c.x - m.x, yy = c.y - m.y - m.tinggi * .5, z = c.z - m.z, l = hypot(x, yy, z) || 1; if (l > 19) continue; const g = (l < 2.4 ? 6 : 44) * dt / m.massa ** .7; m.dx += x / l * g; m.dz += z / l * g; if (m.jenis !== 'bos') { m.vy += (yy > 0 ? 40 : -10) * dt; m.vy = min(m.vy, 7); m.kejut = max(m.kejut, .2); } }
@@ -107,6 +107,23 @@ export class Kuasa {
     this.jalankan(P.at(-1).l + .05, (q, dt, s) => { for (const e of P) { if (e.lepas || s < e.t0) continue; const u = halus((s - e.t0) / .28), m = T.terdekat(t.x, t.y, t.z, 15), g = m ? V(m.x + ac(m.r), m.y + m.tinggi * .5, m.z + ac(m.r)) : V(e.p.x * .5 + t.x * .5 + ac(2), t.y, e.p.z * .5 + t.z * .5 + ac(2)), d = g.sub(e.p).normalize(); e.d = (e.d ?? V(0, -1, 0)).lerp(d, min(1, dt * 7)).normalize(); this.E.pedang(V(e.p.x, e.p.y + sin(s * 5 + e.l * 9) * .12, e.p.z), e.d, w, u); if (s > e.l) { e.lepas = true; T.tembak({ jenis: 'pedang', p: e.p.clone(), v: d.clone().multiplyScalar(62), kejar: m, belok: 5, n: pm ? 27 : 13, r: .16, w, dari: a, umur: 1.4, dorong: 2 }); this.suara?.desing(pm ? .5 : .2); } } this.E.cahaya(V(t.x, t.y + 8, t.z), 20, w, 2.4); });
   }
 
+  jurus_P8(a, t, pm, w) { // Tinju Cahaya
+    const T = this.T, E = this.E, K = a.skala, S = (pm ? 3.3 : 2.2) * (K > 1.5 ? 1.5 : 1), o = this.tinju.pop() ?? this.simpan(kepalan(w)), u = o.userData.u, m = T.terdekat(t.x, t.y, t.z, 9), L1 = .8, L2 = .30, L3 = .55, d = V(t.x - a.x, 0, t.z - a.z), arah = V(), c = V(), tuju = t.clone(); if (d.lengthSq() < .01) d.set(sin(a.hadap), 0, cos(a.hadap)); d.normalize(); const sisi = a.no % 2 ? -1 : 1, muncul = (n, o) => o.set(tuju.x + d.z * sisi * (4.6 + n * 1.5) * S / 3 - d.x * (2.2 + n) * S / 3, tuju.y + (4.4 + n * 1.5) * S / 3, tuju.z - d.x * sisi * (4.6 + n * 1.5) * S / 3 - d.z * (2.2 + n) * S / 3); let c0 = null, kena = false; // muncul di samping atas sasaran supaya bentuk kepalannya terlihat
+    a.o.lamaAngkat = .62; a.o.mulaiAksi?.('angkat'); this.suara?.isiDaya(L1); o.visible = true; u.uC.value.setRGB(...w); u.uK.value = 0; o.scale.setScalar(.01);
+    this.jalankan(L1 + L2 + L3, (q, dt, s) => {
+      u.uT.value = s; if (!kena && m && !m.mati) tuju.set(m.x, m.y + m.tinggi * .5, m.z);
+      if (s < L1) { // terbentuk dari cincin di tangan kanan, lalu mengambil ancang-ancang
+        if (a === T.pemain) this.p.bidik = .5; const k = halus(s / L1 * 1.35), n = halus((s - .42) / .36); muncul(n, c); arah.copy(tuju).sub(c).normalize(); o.position.copy(c); o.scale.setScalar(max(.01, S * k * (1 + .06 * sin(s * 30) * (1 - k)))); u.uK.value = k;
+        const h = a.o.t?.handR ? V().setFromMatrixPosition(a.o.t.handR.matrixWorld) : V(a.x, a.y + 2 * K, a.z); for (let i = 0; i < 9; i++) { const e = i * .7 + s * 5, r = S * .44 * k; E.garis(h, V(c.x + cos(e) * r * d.x, c.y + sin(e) * r, c.z + cos(e) * r * d.z), .026, w, .6 * (1 - n * .7)); } E.pijar(h, .22 * K, w, 1.1); E.cahaya(c, 14, w, 2.6 * k);
+      } else if (s < L1 + L2) { // melesat
+        if (!c0) { c0 = o.position.clone(); a.o.pukulKiri = false; a.o.mulaiAksi?.('pukul'); this.suara?.desing(pm ? 1 : .4); } const r = (s - L1) / L2, k = r * r * .8 + r * .2; arah.copy(tuju).sub(c0).normalize(); c.copy(tuju).addScaledVector(arah, -S * .45); o.position.lerpVectors(c0, c, k); o.scale.setScalar(S * (1 + r * .18)); u.uK.value = 1; for (let i = 0; i < 12; i++) { const e = i * .524, R = S * (.34 + (i % 3) * .07); A.set(o.position.x + cos(e) * R * d.x, o.position.y + sin(e) * R, o.position.z + cos(e) * R * d.z); E.garis(A, B.copy(A).lerp(c0, min(.55, .18 + r * .4)), .05, w, .5 * r); } E.cahaya(o.position, 18, w, 3.2);
+      } else {
+        if (!kena) { kena = true; const x = tuju.x, y = tuju.y, z = tuju.z, y0 = max(this.F.tinggiTanah(x, z), y - 3); this.suara?.gelombang(pm ? .8 : .35); if (pm) this.getar(a, 1.6); [7, 12].forEach((r, i) => E.cincin(x, y0, z, r, .6 + i * .2, w, 1.8 - i * .5)); for (let i = 0; i < 12; i++) { const e = i * .524; E.sambar(V(x, y, z), V(x + cos(e) * 6, y0 + .3 + random() * 3, z + sin(e) * 6), w, .07, .34); } if (!a.jauh) { if (pm) this.serang.meledak(tuju.clone(), 6.6, a, 190); else { E.letus(x, y, z, 2.2, { puing: 2 }); T.area(x, y, z, 7, 78, { dari: a, dorong: 14 }); } } }
+        const k = 1 - halus((s - L1 - L2 - .12) / (L3 - .14)); o.scale.setScalar(S * (1.18 + (1 - k) * .3)); u.uK.value = k; E.cahaya(tuju, 20, w, 4 * k);
+      } o.lookAt(A.copy(o.position).add(arah));
+    }, () => { o.visible = false; this.tinju.push(o); });
+  }
+
   perbarui(dt) {
     for (const q of this.aktif) { q.t += dt; if (q.t < q.lama) q.f(q.t / q.lama, dt, q.t); } const usai = this.aktif.filter((q) => q.t >= q.lama); this.aktif = this.aktif.filter((q) => q.t < q.lama); usai.forEach((q) => q.akhir?.());
     const { p, T } = this; for (const a of this.geng.daftar) {
@@ -118,6 +135,8 @@ export class Kuasa {
       if (a.skala > 2) { const x = a.x, z = a.z, k = a.skala; if (!a.jauh) for (const q of this.D.pohon.daftar) if (!q.hilang && !q.tumbang && a.y < q.dasar + q.h && hypot(q.x - x, -q.y - z) < 1.5 + .22 * k) this.R.tumbangkan(q, atan2(q.x - x, -q.y - z), 2); const jalan = a.tanah && hypot(a.vx, a.vz) > 1.5, f = Math.floor(((a.o.fase ?? T.waktu * 1.2) % 1) * 2); if (jalan && f !== a.kaki) { const s = f ? 1 : -1, px = x + cos(a.hadap) * .22 * k * s + sin(a.hadap) * .5 * k, pz = z - sin(a.hadap) * .22 * k * s + cos(a.hadap) * .5 * k; this.E.debu(px, this.F.tinggiTanah(px, pz), pz, 1.7, 8); this.R.guncang(pm ? .34 : .12); this.suara?.langkahBerat(pm ? 6 : 24); T.area(px, a.y + .3, pz, 2.2, 34, { dari: a, dorong: 8 }); if (random() < .6) this.R.bekas.cap(0, px, this.F.tinggiTanah(px, pz) + .1, pz, 0, 1, 0, 1); } a.kaki = f; if (a.tanah && (a.jatuhV ?? 0) < -13) { this.E.cincin(x, a.y, z, 12, .7, WARNA[a.id], 1.3); this.E.debu(x, a.y, z, 6, 30); this.R.guncang(1.4); this.R.kawah(x, z, 2.2); T.area(x, a.y + 1, z, 9, 90, { dari: a }); this.suara?.ledakan(6, 4); } a.jatuhV = a.tanah ? 0 : a.vy; }
     }
   }
-  bersih() { for (const q of this.aktif) q.akhir && (q.akhir = null); this.aktif = []; for (const o of this.kulit.values()) o.visible = false; this.scene.traverse?.(() => {}); }
+  /** Benda jurus dipakai berulang; semuanya dicatat supaya bisa disembunyikan saat kampus dirapikan di tengah jurus. */
+  simpan(o) { this.scene.add(o); (this.benda ??= []).push(o); return o; }
+  bersih() { for (const q of this.aktif) q.akhir && (q.akhir = null); this.aktif = []; for (const o of this.benda ?? []) { o.visible = false; const L = o.userData.u ? this.tinju : this.pusar; if (!L.includes(o)) L.push(o); } for (const o of this.kulit.values()) o.visible = false; this.scene.traverse?.(() => {}); }
 }
 void asin; void PI; void exp;

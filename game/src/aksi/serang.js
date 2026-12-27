@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { API, ASAP, BARA, KILAT, PERCIK } from './partikel.js';
 import { mahir, sifat } from '../inti/tokoh.js';
+import { sinarMata } from './efek.js';
 import { lapor } from '../jaring/kait.js';
 const { min, max, random, hypot, atan2, asin, sqrt, exp } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -12,10 +13,10 @@ export class Serang {
   constructor({ scene, kam, F, D, rusak, p, k, suara, bidik }) {
     Object.assign(this, { scene, kam, F, D, rusak, p, k, suara, bidik }); this.arah = V(); this.asal = V(); this.kiri = V(); this.kanan = V(); this.panas = { x: 0, y: 0, z: 0, n: 0 }; this.isi = 0; this.jeda = 0; this.bom = []; this.w = 0; this.jedaE = 0; this.sinar = new F.RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1].flatMap((i) => [0, -1, i, 1, -1, i, 1, 1, i, 0, 1, i]), 3)); g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
-    this.uL = { uA: { value: [V(), V()] }, uB: { value: V() }, uT: { value: 0 }, uK: { value: 0 }, uS: { value: 1 } };
+    this.uL = { uA: { value: [V(), V()] }, uB: { value: V() }, uT: { value: 0 }, uK: { value: 0 }, uS: { value: 1 }, uInti: { value: new THREE.Color(1, .55, .42) }, uPijar: { value: new THREE.Color(1, .035, .012) } };
     this.berkas = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.uL, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
-      vertexShader: 'uniform vec3 uA[2],uB; uniform float uK,uS; varying vec3 q; void main(){ vec3 a=position.z<.5?uA[0]:uA[1]; vec3 A=a,B=uB; vec3 d=normalize(B-A); A-=d*.05; float L=length(B-A); vec3 p=mix(A,B,position.x); vec3 s=normalize(cross(d,cameraPosition-p)); float jauh=length(cameraPosition-p); p+=s*position.y*(.085*uS+jauh*.0016)*uK; q=vec3(position.x*L,position.y,L); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
-      fragmentShader: 'uniform float uT,uK; varying vec3 q; void main(){ float x=abs(q.y); float g=.86+.14*sin(q.x*5.-uT*90.)*sin(q.x*1.7-uT*41.); float inti=exp(-x*x*70.),pijar=exp(-x*x*9.)*(1.-x); float ujung=1.+2.2*exp(-q.x*4.)+1.4*exp(-(q.z-q.x)*3.); gl_FragColor=vec4((vec3(1.,.55,.42)*inti*7.+vec3(1.,.035,.012)*pijar*6.5)*g*ujung*uK,1.); }' }));
+      vertexShader: 'uniform vec3 uA[2],uB; uniform float uK,uS; varying vec3 q; void main(){ vec3 a=position.z<.5?uA[0]:uA[1]; vec3 A=a,B=uB; vec3 d=normalize(B-A); A-=d*.004; float L=length(B-A); vec3 p=mix(A,B,position.x); vec3 s=normalize(cross(d,cameraPosition-p)); float jauh=length(cameraPosition-p); p+=s*position.y*(.085*uS+jauh*.0016)*uK; q=vec3(position.x*L,position.y,L); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
+      fragmentShader: 'uniform float uT,uK,uS; uniform vec3 uInti,uPijar; varying vec3 q; void main(){ float x=min(1.,abs(q.y)/mix(.15,1.,smoothstep(0.,2.4*uS,q.x))); float g=.86+.14*sin(q.x*5.-uT*90.)*sin(q.x*1.7-uT*41.); float inti=exp(-x*x*70.),pijar=exp(-x*x*9.)*(1.-x); float ujung=1.+.8*exp(-q.x*4./uS)+1.4*exp(-(q.z-q.x)*3.); gl_FragColor=vec4((uInti*inti*7.+uPijar*pijar*6.5)*g*ujung*uK,1.); }' }));
     this.berkas.frustumCulled = false; this.berkas.visible = false; scene.add(this.berkas);
     // bom: bola logam bergaris pijar
     const bola = new THREE.SphereGeometry(.17, 24, 16), m = new THREE.MeshStandardMaterial({ color: '#23262b', roughness: .32, metalness: .85 }), pita = new THREE.TorusGeometry(.172, .017, 8, 28), mp = new THREE.MeshStandardMaterial({ color: '#200', emissive: '#ff3a12', emissiveIntensity: 7 }); this.buatBom = () => { const o = new THREE.Group(); for (const r of [0, Math.PI / 2]) { const t = new THREE.Mesh(pita, mp); t.rotation.x = r; o.add(t); } const b = new THREE.Mesh(bola, m); b.castShadow = true; o.add(b); return o; }; this.contoh = this.buatBom(); this.contoh.visible = false; scene.add(this.contoh);
@@ -42,7 +43,7 @@ export class Serang {
     const e = V(p.tampil.x, p.tampil.y + .74 * S, p.tampil.z), d = h.titik.clone().sub(e).normalize(); if (aktif) { let s = atan2(d.x, d.z) - p.hadap; s = atan2(Math.sin(s), Math.cos(s)); p.kepala.x = -asin(d.y); p.kepala.y = s; } else { p.kepala.x *= exp(-dt * 6); p.kepala.y *= exp(-dt * 6); }
     this.pitch = asin(d.y); p.laser = laser; const K = this.uL.uK; K.value += ((laser ? 1 : 0) - K.value) * min(1, dt * (laser ? 22 : 16)); this.uL.uS.value = 1 + (S - 1) * .55; this.berkas.visible = K.value > .03; suara?.laser(laser); R.lampuLaser = [];
     if (p.boneka.posisiMata) p.boneka.posisiMata(this.kiri, this.kanan); else { const a = p.hadap; this.kiri.set(e.x + Math.cos(a) * .03 + Math.sin(a) * .12, e.y, e.z - Math.sin(a) * .03 + Math.cos(a) * .12); this.kanan.set(e.x - Math.cos(a) * .03 + Math.sin(a) * .12, e.y, e.z + Math.sin(a) * .03 + Math.cos(a) * .12); }
-    this.uL.uA.value[0].copy(this.kiri); this.uL.uA.value[1].copy(this.kanan); if (laser) this.uL.uB.value.copy(h.titik);
+    this.uL.uA.value[0].copy(this.kiri); this.uL.uA.value[1].copy(this.kanan); if (laser) { const w = sinarMata(this.T?.geng.dipakai); this.uL.uB.value.copy(h.titik); this.uL.uInti.value.setRGB(...w.inti); this.uL.uPijar.value.setRGB(...w.pijar); }
     if (laser && h.jenis && (this.tBahaya = (this.tBahaya ?? 0) - dt) < 0) { this.tBahaya = .35; R.saatBahaya?.(h.titik.x, h.titik.y, h.titik.z, 22, 0); }
     if (laser && h.jenis) this.bakarLaser(h, d, dt); else this.panas.n = max(0, this.panas.n - dt * 2);
     // bom: tahan untuk mengisi, lepas untuk melempar
@@ -57,10 +58,15 @@ export class Serang {
   meledak(T, R, dari = true, n = 80, muka = null) { if (dari === true || dari === this.T?.pemain) lapor('l', T, R, muka); this.rusak.ledak(T.x, T.y, T.z, R, { n: muka }); this.T?.area(T.x, T.y, T.z, R * 1.05, n, { dari, dorong: 14 }); this.terdorong(T, R); }
   /** Pemain di dekat ledakan ikut terlempar. */
   terdorong(T, R) { const p = this.p; if (p.naik) return; const d = V(p.pos.x - T.x, p.pos.y - T.y, p.pos.z - T.z), l = d.length(); if (l < R * 1.3) { d.setLength((1.3 - l / R) * 17); p.v.x += d.x; p.v.z += d.z; if (!p.terbang) { p.v.y = max(p.v.y, 4 + (1 - l / R / 1.3) * 9); p.tanah = false; p.sejakTanah = 1; } } }
+  /** Sinar tokoh berkeahlian pantul melompat dari musuh yang kena (m) ke musuh lain di dekatnya. Di layar teman (n = 0) hanya digambar. */
+  pantulkan(a, m, t, n) {
+    const jml = sifat(a).pantul; if (!jml) return; const T = this.T, E = T.efek, w = sinarMata(a.id).garis, lewat = [m], sah = (s) => !lewat.includes(s) && s.a !== a; let p = t; if (!m) { m = T.terdekat(t.x, t.y - 1, t.z, 1.2, sah); if (!m) return; lewat.push(m); }
+    for (let i = 0; i < jml; i++) { const b = T.terdekat(p.x, p.y - 1, p.z, 11, sah); if (!b) return; const u = V(b.x, b.y + b.tinggi * .55, b.z); E.garis(p, u, .030, w, 1.1); E.pijar(u, .24, w, .8); if (n) T.lukai(b, n * .55, { dari: a, halus: true, bakar: .3 }); lewat.push(b); p = u; }
+  }
   bakarLaser(h, d, dt) {
-    const R = this.rusak, P = R.P, { x, y, z } = h.titik, n = h.n, q = this.panas; R.lampuLaser = [{ x: x + n.x * .3, y: y + n.y * .3, z: z + n.z * .3, r: 9, w: [4.6, .75, .25] }];
+    const R = this.rusak, P = R.P, { x, y, z } = h.titik, n = h.n, q = this.panas, sm = sinarMata(this.T.geng.dipakai); R.lampuLaser = [{ x: x + n.x * .3, y: y + n.y * .3, z: z + n.z * .3, r: 9, w: sm.lampu }]; if (sm.lampu[1] > 1) this.T.efek.pijar(V(x + n.x * .04, y + n.y * .04, z + n.z * .04), .42, sm.garis, .9);
     P.lahir(KILAT, x, y, z, 0, 0, 0, .07, .28, .5); if (random() < dt * 90) { const s = 3 + random() * 7; P.lahir(PERCIK, x, y, z, n.x * s + (random() - .5) * 8, n.y * s + random() * 5, n.z * s + (random() - .5) * 8, .35 + random() * .5, .016, .012); } if (random() < dt * 16) P.lahir(ASAP, x, y, z, n.x, .8, n.z, 2 + random() * 2, .12, .8);
-    if (h.jenis === 'musuh') { const a = this.T.pemain; this.T.lukai(h.musuh, 66 * mahir(a, 'laser').daya * dt * (a.skala > 1.5 ? 2.2 : 1) * (a.armor > 0 ? 1.4 : 1), { arah: d, dorong: dt * 9, titik: h.titik, dari: true, halus: true, bakar: .5 }); q.n = 0; return; }
+    if (h.jenis === 'musuh') { const a = this.T.pemain; this.T.lukai(h.musuh, 66 * mahir(a, 'laser').daya * dt * (a.skala > 1.5 ? 2.2 : 1) * (a.armor > 0 ? 1.4 : 1), { arah: d, dorong: dt * 9, titik: h.titik, dari: true, halus: true, bakar: .5 }); this.pantulkan(a, h.musuh, h.titik, 66 * mahir(a, 'laser').daya * dt * (a.skala > 1.5 ? 2.2 : 1) * (a.armor > 0 ? 1.4 : 1)); q.n = 0; return; }
     if (h.jenis === 'pohon') { const p = h.benda; p.hp -= dt * 75; R.bakar(p, h.tajuk ? .13 : .09); if (random() < dt * 30) P.lahir(API, x, y, z, 0, 1.2, 0, .6, .2, .6); if (!h.tajuk) R.bekas.cap(1, x, y, z, n.x, n.y, n.z, .3); if (p.hp < 0 && !p.tumbang) R.tumbangkan(p, atan2(d.x, d.z), 1.3); return; }
     if (hypot(x - q.cx, y - q.cy, z - q.cz) > .16 || !(q.cx + 1)) { const l = q.cx === undefined ? 9 : hypot(x - q.cx, y - q.cy, z - q.cz), k = l < 3.2 ? Math.ceil(l / .22) : 1; for (let i = 1; i <= k; i++) { const t = i / k; R.bekas.cap(1, k > 1 ? q.cx + (x - q.cx) * t : x, k > 1 ? q.cy + (y - q.cy) * t : y, k > 1 ? q.cz + (z - q.cz) * t : z, n.x, n.y, n.z, .26 + random() * .12); } Object.assign(q, { cx: x, cy: y, cz: z }); }
     if (h.jenis === 'tanah' && y < .4 && random() < dt * 3) { R.nyala(x, y + .03, z, .22, 2.5 + random() * 3); this.D.rumput.hapus(x, -z, .5); }

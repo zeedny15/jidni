@@ -2,7 +2,7 @@
 // gedung, pohon, dan kendaraan di semua HP sama. Lapisan jaringannya ada di ruang.js.
 import * as THREE from 'three';
 import { API, ASAP, KILAT, PERCIK } from '../aksi/partikel.js';
-import { WARNA } from '../aksi/efek.js';
+import { sinarMata, WARNA } from '../aksi/efek.js';
 import { pasangSenjata, titikSenjata } from '../aksi/senjata.js';
 import { TIDUR } from '../aksi/tempur.js';
 import { nama } from '../inti/tokoh.js';
@@ -128,8 +128,8 @@ export class Bersama {
     } void saya; void atan2; void cos; void sin;
   }
   laser(r, dt) {
-    const a = r.a, t = a.sasarJauh.titik, w = [1, .10, .04]; if (a.o.posisiMata) a.o.posisiMata(A, M); else { A.set(a.x, a.y + 1.6 * a.skala, a.z); M.copy(A); } const tb = .038 * (1 + (a.skala - 1) * .55); this.efek.garis(A, t, tb, w, 1.2); this.efek.garis(M, t, tb, w, 1.2); const R = this.rusak, P = R.P, K = this.kam.position; if (hypot(t.x - K.x, t.z - K.z) > 160) return;
-    P.lahir(KILAT, t.x, t.y, t.z, 0, 0, 0, .07, .28, .5); if (random() < dt * 60) P.lahir(PERCIK, t.x, t.y, t.z, ac(6), random() * 6, ac(6), .35 + random() * .4, .016, .012); if (random() < dt * 14) P.lahir(ASAP, t.x, t.y, t.z, 0, .8, 0, 2 + random() * 2, .12, .8); this.efek.cahaya(t, 9, [1, .16, .06], 2.4);
+    const a = r.a, t = a.sasarJauh.titik, sm = sinarMata(r.id ?? a.id), w = sm.garis; if (a.o.posisiMata) a.o.posisiMata(A, M); else { A.set(a.x, a.y + 1.6 * a.skala, a.z); M.copy(A); } const tb = .038 * (1 + (a.skala - 1) * .55); this.efek.sinar(A, t, tb, w, 1.2); this.efek.sinar(M, t, tb, w, 1.2); const R = this.rusak, P = R.P, K = this.kam.position; if (hypot(t.x - K.x, t.z - K.z) > 160) return;
+    P.lahir(KILAT, t.x, t.y, t.z, 0, 0, 0, .07, .28, .5); if (random() < dt * 60) P.lahir(PERCIK, t.x, t.y, t.z, ac(6), random() * 6, ac(6), .35 + random() * .4, .016, .012); if (random() < dt * 14) P.lahir(ASAP, t.x, t.y, t.z, 0, .8, 0, 2 + random() * 2, .12, .8); this.efek.cahaya(t, 9, sm.sorot, 2.4); this.serang.pantulkan(a, null, t, 0);
     if ((r.tBakar = (r.tBakar ?? 0) - dt) > 0) return; r.tBakar = .07; const d = N.copy(t).sub(A), l = d.length(); if (l < .5) return; d.divideScalar(l); const h = this.serang.kena(A, d, l + .6, true, true); if (h.jenis === 'pohon') R.bakar(h.benda, .05); else if (h.jenis) { R.bekas.cap(1, h.titik.x, h.titik.y, h.titik.z, h.n.x, h.n.y, h.n.z, .28); if (h.jenis === 'tanah' && random() < .2) R.nyala(h.titik.x, h.titik.y + .03, h.titik.z, .22, 2 + random() * 2); }
   }
 

@@ -9,8 +9,8 @@ const { sin, cos, exp, max, min, abs, PI } = Math, D = PI / 180, pemuat = new GL
 pemuat.register((q) => { q.textureLoader = new THREE.TextureLoader(q.options.manager); return { name: 'tekstur-img' }; });
 // rambut hitam: pantulan umum dikecilkan supaya helainya tidak tampak abu-abu
 const kusam = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor*=.5; material.specularColorBlended*=.5; material.specularF90*=.25;'); };
-export const ORANG = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
-/** Kulit, rambut, dan kain yang gambarnya persis sama dipakai bersama oleh ketujuh teman, tidak disimpan satu salinan per orang. */
+export const ORANG = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'];
+/** Kulit, rambut, dan kain yang gambarnya persis sama dipakai bersama oleh semua teman, tidak disimpan satu salinan per orang. */
 const samaPersis = new Map();
 async function gabungKembar(g) {
   const p = g.parser, ganti = new Map(); for (const [t, q] of p.associations) {
@@ -19,6 +19,12 @@ async function gabungKembar(g) {
   }
   g.scene.traverse((o) => { if (o.isMesh) for (const [n, v] of Object.entries(o.material)) if (ganti.has(v)) o.material[n] = ganti.get(v); });
 }
+/** Titik tepat di depan tiap bola mata, dalam ruang tulang kepala: [kiri, kanan]. Diukur dari model karena letak mata tiap orang berbeda. */
+function ukurMata(a) {
+  let o = null; a.traverse((q) => { if (q.isSkinnedMesh && q.name === 'mata') o = q; }); const i = o ? o.skeleton.bones.findIndex((b) => b.name === 'head') : -1; if (i < 0) return null;
+  const M = o.skeleton.boneInverses[i].clone().multiply(o.bindMatrix), P = o.geometry.attributes.position, v = new THREE.Vector3(), K = [new THREE.Box3(), new THREE.Box3()]; for (let n = 0; n < P.count; n++) { v.fromBufferAttribute(P, n).applyMatrix4(M); K[v.x > 0 ? 0 : 1].expandByPoint(v); }
+  return K.map((k) => { const t = k.getCenter(new THREE.Vector3()); t.z = k.max.z + .008; return t; });
+}
 export async function muatOrang(id, dasar = './orang/') {
   const g = await pemuat.loadAsync(`${dasar}${id}.glb`), a = g.scene; await gabungKembar(g);
   a.traverse((o) => {
@@ -26,7 +32,7 @@ export async function muatOrang(id, dasar = './orang/') {
     if (m.map) m.map.anisotropy = 8; m.envMapIntensity = 1;
     if (o.name === 'rambut' || o.name === 'helai') { m.alphaToCoverage = true; m.envMapIntensity = .8; m.roughness = .62; m.onBeforeCompile = kusam; } if (o.name === 'lensa') { o.renderOrder = 5; m.depthWrite = false; m.envMapIntensity = 2.2; } if (o.name === 'mata') m.envMapIntensity = .7;
   });
-  return { id, adegan: a, tinggi: 1.7 };
+  return { id, adegan: a, tinggi: 1.7, mata: ukurMata(a) };
 }
 
 const G = (x, m, s) => { let d = x - m; d -= Math.round(d); return exp(-d * d / (2 * s * s)); }, lerp = (a, b, t) => a + (b - a) * t, jepit = (x, a = 0, b = 1) => min(b, max(a, x)), halus = (x) => { x = jepit(x); return x * x * (3 - 2 * x); };
@@ -51,7 +57,7 @@ const TEBAS = {
 };
 export class Orang {
   constructor(data) {
-    this.id = data.id; this.akar = new THREE.Group(); this.badan = clone(data.adegan); this.akar.add(this.badan); this.t = {}; this.badan.traverse((o) => { if (o.isBone) this.t[o.name] = o; });
+    this.id = data.id; this.titikMata = data.mata ?? [new THREE.Vector3(.032, .038, .064), new THREE.Vector3(-.032, .038, .064)]; this.akar = new THREE.Group(); this.badan = clone(data.adegan); this.akar.add(this.badan); this.t = {}; this.badan.traverse((o) => { if (o.isBone) this.t[o.name] = o; });
     const t = this.t, w = (n) => { let p = new THREE.Vector3(), o = t[n]; while (o?.isBone) { p.add(o.position); o = o.parent; } return p; };
     this.pinggul0 = t.hips.position.clone(); this.arah = {}; for (const s of 'LR') { this.arah['arm' + s] = w('fore' + s).sub(w('arm' + s)).normalize(); this.arah['fore' + s] = w('hand' + s).sub(w('fore' + s)).normalize(); const H = w('hand' + s), n = w('f2a' + s).sub(H).cross(w('f5a' + s).sub(H)).normalize(); if (n.y > 0) n.negate(); this.telapak ??= {}; { const f = this.arah['fore' + s], u = s === 'R' ? new THREE.Vector3().crossVectors(f, n) : new THREE.Vector3().crossVectors(n, f); this.telapak[s] = { f: f.clone(), n: n.clone(), u: u.normalize() }; }
       for (let i = 1; i < 6; i++) { const f = w(`f${i}b${s}`).sub(w(`f${i}a${s}`)).normalize(), ke = i === 1 ? w('f3b' + s).sub(w('f1b' + s)).normalize().addScaledVector(n, .45) : n; this.arah[`f${i}${s}`] = new THREE.Vector3().crossVectors(f, ke).normalize(); } }
@@ -167,7 +173,7 @@ export class Orang {
     if (!this.zr) { if (k <= 0) return; this.zr = buatZirah(this, warna); } const u = this.zr.u; u.uNaik.value = k * 2.1 - .1; u.uT.value = this.waktu; const ada = k > 0; this.zr.cangkang.forEach((o) => { o.visible = ada; }); this.zr.pelat.forEach(([o, y]) => { const n = jepit((k * 2 - y) * 5); o.visible = n > 0; o.scale.setScalar(max(.001, n)); });
   }
   /** Posisi kedua mata di dunia. */
-  posisiMata(kiri, kanan) { const h = this.t.head; kiri.set(.032, .075, .098).applyMatrix4(h.matrixWorld); kanan.set(-.032, .075, .098).applyMatrix4(h.matrixWorld); }
+  posisiMata(kiri, kanan) { const h = this.t.head; h.updateWorldMatrix(true, false); kiri.copy(this.titikMata[0]).applyMatrix4(h.matrixWorld); kanan.copy(this.titikMata[1]).applyMatrix4(h.matrixWorld); }
 }
 
 function buatZirah(o, w) {

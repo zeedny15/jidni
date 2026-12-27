@@ -1,4 +1,4 @@
-// Balapan motor keliling kampus: tujuh teman, dua putaran, di jalan yang asli. Catatan waktu terbaik disimpan di peramban.
+// Balapan motor keliling kampus: delapan teman, dua putaran, di jalan yang asli. Catatan waktu terbaik disimpan di peramban.
 import * as THREE from 'three';
 import { WARNA } from '../aksi/efek.js';
 import { ASAP, KILAT } from '../aksi/partikel.js';
@@ -52,7 +52,7 @@ export class Balap {
     if (r.jauh) { r.n = this.daring.nomorDari(id); r.u = sewa; r.s = { x, y, z, hadap: h, v: 0 }; return r; }
     let u = sewa ?? (saya && jenis === 'vespa' ? V.vespa : V.pinjam()); if (!u || u.st !== 'parkir' && !sewa) u = V.pinjam() ?? V.unit.find((q) => q.j === 0 && q.st === 'parkir' && q.awal && !q.pindah); if (!u) return null; r.u = u; r.cat = u.sewa?.cat ?? u.cat; if (u.rupa === 0) { const w = WARNA[id]; u.cat = w.map((v) => min(.75, v * .42 + .02)); }
     a.pingsan = 0; a.hp = a.hpMaks; if (saya) { p.terbang = false; p.pindah(x + cos(h), -(z - sin(h)), y, h); V.lepasKotak(u); Object.assign(u, { x, y, z, hadap: h, miring: 0 }); J.naik(u); r.s = J.s; r.s.kali = 1; a.naik.t = 1; }
-    else { V.lepasKotak(u); Object.assign(u, { x, y, z, hadap: h, miring: 0 }); Object.assign(a, { x, y, z, hadap: h, terbang: false }); const s = r.s = J.siapkan(u, true); J.duduki(a, s, 0); a.naik.t = 1; r.ahli = [1, .985, .97, .955, .94, .925][i > 4 ? i - 1 : i] ?? .95; s.kendali = (q, dt) => this.setir(r, q, dt); }
+    else { V.lepasKotak(u); Object.assign(u, { x, y, z, hadap: h, miring: 0 }); Object.assign(a, { x, y, z, hadap: h, terbang: false }); const s = r.s = J.siapkan(u, true); J.duduki(a, s, 0); a.naik.t = 1; r.ahli = [1, .985, .97, .955, .94, .925, .915][i > 4 ? i - 1 : i] ?? .95; s.kendali = (q, dt) => this.setir(r, q, dt); }
     return r;
   }
   selesai() {

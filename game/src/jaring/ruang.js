@@ -4,7 +4,7 @@ import { acakHex, kodeBaru, kodeSah, Sandi } from './sandi.js';
 import { dengar, hubungi } from './sinyal.js';
 import { Sambungan } from './sambungan.js';
 
-export const VERSI = 1, MAKS = 7, TOKOH_ADA = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
+export const VERSI = 2, MAKS = 8, TOKOH_ADA = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'];
 const DIAM = 4600, TENGGANG = 16000, kini = () => performance.now(), simpan = (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else if (v !== undefined) sessionStorage.setItem(k, v); return sessionStorage.getItem(k); } catch { return null; } };
 
 export class Ruang {

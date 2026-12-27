@@ -1,6 +1,6 @@
-// Keahlian tujuh tokoh. Angka di "sifat" dipakai langsung oleh permainan (untuk pemain dan teman AI),
+// Keahlian delapan tokoh. Angka di "sifat" dipakai langsung oleh permainan (untuk pemain dan teman AI),
 // jadi yang tertulis di lobi selalu sama dengan yang terasa saat bermain.
-const DASAR = { nyawa: 100, lari: 1, terbang: 1, energi: 1, lompat: 1, tahan: 1, perisai: 7, daya: 1, jeda: 1, hemat: 1, luas: 1, jangkau: 1, tarik: 1, loncat: 5, kejut: 1, pulih: 0, bomLuas: 1, bomDaya: 1, bomIsi: 1 };
+const DASAR = { nyawa: 100, lari: 1, terbang: 1, energi: 1, lompat: 1, tahan: 1, perisai: 7, daya: 1, jeda: 1, hemat: 1, luas: 1, jangkau: 1, tarik: 1, loncat: 5, kejut: 1, pulih: 0, bomLuas: 1, bomDaya: 1, bomIsi: 1, pantul: 0 };
 const S = (x) => ({ ...DASAR, ...x });
 /** nama; gelar; andalan = senjata andalan; bonus = kelebihan saat memakainya; ahli = kelebihan yang selalu berlaku. */
 export const TOKOH = {
@@ -11,6 +11,7 @@ export const TOKOH = {
   P5: { nama: 'Alifi', gelar: 'Mata Laser', baju: 'Kemeja hitam, kaus putih', andalan: 'laser', bonus: 'Laser 40% lebih panas dan energinya 40% lebih hemat', jurus: 'Lubang Hitam', ketJurus: 'Menyedot musuh ke satu titik, lalu meledak', ahli: 'Energi terisi 40% lebih cepat', sifat: S({ nyawa: 95, terbang: 1.05, energi: 1.4, daya: 1.4, hemat: .6 }) },
   P6: { nama: 'Jidni', gelar: 'Penembak Cepat', baju: 'Kemeja "spirit"', andalan: 'blaster', bonus: 'Menembak 50% lebih cepat dan energinya 40% lebih hemat', jurus: 'Bola Spirit', ketJurus: 'Bola energi besar mengejar musuh terdekat', ahli: 'Pelari tercepat di geng', sifat: S({ nyawa: 95, lari: 1.22, terbang: 1.1, energi: 1.05, jeda: .65, hemat: .6 }) },
   P7: { nama: 'Rangga', gelar: 'Pendekar Pedang', baju: 'Flanel kotak-kotak', andalan: 'pedang', bonus: 'Tebasan 35% lebih kuat dan 25% lebih jauh', jurus: 'Seribu Pedang', ketJurus: 'Puluhan pedang cahaya menghujani musuh', ahli: 'Setiap tebasan yang kena memulihkan nyawa', sifat: S({ nyawa: 110, lari: 1.12, daya: 1.35, jangkau: 1.25, pulih: 4 }) },
+  P8: { nama: 'King Romy', pendek: 'Romy', gelar: 'Raja Laser Hijau', baju: 'Kostum cahaya hijau dan hitam', andalan: 'laser', bonus: 'Laser matanya hijau, 30% lebih panas, dan memantul ke dua musuh di dekatnya', jurus: 'Tinju Cahaya', ketJurus: 'Kepalan raksasa dari cahaya hijau menghantam tempat yang dibidik', ahli: 'Kostum cahaya: luka yang diterima berkurang 12%', sifat: S({ nyawa: 115, lari: 1.02, terbang: 1.18, energi: 1.1, tahan: .88, daya: 1.3, hemat: .85, pantul: 2 }) },
 };
 /** Kelebihan tokoh a dengan senjata tertentu; tokoh lain memakai nilai dasar. */
 export const mahir = (a, senjata) => { const t = TOKOH[a?.id]; return t && t.andalan === senjata ? t.sifat : DASAR; };
@@ -18,3 +19,5 @@ export const nama = (id) => TOKOH[id]?.nama ?? id;
 export const sifat = (a) => TOKOH[a?.id]?.sifat ?? DASAR;
 /** Empat angka untuk grafik di lobi, 0 sampai 1. */
 export const ukuran = (id) => { const s = TOKOH[id].sifat; return [['Nyawa', s.nyawa / 140], ['Lari', s.lari / 1.22], ['Terbang', s.terbang / 1.25], ['Energi', s.energi / 1.4]]; };
+/** Nama pendek untuk tombol sempit. */
+export const singkat = (id) => TOKOH[id]?.pendek ?? nama(id);

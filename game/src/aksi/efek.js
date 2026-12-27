@@ -6,7 +6,11 @@ import { API, ASAP, BARA, DEBU, KILAT, PERCIK } from './partikel.js';
 const { random, sin, cos, PI, min, max, hypot } = Math, ac = (a = 1) => (random() - .5) * 2 * a;
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3();
 const tambah = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide };
-export const WARNA = { P1: [1, .42, .10], P2: [.45, .62, 1], P3: [.75, 1, .92], P4: [.72, .30, 1], P5: [.55, .18, 1], P6: [.30, .80, 1], P7: [1, .80, .35] };
+export const WARNA = { P1: [1, .42, .10], P2: [.45, .62, 1], P3: [.75, 1, .92], P4: [.72, .30, 1], P5: [.55, .18, 1], P6: [.30, .80, 1], P7: [1, .80, .35], P8: [.10, 1, .32] };
+/** Warna sinar mata: inti, pijar, cahaya di titik kena, dan garisnya. Merah untuk semua, hijau hanya untuk King Romy.
+ * Merah bertanda minus pada garis berarti intinya ikut berwarna, tidak memutih, supaya hijaunya jelas di langit senja. */
+const MERAH = { inti: [1, .55, .42], pijar: [1, .035, .012], lampu: [4.6, .75, .25], garis: [1, .10, .04], sorot: [1, .16, .06] }, HIJAU = { inti: [.20, 1, .34], pijar: [.012, 1, .10], lampu: [.35, 4.4, .95], garis: [-.03, 1, .14], sorot: [.06, 1, .22] };
+export const sinarMata = (id) => (id === 'P8' ? HIJAU : MERAH);
 
 export class Efek {
   constructor(scene, rusak, n = 900) {
@@ -14,8 +18,8 @@ export class Efek {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0;
     const A = (nama, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k).setUsage(THREE.DynamicDrawUsage); g.setAttribute(nama, a); return a; }; this.a = A('aA', 4); this.b = A('aB', 4); this.c = A('aC', 3); this.g = g;
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...tambah,
-      vertexShader: 'attribute vec4 aA,aB; attribute vec3 aC; varying vec3 q,c; varying float k; void main(){ vec3 d=aB.xyz-aA.xyz; float L=length(d),w=aA.w+length(cameraPosition-aA.xyz)*.0007; c=aC; k=aB.w; vec3 mu=normalize(cameraPosition-(aA.xyz+aB.xyz)*.5); if(L<.002) d=normalize(cross(mu,vec3(.03,1.,.02))); else d/=L; vec3 s=cross(d,mu); float ls=length(s); s=ls<.02?normalize(cross(d,vec3(.3,.8,.52))):s/ls; float x=mix(-w,L+w,position.x); q=vec3(x/w,position.y,L/w); vec3 p=aA.xyz+d*x+s*position.y*w; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
-      fragmentShader: 'varying vec3 q,c; varying float k; void main(){ float x=q.x<0.?q.x:q.x>q.z?q.x-q.z:0.; float r=length(vec2(x,q.y)); if(r>1.) discard; float inti=exp(-r*r*26.),pijar=exp(-r*r*5.)*(1.-r); gl_FragColor=vec4((mix(c,vec3(1.),.72)*inti*5.+c*pijar*2.6)*k,1.); }' })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; scene.add(this.mesh);
+      vertexShader: 'attribute vec4 aA,aB; attribute vec3 aC; varying vec3 q,c; varying float k,u; void main(){ vec3 d=aB.xyz-aA.xyz; float L=length(d),w=aA.w+length(cameraPosition-aA.xyz)*.0007; c=aC; k=abs(aB.w); u=aB.w<0.?1.:0.; vec3 mu=normalize(cameraPosition-(aA.xyz+aB.xyz)*.5); if(L<.002) d=normalize(cross(mu,vec3(.03,1.,.02))); else d/=L; vec3 s=cross(d,mu); float ls=length(s); s=ls<.02?normalize(cross(d,vec3(.3,.8,.52))):s/ls; float x=mix(-w,L+w,position.x); q=vec3(x/w,position.y,L/w); vec3 p=aA.xyz+d*x+s*position.y*w; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }',
+      fragmentShader: 'varying vec3 q,c; varying float k,u; void main(){ float x=q.x<0.?q.x:q.x>q.z?q.x-q.z:0.; float r=length(vec2(x,q.y))/mix(1.,mix(.20,1.,smoothstep(0.,55.,q.x)),u); if(r>1.) discard; float inti=exp(-r*r*26.),pijar=exp(-r*r*5.)*(1.-r); vec3 w=abs(c); gl_FragColor=vec4((mix(w,vec3(1.),c.r<0.?.24:.72)*inti*5.+w*pijar*2.6)*k,1.); }' })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; scene.add(this.mesh);
     // cincin kejut di tanah
     this.gC = new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2); this.cincinK = []; this.bebasC = [];
     // kristal es
@@ -28,6 +32,8 @@ export class Efek {
   /** Dipanggil sekali di awal tiap langkah simulasi. */
   mulai() { this.i = 0; this.lampu.length = 0; }
   garis(a, b, l, w, k = 1) { if (this.i >= this.n) return; const i = this.i++; this.a.setXYZW(i, a.x, a.y, a.z, l); this.b.setXYZW(i, b.x, b.y, b.z, k); this.c.setXYZ(i, w[0], w[1], w[2]); }
+  /** Sinar dari mata: ramping di pangkal, lalu melebar ke depan. */
+  sinar(a, b, l, w, k = 1) { this.garis(a, b, l, w, -k); }
   pijar(p, r, w, k = 1) { this.garis(p, p, r, w, k); }
   /** Pedang cahaya di titik p yang menunjuk ke arah d. */
   pedang(p, d, w, k = 1) { const a = new THREE.Vector3().copy(p).addScaledVector(d, -.35), b = new THREE.Vector3().copy(p).addScaledVector(d, .95), c = new THREE.Vector3().copy(p).addScaledVector(d, -.62), s = D.crossVectors(d, Y); if (s.lengthSq() < .01) s.set(1, 0, 0); s.normalize().multiplyScalar(.21); this.garis(a, b, .055, w, 1.3 * k); this.garis(c, a, .030, w, .7 * k); this.garis(new THREE.Vector3().copy(a).add(s), new THREE.Vector3().copy(a).sub(s), .032, w, .9 * k); }
@@ -89,4 +95,23 @@ export function pusaran(w, hitam = false) {
   const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uC: { value: new THREE.Color(...w) }, uT: { value: 0 }, uK: { value: 1 }, uH: { value: hitam ? 1 : 0 } },
     vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: 'varying vec2 u; uniform vec3 uC; uniform float uT,uK,uH; float h2(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); } void main(){ float r=length(u); if(r>1.) discard; float s=log(r+.02)*3.2+uT*2.6; float c_=cos(s),s_=sin(s); vec2 q=mat2(c_,-s_,s_,c_)*u; float n=n2(q*5.+3.)*.6+n2(q*11.)*.4; float tepi=1.-smoothstep(.55,1.,r); float inti=uH>.5?1.-smoothstep(.26,.31,r):1.-smoothstep(.0,.55,r); float cincin=exp(-(r-.34)*(r-.34)*(uH>.5?256.:49.)); vec3 c=uC*(pow(n,2.2)*3.4*tepi+cincin*(uH>.5?3.4:1.1)); c*=1.-inti*(uH>.5?1.:.82); float a=clamp(max(inti*.96,tepi*n*.35),0.,1.); gl_FragColor=vec4(c*uK,a*min(1.,uK)); }' })); o.renderOrder = 6; return o;
+}
+
+/** Kepalan tangan dari cahaya (jurus King Romy), menghadap +z, lebarnya sekitar satu meter. Lapis pertama hanya mengisi kedalaman supaya balok di dalamnya tidak tembus pandang. */
+let bentukTinju = null;
+function rakitTinju() {
+  const P = [], N = [], I = [], v = new THREE.Vector3(), e = new THREE.Vector3(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), satu = new THREE.Vector3(1, 1, 1);
+  const balok = (w, h, d, r, x, y, z, rx = 0, ry = 0, rz = 0) => { const g = new THREE.BoxGeometry(w, h, d, 6, 6, 6), a = g.attributes.position, b = P.length / 3; m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(new THREE.Euler(rx, ry, rz)), satu); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); e.set(max(-w / 2 + r, min(w / 2 - r, v.x)), max(-h / 2 + r, min(h / 2 - r, v.y)), max(-d / 2 + r, min(d / 2 - r, v.z))); v.sub(e); if (v.lengthSq() < 1e-9) v.copy(e); v.normalize(); e.addScaledVector(v, r).applyMatrix4(m); v.applyQuaternion(q); P.push(e.x, e.y, e.z); N.push(v.x, v.y, v.z); } for (const i of g.index.array) I.push(b + i); g.dispose(); };
+  balok(.90, .60, .66, .17, 0, .02, -.10); balok(.60, .46, .50, .20, 0, 0, -.52); // punggung tangan dan pergelangan
+  [[.225, .60, 0], [.235, .64, .025], [.228, .61, .012], [.205, .54, -.02]].forEach(([w, h, maju], i) => { const x = (1.5 - i) * .232; balok(w, .25, .46, .105, x, .195 - i * .008, .22 + maju, .10); balok(w, h * .82, .27, .108, x, .02, .42 + maju); balok(w, .22, .34, .10, x, -.21, .28 + maju, -.10); });
+  balok(.24, .26, .46, .11, .44, -.16, .14, 0, -.30, 0); balok(.50, .21, .23, .10, .20, -.19, .565, 0, .10, -.16); // ibu jari melintang di depan
+  for (const [z, r] of [[-.72, .40], [-.86, .43]]) { const g = new THREE.CylinderGeometry(r, r * 1.04, .11, 40, 1).rotateX(PI / 2), b = P.length / 3, a = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < a.count; i++) { P.push(a.getX(i), a.getY(i) * .86, a.getZ(i) + z); N.push(n.getX(i), n.getY(i), n.getZ(i)); } for (const i of g.index.array) I.push(b + i); g.dispose(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+}
+export function kepalan(w) {
+  const g = bentukTinju ??= rakitTinju(), o = new THREE.Group(), u = o.userData.u = { uC: { value: new THREE.Color(...w) }, uT: { value: 0 }, uK: { value: 0 } };
+  const vertexShader = 'varying vec3 n,l,m; void main(){ l=position; vec4 w=modelMatrix*vec4(position,1.); n=mat3(modelMatrix)*normal; m=cameraPosition-w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }'; // sama untuk kedua lapis supaya kedalamannya persis sama
+  const dalam = new THREE.Mesh(g, new THREE.ShaderMaterial({ colorWrite: false, transparent: true, vertexShader, fragmentShader: 'void main(){ gl_FragColor=vec4(0.); }' })), kulit = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: u, vertexShader, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    fragmentShader: 'varying vec3 n,l,m; uniform vec3 uC; uniform float uT,uK; void main(){ vec3 N=normalize(n),M=normalize(m); float d=max(dot(N,M),0.); float f=pow(1.-d,2.2); float s=smoothstep(.86,1.,.5+.5*sin(l.z*46.-uT*16.)); float a=.5+.5*N.y; vec3 t=uC*uC; vec3 c=t*(.03+.30*a*a+s*.16)+uC*f*.95+vec3(.5,1.,.6)*pow(f,4.)*.7; gl_FragColor=vec4(c*uK,min(1.,uK)*(.80+.18*f)); }' }));
+  dalam.renderOrder = 8; kulit.renderOrder = 9; for (const x of [dalam, kulit]) { x.frustumCulled = false; o.add(x); } o.visible = false; return o;
 }

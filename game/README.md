@@ -2,7 +2,7 @@
 
 Game 3D open-world di kampus UPN "Veteran" Jawa Timur, Surabaya. Buatan penggemar, bukan situs resmi kampus. Dibuat dengan Three.js, Rapier, dan Vite.
 
-**Yang sudah ada:** peta kampus saat matahari terbenam, tujuh karakter 3D yang bertarung bersama, enam senjata, delapan kekuatan, satu jurus khas per tokoh, mode raksasa dan armor, lima jenis musuh fiksi, misi, kerusakan (kawah, lubang dinding, kebakaran, pohon tumbang, gedung runtuh), kampus yang ramai, motor dan mobil yang bisa dinaiki, kucing kampus, mode foto, balapan, petak umpet, dan main bareng online sampai tujuh orang.
+**Yang sudah ada:** peta kampus saat matahari terbenam, delapan karakter 3D yang bertarung bersama, enam senjata, delapan kekuatan, satu jurus khas per tokoh, mode raksasa dan armor, lima jenis musuh fiksi, misi, kerusakan (kawah, lubang dinding, kebakaran, pohon tumbang, gedung runtuh), kampus yang ramai, motor dan mobil yang bisa dinaiki, kucing kampus, mode foto, balapan, petak umpet, dan main bareng online sampai tujuh orang.
 **Yang belum:** siklus siang-malam.
 
 ## Menjalankan
@@ -30,7 +30,7 @@ Model dan foto karakter **tidak ada di repo ini** karena repo ini publik. Tanpa 
 | Tab, ` | berganti senjata: laser mata, pedang energi, blaster, busur, palu petir, peluncur roket |
 | Q | laser mata, dengan senjata apa pun |
 | Klik kanan, E | bom, tahan lebih lama supaya ledakannya besar |
-| 1 sampai 7 | berganti tokoh |
+| 1 sampai 8 | berganti tokoh |
 | Z, X, V | es, api, perisai |
 | T, G | teleport ke titik bidik, super cepat |
 | B | jurus khas tokoh |
