@@ -7,9 +7,9 @@ const buatKanvas = (w, h) => { const c = document.createElement('canvas'); c.wid
 const jadikan = (c, warna, ulang) => { const t = new THREE.CanvasTexture(c); if (warna) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (ulang) t.wrapS = t.wrapT = THREE.RepeatWrapping; return kirim(t); };
 export function kanvas(w, h, f, { ulang = true, benih = 7 } = {}) { const [c, g] = buatKanvas(w, h); f(g, w, h, acak(benih)); return jadikan(c, true, ulang); }
 /** Relief dari kanvas ketinggian (terang = menonjol), digabung dengan kekasaran dan kelogaman; lihat inti/hemat.js. */
-function gabungRelief(ct, co, kuat, ulang) {
+function gabungRelief(ct, co, kuat, ulang, abu2 = false) {
   const w = ct.width, h = ct.height, baca = (c) => c.getContext('2d').getImageData(0, 0, w, h).data, d = baca(ct), m = baca(co), H = new Float32Array(w * h), q = new Uint8Array(w * h * 4); for (let i = 0; i < H.length; i++) H[i] = d[i * 4] / 255; kosongkan(ct, co);
-  for (let y = 0; y < h; y++) { const a = ((y - 1 + h) % h) * w, b = y * w, e = ((y + 1) % h) * w, z = (h - 1 - y) * w; for (let x = 0; x < w; x++) { const l = (x - 1 + w) % w, r = (x + 1) % w, dx = (H[b + r] - H[b + l]) * 2 + (H[a + r] - H[a + l] + H[e + r] - H[e + l]) * .5, dy = (H[e + x] - H[a + x]) * 2 + (H[e + l] - H[a + l] + H[e + r] - H[a + r]) * .5, nx = -dx * kuat, ny = dy * kuat, n = 1 / Math.sqrt(nx * nx + ny * ny + 1), i = (z + x) * 4, j = (b + x) * 4; q[i] = nx * n * 127.5 + 128; q[i + 1] = m[j + 1]; q[i + 2] = m[j + 2]; q[i + 3] = ny * n * 127.5 + 128; } }
+  for (let y = 0; y < h; y++) { const a = ((y - 1 + h) % h) * w, b = y * w, e = ((y + 1) % h) * w, z = (h - 1 - y) * w; for (let x = 0; x < w; x++) { const l = (x - 1 + w) % w, r = (x + 1) % w, dx = (H[b + r] - H[b + l]) * 2 + (H[a + r] - H[a + l] + H[e + r] - H[e + l]) * .5, dy = (H[e + x] - H[a + x]) * 2 + (H[e + l] - H[a + l] + H[e + r] - H[a + r]) * .5, nx = -dx * kuat, ny = dy * kuat, n = 1 / Math.sqrt(nx * nx + ny * ny + 1), i = (z + x) * 4, j = (b + x) * 4; q[i] = nx * n * 127.5 + 128; q[i + 1] = m[j + 1]; q[i + 2] = abu2 ? 0 : m[j + 2]; q[i + 3] = ny * n * 127.5 + 128; } }
   const t = new THREE.DataTexture(q, w, h, THREE.RGBAFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (ulang) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return kirim(t);
 }
 /** Satu set PBR. f(g warna, t tinggi, o kekasaran[G]/kelogaman[B], w, h, r). */
@@ -17,6 +17,23 @@ export function pbr(w, h, f, { ulang = true, benih = 7, kuat = 2, kasar = .9 } =
   const [c, g] = buatKanvas(w, h), [ct, t] = buatKanvas(w, h), [co, o] = buatKanvas(w, h); t.fillStyle = '#808080'; t.fillRect(0, 0, w, h); o.fillStyle = kl(kasar, 0); o.fillRect(0, 0, w, h); f(g, t, o, w, h, acak(benih));
   const n = gabungRelief(ct, co, kuat, ulang); return { map: jadikan(c, true, ulang), normalMap: n, roughnessMap: n, metalnessMap: n, defines: { STANDARD: '', RELIEF_GABUNG: '' } };
 }
+// Tekstur dari foto. Gambar relief berisi dua bidang abu-abu berdampingan: kiri ketinggian, kanan kekasaran.
+// Bidang bertiga: arah permukaan x, y, lalu kekasaran. Gambar dibuka satu per satu dan langsung dilepas, supaya puncak memori di HP tetap rendah.
+const FOTO = new Map(), RELIEF = new Map(), buka = (u) => new Promise((ok, gagal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => gagal(new Error('tekstur ' + u)); i.src = u; });
+export async function siapkanFoto(daftar) {
+  const [ck, k] = buatKanvas(1, 1), piksel = (i, x, w, h) => { ck.width = w; ck.height = h; k.drawImage(i, -x, 0); return k.getImageData(0, 0, w, h).data; };
+  for (const [url, reliefUrl, kuat] of daftar) {
+    const i = await buka(url), [c, g] = buatKanvas(i.width, i.height); g.drawImage(i, 0, 0); i.src = ''; const t = jadikan(c, true, true);
+    if (!RELIEF.has(reliefUrl)) { const j = await buka(reliefUrl), h = j.height; let n;
+      if (j.width === h * 3) { const x = piksel(j, 0, h, h), y = piksel(j, h, h, h), r = piksel(j, h * 2, h, h), b = new Uint8Array(h * h * 4), kait = (v) => Math.max(0, Math.min(255, 127.5 + (v - 127.5) * kuat)); for (let q = 0; q < b.length; q += 4) { b[q] = kait(x[q]); b[q + 1] = r[q]; b[q + 3] = kait(y[q]); }
+        n = new THREE.DataTexture(b, h, h, THREE.RGBAFormat); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.flipY = true; n.generateMipmaps = true; n.minFilter = THREE.LinearMipmapLinearFilter; n.magFilter = THREE.LinearFilter; n.anisotropy = 8; n.needsUpdate = true; kirim(n);
+      } else { const w = j.width / 2, [ct, t2] = buatKanvas(w, h), [co, o] = buatKanvas(w, h); t2.drawImage(j, 0, 0); o.drawImage(j, -w, 0); n = gabungRelief(ct, co, kuat, true, true); }
+      j.src = ''; RELIEF.set(reliefUrl, n); }
+    FOTO.set(url, [t, RELIEF.get(reliefUrl)]);
+  } ck.width = ck.height = 1;
+}
+export const foto = (url) => { const [map, n] = FOTO.get(url); return { map, normalMap: n, roughnessMap: n, metalnessMap: n, defines: { STANDARD: '', RELIEF_GABUNG: '' } }; };
+export const selesaiFoto = () => { FOTO.clear(); RELIEF.clear(); };
 const kl = (kasar, logam) => `rgb(255,${kasar * 255 | 0},${logam * 255 | 0})`, abu = (v, a = 1) => `rgba(${v | 0},${v | 0},${v | 0},${a})`;
 function bintik(g, w, h, r, n, a, uk = 2) { for (let i = 0; i < n; i++) { g.fillStyle = r() < .5 ? `rgba(0,0,0,${a * r()})` : `rgba(255,255,255,${a * r()})`; const s = uk * (.4 + r()); g.fillRect(r() * w, r() * h, s, s); } }
 function noda(g, w, h, r, n, a, uk) { for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, s = uk * (.4 + r()), v = r() < .5 ? 0 : 255; for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { if (x + dx < -s || x + dx > w + s || y + dy < -s || y + dy > h + s) continue; const q = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, s); q.addColorStop(0, `rgba(${v},${v},${v},${a})`); q.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = q; g.fillRect(x + dx - s, y + dy - s, 2 * s, 2 * s); } } }
@@ -27,7 +44,7 @@ export function derau(n = 256) {
   const r = acak(31), kisi = (p, q) => { const G = Float32Array.from({ length: p * q }, r); return (x, y) => { x *= p; y *= q; const a = Math.floor(x), b = Math.floor(y); let u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const g = (i, j) => G[((j % q + q) % q) * p + (i % p + p) % p]; return (g(a, b) * (1 - u) + g(a + 1, b) * u) * (1 - v) + (g(a, b + 1) * (1 - u) + g(a + 1, b + 1) * u) * v; }; };
   const F = [[[4, 4], [8, 8], [16, 16], [32, 32]], [[16, 16], [32, 32], [64, 64], [128, 128]], [[32, 3], [64, 4], [128, 6], [128, 14]], [[128, 128], [256, 256]]].map((l) => l.map(([p, q]) => kisi(p, q))), d = new Uint8Array(n * n * 4);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) F.forEach((l, k) => { let s = 0, a = .5, t = 0; for (const f of l) { s += a * f(x / n, y / n); t += a; a *= .55; } d[(y * n + x) * 4 + k] = Math.max(0, Math.min(255, ((s / t - .5) * 1.75 + .5) * 255)); });
-  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; t.userData.data = d.slice(); return t;
 }
 
 export const plester = () => pbr(512, 512, (g, t, o, w, h, r) => { g.fillStyle = '#f1f0ee'; g.fillRect(0, 0, w, h); noda(g, w, h, r, 26, .03, 130); bintik(g, w, h, r, 3000, .035); noda(t, w, h, r, 40, .05, 90); bintik(t, w, h, r, 14000, .20, 2.4); }, { kuat: 1.1, kasar: .92 });

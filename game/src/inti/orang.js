@@ -8,6 +8,8 @@ const { sin, cos, exp, max, min, abs, PI } = Math, D = PI / 180, pemuat = new GL
 // tekstur di dalam GLB dimuat lewat <img>, bukan fetch(blob:), karena sebagian halaman hosting memblokir fetch ke blob
 pemuat.register((q) => { q.textureLoader = new THREE.TextureLoader(q.options.manager); return { name: 'tekstur-img' }; });
 // rambut hitam: pantulan umum dikecilkan supaya helainya tidak tampak abu-abu
+// Kulit: rona jingga matahari senja diredam (terangnya tetap), supaya warna wajah di foto tidak bergeser.
+const rona = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directDiffuse*=vec3(.78,1.12,1.95);'); };
 const kusam = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor*=.5; material.specularColorBlended*=.5; material.specularF90*=.25;'); };
 export const ORANG = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'];
 /** Kulit, rambut, dan kain yang gambarnya persis sama dipakai bersama oleh semua teman, tidak disimpan satu salinan per orang. */
@@ -30,7 +32,7 @@ export async function muatOrang(id, dasar = './orang/') {
   a.traverse((o) => {
     if (!o.isMesh) return; const m = o.material; o.castShadow = !['lensa', 'mata', 'bingkai'].includes(o.name); o.receiveShadow = true; o.frustumCulled = false;
     if (m.map) m.map.anisotropy = 8; m.envMapIntensity = 1;
-    if (o.name === 'rambut' || o.name === 'helai') { m.alphaToCoverage = true; m.envMapIntensity = .8; m.roughness = .62; m.onBeforeCompile = kusam; } if (o.name === 'lensa') { o.renderOrder = 5; m.depthWrite = false; m.envMapIntensity = 2.2; } if (o.name === 'mata') m.envMapIntensity = .7;
+    if (o.name === 'rambut' || o.name === 'helai') { m.alphaToCoverage = true; m.envMapIntensity = .8; m.roughness = .62; m.onBeforeCompile = kusam; } if (o.name === 'lensa') { o.renderOrder = 5; m.depthWrite = false; m.envMapIntensity = 2.2; } if (o.name === 'mata') m.envMapIntensity = .7; if (o.name === 'kepala' || o.name === 'kulit') m.onBeforeCompile = rona;
   });
   return { id, adegan: a, tinggi: 1.7, mata: ukurMata(a) };
 }

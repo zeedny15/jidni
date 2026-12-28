@@ -1,6 +1,6 @@
 // Menara Wimaya I & II. Ukuran dari reseksi kamera foto IMG_4341 (galat 2 px dari 1450 px) + tapak OSM.
 // Sisi belakang belum ada fotonya: hanya meneruskan balkon dan dinding polos.
-const KREM = '#efd6ab', KREM2 = '#e3c594', COKELAT = '#91665a', COKELAT2 = '#79534a', PUTIH = '#f6f1e4', ATAP = '#5e3f3e', LIS = '#8c4c38';
+const KREM = '#efd6ab', KREM2 = '#e3c594', COKELAT = '#8f6a50', COKELAT2 = '#7a5742', PUTIH = '#f6f1e4', ATAP = '#5e3f3e', LIS = '#8a6350';
 export const MENARA = { asal: [109.2, -74.1], arah: 6.86, W: 37.5, G: 18.1, mundur: 9.1, dalam: 27.4, hf: 3.73, hb: 39.18 };
 
 export function menara(c) {
@@ -72,7 +72,7 @@ function menaraSatu(f, M) {
 }
 
 function podium(b, M) {
-  const L = '#9d6640', L2 = '#84543a', z0 = -M.mundur, X = 41, S = 48, D = M.dalam, la = 1.5;
+  const L = '#8f6a45', L2 = '#775539', z0 = -M.mundur, X = 41, S = 48, D = M.dalam, la = 1.5;
   // lantai panggung + tangga depan
   b.kotak('beton', -S, S, 0, la, z0 - D, z0 + .5, { padat: true, warna: '#e8dcc0' }); b.kotak('beton', -X, X, 0, la, z0 + .5, .4, { padat: true, warna: '#e8dcc0', tanpa: 'b' });
   b.kotak('beton', -7.6, 9.6, 0, la, .4, 9.6, { warna: '#e8dcc0', padat: true, tanpa: 'b' });
@@ -80,7 +80,7 @@ function podium(b, M) {
   b.cembung([[-9.6, 0, 9.4], [9.6, 0, 9.4], [9.6, 1.5, 9.4], [-9.6, 1.5, 9.4], [-9.6, 0, 11.9], [9.6, 0, 11.9]]);
   for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) b.kotak('beton', s * 27 - 9, s * 27 + 9, 0, la - (i + 1) * .25, .4 + i * .4, .8 + i * .4, { warna: '#efe5cd', tanpa: 'b' }); b.cembung([[s * 27 - 9, 0, .2], [s * 27 + 9, 0, .2], [s * 27 + 9, 1.5, .2], [s * 27 - 9, 1.5, .2], [s * 27 - 9, 0, 2.7], [s * 27 + 9, 0, 2.7]]); }
   // dinding podium: kaca gelap di bawah, panel cokelat, kaca terang bertirai di atas, pilar menempel
-  const dinding = (g, x0, x1) => { g.muka('jendelaPodium', x0, x1, la, 5.8, 0); g.kotak('polos', x0, x1, 5.8, 7.1, 0, .3, { warna: '#a87350', tanpa: 'b', bawah: true }); g.kotak('polos', x0, x1, 6.15, 6.75, .3, .38, { warna: L2, tanpa: 'b' }); g.muka('jendelaTirai', x0, x1, 7.1, 11, 0); };
+  const dinding = (g, x0, x1) => { g.muka('jendelaPodium', x0, x1, la, 5.8, 0); g.kotak('polos', x0, x1, 5.8, 7.1, 0, .3, { warna: '#9c7550', tanpa: 'b', bawah: true }); g.kotak('polos', x0, x1, 6.15, 6.75, .3, .38, { warna: L2, tanpa: 'b' }); g.muka('jendelaTirai', x0, x1, 7.1, 11, 0); };
   dinding(b.sub(0, 0, z0 - .02), -S + .6, S - .6); dinding(b.sub(0, 0, z0 - D, 180), -S + .6, S - .6);
   for (const s of [-1, 1]) dinding(b.sub(s * (S - .6), 0, z0 - D / 2, s * 90), -D / 2, D / 2);
   b.padat(-S + .6, S - .6, la, 11, z0 - D, z0);
@@ -91,7 +91,7 @@ function podium(b, M) {
   // kanopi berlis tiga lapis dengan plafon terang dan bingkai gelap
   const kanopi = (x0, x1, za, zb, y0, y1, belakang) => {
     const t = y1 - y0, m = (k) => [x0 - k, x1 + k, za - (belakang ? k : 0), zb + k];
-    for (const [a, e, k, w] of [[0, .28, -.55, L2], [.28, .5, -.25, '#b07a54'], [.5, .72, .05, L], [.72, 1, .4, L]]) { const [p, q, r, s] = m(k); b.kotak('polos', p, q, y0 + t * a, y0 + t * e, r, s, { warna: w, bawah: true, warnaAtas: '#8d7f6b', tanpa: belakang ? '' : 'b' }); }
+    for (const [a, e, k, w] of [[0, .28, -.55, L2], [.28, .5, -.25, '#a88058'], [.5, .72, .05, L], [.72, 1, .4, L]]) { const [p, q, r, s] = m(k); b.kotak('polos', p, q, y0 + t * a, y0 + t * e, r, s, { warna: w, bawah: true, warnaAtas: '#8d7f6b', tanpa: belakang ? '' : 'b' }); }
     b.segi('polos', [[x0 + .8, y0 - .01, za], [x1 - .8, y0 - .01, za], [x1 - .8, y0 - .01, zb - .8], [x0 + .8, y0 - .01, zb - .8]], { warna: '#dcd6cc' });
     const n = Math.max(2, Math.round((x1 - x0) / 6.6)); for (let i = 0; i < n; i++) { const c0 = x0 + (x1 - x0) * (i + .5) / n, zc = (za + zb) / 2, r = Math.min(2, (zb - za) * .3); for (const [a, e, f, g] of [[-2.1, 2.1, -r, -r + .22], [-2.1, 2.1, r - .22, r], [-2.1, -1.88, -r, r], [1.88, 2.1, -r, r]]) b.kotak('polos', c0 + a, c0 + e, y0 - .06, y0 - .012, zc + f, zc + g, { warna: '#5a4a40', bawah: true, tanpa: 'a' }); }
   };
@@ -100,7 +100,7 @@ function podium(b, M) {
   const kolom = (x, z, h, r = .72) => {
     b.kotak('polos', x - r - .12, x + r + .12, la, la + 1.9, z - r - .12, z + r + .12, { warna: '#d8b48d' }); b.kotak('polos', x - r, x + r, la + 1.9, h - 1.1, z - r, z + r, { warna: L });
     for (const [a, q] of [[0, z + r], [90, 0], [-90, 0]]) { const g = b.sub(x + (a ? Math.sign(a) * r : 0), 0, a ? z : q, a); for (const [u0, u1, v0, v1] of [[-.45, -.41, la + 2.3, h - 1.6], [.41, .45, la + 2.3, h - 1.6], [-.45, .45, la + 2.3, la + 2.34], [-.45, .45, h - 1.64, h - 1.6]]) g.kotak('licin', u0, u1, v0, v1, 0, .03, { warna: '#c08a62', tanpa: 'b' }); }
-    b.kotak('polos', x - r - .1, x + r + .1, h - 1.1, h - .55, z - r - .1, z + r + .1, { warna: '#b8835c' }); b.kotak('polos', x - r - .3, x + r + .3, h - .55, h, z - r - .3, z + r + .3, { warna: '#a87350' }); b.padat(x - r, x + r, la, h, z - r, z + r);
+    b.kotak('polos', x - r - .1, x + r + .1, h - 1.1, h - .55, z - r - .1, z + r + .1, { warna: '#b0885e' }); b.kotak('polos', x - r - .3, x + r + .3, h - .55, h, z - r - .3, z + r + .3, { warna: '#9c7550' }); b.padat(x - r, x + r, la, h, z - r, z + r);
   };
   for (const x of [10.3, 16.7, 23.2, 30.2, 37]) for (const s of [-1, 1]) { kolom(T * .8 + s * x, -1.4, 11); b.kotak('polos', T * .8 + s * x - .6, T * .8 + s * x + .6, la, 11, z0, z0 + .7, { warna: L, tanpa: 'b' }); }
   for (const s of [-1, 1]) { kolom(s * 46.9, z0 - .7, 11, .65); kolom(T + s * 5.4, 7.7, 10.2, .8); kolom(T + s * 5.4, 1.2, 10.2, .66); kolom(s * 46.6, z0 - D + .9, 11); }

@@ -3,11 +3,16 @@
 import * as THREE from 'three';
 import * as T from './tekstur.js';
 import { GLSL_LUKA, seragamLuka } from './luka.js';
+import aspalUrl from '../data/foto/aspal.webp'; import aspalRUrl from '../data/foto/aspal_r.webp'; import pavingAbuUrl from '../data/foto/paving_abu.webp'; import pavingMerahUrl from '../data/foto/paving_merah.webp'; import pavingGelapUrl from '../data/foto/paving_gelap.webp'; import pavingRUrl from '../data/foto/paving_r.webp';
+import plesterUrl from '../data/foto/plester.webp'; import plesterNUrl from '../data/foto/plester_n.webp'; import bataUrl from '../data/foto/bata.webp'; import bataNUrl from '../data/foto/bata_n.webp';
 import emblemUrl from '../data/emblem.webp';
 import rumputUrl from '../data/tekstur/rumput.webp'; import tanahUrl from '../data/tekstur/tanah.webp'; import tanahNUrl from '../data/tekstur/tanah_n.webp';
 
 export const bersama = { tN: { value: null }, tTanah: { value: null }, uKawah: { value: Array.from({ length: 24 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uKawahN: { value: 0 }, ...seragamLuka(), uW: { value: 0 } };
 const muat = (url, warna) => { const t = new THREE.TextureLoader().load(url); if (warna) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+export const FOTO = [[aspalUrl, aspalRUrl, 1.5], [pavingAbuUrl, pavingRUrl, 1.7], [pavingMerahUrl, pavingRUrl, 1.7], [pavingGelapUrl, pavingRUrl, 1.7], [plesterUrl, plesterNUrl, 1.7], [bataUrl, bataNUrl, 1.5]];
+/** Seberapa basah tanah di titik (x, z): 0 kering, 1 genangan. Rumusnya sama dengan yang di shader jalan. */
+export function basah(x, z) { const d = bersama.tN.value?.userData.data; if (!d) return 0; const a = (u, v, k) => d[(((Math.floor(v * 256) % 256) + 256) % 256 * 256 + ((Math.floor(u * 256) % 256) + 256) % 256) * 4 + k] / 255, s = a(x / 23, z / 23, 0) * .80 + a(x / 5.3 + .37, z / 5.3 + .37, 0) * .20; return Math.max(0, Math.min(1, (s - .715) / .02)); }
 export const GLSL_KAWAH = 'uniform vec4 uKawah[24]; uniform int uKawahN; float diKawah(vec3 w,float n){ float m=1e3; for(int i=0;i<24;i++){ if(i>=uKawahN) break; m=min(m,length(w.xz-uKawah[i].xy)/max(uKawah[i].z,.01)+n*.16); } return m; }';
 // Kulit gedung di sekitar lubang: plester keropos sampai bata atau betonnya terlihat, berlubang kecil kena serpihan, retak menjalar, dan berjelaga ke atas.
 const KEROPOS = (atap) => `if(uLubangN>0){ vec2 qb=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz,fw_=fwidth(qb); float hal_=1.-smoothstep(.03,.13,max(fw_.x,fw_.y)); if(luka_<4.6||lk_.y>.0){ vec4 n1=texture2D(tN,qb/1.9+.2),n2=texture2D(tN,qb/.62); float kb=luka_+(dB.r-.5)*1.05+(n1.g-.5)*.85+(n2.r-.5)*.24;
@@ -40,6 +45,7 @@ export function lapuk(mat, jenis = 'dinding', tambahan) {
       vec4 dA,dB,dC; float dTegak; float dH(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }`);
     f = f.replace('#include <map_fragment>', `{ vec3 n_=abs(vDN); dTegak=1.-smoothstep(.35,.75,n_.y); vec2 q=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz; dA=texture2D(tN,q/23.); dB=texture2D(tN,q/5.3+.37); dC=texture2D(tN,vec2(q.x/9.,q.y/31.)+.11); }
       ${jenis === 'tanah' || jenis === 'jalan' ? 'if(uKawahN>0&&diKawah(vDW,texture2D(tN,vDW.xz/2.3).g-.5)<1.) discard;' : ''}
+      float genang_=0.,lembap_=0.; ${jenis === 'jalan' ? 'if(vDN.y>.9){ float s_=dA.r*.80+dB.r*.20; genang_=smoothstep(.715,.735,s_); lembap_=smoothstep(.56,.71,s_); }' : ''}
       ${rusakan ? `vec4 lk_=vec4(9.,0.,0.,0.); float luka_=9.,utuh_=1.,jelaga_=0.,tinggi_=.045,pecah_=0.; if(uLubangN>0){ lk_=luka(vDW); luka_=lk_.x+(dB.g-.5)*.07; ${jenis === 'rongga' ? '' : 'if(luka_<1.&&lk_.w<.5) discard;'} }` : ''}
       #include <map_fragment>`);
     if (jenis === 'dinding') f = f.replace('#include <color_fragment>', `#include <color_fragment>
@@ -47,7 +53,8 @@ export function lapuk(mat, jenis = 'dinding', tambahan) {
     if (jenis === 'atap') f = f.replace('#include <color_fragment>', `#include <color_fragment>
       { diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),diffuseColor.rgb,.74)*mix(vec3(1.04,1.,.97),vec3(.60,.58,.56),smoothstep(.36,.74,dA.r)); diffuseColor.rgb*=.90+dB.g*.24; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.55,.66,.42),smoothstep(.62,.86,dB.r)*.5); }`);
     if (jenis === 'jalan') f = f.replace('#include <color_fragment>', `#include <color_fragment>
-      { diffuseColor.rgb*=.80+dA.r*.42; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.08,.88),smoothstep(.55,.85,dB.r)*.55); diffuseColor.rgb*=1.-smoothstep(.70,.92,dA.g)*.38; }`);
+      { diffuseColor.rgb*=.80+dA.r*.42; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.08,.88),smoothstep(.55,.85,dB.r)*.55); diffuseColor.rgb*=1.-smoothstep(.70,.92,dA.g)*.38; diffuseColor.rgb*=mix(1.,.58,lembap_)*mix(1.,.62,genang_); }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if(genang_>0.) normal=normalize(mix(normal,(viewMatrix*vec4(normalize(vDN),0.)).xyz,genang_*.97));`).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.a=1.-genang_*.9-lembap_*.06;'); // alfa di bawah 1 menandai genangan untuk pantulan layar
     if (jenis === 'tanah') f = f.replace('#include <color_fragment>', `#include <color_fragment>
       { vec4 r2=texture2D(map,vMapUv*.31+.3); diffuseColor.rgb=mix(diffuseColor.rgb,r2.rgb*1.05,.45); vec3 tn=texture2D(tTanah,vDW.xz/3.1).rgb*vec3(1.35,1.18,1.02); float k=smoothstep(.54,.74,dA.r*.62+dB.g*.42); diffuseColor.rgb=mix(diffuseColor.rgb*(.78+dA.g*.6)*vec3(1.16,1.12,.82),tn,k*.8); }`);
     if (jenis === 'dalam') f = f.replace('#include <color_fragment>', `#include <color_fragment>
@@ -59,8 +66,11 @@ export function lapuk(mat, jenis = 'dinding', tambahan) {
       if(uLubangN>0){ vec3 px_=dFdx(-vViewPosition),py_=dFdy(-vViewPosition),r1_=cross(py_,normal),r2_=cross(normal,px_); float dt_=dot(px_,r1_),hx_=dFdx(tinggi_),hy_=dFdy(tinggi_); if(luka_<4.5) normal=normalize(abs(dt_)*normal-sign(dt_)*(hx_*r1_+hy_*r2_)*(1.-smoothstep(25.,70.,length(vViewPosition)))+normal*1e-9); }`);
     if (kulit || jenis === 'rongga') f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       if(lk_.z>.01){ float jb_=length(vViewPosition),br_=(1.-smoothstep(.01,.07,abs(texture2D(tN,(vDW.xy+vDW.z)*.27).g-.5)))*(1.-smoothstep(1.,1.20,luka_+(dB.r-.5)*.45))*(1.-smoothstep(18.,60.,jb_)); totalEmissiveRadiance+=vec3(1.,.23,.035)*br_*lk_.z*lk_.z*${jenis === 'rongga' ? '1.3' : '1.9'}; }`);
+    // butiran acian untuk semua dinding dari dekat, tanpa tekstur tambahan: relief dihitung dari derau yang sudah ada
+    if (jenis === 'dinding') f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float jr_=length(vViewPosition); if(jr_<26.${mat.metalnessMap ? '&&texture2D(metalnessMap,vMetalnessMapUv).b<.4' : ''}){ vec2 qd=dTegak>.5?vec2(vDW.x*vDN.z-vDW.z*vDN.x,vDW.y):vDW.xz; float hb=(texture2D(tN,qd/1.7).g*.6+texture2D(tN,qd/.43+.3).g*.4)*.011*(1.-smoothstep(10.,26.,jr_)); vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px); float dt=dot(px,r1); normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(hb)*r1+dFdy(hb)*r2)+normal*1e-9); } }`);
     // kekasaran dan jendela menyala
-    f = f.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${jenis === 'jalan' ? 'roughnessFactor*=mix(.62,1.,smoothstep(.25,.62,dA.r));' : jenis === 'dinding' ? 'roughnessFactor=min(1.,roughnessFactor*(.86+dB.g*.3));' : ''}`);
+    f = f.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${jenis === 'jalan' ? 'roughnessFactor*=mix(1.,.62,lembap_); roughnessFactor=mix(roughnessFactor,.045,genang_);' : jenis === 'dinding' ? 'roughnessFactor=min(1.,roughnessFactor*(.86+dB.g*.3));' : ''}`);
     if (jenis === 'dinding' && mat.metalnessMap) f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float kc=texture2D(metalnessMap,vMetalnessMapUv).b; if(kc>.42&&luka_>2.2&&pecah_<.5){ vec2 sel=floor(vMapUv+.001); vec3 w_=floor(vDW/vec3(9.,3.6,9.)); float id=dH(sel*.137+w_.xz*.071+w_.y*.193); float ny=smoothstep(.88,.885,id)*(.35+.65*dH(sel+3.1+w_.xz)); vec2 fu=fract(vMapUv*vec2(1.,1.)); totalEmissiveRadiance+=vec3(1.,.50,.17)*ny*smoothstep(.42,.6,kc)*(.25+.75*fu.y*fu.y)*(.7+.6*dH(floor(fu*vec2(9.,5.))+sel))*.95; } }`);
     s.fragmentShader = f; tambahan?.(s);
@@ -74,7 +84,7 @@ export function buatBahan() {
   const tanah = (n) => ({ polygonOffset: true, polygonOffsetFactor: -n, polygonOffsetUnits: -n * 2 }), N = (k) => new THREE.Vector2(k, k);
 
   // dinding & atap
-  tambah('polos', [3, 3], { pola: T.plester(), normalScale: N(.7) });
+  tambah('polos', [2.4, 2.4], { pola: T.foto(plesterUrl) });
   tambah('licin', [1, 1], { roughness: .42 });
   tambah('logam', [1, 1], { roughness: .3, metalness: .75 });
   tambah('genteng', [4, 4], { pola: T.genteng(), normalScale: N(1.1) }, { jenis: 'atap' });
@@ -129,7 +139,7 @@ tambah('jendelaPodium', [3.3, 4.3], { pola: T.jendela({ w: 3.3, h: 4.3, ppm: 100
   // gedung dari foto internet
   const huruf = (nama, teks, o = {}) => tambah(nama, [1, 1], { map: T.tulisan(teks, { warna: '#f7f7f4', garis: '#9da1a5', w: 2048, h: 256, font: '800 215px "Barlow Condensed", Arial', jarak: '8px', ...o }), transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .4 }, { tanpaBayang: true });
   huruf('hurufVeteran', 'UPN VETERAN JATIM'); huruf('hurufBela', 'KAMPUS BELA NEGARA'); huruf('hurufTechno', 'TECHNO PARK', { w: 1024, garis: null }); huruf('hurufHukum', 'FAKULTAS HUKUM', { garis: null, h: 200, font: '700 170px "Barlow Condensed", Arial' });
-  tambah('batu', [2.4, 2.4], { pola: T.batuPoles() }); tambah('atapGerbang', [1.2, 1.2], { pola: T.genteng(), normalScale: N(1.4) }); tambah('bata', [1, .5], { pola: T.bata() });
+  tambah('batu', [2.4, 2.4], { pola: T.batuPoles() }); tambah('atapGerbang', [1.2, 1.2], { pola: T.genteng(), normalScale: N(1.4) }); tambah('bata', [1.1, 1.1], { pola: T.foto(bataUrl), color: '#e2b8a4' });
   tambah('acp', [1.2, 1.2], { pola: T.acp() }); tambah('merahLis', [1, 1], { roughness: .4 }); tambah('kain', [1, 1], { roughness: .95, side: THREE.DoubleSide });
   tambah('pagarBesi', [1, 2.3], { map: T.pagarBesi(), alphaTest: .4, color: '#15151a', roughness: .45, metalness: .6 });
   const jend = (nama, m, o) => tambah(nama, m, { pola: T.jendela({ w: m[0], h: m[1], ...o }) });
@@ -146,12 +156,12 @@ tambah('jendelaPodium', [3.3, 4.3], { pola: T.jendela({ w: 3.3, h: 4.3, ppm: 100
   jend('garisLantai', [3, 3.6], { petak: [], tambahan: (g, s, W, H, r, t) => { g.fillStyle = 'rgba(0,0,0,.10)'; g.fillRect(0, H - .22 * s, W, .05 * s); t.fillStyle = '#eee'; t.fillRect(0, H - .17 * s, W, .17 * s); } });
 
   // tanah
-  tambah('aspal', [6, 6], { pola: T.aspal(), color: '#cfc9c2', ...tanah(2) }, { tanpaBayang: true, jenis: 'jalan' });
+  tambah('aspal', [4, 4], { pola: T.foto(aspalUrl), color: '#dedad4', ...tanah(2) }, { tanpaBayang: true, jenis: 'jalan' });
   tambah('rumput', [2.6, 2.6], { map: muat(rumputUrl, true), normalMap: muat(tanahNUrl), normalScale: N(.9), roughness: .96, ...tanah(1) }, { tanpaBayang: true, jenis: 'tanah' });
   tambah('beton', [6, 6], { pola: T.beton(), ...tanah(0) }, { tanpaBayang: true, jenis: 'jalan' });
-  tambah('pavingAbu', [1.68, 1.68], { pola: T.tulangIkan(['#a5a49f', '#97979a', '#b0aca4', '#8f9294'], 3), ...tanah(3) }, { tanpaBayang: true, jenis: 'jalan' });
-  tambah('pavingMerah', [1.68, 1.68], { pola: T.tulangIkan(['#a77468', '#9c6a60', '#b07f70', '#94655d'], 4), ...tanah(3) }, { tanpaBayang: true, jenis: 'jalan' });
-  tambah('pavingGelap', [1.68, 1.68], { pola: T.tulangIkan(['#74787c', '#6a6e73', '#7f8286'], 5), ...tanah(3) }, { tanpaBayang: true, jenis: 'jalan' });
+  tambah('pavingAbu', [1.68, 1.68], { pola: T.foto(pavingAbuUrl), ...tanah(3) }, { tanpaBayang: true, jenis: 'jalan' });
+  tambah('pavingMerah', [1.68, 1.68], { pola: T.foto(pavingMerahUrl), ...tanah(3) }, { tanpaBayang: true, jenis: 'jalan' });
+  tambah('pavingGelap', [1.68, 1.68], { pola: T.foto(pavingGelapUrl), ...tanah(3) }, { tanpaBayang: true, jenis: 'jalan' });
   tambah('marka', [1, 1], { roughness: .7, ...tanah(4) }, { tanpaBayang: true, jenis: 'jalan' });
   tambah('kerb', [1, 1], { map: T.kerb() }, { jenis: 'jalan' }); tambah('polisiTidur', [1, 1], { map: T.pitaKuning(), ...tanah(5) }, { tanpaBayang: true, jenis: 'jalan' });
   for (const [n, warna, kasar] of [['air', '#2c3a33', .09], ['airKolam', '#2f9bb4', .05]]) { tambah(n, [1, 1], { color: warna, roughness: kasar, metalness: .1 }, { tanpaBayang: true, jenis: 'polos' }); const m = b[n].mat, l = m.onBeforeCompile; m.userData.kunci = 'air'; m.onBeforeCompile = (s, r) => { l(s, r); s.fragmentShader = s.fragmentShader.replace('uniform sampler2D tTanah;', 'uniform sampler2D tTanah; uniform float uW;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

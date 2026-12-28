@@ -100,6 +100,8 @@ Permainan dibuka di lobi. Tiap tokoh punya senjata andalan, jurus khas, dan keah
 | `src/warga/` | mahasiswa, kendaraan, kemudi, kucing |
 
 ## Warga kampus dan kendaraan
+Rangkaian gambarnya (`src/inti/pasca.js`): gambar HDR → AO → pantulan layar untuk genangan → sinar matahari → partikel → pendar → kabur gerak dan warna film. Satu tingkat kualitas saja, tanpa pilihan. Genangan ditentukan rumus yang sama di shader jalan dan di `basah()` (`src/dunia/bahan.js`), jadi cipratan muncul tepat di tempat yang terlihat basah; alfa gambar utama di bawah 1 menandai permukaan basah. Bayangan melembut menurut jarak ke penghalangnya (`src/inti/cahaya.js`). Kabur gerak hanya aktif saat lari cepat, terbang, dan super speed (`gerakLayar` di `src/main.js`).
+
 Tubuh mahasiswa di `public/warga/` dirakit dari MakeHuman (aset CC0) dengan wajah acak, bukan wajah siapa pun. Pose dan geraknya direkam sekali saat memuat, lalu semua orang digambar bersama lewat *instancing* (`src/warga/`). Motor dan mobil dirakit dari kode. Kendaraan biasa tidak bermerek; Vespa biru, Baleno putih, dan Mercedes hitam dimodelkan khusus dengan pelat nomor karangan. Lalu lintasnya berjalan di jaringan jalan OpenStreetMap dengan lajur kiri.
 
 ## Musik
@@ -109,3 +111,5 @@ Musik di `public/musik/` digubah untuk permainan ini dan dirender dari contoh su
 ## Sumber data
 
 © kontributor OpenStreetMap (ODbL) lewat Overture Maps, Google Open Buildings 2.5D Temporal (CC BY 4.0), Meta/WRI Canopy Height (CC BY 4.0), Copernicus Sentinel-2. Tekstur kulit kayu dan daun dari ez-tree (MIT). Rangka tubuh dasar karakter dari MakeHuman (CC0).
+
+Langit senja berasal dari HDRI "Kloppenheim 06 (Pure Sky)", dinding dari "Painted Plaster Wall", dan bata dari "Red Brick 03", semuanya Poly Haven (CC0). Paving dan aspal di `src/data/foto/` diluruskan dari rekaman kampus sendiri, tanpa orang dan tanpa pelat nomor.
