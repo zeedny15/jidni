@@ -1,40 +1,33 @@
 import assert from "node:assert/strict";
 import { Jarvis, sleep, suite } from "./lib.mjs";
+import { SPEECH } from "./speech.mjs";
 
 const j = await Jarvis.start();
 const { document, artifacts } = await j.ready();
 const doc = `/documents/${document.id}`;
 
-/** Stands in for the browser's recogniser and voice: `window.ucap("...")` is what the owner says. */
-const SPEECH = `
-  window.terucap = [];
-  class Recogniser extends EventTarget {
-    start() { window.pendengar = this; this.onspeechstart?.(); }
-    stop() { this.onend?.(); }
-    abort() { this.batal = true; }
-  }
-  window.SpeechRecognition = window.webkitSpeechRecognition = Recogniser;
-  window.ucap = async (kata) => {
-    for (let i = 0; i < 100 && !window.pendengar; i++) await new Promise((r) => setTimeout(r, 50));
-    const r = window.pendengar; window.pendengar = null;
-    if (!r) throw new Error("JARVIS is not listening");
-    r.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: kata }, length: 1 }] });
-    r.onend?.();
-  };
-  const voice = { name: "Damayanti", lang: "id-ID", default: true, localService: true, voiceURI: "id" };
-  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  let timer;
-  let now = null;
-  const synth = {
-    speaking: false, paused: false, pending: false,
-    getVoices: () => [voice],
-    speak(u) { now = u; window.terucap.push(u.text); u.onstart?.({}); timer = setTimeout(() => { now = null; u.onend?.({}); }, window.lamaBicara ?? 60); },
-    cancel() { clearTimeout(timer); const u = now; now = null; window.berhenti = (window.berhenti ?? 0) + 1; u?.onerror?.({ error: "canceled" }); },
-    pause() {}, resume() {}, addEventListener() {}, removeEventListener() {},
-  };
-  Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
-`;
 const FAKE_MIC = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"];
+/** An iPhone: sound only after a tap that made one, words never marked final, and no end of its own. */
+const IPHONE = `${SPEECH};
+  {
+    const synth = window.speechSynthesis;
+    const speak = synth.speak;
+    let allowed = false;
+    synth.speak = (u) => {
+      if (navigator.userActivation.isActive && !window.bisukan) allowed = true;
+      if (allowed) speak(u);
+      else window.ditahan = (window.ditahan ?? 0) + 1;
+    };
+    window.ucap = async (kata) => {
+      for (let i = 0; i < 100 && !window.pendengar; i++) await new Promise((r) => setTimeout(r, 50));
+      const r = window.pendengar; window.pendengar = null;
+      const bagian = kata.split(" ");
+      for (let n = 1; n <= bagian.length; n++) {
+        r.onresult?.({ resultIndex: 0, results: [{ isFinal: false, 0: { transcript: bagian.slice(0, n).join(" ") }, length: 1 }] });
+        await new Promise((x) => setTimeout(x, 60));
+      }
+    };
+  }`;
 const talk = async (page, words) => {
   const screen = page.getByRole("dialog", { name: "Kendali suara JARVIS" });
   if (!(await screen.isVisible().catch(() => false))) await page.keyboard.press("Control+j").catch(() => {});
@@ -66,6 +59,33 @@ await suite("suara", j, {
     assert.match(said, /Surfaktan menurunkan tegangan permukaan/);
     assert.ok(!/\[\[|followups|cite/.test(said), said);
     assert.deepEqual(page.problems, []);
+  },
+  "iPhone: dialog dua arah, dua giliran berturut-turut": async () => {
+    const page = await j.page({ init: IPHONE, width: 393, height: 852, mobile: true });
+    await page.open("/");
+    await openVoice(page);
+    const screen = page.getByRole("dialog", { name: "Kendali suara JARVIS" });
+    for (const giliran of [1, 2]) {
+      await screen.getByRole("status").filter({ hasText: /mendengar/i }).waitFor();
+      await page.evaluate(() => (window.terucap.length = 0));
+      // Longer than a tap counts for, as in a real conversation.
+      await sleep(giliran === 1 ? 5500 : 200);
+      await page.evaluate(() => window.ucap("mengapa surfaktan penting bagi alveolus"));
+      await page.waitForFunction(() => /Surfaktan menurunkan tegangan/.test(window.terucap.join(" ")));
+    }
+    assert.equal(await page.evaluate(() => window.ditahan ?? 0), 0);
+    assert.deepEqual(page.problems, []);
+  },
+  "suara yang ditahan perangkat dapat diputar dengan satu ketukan": async () => {
+    const page = await j.page({ init: `${IPHONE}; window.bisukan = true;`, width: 393, height: 852, mobile: true });
+    await page.open("/");
+    await openVoice(page);
+    await page.evaluate(() => window.ucap("mengapa surfaktan penting bagi alveolus"));
+    const play = page.getByRole("button", { name: "Putar jawaban" });
+    await play.waitFor({ timeout: 20_000 });
+    await page.evaluate(() => (window.bisukan = false));
+    await play.click();
+    await page.waitForFunction(() => /Surfaktan menurunkan tegangan/.test(window.terucap.join(" ")));
   },
   "izin mikrofon ditolak: petunjuk jelas dan mengetik tetap bisa": async () => {
     const page = await j.page({ init: `${SPEECH}; navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("no", "NotAllowedError"); };` });

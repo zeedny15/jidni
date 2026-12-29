@@ -25,6 +25,8 @@ interface VoiceState {
   /** What is being read aloud, when it is a text and not an answer. */
   reading: { label: string; index: number; total: number } | null;
   paused: boolean;
+  /** An answer is ready, but the device kept it silent until the next tap. */
+  unheard: boolean;
   error: string | null;
 }
 export const useVoice = create<VoiceState>()(() => ({
@@ -36,6 +38,7 @@ export const useVoice = create<VoiceState>()(() => ({
   saying: "",
   reading: null,
   paused: false,
+  unheard: false,
   error: null,
 }));
 const set = useVoice.setState;
@@ -106,6 +109,35 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
   return pool.sort((a, b) => rank(b) - rank(a))[0];
 }
 
+/* Phones only let a page speak after it has made a sound during a tap; answers come long after it. */
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+let unlocked = false;
+function unlock() {
+  if (unlocked) return;
+  if (settings().synthesis === "browser") {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    u.onstart = u.onend = () => (unlocked = true);
+    speechSynthesis.speak(u);
+  } else {
+    element ??= new Audio();
+    element.src = SILENT_WAV;
+    element.play().then(() => (unlocked = true), () => {});
+  }
+}
+/** iPhones route sound differently while the microphone is in use; other devices have no such setting. */
+function route(type: "auto" | "playback") {
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = type;
+}
+
+/** The device accepted the sentence but never started saying it. */
+class Unheard extends Error {}
+const START_MS = 3500;
+// Kept here because browsers may drop an utterance nobody holds, and its events with it.
+const held: { utterance?: SpeechSynthesisUtterance } = {};
+
 async function voicesReady(): Promise<void> {
   if (speechSynthesis.getVoices().length) return;
   await new Promise<void>((resolve) => {
@@ -127,17 +159,42 @@ async function speakBrowser(text: string): Promise<void> {
       ),
     );
   }
-  await new Promise<void>((resolve, reject) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = chosen;
-    u.lang = chosen.lang;
-    u.rate = settings().rate;
-    u.onstart = () => beat(0.6);
-    u.onboundary = () => beat(0.45 + Math.random() * 0.25);
-    u.onend = () => resolve();
-    u.onerror = (e) => (e.error === "canceled" || e.error === "interrupted" ? resolve() : reject(new Error(say(`Suara peramban gagal (${e.error}).`, `The browser voice failed (${e.error}).`))));
-    speechSynthesis.speak(u);
-  });
+  const attempt = () =>
+    new Promise<boolean>((resolve, reject) => {
+      const u = (held.utterance = new SpeechSynthesisUtterance(text));
+      const done = (spoken: boolean) => {
+        clearTimeout(timer);
+        resolve(spoken);
+      };
+      let timer = setTimeout(() => {
+        u.onend = u.onerror = u.onstart = null;
+        speechSynthesis.cancel();
+        done(false);
+      }, START_MS);
+      u.voice = chosen;
+      u.lang = chosen.lang;
+      u.rate = settings().rate;
+      u.onstart = () => {
+        beat(0.6);
+        unlocked = true;
+        clearTimeout(timer);
+        // Some browsers forget to report the end; a sentence never takes this long.
+        timer = setTimeout(() => done(true), 8000 + (text.length * 160) / settings().rate);
+      };
+      u.onboundary = () => beat(0.45 + Math.random() * 0.25);
+      u.onend = () => done(true);
+      u.onerror = (e) => {
+        if (e.error === "canceled" || e.error === "interrupted") return done(true);
+        if (e.error === "not-allowed") return done(false);
+        clearTimeout(timer);
+        reject(new Error(say(`Suara peramban gagal (${e.error}).`, `The browser voice failed (${e.error}).`)));
+      };
+      speechSynthesis.speak(u);
+    });
+  const mine = turn;
+  if (await attempt()) return;
+  if (mine !== turn || (await attempt()) || mine !== turn) return;
+  throw new Unheard(say("Jawaban sudah siap, tetapi perangkat menahan suaranya. Ketuk “Putar jawaban”.", "The answer is ready, but the device held back the sound. Tap “Play answer”."));
 }
 
 const clip = (text: string): Promise<string> => {
@@ -167,7 +224,7 @@ async function speakHosted(text: string, mine: number): Promise<void> {
     element!.onended = () => resolve();
     element!.onpause = () => resolve();
     element!.onerror = () => reject(new Error(say("Audio tidak dapat diputar.", "The audio cannot be played.")));
-    element!.play().catch(reject);
+    element!.play().catch((e: Error) => reject(e.name === "NotAllowedError" ? new Unheard(say("Jawaban sudah siap, tetapi perangkat menahan suaranya. Ketuk “Putar jawaban”.", "The answer is ready, but the device held back the sound. Tap “Play answer”.")) : e));
   });
   analyser = null;
   URL.revokeObjectURL(url);
@@ -177,7 +234,8 @@ async function speakHosted(text: string, mine: number): Promise<void> {
 /** Speaks the queue sentence by sentence; more may arrive while an answer is still being written. */
 async function pump(): Promise<void> {
   const mine = ++turn;
-  set({ phase: "speaking", paused: false, error: null });
+  route("playback");
+  set({ phase: "speaking", paused: false, unheard: false, error: null });
   try {
     for (;;) {
       if (mine !== turn) return;
@@ -200,14 +258,18 @@ async function pump(): Promise<void> {
   } catch (error) {
     if (mine !== turn) return;
     finish((error as Error).message);
+    if (error instanceof Unheard) set({ unheard: true });
   }
 }
 
+/** Off while JARVIS explains why it cannot answer: listening again would only repeat it. */
+let relisten = true;
 function finish(error: string | null = null) {
   analyser = null;
   const { active, reading } = useVoice.getState();
   set({ phase: "idle", saying: "", reading: null, paused: false, error });
   if (error && !active) useJarvis.getState().toast({ tone: "error", text: error });
+  if (!relisten) return;
   // Hands-free: after an answer JARVIS listens again, until voice mode is closed.
   if (!error && active && !reading && settings().handsFree) voice.listen();
 }
@@ -325,6 +387,9 @@ async function openMicrophone(): Promise<MediaStream> {
   return stream;
 }
 
+/** This long without a new word ends the turn. */
+const QUIET_MS = 1800;
+
 async function listenBrowser(mine: number): Promise<void> {
   const Class = recognitionClass();
   if (!Class) {
@@ -344,21 +409,25 @@ async function listenBrowser(mine: number): Promise<void> {
     }
   }
   const r = (recognition = new Class());
-  let final = "";
+  let words = "";
+  let ended = false;
+  let quiet: ReturnType<typeof setTimeout> | undefined;
   let failure: string | null = null;
   r.lang = settings().locale;
   r.interimResults = true;
   r.continuous = false;
   r.onspeechstart = () => beat(0.5);
   r.onresult = (e) => {
-    let interim = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const result = e.results[i]!;
-      if (result.isFinal) final += result[0].transcript;
-      else interim += result[0].transcript;
-    }
+    // iPhones may never mark words as final, so everything heard so far counts.
+    words = Array.from(e.results, (result) => result[0].transcript.trim()).join(" ").trim();
     beat(0.6);
-    set({ hearing: (final + interim).trim(), mic: "granted" });
+    set({ hearing: words, mic: "granted" });
+    // Nor do they always notice that the speaker has finished.
+    clearTimeout(quiet);
+    if (words) quiet = setTimeout(() => {
+      r.stop();
+      quiet = setTimeout(() => r.onend?.(), 1500);
+    }, QUIET_MS);
   };
   r.onerror = (e) => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed") failure = micError(Object.assign(new Error(e.error), { name: "NotAllowedError" }));
@@ -367,11 +436,13 @@ async function listenBrowser(mine: number): Promise<void> {
     else if (e.error === "language-not-supported") failure = say("Bahasa ini belum didukung peramban.", "The browser does not support this language.");
   };
   r.onend = () => {
-    if (mine !== listenTurn) return;
+    clearTimeout(quiet);
+    if (ended || mine !== listenTurn) return;
+    ended = true;
     recognition = null;
     releaseMicrophone();
     if (failure) set({ phase: "idle", error: failure });
-    else if (final.trim()) void understood(final.trim());
+    else if (words) void understood(words);
     else set({ phase: "idle", hearing: "" });
   };
   r.start();
@@ -455,7 +526,14 @@ async function understood(text: string): Promise<void> {
     sentences.end();
     if (!started) set({ phase: "idle" });
   } catch (error) {
-    set({ phase: "idle", error: (error as Error).message });
+    // Said as well as shown: someone who is talking may not be looking at the screen.
+    const { message } = error as Error;
+    if (!useVoice.getState().active) return set({ phase: "idle", error: message });
+    relisten = false;
+    await voice.speak(message);
+    relisten = true;
+    const now = useVoice.getState();
+    if (now.active && now.phase === "idle" && !now.unheard) set({ error: message });
   } finally {
     open = false;
   }
@@ -483,13 +561,16 @@ export const voice = {
     silence();
     if (useChat.getState().status !== "idle") useChat.getState().stop();
     open = false;
-    set({ active: false, phase: "idle", hearing: "", saying: "", reading: null, paused: false, error: null });
+    set({ active: false, phase: "idle", hearing: "", saying: "", reading: null, paused: false, unheard: false, error: null });
+    route("auto");
   },
   listen() {
     silence();
     stopRecognition();
     open = false;
-    set({ phase: "listening", hearing: "", error: null, reading: null, paused: false });
+    route("auto");
+    unlock();
+    set({ phase: "listening", hearing: "", error: null, reading: null, paused: false, unheard: false });
     void (settings().recognition === "browser" ? listenBrowser : listenHosted)(listenTurn);
   },
   /** Ends the recording early and uses what was said. */

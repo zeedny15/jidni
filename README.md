@@ -11,6 +11,8 @@
 3. JARVIS terbuka di tab baru. Bila tidak, buka tab **Ports**, lalu ketuk ikon bola dunia pada port **3000**.
 4. Buat nama dan kata sandi, lalu (opsional) masukkan kunci API Claude.
 
+Untuk memperbarui, buka Terminal di Codespace lalu jalankan `bash .devcontainer/mulai.sh perbarui`. Akun, kunci, dan dokumen tetap ada.
+
 Codespace berhenti sendiri bila lama tidak dipakai; buka link yang sama untuk menyalakannya lagi. Kuota gratisnya terbatas per bulan, dan data ikut terhapus bila Codespace dihapus. Biarkan port 3000 tetap **private**.
 
 ## Mulai

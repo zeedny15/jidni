@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Mic, MicOff, Square, X } from "lucide-react";
+import { Check, KeyRound, Mic, MicOff, Square, Volume2, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { perform } from "@/client/actions";
 import { useT } from "@/client/i18n";
 import { say, useJarvis } from "@/client/store";
 import { level, useVoice, voice, waveform, type MicState, type Phase } from "@/client/voice";
@@ -81,7 +82,8 @@ const micText = (mic: MicState): string =>
 
 export function VoiceOverlay() {
   const tr = useT();
-  const { active, phase, mic, hearing, heard, saying, error, paused } = useVoice();
+  const { active, phase, mic, hearing, heard, saying, error, paused, unheard } = useVoice();
+  const aiReady = useJarvis((s) => s.aiReady);
   const handsFree = useJarvis((s) => s.voice.handsFree);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -140,7 +142,26 @@ export function VoiceOverlay() {
                 )}
               </div>
             </div>
+            {!aiReady && (
+              <div className="mb-5 flex max-w-lg flex-col items-center gap-3 text-center">
+                <p className="text-soft">{tr("JARVIS baru bisa berdialog setelah kunci API Claude diisi. Sekarang hanya perintah seperti “buka perpustakaan” yang dijawab.", "JARVIS can only hold a conversation once a Claude API key is set. For now it only answers commands such as “open the library”.")}</p>
+                <Button
+                  icon={KeyRound}
+                  onClick={() => {
+                    voice.close();
+                    void perform({ type: "navigate", to: "settings" }, { quiet: true });
+                  }}
+                >
+                  {tr("Isi kunci API", "Add API key")}
+                </Button>
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-center gap-3">
+              {unheard && (
+                <Button size="lg" variant="strong" icon={Volume2} onClick={() => voice.resume()}>
+                  {tr("Putar jawaban", "Play answer")}
+                </Button>
+              )}
               {phase === "speaking" || phase === "processing" ? (
                 <Button size="lg" variant="strong" icon={Square} onClick={() => voice.stopSpeaking()}>
                   {phase === "speaking" ? tr("Berhenti bicara", "Stop speaking") : tr("Batalkan", "Cancel")}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Jarvis, KEY, PASSWORD, fixture, suite } from "./lib.mjs";
+import { SPEECH } from "./speech.mjs";
 
 const j = await Jarvis.start({ key: null });
 const state = {};
@@ -59,6 +60,20 @@ await suite("pertama", j, {
     const page = await j.page();
     await page.open("/assistant");
     await page.getByRole("link", { name: /Hubungkan Claude/ }).first().waitFor();
+  },
+  "tanpa kunci, mode suara menjelaskan alasannya dengan suara": async () => {
+    const page = await j.page({ init: SPEECH, width: 393, height: 852, mobile: true });
+    await page.open("/");
+    await page.locator('button[aria-label="Bicara dengan JARVIS"]:visible').first().click();
+    const screen = page.getByRole("dialog", { name: "Kendali suara JARVIS" });
+    await screen.getByText(/baru bisa berdialog setelah kunci API Claude diisi/).waitFor();
+    await page.evaluate(() => window.ucap("mengapa surfaktan penting"));
+    await screen.getByRole("alert").waitFor();
+    const reason = await screen.getByRole("alert").innerText();
+    assert.ok((await page.evaluate(() => window.terucap.join(" "))).includes(reason), reason);
+    if (process.env.JARVIS_E2E_SHOTS) await page.screenshot({ path: path.join(process.env.JARVIS_E2E_SHOTS, "suara-tanpa-kunci.png") });
+    await screen.getByRole("button", { name: "Isi kunci API" }).click();
+    await page.waitForURL(/settings/);
   },
   "kunci yang benar menghubungkan Claude dan melanjutkan antrean": async () => {
     const page = await j.page();
