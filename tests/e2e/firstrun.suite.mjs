@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { Jarvis, KEY, PASSWORD, fixture, suite } from "./lib.mjs";
+import { GEMINI_KEY, Jarvis, PASSWORD, fixture, suite } from "./lib.mjs";
 import { SPEECH } from "./speech.mjs";
 
 const j = await Jarvis.start({ key: null });
@@ -19,7 +19,7 @@ await suite("pertama", j, {
     await page.getByLabel("Nama panggilan").fill("Raka");
     await page.getByLabel("Buat kata sandi").fill(PASSWORD);
     await page.getByRole("button", { name: "Lanjutkan" }).click();
-    await page.getByLabel("Kunci API Claude").fill("sk-ant-salah-sekali");
+    await page.getByLabel("Kunci API Gemini").fill("AIza-salah-sekali");
     await page.getByRole("button", { name: "Uji dan simpan" }).click();
     await page.getByRole("alert").first().waitFor();
     await page.getByRole("button", { name: "Nanti saja, buka JARVIS" }).click();
@@ -41,11 +41,11 @@ await suite("pertama", j, {
       await page.waitForFunction((b) => location.href !== b || document.querySelector("dialog[open]") || document.activeElement?.matches("textarea,input"), before);
     }
   },
-  "tanpa kunci, dokumen tetap dibaca dan menunggu Claude": async () => {
+  "tanpa kunci, dokumen tetap dibaca dan menunggu kunci AI": async () => {
     const page = await j.page();
     await page.open("/intelligence");
     await page.locator('input[type="file"]').first().setInputFiles([fixture("otot.docx"), fixture("scan.jpg")]);
-    await page.getByText("Tahap berikutnya memerlukan Claude").first().waitFor({ timeout: 45_000 });
+    await page.getByText("Tahap berikutnya memerlukan kunci AI").first().waitFor({ timeout: 45_000 });
     const jobs = await j.api("jobs");
     for (const job of jobs) await j.job(job.id, ["blocked"], 45);
     state.jobs = jobs.map((x) => x.id);
@@ -59,14 +59,14 @@ await suite("pertama", j, {
   "tanpa kunci, percakapan menunjukkan cara menghubungkan": async () => {
     const page = await j.page();
     await page.open("/assistant");
-    await page.getByRole("link", { name: /Hubungkan Claude/ }).first().waitFor();
+    await page.getByRole("link", { name: /Hubungkan AI gratis/ }).first().waitFor();
   },
   "tanpa kunci, mode suara menjelaskan alasannya dengan suara": async () => {
     const page = await j.page({ init: SPEECH, width: 393, height: 852, mobile: true });
     await page.open("/");
     await page.locator('button[aria-label="Bicara dengan JARVIS"]:visible').first().click();
     const screen = page.getByRole("dialog", { name: "Kendali suara JARVIS" });
-    await screen.getByText(/baru bisa berdialog setelah kunci API Claude diisi/).waitFor();
+    await screen.getByText(/baru bisa berdialog setelah kunci AI diisi/).waitFor();
     await page.evaluate(() => window.ucap("mengapa surfaktan penting"));
     await screen.getByRole("alert").waitFor();
     const reason = await screen.getByRole("alert").innerText();
@@ -75,15 +75,20 @@ await suite("pertama", j, {
     await screen.getByRole("button", { name: "Isi kunci API" }).click();
     await page.waitForURL(/settings/);
   },
-  "kunci yang benar menghubungkan Claude dan melanjutkan antrean": async () => {
+  "kunci Gemini gratis menghubungkan AI dan melanjutkan antrean": async () => {
     const page = await j.page();
     await page.open("/settings");
     const ai = page.locator("#ai");
     await ai.getByText("Belum terhubung").waitFor();
-    await ai.locator("input").first().fill(KEY);
-    await ai.getByRole("button", { name: "Uji dan simpan" }).click();
+    await ai.locator("input").first().fill(GEMINI_KEY);
+    await ai.getByRole("button", { name: "Uji dan simpan" }).first().click();
     await ai.getByText("Terhubung", { exact: true }).waitFor();
+    assert.equal(await ai.getByRole("radio", { name: /Gemini Helium/ }).getAttribute("aria-checked"), "true");
+    assert.equal(await ai.getByText("Gratis", { exact: true }).count(), 3);
+    if (process.env.JARVIS_E2E_SHOTS) await ai.screenshot({ path: path.join(process.env.JARVIS_E2E_SHOTS, "kunci-gratis.png") });
     for (const id of state.jobs) await j.job(id, ["done"], 60);
+    assert.equal(j.stub.requests.length, 0, "a paid service was used");
+    assert.ok((await j.api("settings")).usage.every((u) => u.cost === 0));
     const kinds = (await j.api("artifacts")).map((a) => a.mode ?? a.kind);
     for (const k of ["comprehensive", "narrative", "mindmap", "flashcards", "quiz"]) assert.ok(kinds.includes(k), `${k} missing in ${kinds}`);
     assert.ok((await j.api("graph")).concepts.length >= 3);
@@ -108,7 +113,7 @@ await suite("pertama", j, {
     assert.deepEqual((await j.api("artifacts")).filter((a) => a.documentId === doc.id).map((a) => a.kind), ["quiz"]);
   },
   "mati mendadak di tengah proses: data utuh dan proses berlanjut": async () => {
-    j.stub.state.delay = 700;
+    j.gemini.state.delay = 700;
     const { readFile } = await import("node:fs/promises");
     const { job } = await j.api("documents?name=kardio.pdf&mode=auto", { body: await readFile(fixture("kardio.pdf")) });
     for (let i = 0; i < 80; i++) {
@@ -118,7 +123,7 @@ await suite("pertama", j, {
     }
     const before = { documents: (await j.api("documents")).length, artifacts: (await j.api("artifacts")).length };
     await j.kill("SIGKILL");
-    j.stub.state.delay = 0;
+    j.gemini.state.delay = 0;
     await j.boot();
     assert.equal((await j.api("documents")).length, before.documents, "documents were lost");
     assert.ok((await j.api("artifacts")).length >= before.artifacts, "materials were lost");

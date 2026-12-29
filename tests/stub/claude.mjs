@@ -94,7 +94,7 @@ const LUNGS = {
   concepts: [["Surfaktan", "Surfactant", "structure"], ["Pertukaran gas", "Gas exchange", "process"], ["Emfisema", "Emphysema", "condition"]],
 };
 
-function answer(body) {
+export function answer(body) {
   const last = body.messages.at(-1);
   const text = textOf(last);
   const about = /BAB II Fisiologi Pernapasan/.test(textOf(body.messages[0])) || /alveol|surfaktan|bronk/i.test(JSON.stringify(last)) ? LUNGS : HEART;

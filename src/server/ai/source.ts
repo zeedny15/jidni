@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { DocumentUnderstanding } from "@/lib/types";
 import { getDb, t } from "../db/client";
+import { getAi } from "../settings";
 import { getDocument, type DocumentRow } from "../documents/ingest";
 
 type PageRow = typeof t.pages.$inferSelect;
@@ -15,6 +16,8 @@ export interface Source {
   figures: FigureRow[];
   tables: TableRow[];
   chapters: SectionRow[];
+  /** Most tokens of document text one request may carry. */
+  limit?: number;
 }
 
 /** Indonesian text averages a little over three characters per token. */
@@ -22,12 +25,14 @@ const estimateTokens = (text: string) => Math.ceil(text.length / 3);
 
 /** Above this the whole text no longer fits one request next to its instructions and answer. */
 export const WHOLE_LIMIT = 600_000;
-const PART_LIMIT = 400_000;
+/** The free tier also counts tokens per minute, so one request must stay well below what the model could read. */
+const FREE_WHOLE_LIMIT = 120_000;
 
 export async function loadSource(documentId: string): Promise<Source> {
   const db = await getDb();
   const document = await getDocument(documentId);
-  const [pages, figures, tables, chapters] = await Promise.all([
+  const [ai, pages, figures, tables, chapters] = await Promise.all([
+    getAi(),
     db.select().from(t.pages).where(eq(t.pages.documentId, documentId)).orderBy(asc(t.pages.number)),
     db
       .select()
@@ -37,7 +42,7 @@ export async function loadSource(documentId: string): Promise<Source> {
     db.select().from(t.docTables).where(eq(t.docTables.documentId, documentId)).orderBy(asc(t.docTables.page), asc(t.docTables.position)),
     db.select().from(t.docSections).where(eq(t.docSections.documentId, documentId)).orderBy(asc(t.docSections.position)),
   ]);
-  return { document, pages, figures, tables, chapters };
+  return { document, pages, figures, tables, chapters, limit: ai?.provider === "gemini" ? FREE_WHOLE_LIMIT : WHOLE_LIMIT };
 }
 
 export function markdownTable(rows: string[][]): string {
@@ -66,7 +71,7 @@ export function wholeText(source: Source): string {
   return `${header(source, "complete")}\n${source.pages.map((p) => pageText(source, p)).join("\n")}\n</document>`;
 }
 
-export const fitsWhole = (source: Source) => estimateTokens(wholeText(source)) <= WHOLE_LIMIT;
+export const fitsWhole = (source: Source) => estimateTokens(wholeText(source)) <= (source.limit ?? WHOLE_LIMIT);
 
 /** Consecutive page groups, each small enough for one request. */
 export function splitSource(source: Source): string[] {
@@ -83,7 +88,7 @@ export function splitSource(source: Source): string[] {
   for (const page of source.pages) {
     const text = pageText(source, page);
     const cost = estimateTokens(text);
-    if (current.length && size + cost > PART_LIMIT) flush(page.number - 1);
+    if (current.length && size + cost > ((source.limit ?? WHOLE_LIMIT) * 2) / 3) flush(page.number - 1);
     current.push(text);
     size += cost;
   }

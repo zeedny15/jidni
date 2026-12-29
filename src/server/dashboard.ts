@@ -5,7 +5,7 @@ import { getOwner } from "./auth";
 import { getDb, t } from "./db/client";
 import { listArtifacts, listDocuments, listProjects } from "./library";
 import { listJobs } from "./pipeline/runner";
-import { getSecret } from "./settings";
+import { getAi } from "./settings";
 
 export interface Suggestion {
   id: string;
@@ -28,7 +28,7 @@ export async function dashboard(lang: Lang, tzMinutes: number) {
     listProjects(),
     listJobs(12),
     db.select().from(t.conversations).orderBy(desc(t.conversations.updatedAt)).limit(6),
-    getSecret("anthropic"),
+    getAi(),
     db.select({ n: count() }).from(t.notes),
     db.select({ n: count() }).from(t.concepts),
   ]);
@@ -117,7 +117,7 @@ export function suggestions(lang: Lang, aiReady: boolean, documents: Documents, 
     out.push({ id: "first", title: tr("Unggah dokumen pertama Anda", "Upload your first document"), detail: tr("PDF, DOCX, PPTX, teks, atau foto catatan", "PDF, DOCX, PPTX, text or a photo of notes"), action: { type: "upload" } });
   }
   if (!aiReady) {
-    out.push({ id: "key", title: tr("Hubungkan Claude", "Connect Claude"), detail: tr("Rangkuman, soal, dan percakapan memerlukan kunci API", "Summaries, quizzes and conversations need an API key"), href: "/settings#ai" });
+    out.push({ id: "key", title: tr("Hubungkan AI gratis", "Connect free AI"), detail: tr("Rangkuman, soal, dan percakapan memerlukan kunci AI", "Summaries, quizzes and conversations need an API key"), href: "/settings#ai" });
   }
 
   const reading = documents.find((d) => d.status === "ready" && d.lastPage > 1 && d.lastPage < d.pageCount);

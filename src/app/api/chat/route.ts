@@ -3,7 +3,7 @@ import { converse } from "@/server/ai/chat";
 import { needsKey } from "@/server/ai/client";
 import { body, eventStream, route } from "@/server/http";
 import { figuresFor } from "@/server/library";
-import { getSecret } from "@/server/settings";
+import { getAi } from "@/server/settings";
 
 const Input = z
   .object({
@@ -29,7 +29,7 @@ const Input = z
 
 export const POST = route(async ({ req, lang }) => {
   const input = await body(req, Input);
-  if (!(await getSecret("anthropic"))) throw needsKey();
+  if (!(await getAi())) throw needsKey();
   return eventStream(req, lang, (send, signal) =>
     converse({
       ...input,

@@ -40,7 +40,7 @@ export function useJobWatcher() {
       if (job.status === "done" && status) toast({ tone: "success", text: say(`Selesai: ${job.title}`, `Finished: ${job.title}`), action: open });
       else if (job.status === "failed") toast({ tone: "error", text: job.error || say(`Terhenti: ${job.title}`, `Stopped: ${job.title}`), action: open });
       else if (job.status === "awaiting") toast({ tone: "info", text: say(`Menunggu persetujuan Anda: ${job.title}`, `Waiting for your approval: ${job.title}`), action: open });
-      else if (job.status === "blocked") toast({ tone: "info", text: say("Teks sudah dibaca. Hubungkan Claude untuk melanjutkan.", "The text has been read. Connect Claude to continue."), action: { label: say("Hubungkan", "Connect"), run: () => go("/settings#ai") } });
+      else if (job.status === "blocked") toast({ tone: "info", text: say("Teks sudah dibaca. Hubungkan AI untuk melanjutkan.", "The text has been read. Connect an AI to continue."), action: { label: say("Hubungkan", "Connect"), run: () => go("/settings#ai") } });
     }
     if (changed) void refreshLibrary();
   }, [jobs]);

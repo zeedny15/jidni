@@ -9,24 +9,21 @@ import type {
 import { getDb, t } from "../db/client";
 import { AppError } from "../errors";
 import { newId } from "../ids";
-import { getSecret, getSetting } from "../settings";
+import { getAi } from "../settings";
+import { runGemini } from "./gemini";
 
 export const needsKey = () =>
   new AppError(
     409,
     "needs_ai_key",
-    "Kunci API Claude belum dipasang. Tambahkan di Pengaturan untuk mengaktifkan kemampuan ini.",
-    "No Claude API key yet. Add one in Settings to turn this on.",
+    "Kunci AI belum dipasang. Tambahkan kunci Gemini yang gratis di Pengaturan untuk mengaktifkan kemampuan ini.",
+    "No AI key yet. Add a free Gemini key in Settings to turn this on.",
   );
 
 let cached: { key: string; client: Anthropic } | undefined;
 
-export async function getClaude(): Promise<Anthropic> {
-  const secret = await getSecret("anthropic");
-  if (!secret) throw needsKey();
-  if (cached?.key !== secret.value) {
-    cached = { key: secret.value, client: new Anthropic({ apiKey: secret.value, maxRetries: 4 }) };
-  }
+function claude(key: string): Anthropic {
+  if (cached?.key !== key) cached = { key, client: new Anthropic({ apiKey: key, maxRetries: 4 }) };
   return cached.client;
 }
 
@@ -45,6 +42,8 @@ export interface Call {
   system: BetaTextBlockParam[];
   messages: BetaMessageParam[];
   tools?: BetaTool[];
+  /** The one tool this task must end with, or null for plain text. Services that cannot be told by the prompt alone use it. */
+  expect?: string | null;
   effort: "low" | "medium" | "high";
   maxTokens: number;
   signal?: AbortSignal;
@@ -55,9 +54,18 @@ export interface Call {
 }
 
 /** One streamed request. Resolves with the finished message, or throws an AppError the owner can act on. */
-export async function runClaude(call: Call): Promise<BetaMessage> {
-  const client = await getClaude();
-  const model = await getSetting("model");
+export async function runAi(call: Call): Promise<BetaMessage> {
+  const ai = await getAi();
+  if (!ai) throw needsKey();
+  if (ai.provider === "anthropic") return runClaude(call, claude(ai.value), ai.model);
+  const started = Date.now();
+  const message = await runGemini(call, ai.value, ai.model);
+  await logUsage(call.task, message, Date.now() - started);
+  if (!(call.acceptTruncated && message.stop_reason === "max_tokens")) check(message);
+  return message;
+}
+
+async function runClaude(call: Call, client: Anthropic, model: string): Promise<BetaMessage> {
   // Anatomy and microbiology can trip safety classifiers; the API then retries on a fallback model.
   const fallback = !model.includes("haiku");
   const started = Date.now();
@@ -91,8 +99,8 @@ export function check(message: BetaMessage): void {
     throw new AppError(
       422,
       "refused",
-      "Claude menolak menjawab bagian ini karena kebijakan keamanan. Coba persempit topik atau ubah instruksinya.",
-      "Claude declined this part for safety reasons. Try narrowing the topic or rewording the instruction.",
+      "Layanan AI menolak menjawab bagian ini karena kebijakan keamanan. Coba persempit topik atau ubah instruksinya.",
+      "The AI service declined this part for safety reasons. Try narrowing the topic or rewording the instruction.",
     );
   }
   if (message.stop_reason === "max_tokens" || message.stop_reason === "model_context_window_exceeded") {
@@ -104,7 +112,7 @@ export function check(message: BetaMessage): void {
     );
   }
   if (message.stop_reason === "schema_enforcement_failed") {
-    throw new AppError(502, "bad_shape", "Claude mengembalikan data yang tidak lengkap. Coba lagi.", "Claude returned incomplete data. Try again.");
+    throw new AppError(502, "bad_shape", "Layanan AI mengembalikan data yang tidak lengkap. Coba lagi.", "The AI service returned incomplete data. Try again.");
   }
 }
 

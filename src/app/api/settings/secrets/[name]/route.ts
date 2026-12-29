@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { testClaudeKey } from "@/server/ai/client";
+import { testGeminiKey } from "@/server/ai/gemini";
+import { DEFAULT_FREE_MODEL, DEFAULT_MODEL, modelInfo } from "@/lib/models";
 import { AppError, notFound } from "@/server/errors";
 import { body, route } from "@/server/http";
 import { resumeBlocked } from "@/server/pipeline/runner";
-import { getSetting, putSecret, SECRET_NAMES, type SecretName } from "@/server/settings";
+import { getSetting, putSecret, putSetting, SECRET_NAMES, type SecretName } from "@/server/settings";
 import { testVoiceKey } from "@/server/voice";
 
 const parse = (name: string): SecretName => {
@@ -15,8 +17,11 @@ const parse = (name: string): SecretName => {
 export const PUT = route<{ name: string }>(async ({ req, params }) => {
   const name = parse(params.name);
   const { value } = await body(req, z.object({ value: z.string().trim().min(8).max(400).regex(/^[\x21-\x7e]+$/) }));
-  if (name === "anthropic") await testClaudeKey(value, await getSetting("model"));
-  else if (name === "openai" || name === "elevenlabs") await testVoiceKey(name, value);
+  if (name === "gemini") await testGeminiKey(value);
+  else if (name === "anthropic") {
+    const chosen = await getSetting("model");
+    await testClaudeKey(value, modelInfo(chosen).provider === "anthropic" ? chosen : DEFAULT_MODEL);
+  } else if (name === "openai" || name === "elevenlabs") await testVoiceKey(name, value);
   else {
     const probe = await fetch("https://api.voyageai.com/v1/embeddings", {
       method: "POST",
@@ -27,7 +32,9 @@ export const PUT = route<{ name: string }>(async ({ req, params }) => {
     if (!probe?.ok) throw new AppError(409, "bad_key", "Voyage AI menolak kunci ini atau tidak terjangkau.", "Voyage AI rejected this key or cannot be reached.");
   }
   await putSecret(name, value);
-  return { resumed: name === "anthropic" ? await resumeBlocked() : 0 };
+  // Whoever adds the free key wants to stop paying: an earlier choice for Claude must not stay in charge.
+  if (name === "gemini" && modelInfo(await getSetting("model")).provider !== "gemini") await putSetting("model", DEFAULT_FREE_MODEL);
+  return { resumed: name === "anthropic" || name === "gemini" ? await resumeBlocked() : 0 };
 });
 
 export const DELETE = route<{ name: string }>(async ({ params }) => putSecret(parse(params.name), null));

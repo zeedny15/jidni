@@ -17,7 +17,7 @@ import { getDb, t } from "../db/client";
 import { buildStructure, extractDocument, getDocument, indexDocument, readScannedPages } from "../documents/ingest";
 import { AppError, errorText, notFound } from "../errors";
 import { newId } from "../ids";
-import { getSecret, getSetting } from "../settings";
+import { getAi, getSetting } from "../settings";
 
 export type JobRow = typeof t.jobs.$inferSelect;
 
@@ -170,7 +170,7 @@ async function run(id: string, signal: AbortSignal): Promise<void> {
       step.status = "awaiting";
       return save(id, { status: "awaiting", steps });
     }
-    if (AI_STEPS.has(step.key) && !(await getSecret("anthropic"))) return save(id, { status: "blocked", steps });
+    if (AI_STEPS.has(step.key) && !(await getAi())) return save(id, { status: "blocked", steps });
 
     Object.assign(step, { status: "running", progress: 0, startedAt: new Date().toISOString() });
     await save(id, { steps });
@@ -299,7 +299,7 @@ export async function control(id: string, command: JobCommand): Promise<JobRow> 
   return getJob(id);
 }
 
-/** Called when a Claude key is saved: everything that waited for it continues. */
+/** Called when an AI key is saved: everything that waited for it continues. */
 export async function resumeBlocked(): Promise<number> {
   const db = await getDb();
   const blocked = await db.select({ id: t.jobs.id }).from(t.jobs).where(eq(t.jobs.status, "blocked"));

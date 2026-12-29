@@ -7,10 +7,12 @@ import { createServer } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { startClaudeStub } from "../stub/claude.mjs";
+import { GEMINI_KEY, startGeminiStub } from "../stub/gemini.mjs";
 
 export const ROOT = path.resolve(import.meta.dirname, "../..");
 export const PASSWORD = "sandi-uji-123";
 export const KEY = "sk-ant-uji";
+export { GEMINI_KEY };
 export const fixture = (name) => path.join(ROOT, "tests/fixtures", name);
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -37,6 +39,7 @@ export class Jarvis {
     const j = new Jarvis();
     j.dir = await mkdtemp(path.join(os.tmpdir(), "jarvis-e2e-"));
     j.stub = await startClaudeStub();
+    j.gemini = await startGeminiStub();
     j.port = await freePort();
     j.base = `http://localhost:${j.port}`;
     j.key = key;
@@ -47,7 +50,7 @@ export class Jarvis {
   }
   async boot() {
     const standalone = process.env.JARVIS_E2E_STANDALONE;
-    const env = { ...process.env, NODE_ENV: "production", PORT: String(this.port), HOSTNAME: "127.0.0.1", JARVIS_DATA_DIR: this.dir, ANTHROPIC_BASE_URL: this.stub.url, ANTHROPIC_API_KEY: this.key ?? "" };
+    const env = { ...process.env, NODE_ENV: "production", PORT: String(this.port), HOSTNAME: "127.0.0.1", JARVIS_DATA_DIR: this.dir, ANTHROPIC_BASE_URL: this.stub.url, ANTHROPIC_API_KEY: this.key ?? "", GEMINI_BASE_URL: this.gemini.url, GEMINI_API_KEY: "" };
     this.child = standalone
       ? spawn(process.execPath, [path.join(standalone, "server.js")], { cwd: standalone, env })
       : spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "start", "-p", String(this.port), "--keepAliveTimeout", "120000"], { cwd: ROOT, env });
@@ -67,6 +70,7 @@ export class Jarvis {
     for (const b of await Promise.all(this.browsers.values())) await b.close();
     await this.kill().catch(() => {});
     await this.stub.close();
+    await this.gemini.close();
     await rm(this.dir, { recursive: true, force: true });
   }
 

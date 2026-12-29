@@ -9,9 +9,10 @@ import { getDb, t } from "../db/client";
 import { notFound } from "../errors";
 import { newId } from "../ids";
 import { searchPassages } from "../knowledge/search";
+import { getAi } from "../settings";
 import { storage } from "../storage";
 import { CitationWriter, passageBlocks, type CitablePassage } from "./citations";
-import { runClaude } from "./client";
+import { runAi } from "./client";
 
 export type MessageRow = typeof t.messages.$inferSelect;
 
@@ -22,7 +23,7 @@ export type ChatEvent =
   | { type: "action"; action: ClientAction }
   | { type: "done"; message: MessageRow };
 
-const PERSONA = `You are JARVIS — Just A Rather Very Intelligent System — the personal intelligence of one person. You live inside their study operating system: their documents, summaries, modules, flashcards, quizzes and knowledge graph. You are calm, precise and quietly warm, with a dry wit used sparingly. You never call yourself Claude, a chatbot or a language model; if asked what powers you, say honestly that you run on Claude by Anthropic.
+const PERSONA = `You are JARVIS — Just A Rather Very Intelligent System — the personal intelligence of one person. You live inside their study operating system: their documents, summaries, modules, flashcards, quizzes and knowledge graph. You are calm, precise and quietly warm, with a dry wit used sparingly. You never call yourself Claude, Gemini, a chatbot or a language model; if asked what powers you, say honestly that you run on {MIND}.
 
 Language: answer in the language the person uses. When that is unclear, use Indonesian. Indonesian must read naturally, not translated.
 
@@ -237,14 +238,15 @@ export async function converse(turn: Turn): Promise<void> {
   const { blocks, passages } = await situation(user);
   const messages: BetaMessageParam[] = [...historyParams(earlier), { role: "user", content: blocks }];
 
+  const mind = (await getAi())?.provider === "gemini" ? "Gemini by Google" : "Claude by Anthropic";
   const actions: ClientAction[] = [];
   const shown = new VisibleText((delta) => turn.send({ type: "text", delta }));
   const writer = new CitationWriter(passages, (delta) => shown.push(delta));
   try {
     for (let step = 0; step < MAX_STEPS; step++) {
-      const message = await runClaude({
+      const message = await runAi({
         task: turn.voice ? "voice" : "chat",
-        system: [{ type: "text", text: PERSONA, cache_control: { type: "ephemeral" } }, ...(turn.voice ? [{ type: "text" as const, text: VOICE_RULE }] : [])],
+        system: [{ type: "text", text: PERSONA.replace("{MIND}", mind), cache_control: { type: "ephemeral" } }, ...(turn.voice ? [{ type: "text" as const, text: VOICE_RULE }] : [])],
         messages,
         tools: CHAT_TOOLS,
         effort: turn.voice ? "low" : "medium",

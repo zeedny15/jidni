@@ -457,7 +457,7 @@ function Pair({ a, b, names, onClose }: { a: Concept; b: Concept; names: Map<str
             <Problem message={error.message} onRetry={() => (setText(""), setError(null), setAttempt((n) => n + 1))} />
             {error instanceof ApiError && /ai_key/.test(error.code) && (
               <LinkButton size="sm" variant="gold" href="/settings#ai">
-                {tr("Buka pengaturan Claude", "Open Claude settings")}
+                {tr("Buka pengaturan AI", "Open AI settings")}
               </LinkButton>
             )}
           </div>

@@ -6,7 +6,7 @@ import type { ServiceStatus } from "@/lib/types";
 import { getDb, t } from "./db/client";
 import { env } from "./env";
 import { searchStatus } from "./knowledge/embeddings";
-import { getSecret, getSetting, maskSecret, SECRET_NAMES, type SecretName } from "./settings";
+import { getAi, getSecret, getSetting, maskSecret, SECRET_NAMES, type SecretName } from "./settings";
 import { storage } from "./storage";
 
 /** Written by scripts/mulai.mjs after the address has answered. */
@@ -20,10 +20,10 @@ async function deviceLink(): Promise<string | null> {
 }
 
 export async function serviceStatus(): Promise<ServiceStatus> {
-  const [ai, model, search, openai, elevenlabs, link] = await Promise.all([getSecret("anthropic"), getSetting("model"), searchStatus(), getSecret("openai"), getSecret("elevenlabs"), deviceLink()]);
+  const [ai, model, search, openai, elevenlabs, link] = await Promise.all([getAi(), getSetting("model"), searchStatus(), getSecret("openai"), getSecret("elevenlabs"), deviceLink()]);
   const files = storage();
   return {
-    ai: { configured: Boolean(ai), source: ai?.source ?? null, model, hint: ai ? maskSecret(ai.value) : null },
+    ai: { configured: Boolean(ai), source: ai?.source ?? null, model: ai?.model ?? model, hint: ai ? maskSecret(ai.value) : null },
     search,
     voice: { openai: Boolean(openai), elevenlabs: Boolean(elevenlabs) },
     storage: { kind: files.kind, detail: files.detail },

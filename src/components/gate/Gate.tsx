@@ -7,6 +7,7 @@ import { api } from "@/client/api";
 import { useT } from "@/client/i18n";
 import { Dial } from "@/components/core/Backdrop";
 import { Orb } from "@/components/core/Orb";
+import { FreeNote } from "@/components/settings/Settings";
 import { Button, Field, LIQUID } from "@/components/ui";
 
 function Stage({ title, children, detail }: { title: string; detail: string; children: ReactNode }) {
@@ -79,16 +80,16 @@ export function Setup({ keyInEnvironment }: { keyInEnvironment: boolean }) {
   };
   if (step === "key") {
     return (
-      <Stage key="key" title={tr("Hubungkan Claude", "Connect Claude")} detail={tr("Claude adalah otak yang merangkum, menjelaskan, dan menjawab. Tanpa kunci, pembacaan dokumen, OCR, dan pustaka tetap berfungsi.", "Claude is the mind that summarises, explains and answers. Without a key, reading documents, OCR and the library still work.")}>
+      <Stage key="key" title={tr("Hubungkan otak AI gratis", "Connect the free AI mind")} detail={tr("Gemini dari Google merangkum, menjelaskan, dan menjawab tanpa biaya. Tanpa kunci, pembacaan dokumen, OCR, dan pustaka tetap berfungsi.", "Gemini by Google summarises, explains and answers at no cost. Without a key, reading documents, OCR and the library still work.")}>
         <form
           className="glass glass-clear mt-7 space-y-4 p-5"
           onSubmit={(e) => {
             e.preventDefault();
-            void attempt(() => api("settings/secrets/anthropic", { method: "PUT", json: { value: key.trim() } }), enter);
+            void attempt(() => api("settings/secrets/gemini", { method: "PUT", json: { value: key.trim() } }), enter);
           }}
         >
-          <Field label={tr("Kunci API Claude", "Claude API key")} error={error} hint={tr("Diuji ke Anthropic, lalu disimpan terenkripsi di server ini. Tidak pernah dikirim ke peramban.", "Tested with Anthropic, then stored encrypted on this server. Never sent to the browser.")}>
-            {(props) => <input {...props} className="input" type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value)} />}
+          <Field label={tr("Kunci API Gemini", "Gemini API key")} error={error} hint={tr("Diuji ke Google, lalu disimpan terenkripsi di server ini. Tidak pernah dikirim ke peramban.", "Tested with Google, then stored encrypted on this server. Never sent to the browser.")}>
+            {(props) => <input {...props} className="input" type="password" autoComplete="off" spellCheck={false} placeholder="AIza… / AQ.…" value={key} onChange={(e) => setKey(e.target.value)} />}
           </Field>
           <Button type="submit" variant="strong" size="lg" icon={KeyRound} busy={busy} disabled={!key.trim()} className="w-full">
             {tr("Uji dan simpan", "Test and save")}
@@ -98,10 +99,12 @@ export function Setup({ keyInEnvironment }: { keyInEnvironment: boolean }) {
           </Button>
           <p className="text-center text-[0.875rem] text-soft">
             {tr("Kunci dibuat di ", "Create a key at ")}
-            <a className="text-gold underline underline-offset-2" href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer noopener">
-              platform.claude.com
+            <a className="text-gold underline underline-offset-2" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer noopener">
+              aistudio.google.com
             </a>
+            {tr(". Punya kunci Claude? Isi nanti di Pengaturan.", ". Have a Claude key? Add it later in Settings.")}
           </p>
+          <FreeNote />
         </form>
       </Stage>
     );

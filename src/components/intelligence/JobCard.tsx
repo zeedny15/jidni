@@ -42,7 +42,7 @@ export function useJobText() {
       case "awaiting":
         return tr("Menunggu persetujuan Anda", "Waiting for your approval");
       case "blocked":
-        return tr("Teks sudah dibaca. Tahap berikutnya memerlukan Claude", "The text has been read. The next stage needs Claude");
+        return tr("Teks sudah dibaca. Tahap berikutnya memerlukan kunci AI", "The text has been read. The next stage needs an AI key");
       case "failed":
         return job.error ?? tr("Terhenti karena galat", "Stopped by an error");
       case "cancelled":
@@ -134,7 +134,7 @@ export function JobCard({ job, focused }: { job: Job; focused?: boolean }) {
             </Button>
           ) : (
             <LinkButton size="sm" variant="gold" href="/settings#ai">
-              {tr("Hubungkan Claude", "Connect Claude")}
+              {tr("Hubungkan AI gratis", "Connect free AI")}
             </LinkButton>
           )}
         </div>

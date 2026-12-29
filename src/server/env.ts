@@ -19,6 +19,12 @@ export const env = {
   get anthropicKey() {
     return read("ANTHROPIC_API_KEY");
   },
+  get geminiKey() {
+    return read("GEMINI_API_KEY");
+  },
+  get geminiBaseUrl() {
+    return read("GEMINI_BASE_URL") ?? "https://generativelanguage.googleapis.com/v1beta";
+  },
   get voyageKey() {
     return read("VOYAGE_API_KEY");
   },

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { DEFAULT_MODEL, isKnownModel } from "@/lib/models";
+import { DEFAULT_FREE_MODEL, DEFAULT_MODEL, isKnownModel, modelInfo, type Provider } from "@/lib/models";
 import { OPTIONAL_STEPS, type SearchMode, type VoiceSettings, type WorkflowSettings } from "@/lib/types";
 import { getDb, t } from "./db/client";
 import { env } from "./env";
@@ -65,10 +65,11 @@ export async function putSetting<K extends keyof SettingMap>(key: K, value: Sett
 
 /* ---------- secrets ---------- */
 
-export const SECRET_NAMES = ["anthropic", "voyage", "openai", "elevenlabs"] as const;
+export const SECRET_NAMES = ["gemini", "anthropic", "voyage", "openai", "elevenlabs"] as const;
 export type SecretName = (typeof SECRET_NAMES)[number];
 
 const fromEnv: Record<SecretName, () => string | undefined> = {
+  gemini: () => env.geminiKey,
   anthropic: () => env.anthropicKey,
   voyage: () => env.voyageKey,
   openai: () => env.openaiKey,
@@ -89,6 +90,21 @@ export async function getSecret(name: SecretName): Promise<SecretInfo | null> {
   if (!row) return null;
   const value = await unseal(row.value as string);
   return value ? { value, source: "vault" } : null;
+}
+
+export interface ActiveAi extends SecretInfo {
+  provider: Provider;
+  model: string;
+}
+/** The service that thinks for JARVIS: the one of the chosen model, or else whichever has a key. */
+export async function getAi(): Promise<ActiveAi | null> {
+  const chosen = await getSetting("model");
+  const wanted = modelInfo(chosen).provider;
+  const other: Provider = wanted === "gemini" ? "anthropic" : "gemini";
+  const own = await getSecret(wanted);
+  if (own) return { ...own, provider: wanted, model: chosen };
+  const spare = await getSecret(other);
+  return spare && { ...spare, provider: other, model: other === "gemini" ? DEFAULT_FREE_MODEL : DEFAULT_MODEL };
 }
 
 export async function putSecret(name: SecretName, value: string | null): Promise<void> {

@@ -9,7 +9,7 @@
 1. Ketuk link di atas, masuk ke GitHub, lalu pilih **Create codespace** (atau **Resume**).
 2. Tunggu. Pertama kali bisa beberapa menit.
 3. JARVIS terbuka di tab baru. Bila tidak, buka tab **Ports**, lalu ketuk ikon bola dunia pada port **3000**.
-4. Buat nama dan kata sandi, lalu (opsional) masukkan kunci API Claude.
+4. Buat nama dan kata sandi, lalu masukkan [kunci Gemini gratis](https://aistudio.google.com/apikey).
 
 Untuk memperbarui, buka Terminal di Codespace lalu jalankan `bash .devcontainer/mulai.sh perbarui`. Akun, kunci, dan dokumen tetap ada.
 
@@ -30,7 +30,7 @@ JARVIS berjalan di komputer Anda, lalu bisa dibuka dari HP dan tablet lewat [Tai
 
 Pertama kali perlu beberapa menit untuk memasang komponen. Bila Tailscale meminta izin membuat alamat HTTPS, setujui di halaman yang terbuka. Nama komputer Anda lalu tercatat di daftar sertifikat publik; isi JARVIS tidak.
 
-Saat JARVIS terbuka: buat nama dan kata sandi, lalu masukkan kunci API Claude ([buat di sini](https://platform.claude.com/settings/keys)). Kunci boleh dilewati; membaca dokumen, OCR, dan pencarian tetap bekerja tanpanya.
+Saat JARVIS terbuka: buat nama dan kata sandi, lalu masukkan kunci Gemini gratis ([buat di sini](https://aistudio.google.com/apikey)). Kunci boleh dilewati; membaca dokumen, OCR, dan pencarian tetap bekerja tanpanya.
 
 ### 2. Di HP dan tablet
 
@@ -105,13 +105,14 @@ JARVIS tidak terikat pada satu topik: susunan materi mengikuti dokumen yang diun
 
 Sistem pernapasan mendapat perhatian tambahan: dokumen contoh 8 halaman (struktur, fisiologi, patologi, dan penyakit), pencarian yang mengenali padanan istilah (sesak napas dan dispnea, PPOK dan COPD, VEP₁ dan FEV₁), serta uji khusus untuk bab, tabel, gambar, notasi gas darah, dan pencariannya.
 
-Mutu penjelasan tetap bergantung pada model Claude dan dokumen Anda. Periksa kembali dosis, nilai rujukan, dan tata laksana dengan buku ajar atau pedoman terbaru.
+Mutu penjelasan tetap bergantung pada model AI yang dipakai dan dokumen Anda. Periksa kembali dosis, nilai rujukan, dan tata laksana dengan buku ajar atau pedoman terbaru.
 
 ## Layanan yang dipakai
 
 | Layanan | Untuk | Wajib? |
 | --- | --- | --- |
-| **Claude** (Anthropic) | Merangkum, menulis, menjawab, menjelaskan gambar | Ya, untuk semua fitur AI |
+| **Gemini** (Google) | Merangkum, menulis, menjawab, menjelaskan gambar | Untuk fitur AI: Gemini **atau** Claude. Ada paket gratis |
+| **Claude** (Anthropic) | Sama seperti di atas | Opsional, berbayar sesuai pemakaian |
 | **Suara peramban** | Mendengar dan bicara | Bawaan, gratis. Pengenal ucapan ada di Chrome, Edge, dan Safari |
 | **OpenAI** atau **ElevenLabs** | Suara yang lebih alami dan pengenalan ucapan di semua peramban | Opsional |
 | **Model pencarian lokal** | Pencarian makna. Diunduh sekali (130 MB) dari `huggingface.co` dan `*.cdn.hf.co` | Otomatis. Bila tidak terjangkau, JARVIS memakai pencarian kata |
@@ -119,9 +120,16 @@ Mutu penjelasan tetap bergantung pada model Claude dan dokumen Anda. Periksa kem
 
 Status setiap layanan terlihat di **Pengaturan**. Kunci diuji sebelum disimpan, dienkripsi di server, dan tidak pernah dikirim ke peramban.
 
+Catatan tentang Gemini gratis:
+
+- Kunci dibuat dengan akun Google, tanpa kartu. Google bisa meminta verifikasi lewat HP, dan mensyaratkan pengguna berusia 18 tahun ke atas.
+- Jumlah pemakaian per hari dibatasi Google per model. Bila satu model habis, JARVIS pindah sendiri ke model gratis berikutnya. Bila semuanya habis, lanjutkan setelah kuota diisi ulang.
+- Google boleh memakai dan meninjau isi yang dikirim lewat paket gratis untuk mengembangkan produknya. Jangan unggah data pasien atau dokumen rahasia.
+- JARVIS tidak pernah berpindah dari Gemini ke Claude yang berbayar selama kunci Gemini terpasang dan model Gemini dipilih.
+
 Catatan tentang Claude:
 
-- Model bawaan adalah Claude Opus 5.6, yang mewajibkan Anthropic menyimpan data permintaan selama 30 hari. Sonnet 5.6 dan Haiku 5.5 bisa dipilih di Pengaturan dan lebih murah.
+- Tanpa kunci Gemini, model bawaan adalah Claude Opus 5.6, yang mewajibkan Anthropic menyimpan data permintaan selama 30 hari. Sonnet 5.6 dan Haiku 5.5 bisa dipilih di Pengaturan dan lebih murah.
 - Pada Opus dan Sonnet, bila model utama menolak sebuah permintaan, Anthropic dapat mengalihkannya ke model cadangan (`fallbacks`).
 - Isi dokumen dikirim ke Anthropic saat fitur AI dipakai. OCR berjalan di server Anda sendiri.
 
@@ -160,7 +168,7 @@ npm run build && npm run test:e2e    # uji lewat peramban (perlu Playwright)
 
 Uji pencarian makna hanya berjalan bila modelnya ada: `JARVIS_EMBEDDINGS_PATH=data/models npm test`.
 
-Uji memakai tiruan protokol Claude (`tests/stub/claude.mjs`) dengan jawaban tetap. Jadi uji membuktikan bahwa alur, penyimpanan, kutipan, dan antarmuka bekerja, bukan mutu tulisan AI.
+Uji memakai tiruan protokol Claude dan Gemini (`tests/stub`) dengan jawaban tetap. Jadi uji membuktikan bahwa alur, penyimpanan, kutipan, dan antarmuka bekerja, bukan mutu tulisan AI.
 
 ## Lisensi pihak ketiga
 

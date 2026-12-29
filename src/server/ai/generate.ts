@@ -5,7 +5,7 @@ import { getDb, t } from "../db/client";
 import type { Progress } from "../documents/types";
 import { AppError, notFound } from "../errors";
 import { newId } from "../ids";
-import { getSetting } from "../settings";
+import { getAi, getSetting } from "../settings";
 import { newCardState } from "../study";
 import { documentBlocks, submit, write } from "./document-calls";
 import {
@@ -64,7 +64,7 @@ export async function createArtifact(input: {
       mode: input.kind === "summary" ? (input.mode ?? "comprehensive") : null,
       title: `${names[language === "en" ? 1 : 0]}: ${document.title}`,
       language,
-      model: await getSetting("model"),
+      model: (await getAi())?.model ?? (await getSetting("model")),
     })
     .returning();
   return row!;

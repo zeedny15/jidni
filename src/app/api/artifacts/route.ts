@@ -5,7 +5,7 @@ import { badRequest } from "@/server/errors";
 import { body, route } from "@/server/http";
 import { listArtifacts } from "@/server/library";
 import { startGeneration } from "@/server/pipeline/runner";
-import { getSecret } from "@/server/settings";
+import { getAi } from "@/server/settings";
 
 export const GET = route(async ({ query }) =>
   listArtifacts({
@@ -27,6 +27,6 @@ const Input = z.object({
 export const POST = route(async ({ req }) => {
   const input = await body(req, Input);
   if (input.kind === "summary" && !input.mode) throw badRequest("Pilih gaya rangkuman.", "Choose a summary style.");
-  if (!(await getSecret("anthropic"))) throw needsKey();
+  if (!(await getAi())) throw needsKey();
   return startGeneration(input);
 });

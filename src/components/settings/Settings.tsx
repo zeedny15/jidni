@@ -15,7 +15,7 @@ import { MODELS } from "@/lib/models";
 import { OPTIONAL_STEPS, type SearchMode, type ServiceStatus, type VoiceSettings, type WorkflowSettings } from "@/lib/types";
 import { Button, CheckRow, Confirm, cx, Field, PageHeader, Panel, Problem, Segmented, Select, SkeletonLines, Switch } from "@/components/ui";
 
-type SecretName = "anthropic" | "voyage" | "openai" | "elevenlabs";
+type SecretName = "gemini" | "anthropic" | "voyage" | "openai" | "elevenlabs";
 interface SettingsData {
   name: string;
   status: ServiceStatus;
@@ -27,6 +27,7 @@ interface SettingsData {
 type Patch = { name?: string; model?: string; search?: SearchMode; workflow?: Partial<WorkflowSettings>; voice?: Partial<VoiceSettings> };
 
 const KEYS: Record<SecretName, { name: string; url: string; site: string; placeholder: string }> = {
+  gemini: { name: "Gemini", url: "https://aistudio.google.com/apikey", site: "aistudio.google.com", placeholder: "AIza… / AQ.…" },
   anthropic: { name: "Claude", url: "https://platform.claude.com/settings/keys", site: "platform.claude.com", placeholder: "sk-ant-…" },
   voyage: { name: "Voyage AI", url: "https://dashboard.voyageai.com/", site: "dashboard.voyageai.com", placeholder: "pa-…" },
   openai: { name: "OpenAI", url: "https://platform.openai.com/api-keys", site: "platform.openai.com", placeholder: "sk-…" },
@@ -223,19 +224,40 @@ function Choice<V extends string>({ value, options, onChange, label }: { value: 
   );
 }
 
+/** What using the free service costs in privacy; shown wherever its key is asked for. */
+export function FreeNote() {
+  const tr = useT();
+  return (
+    <p className="text-[0.875rem] text-soft">
+      {tr(
+        "Di paket gratis, Google boleh memakai dan meninjau isi yang dikirim untuk mengembangkan produknya, dan jumlah pemakaian per hari dibatasi. Jangan unggah data pasien atau dokumen rahasia.",
+        "On the free tier Google may use and review what is sent to improve its products, and daily use is limited. Do not upload patient data or confidential documents.",
+      )}
+    </p>
+  );
+}
+
 function Ai({ data, change, refresh }: Part) {
   const tr = useT();
   const format = useFormat();
   const { ai } = data.status;
+  const connected = (["gemini", "anthropic"] as const).filter((p) => data.secrets[p]);
+  const models = MODELS.filter((m) => (connected.length ? connected : ["gemini"]).includes(m.provider));
   const total = data.usage.reduce((n, u) => n + u.cost, 0);
   return (
-    <Section id="ai" icon={Bot} title={tr("Kecerdasan Claude", "Claude intelligence")} status={<State ok={ai.configured}>{ai.configured ? tr("Terhubung", "Connected") : tr("Belum terhubung", "Not connected")}</State>}>
-      {!ai.configured && <p className="text-soft">{tr("Tanpa kunci, JARVIS tetap membaca dokumen, menjalankan OCR, dan mencari di pustaka. Rangkuman, naskah, kuis, dan percakapan memerlukan Claude.", "Without a key JARVIS still reads documents, runs OCR and searches the library. Summaries, scripts, quizzes and conversations need Claude.")}</p>}
-      <KeyField name="anthropic" secret={data.secrets.anthropic} refresh={refresh} hint={tr("Diuji ke Anthropic sebelum disimpan.", "Tested with Anthropic before it is saved.")} />
+    <Section id="ai" icon={Bot} title={tr("Kecerdasan AI", "AI intelligence")} status={<State ok={ai.configured}>{ai.configured ? tr("Terhubung", "Connected") : tr("Belum terhubung", "Not connected")}</State>}>
+      {!ai.configured && <p className="text-soft">{tr("Tanpa kunci, JARVIS tetap membaca dokumen, menjalankan OCR, dan mencari di pustaka. Rangkuman, naskah, kuis, dan percakapan memerlukan salah satu kunci di bawah. Gemini gratis.", "Without a key JARVIS still reads documents, runs OCR and searches the library. Summaries, scripts, quizzes and conversations need one of the keys below. Gemini is free.")}</p>}
+      <div className="space-y-2">
+        <KeyField name="gemini" secret={data.secrets.gemini} refresh={refresh} hint={tr("Gratis, cukup akun Google tanpa kartu.", "Free; a Google account is enough, no card.")} />
+        <FreeNote />
+      </div>
+      <KeyField name="anthropic" secret={data.secrets.anthropic} refresh={refresh} hint={tr("Opsional dan berbayar sesuai pemakaian.", "Optional, and billed by use.")} />
       <div>
         <p className="mb-1 font-[540]">{tr("Model", "Model")}</p>
-        <Choice label={tr("Model Claude", "Claude model")} value={ai.model} onChange={(model) => void change({ model })} options={MODELS.map((m) => ({ value: m.id, title: m.name, detail: tr(m.id_note, m.en_note), note: `$${m.input} / $${m.output}` }))} />
-        <p className="text-[0.8438rem] text-faint">{tr("Harga daftar per satu juta token masuk / keluar.", "List price per million tokens in / out.")}</p>
+        <Choice label={tr("Model AI", "AI model")} value={ai.model} onChange={(model) => void change({ model })} options={models.map((m) => ({ value: m.id, title: m.name, detail: tr(m.id_note, m.en_note), note: m.output ? `$${m.input} / $${m.output}` : tr("Gratis", "Free") }))} />
+        <p className="text-[0.8438rem] text-faint">
+          {models.some((m) => m.output) ? tr("Harga daftar per satu juta token masuk / keluar.", "List price per million tokens in / out.") : tr("Bila kuota satu model habis, JARVIS pindah sendiri ke model gratis berikutnya.", "When one model's quota runs out, JARVIS moves to the next free model by itself.")}
+        </p>
       </div>
       {data.usage.length > 0 && (
         <div>

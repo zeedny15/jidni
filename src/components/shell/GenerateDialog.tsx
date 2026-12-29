@@ -109,7 +109,7 @@ export function GenerateDialog() {
           <>
             {!aiReady && (
               <LinkButton href="/settings#ai" variant="gold" onClick={() => show(null)}>
-                {tr("Hubungkan Claude dulu", "Connect Claude first")}
+                {tr("Hubungkan AI dulu", "Connect AI first")}
               </LinkButton>
             )}
             <Button variant="strong" busy={busy} disabled={!aiReady} onClick={start}>

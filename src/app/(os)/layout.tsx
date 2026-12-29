@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Shell } from "@/components/shell/Shell";
 import { LANG_COOKIE, parseLang } from "@/lib/i18n";
 import { getOwner, isValidSession, SESSION_COOKIE } from "@/server/auth";
-import { getSecret, getSetting } from "@/server/settings";
+import { getAi, getSetting } from "@/server/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ export default async function OsLayout({ children }: { children: ReactNode }) {
     const path = (await headers()).get("x-jarvis-path") ?? "/";
     redirect(path === "/" ? "/login" : `/login?next=${encodeURIComponent(path)}`);
   }
-  const [key, voice, workflow] = await Promise.all([getSecret("anthropic"), getSetting("voice"), getSetting("workflow")]);
+  const [key, voice, workflow] = await Promise.all([getAi(), getSetting("voice"), getSetting("workflow")]);
   return (
     <Shell lang={parseLang(jar.get(LANG_COOKIE)?.value)} boot={{ owner: owner.name, aiReady: Boolean(key), voice, workflow }}>
       {children}

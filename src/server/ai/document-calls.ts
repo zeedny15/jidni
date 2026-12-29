@@ -1,6 +1,6 @@
 import type { BetaContentBlockParam, BetaMessageParam, BetaTextBlockParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { AppError } from "../errors";
-import { runClaude } from "./client";
+import { runAi } from "./client";
 import { TEACHER } from "./prompts";
 import { fitsWhole, outlineText, pagesText, wholeText, type Source } from "./source";
 import { DOCUMENT_TOOLS, SUBMIT, type SubmitKey, type Submitted } from "./tools";
@@ -38,11 +38,12 @@ export async function submit<K extends SubmitKey>(
   for (let attempt = 0; ; attempt++) {
     let problem: string;
     try {
-      const message = await runClaude({
+      const message = await runAi({
         task: options.task,
         system: SYSTEM,
         messages,
         tools: DOCUMENT_TOOLS,
+        expect: name,
         effort: EFFORT,
         maxTokens: options.maxTokens ?? 48_000,
         signal: options.signal,
@@ -69,7 +70,7 @@ export async function submit<K extends SubmitKey>(
 }
 
 const badShape = () =>
-  new AppError(502, "bad_shape", "Claude mengembalikan data yang tidak lengkap. Coba lagi.", "Claude returned incomplete data. Try again.");
+  new AppError(502, "bad_shape", "Layanan AI mengembalikan data yang tidak lengkap. Coba lagi.", "The AI service returned incomplete data. Try again.");
 
 /** Asks for running text, streamed as it is written. */
 export async function write(
@@ -77,11 +78,12 @@ export async function write(
   instruction: string,
   options: Options & { onText?: (delta: string) => void },
 ): Promise<string> {
-  const message = await runClaude({
+  const message = await runAi({
     task: options.task,
     system: SYSTEM,
     messages: [{ role: "user", content: [...context, { type: "text", text: instruction }] }],
     tools: DOCUMENT_TOOLS,
+    expect: null,
     effort: EFFORT,
     maxTokens: options.maxTokens ?? 24_000,
     signal: options.signal,

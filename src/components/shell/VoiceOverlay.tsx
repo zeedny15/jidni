@@ -144,7 +144,7 @@ export function VoiceOverlay() {
             </div>
             {!aiReady && (
               <div className="mb-5 flex max-w-lg flex-col items-center gap-3 text-center">
-                <p className="text-soft">{tr("JARVIS baru bisa berdialog setelah kunci API Claude diisi. Sekarang hanya perintah seperti “buka perpustakaan” yang dijawab.", "JARVIS can only hold a conversation once a Claude API key is set. For now it only answers commands such as “open the library”.")}</p>
+                <p className="text-soft">{tr("JARVIS baru bisa berdialog setelah kunci AI diisi (ada yang gratis). Sekarang hanya perintah seperti “buka perpustakaan” yang dijawab.", "JARVIS can only hold a conversation once an AI key is set (one is free). For now it only answers commands such as “open the library”.")}</p>
                 <Button
                   icon={KeyRound}
                   onClick={() => {

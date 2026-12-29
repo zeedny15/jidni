@@ -218,7 +218,7 @@ export function Conversation({ empty, className }: { empty: ReactNode; className
             <Problem message={error.message} onRetry={() => void retry()} />
             {(error.code === "needs_ai_key" || error.code === "bad_ai_key") && (
               <LinkButton size="sm" variant="gold" href="/settings#ai">
-                {tr("Buka pengaturan Claude", "Open Claude settings")}
+                {tr("Buka pengaturan AI", "Open AI settings")}
               </LinkButton>
             )}
           </div>
@@ -241,12 +241,12 @@ export function Openers({ compact }: { compact?: boolean }) {
   return (
     <div className={cx("flex flex-1 flex-col items-center justify-center text-center", compact ? "py-6" : "py-10")}>
       <OrbStill className={compact ? "w-20" : "w-28"} />
-      <p className={cx("display mt-4", compact ? "text-xl" : "text-[1.75rem]")}>{aiReady ? tr("Ada yang bisa saya bantu?", "How can I help?") : tr("Saya belum terhubung dengan Claude", "I am not connected to Claude yet")}</p>
+      <p className={cx("display mt-4", compact ? "text-xl" : "text-[1.75rem]")}>{aiReady ? tr("Ada yang bisa saya bantu?", "How can I help?") : tr("Saya belum terhubung dengan AI", "I am not connected to an AI yet")}</p>
       {!aiReady && (
         <div className="mt-2 max-w-md">
-          <p className="text-soft">{tr("Percakapan memerlukan kunci API Claude. Membaca dokumen dan mencari di pustaka tetap bisa.", "Conversations need a Claude API key. Reading documents and searching the library work without it.")}</p>
+          <p className="text-soft">{tr("Percakapan memerlukan kunci AI; Gemini gratis. Membaca dokumen dan mencari di pustaka tetap bisa.", "Conversations need an AI key; Gemini is free. Reading documents and searching the library work without it.")}</p>
           <LinkButton variant="gold" href="/settings#ai" className="mt-4">
-            {tr("Hubungkan Claude", "Connect Claude")}
+            {tr("Hubungkan AI gratis", "Connect free AI")}
           </LinkButton>
         </div>
       )}
